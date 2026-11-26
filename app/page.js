@@ -6,6 +6,7 @@ import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 import { evaluatePhotoMetadata } from '../lib/photo-checker.mjs';
+import { WINNER_SECTIONS, WINNER_TASK_GROUPS, WINNER_STAGE_OPTIONS, getWinnerProgress } from '../lib/winner-center.mjs';
 
 const navItems = [
   { id: 'home', label: 'Главная', short: 'Главная', icon: 'home' },
@@ -120,6 +121,20 @@ export default function HomePage() {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
+  const [winnerTab, setWinnerTab] = useState('overview');
+  const [winnerProfile, setWinnerProfile] = useState({
+    cycle: 'DV-2027',
+    case_stage: 'selected',
+    interview_country: '',
+    interview_city: '',
+    interview_date: '',
+    applicants_count: 1,
+  });
+  const [winnerChecklist, setWinnerChecklist] = useState([]);
+  const [winnerLoading, setWinnerLoading] = useState(false);
+  const [winnerSaving, setWinnerSaving] = useState(false);
+  const [winnerMessage, setWinnerMessage] = useState('');
+
 
   useEffect(() => {
     if (!photoPreviewUrl) return undefined;
@@ -257,11 +272,126 @@ export default function HomePage() {
     return () => { active = false; };
   }, [session?.user?.id]);
 
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setWinnerProfile({ cycle: 'DV-2027', case_stage: 'selected', interview_country: '', interview_city: '', interview_date: '', applicants_count: 1 });
+      setWinnerChecklist([]);
+      setWinnerMessage('');
+      return undefined;
+    }
+
+    let active = true;
+    async function loadWinnerProfile() {
+      setWinnerLoading(true);
+      const { data, error } = await supabase
+        .from('dv_winner_profiles')
+        .select('cycle,case_stage,interview_country,interview_city,interview_date,applicants_count')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        setWinnerMessage('Чтобы сохранять маршрут в облаке, установите миграцию WINNER_CENTER.sql в Supabase.');
+      } else if (data) {
+        setWinnerProfile({
+          cycle: data.cycle || 'DV-2027',
+          case_stage: data.case_stage || 'selected',
+          interview_country: data.interview_country || '',
+          interview_city: data.interview_city || '',
+          interview_date: data.interview_date || '',
+          applicants_count: data.applicants_count || 1,
+        });
+        setWinnerMessage('Ваш маршрут загружен из облачного профиля.');
+      } else {
+        setWinnerMessage('Настройте маршрут после отбора и сохраните его в профиле.');
+      }
+      setWinnerLoading(false);
+    }
+    loadWinnerProfile();
+    return () => { active = false; };
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setWinnerChecklist([]);
+      return undefined;
+    }
+    let active = true;
+    async function loadWinnerChecklist() {
+      const { data, error } = await supabase
+        .from('dv_winner_checklist_items')
+        .select('task_key')
+        .eq('user_id', session.user.id)
+        .eq('cycle', winnerProfile.cycle);
+      if (!active) return;
+      if (error) {
+        setWinnerMessage('Не удалось загрузить чек-лист. Проверьте миграцию WINNER_CENTER.sql и права доступа.');
+        return;
+      }
+      setWinnerChecklist((data || []).map(item => item.task_key));
+    }
+    loadWinnerChecklist();
+    return () => { active = false; };
+  }, [session?.user?.id, winnerProfile.cycle]);
+
   const completedCount = checkedTasks.length;
   const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
   const filteredNews = useMemo(() => news, [news]);
+  const winnerProgress = getWinnerProgress(winnerChecklist);
+  const winnerCurrentGroup = WINNER_TASK_GROUPS[winnerTab] || WINNER_TASK_GROUPS.overview;
+  const winnerGroupProgress = getWinnerProgress(winnerChecklist, winnerCurrentGroup.items);
+
+  async function saveWinnerProfile(event) {
+    event.preventDefault();
+    if (!supabase || !session?.user?.id) {
+      setWinnerMessage('Откройте приложение через Telegram, чтобы сохранить личный маршрут.');
+      return;
+    }
+    if (!/^DV-\d{4}$/.test(winnerProfile.cycle.trim())) {
+      setWinnerMessage('Укажите программный год в формате DV-2027.');
+      return;
+    }
+    const count = Number(winnerProfile.applicants_count);
+    if (!Number.isInteger(count) || count < 1 || count > 20) {
+      setWinnerMessage('Количество заявителей должно быть от 1 до 20.');
+      return;
+    }
+    setWinnerSaving(true);
+    const payload = {
+      user_id: session.user.id,
+      cycle: winnerProfile.cycle.trim().toUpperCase(),
+      case_stage: winnerProfile.case_stage,
+      interview_country: winnerProfile.interview_country.trim(),
+      interview_city: winnerProfile.interview_city.trim(),
+      interview_date: winnerProfile.interview_date || null,
+      applicants_count: count,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabase.from('dv_winner_profiles').upsert(payload, { onConflict: 'user_id' });
+    setWinnerSaving(false);
+    setWinnerMessage(error ? `Не удалось сохранить маршрут: ${error.message}` : 'Маршрут победителя сохранён в облаке.');
+  }
+
+  async function toggleWinnerTask(taskKey) {
+    if (!supabase || !session?.user?.id) {
+      setWinnerMessage('Войдите через Telegram, чтобы сохранять выполнение пунктов.');
+      return;
+    }
+    const wasDone = winnerChecklist.includes(taskKey);
+    const next = wasDone ? winnerChecklist.filter(key => key !== taskKey) : [...winnerChecklist, taskKey];
+    setWinnerChecklist(next);
+    const query = supabase.from('dv_winner_checklist_items');
+    const result = wasDone
+      ? await query.delete().eq('user_id', session.user.id).eq('cycle', winnerProfile.cycle).eq('task_key', taskKey)
+      : await query.upsert({ user_id: session.user.id, cycle: winnerProfile.cycle, task_key: taskKey, is_done: true, completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: 'user_id,cycle,task_key' });
+    if (result.error) {
+      setWinnerChecklist(winnerChecklist);
+      setWinnerMessage(`Не удалось сохранить пункт: ${result.error.message}. Проверьте, что миграция Winner Center установлена.`);
+    } else {
+      setWinnerMessage('Прогресс чек-листа сохранён.');
+    }
+  }
 
   async function saveProfile(event) {
     event.preventDefault();
@@ -681,12 +811,63 @@ export default function HomePage() {
             <div className="checklist-layout"><div className="checklist-card"><div className="checklist-overview"><div><span className="section-label">МОЙ ПЛАН</span><h2>Ваши следующие шаги</h2><p>Двигайтесь последовательно и сверяйте каждый пункт с официальными инструкциями.</p></div><div className="checklist-score"><strong>{progress}%</strong><span>готово</span></div></div><div className="progress-track progress-track-large"><div className="progress-fill" style={{ width: `${progress}%` }}/></div><div className="checklist-count">{completedCount} из {tasks.length} задач выполнено</div>{tasks.map((task, index) => <label className={`check-row ${checkedTasks.includes(task.id) ? 'checked' : ''}`} key={task.id}><input type="checkbox" checked={checkedTasks.includes(task.id)} onChange={() => toggleTask(task.id)}/><span className="check-custom"><Icon name="check" size={14}/></span><span className="check-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className="task-tag">{task.tag}</span></label>)}{!session && <div className="form-hint"><Icon name="info" size={17}/><p>Откройте Mini App через Telegram, чтобы сохранять выполненные пункты в облачном профиле.</p></div>}</div><aside className="side-info-card"><span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span><h3>Не отправляйте анкету наспех</h3><p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p><a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a></aside></div>
           </section>}
 
-          {section === 'winner' && <section className="page-panel">
-            <SectionHeader eyebrow="WINNER CENTER" title="После отбора" description="Отбор — не гарантия выдачи визы. Этот раздел помогает ориентироваться в последовательности действий и ссылках на официальные инструкции."/>
-            <div className="winner-intro"><div><span className="section-label">ВАШ МАРШРУТ ПОСЛЕ ОТБОРА</span><h2>Пять основных этапов</h2><p>Детали и сроки зависят от вашего дела, программного года и консульских инструкций.</p></div><span className="winner-intro-icon"><Icon name="award" size={28}/></span></div>
-            <div className="winner-timeline">{winnerSteps.map(item => <article className="winner-step" key={item.n}><span className="winner-step-number">{item.n}</span><span className="winner-step-icon"><Icon name={item.icon} size={19}/></span><div><h3>{item.title}</h3><p>{item.description}</p></div><Icon name="arrow" size={17} className="winner-step-arrow"/></article>)}</div>
-            <div className="winner-warning"><Icon name="shield" size={20}/><div><strong>Проверяйте инструкции назначенного консульства</strong><p>Место интервью не одинаково для всех участников. Следуйте персональным уведомлениям и актуальным правилам консульского учреждения.</p></div></div>
-            <a className="button-primary winner-official-link" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Открыть Entrant Status Check <Icon name="arrow" size={16}/></a>
+          {section === 'winner' && <section className="page-panel winner-center-panel">
+            <SectionHeader eyebrow="WINNER CENTER · ЛИЧНЫЙ МАРШРУТ" title="После отбора" description="Персональный маршрут от подтверждения результата до интервью и дальнейших действий. Отбор не гарантирует выдачу визы." aside={<span className="winner-secure-label"><Icon name="shield" size={15}/> Личный чек-лист</span>}/>
+
+            <div className="winner-overview-hero">
+              <div className="winner-overview-copy">
+                <span className="section-label">ВАШ ПРОГРЕСС</span>
+                <h2>{winnerProgress.completed} из {winnerProgress.total} шагов выполнено</h2>
+                <p>Отмечайте пройденные этапы. Прогресс синхронизируется с вашим Telegram-профилем.</p>
+                <div className="winner-progress-track"><span style={{ width: `${winnerProgress.percent}%` }}/></div>
+                <small>{winnerProgress.percent}% общего прогресса · цикл {winnerProfile.cycle}</small>
+              </div>
+              <div className="winner-progress-ring" aria-label={`${winnerProgress.percent}% выполнено`}><strong>{winnerProgress.percent}%</strong><span>готовность</span></div>
+            </div>
+
+            <div className="winner-tabs" role="tablist" aria-label="Разделы Winner Center">
+              {WINNER_SECTIONS.map(item => <button type="button" key={item.id} role="tab" aria-selected={winnerTab === item.id} className={winnerTab === item.id ? 'active' : ''} onClick={() => setWinnerTab(item.id)}><span>{item.label}</span>{item.id !== 'overview' && <small>{getWinnerProgress(winnerChecklist, WINNER_TASK_GROUPS[item.id].items).completed}/{WINNER_TASK_GROUPS[item.id].items.length}</small>}</button>)}
+            </div>
+
+            {winnerTab === 'overview' && <>
+              <div className="winner-overview-grid">
+                <div className="winner-profile-card">
+                  <div className="winner-card-heading"><div><span className="section-label">МОЁ ДЕЛО</span><h2>Настройте маршрут</h2><p>Сохраните только общие сведения о процессе. Чувствительные номера и документы здесь не нужны.</p></div><span className="winner-card-icon"><Icon name="user" size={22}/></span></div>
+                  <form className="winner-profile-form" onSubmit={saveWinnerProfile}>
+                    <label>Программный год<input value={winnerProfile.cycle} onChange={event => setWinnerProfile(current => ({ ...current, cycle: event.target.value }))} placeholder="DV-2027" maxLength={7}/></label>
+                    <label>Текущий этап<select value={winnerProfile.case_stage} onChange={event => setWinnerProfile(current => ({ ...current, case_stage: event.target.value }))}>{WINNER_STAGE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+                    <label>Страна интервью (если назначено)<input value={winnerProfile.interview_country} onChange={event => setWinnerProfile(current => ({ ...current, interview_country: event.target.value }))} placeholder="Например, Poland" maxLength={100}/></label>
+                    <label>Город интервью (если назначено)<input value={winnerProfile.interview_city} onChange={event => setWinnerProfile(current => ({ ...current, interview_city: event.target.value }))} placeholder="Например, Warsaw" maxLength={100}/></label>
+                    <label>Дата интервью (если назначено)<input type="date" value={winnerProfile.interview_date || ''} onChange={event => setWinnerProfile(current => ({ ...current, interview_date: event.target.value }))}/></label>
+                    <label>Количество заявителей<input type="number" min="1" max="20" value={winnerProfile.applicants_count} onChange={event => setWinnerProfile(current => ({ ...current, applicants_count: event.target.value }))}/></label>
+                    <button className="button-primary" type="submit" disabled={winnerSaving || winnerLoading || !session}>{winnerSaving ? 'Сохраняем…' : 'Сохранить маршрут'} <Icon name="arrow" size={15}/></button>
+                  </form>
+                  {!session && <p className="winner-inline-note">Откройте Mini App через @DVNavigatorAppBot, чтобы сохранять персональный прогресс.</p>}
+                  {winnerMessage && <p className="winner-message" role="status">{winnerMessage}</p>}
+                </div>
+
+                <aside className="winner-overview-side">
+                  <div className="winner-next-card"><span className="winner-card-icon"><Icon name="award" size={22}/></span><span className="section-label">ВАЖНО</span><h3>Проверьте отбор только на официальном портале</h3><p>Госдепартамент не отправляет письма с уведомлением о выигрыше. Официальный результат отображается в Entrant Status Check.</p><a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Открыть Entrant Status Check <Icon name="arrow" size={14}/></a></div>
+                  <div className="winner-privacy-card"><Icon name="lock" size={18}/><div><strong>Не сохраняйте здесь секретные номера</strong><p>Не вводите DV case number, confirmation number, паспортные данные и не загружайте документы. Храните их отдельно в защищённом месте.</p></div></div>
+                  <div className="winner-quick-links"><span className="section-label">ОФИЦИАЛЬНЫЕ СИСТЕМЫ</span><a href="https://ceac.state.gov/IV/Login.aspx" target="_blank" rel="noreferrer">Форма DS-260 <Icon name="arrow" size={13}/></a><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-bulletin.html" target="_blank" rel="noreferrer">Visa Bulletin <Icon name="arrow" size={13}/></a></div>
+                </aside>
+              </div>
+              <div className="winner-overview-checklist">
+                <div className="winner-section-heading"><div><span className="section-label">ПЕРВЫЕ ДЕЙСТВИЯ</span><h2>Начните с основного</h2></div><button type="button" className="winner-text-link" onClick={() => setWinnerTab('ds260')}>К DS-260 <Icon name="arrow" size={14}/></button></div>
+                <div className="winner-task-list">{WINNER_TASK_GROUPS.overview.items.map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
+              </div>
+            </>}
+
+            {winnerTab !== 'overview' && <div className="winner-workspace">
+              <div className="winner-section-heading winner-workspace-heading"><div><span className="section-label">{winnerCurrentGroup.eyebrow}</span><h2>{winnerCurrentGroup.title}</h2><p>{winnerCurrentGroup.description}</p></div><div className="winner-section-progress"><strong>{winnerGroupProgress.completed}/{winnerGroupProgress.total}</strong><span>выполнено</span></div></div>
+              {winnerCurrentGroup.notice && <div className="winner-important-note"><Icon name="info" size={18}/><p>{winnerCurrentGroup.notice}</p></div>}
+              <div className="winner-task-list">{winnerCurrentGroup.items.map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
+              <div className="winner-sources-card"><div><span className="section-label">ПЕРВОИСТОЧНИКИ</span><p>Проверяйте страновые и консульские инструкции для своего места интервью. Ссылки ведут на официальные страницы Госдепартамента США.</p></div><div className="winner-source-links">{winnerCurrentGroup.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} <Icon name="arrow" size={13}/></a>)}</div></div>
+              {winnerMessage && <p className="winner-message" role="status">{winnerMessage}</p>}
+              <div className="winner-workspace-footer"><button type="button" className="button-ghost-light" onClick={() => setWinnerTab('overview')}>← К обзору</button><button type="button" className="button-primary" onClick={() => { const currentIndex = WINNER_SECTIONS.findIndex(item => item.id === winnerTab); setWinnerTab(WINNER_SECTIONS[Math.min(currentIndex + 1, WINNER_SECTIONS.length - 1)].id); }}>Следующий раздел <Icon name="arrow" size={15}/></button></div>
+            </div>}
+
+            <div className="winner-legal-footnote"><Icon name="shield" size={17}/><p>DV Navigator — независимый информационный сервис, не связанный с Госдепартаментом США. Отметки в приложении не означают, что Госдепартамент получил документы или подтвердил выполнение требований. Решения принимает только уполномоченный консульский сотрудник.</p></div>
           </section>}
 
           {section === 'news' && <section className="page-panel">
