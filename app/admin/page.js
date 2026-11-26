@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { supabase, supabaseConfigured } from '../../lib/supabase';
 import { signInWithTelegram } from '../../lib/telegram-auth';
+import { COUNTRIES } from '../../lib/countries.mjs';
+
+const VALID_COUNTRY_CODES = new Set(COUNTRIES.map(country => country.code));
 
 const EMPTY_ARTICLE = { title: '', category: 'Официальные изменения', summary: '', body: '', cycle: 'DV-2027', source_name: 'U.S. Department of State', source_url: '', status: 'draft' };
 const EMPTY_PROGRAM = { cycle: 'DV-2027', status: 'unknown', status_label: 'Требует официального подтверждения', summary: '', official_url: '', is_published: false };
@@ -16,6 +19,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState('news');
   const [articles, setArticles] = useState([]);
   const [programs, setPrograms] = useState([]);
+  const [countryLists, setCountryLists] = useState([]);
+  const [countryListForm, setCountryListForm] = useState({ cycle: 'DV-2027', excludedCodes: '', sourceUrl: 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html', notes: '', isVerified: false });
   const [articleForm, setArticleForm] = useState({ ...EMPTY_ARTICLE });
   const [programForm, setProgramForm] = useState({ ...EMPTY_PROGRAM });
   const [editingId, setEditingId] = useState(null);
@@ -82,14 +87,17 @@ export default function AdminPage() {
   async function loadData() {
     if (!supabase) return;
     setBusy(true);
-    const [newsResult, programResult] = await Promise.all([
+    const [newsResult, programResult, countryResult] = await Promise.all([
       supabase.from('news_articles').select('*').order('updated_at', { ascending: false }).limit(100),
       supabase.from('dv_programs').select('*').order('cycle', { ascending: false }),
+      supabase.from('dv_cycle_country_lists').select('*').order('cycle', { ascending: false }),
     ]);
     if (!newsResult.error) setArticles(newsResult.data || []);
     else setMessage(`Ошибка загрузки новостей: ${newsResult.error.message}`);
     if (!programResult.error) setPrograms(programResult.data || []);
     else setMessage(`Ошибка загрузки статусов DV: ${programResult.error.message}`);
+    if (!countryResult.error) setCountryLists(countryResult.data || []);
+    else setMessage(`Ошибка загрузки списков стран: ${countryResult.error.message}. Выполните миграцию ELIGIBILITY_CHECKER.sql.`);
     setBusy(false);
   }
 
@@ -124,6 +132,47 @@ export default function AdminPage() {
     setMessage('Статус программы сохранён.'); setProgramForm({ ...EMPTY_PROGRAM }); await loadData();
   }
 
+  async function saveCountryList(event) {
+    event.preventDefault();
+    if (!supabase || !session?.user?.id) return;
+    const codes = [...new Set(countryListForm.excludedCodes.split(/[\s,;]+/).map(code => code.trim().toUpperCase()).filter(Boolean))];
+    const invalidCodes = codes.filter(code => !/^[A-Z]{2}$/.test(code) || !VALID_COUNTRY_CODES.has(code));
+    if (invalidCodes.length) return setMessage(`Неизвестные или некорректные коды стран: ${invalidCodes.join(', ')}. Используйте существующие двухбуквенные коды из списка ISO 3166-1 alpha-2.`);
+    if (countryListForm.isVerified && codes.length === 0) return setMessage('Нельзя подтвердить пустой список исключений. Сначала проверьте официальный перечень для этого цикла.');
+    if (countryListForm.isVerified && !countryListForm.sourceUrl.trim().startsWith('https://travel.state.gov/')) {
+      return setMessage('Для подтверждённого списка укажите первоисточник на travel.state.gov.');
+    }
+    if (countryListForm.isVerified && !window.confirm(`Подтверждаете, что полный список исключённых стран для ${countryListForm.cycle} сверен с официальными инструкциями именно этого цикла?`)) return;
+    setBusy(true);
+    const payload = {
+      cycle: countryListForm.cycle,
+      excluded_country_codes: codes,
+      is_verified: countryListForm.isVerified,
+      source_url: countryListForm.sourceUrl.trim() || null,
+      notes: countryListForm.notes.trim() || null,
+      last_verified_at: countryListForm.isVerified ? new Date().toISOString() : null,
+      updated_by: session.user.id,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabase.from('dv_cycle_country_lists').upsert(payload, { onConflict: 'cycle' });
+    setBusy(false);
+    if (error) return setMessage(`Не удалось сохранить список стран: ${error.message}`);
+    setMessage(`Список стран для ${countryListForm.cycle} сохранён.`);
+    await loadData();
+  }
+
+  function editCountryList(item) {
+    setCountryListForm({
+      cycle: item.cycle,
+      excludedCodes: (item.excluded_country_codes || []).join(', '),
+      sourceUrl: item.source_url || '',
+      notes: item.notes || '',
+      isVerified: Boolean(item.is_verified),
+    });
+    setTab('countries');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   async function deleteArticle(id) {
     if (!supabase || !window.confirm('Удалить эту новость?')) return;
     const { error } = await supabase.from('news_articles').delete().eq('id', id);
@@ -155,9 +204,10 @@ export default function AdminPage() {
         {session && !allowed && <div className="admin-alert"><b>{session.user.user_metadata?.name || telegramUser?.first_name || 'Пользователь Telegram'}</b><p>{message || 'Проверяем права администратора…'}</p>{session.user.user_metadata?.telegram_id && <><p>Ваш Telegram ID: <b>{session.user.user_metadata.telegram_id}</b></p><p>Чтобы выдать себе права администратора, откройте файл <b>MAKE_ADMIN_TELEGRAM.sql</b>, замените в нём YOUR_TELEGRAM_ID на этот номер и выполните запрос в Supabase → SQL Editor.</p></>}<button className="secondary-button" onClick={async () => { const { data } = await supabase.rpc('is_dv_admin'); setAllowed(Boolean(data)); if (data) { setMessage('Права администратора подтверждены.'); } else { setMessage('Права пока не найдены. Проверьте, что SQL выполнен для правильного Telegram ID.'); } }}>Проверить права</button><button className="secondary-button" onClick={signOut}>Выйти</button></div>}
         {session && allowed && <>
           <div className="admin-userbar"><span>Вы вошли как <b>{session.user.user_metadata?.name || telegramUser?.first_name || 'Пользователь Telegram'}</b> · Telegram ID: {session.user.user_metadata?.telegram_id || '—'}</span><div><button className="secondary-button" onClick={loadData} disabled={busy}>↻ Обновить</button><button className="secondary-button" onClick={signOut}>Выйти</button></div></div>
-          <div className="admin-tabs"><button className={tab === 'news' ? 'active' : ''} onClick={() => setTab('news')}>Новости</button><button className={tab === 'programs' ? 'active' : ''} onClick={() => setTab('programs')}>Статусы DV</button></div>
+          <div className="admin-tabs"><button className={tab === 'news' ? 'active' : ''} onClick={() => setTab('news')}>Новости</button><button className={tab === 'programs' ? 'active' : ''} onClick={() => setTab('programs')}>Статусы DV</button><button className={tab === 'countries' ? 'active' : ''} onClick={() => setTab('countries')}>Страны допуска</button></div>
           {tab === 'news' && <div className="admin-layout"><form className="admin-form" onSubmit={saveArticle}><h2>{editingId ? 'Редактировать новость' : 'Новая новость'}</h2><label>Заголовок<input required maxLength={180} value={articleForm.title} onChange={e => setArticleForm(v => ({ ...v, title: e.target.value }))}/></label><div className="admin-two"><label>Категория<input required value={articleForm.category} onChange={e => setArticleForm(v => ({ ...v, category: e.target.value }))}/></label><label>Цикл DV<input value={articleForm.cycle} onChange={e => setArticleForm(v => ({ ...v, cycle: e.target.value }))}/></label></div><label>Краткое описание<textarea required rows="3" value={articleForm.summary} onChange={e => setArticleForm(v => ({ ...v, summary: e.target.value }))}/></label><label>Текст новости<textarea required rows="7" value={articleForm.body} onChange={e => setArticleForm(v => ({ ...v, body: e.target.value }))}/></label><div className="admin-two"><label>Источник<input value={articleForm.source_name} onChange={e => setArticleForm(v => ({ ...v, source_name: e.target.value }))}/></label><label>Ссылка на источник<input type="url" value={articleForm.source_url} onChange={e => setArticleForm(v => ({ ...v, source_url: e.target.value }))}/></label></div><label>Статус<select value={articleForm.status} onChange={e => setArticleForm(v => ({ ...v, status: e.target.value }))}><option value="draft">Черновик</option><option value="published">Опубликовано</option><option value="archived">Архив</option></select></label><div className="admin-actions"><button className="primary-button" disabled={busy}>{busy ? 'Сохранение…' : editingId ? 'Сохранить изменения' : 'Создать новость'}</button><button type="button" className="secondary-button" onClick={() => { setArticleForm({ ...EMPTY_ARTICLE }); setEditingId(null); }}>Очистить</button></div></form><section className="admin-list"><h2>Материалы ({articles.length})</h2>{articles.map(article => <article className="admin-item" key={article.id}><div><span className={`state-badge state-${article.status}`}>{article.status}</span><strong>{article.title}</strong><small>{article.cycle || 'Без цикла'} · {article.category}</small></div><div className="admin-item-actions"><button onClick={() => editArticle(article)}>Изменить</button><button onClick={() => deleteArticle(article.id)}>Удалить</button></div></article>)}{!articles.length && <p className="muted">Новостей пока нет.</p>}</section></div>}
           {tab === 'programs' && <div className="admin-layout"><form className="admin-form" onSubmit={saveProgram}><h2>Статус программы</h2><label>Цикл DV<input required value={programForm.cycle} onChange={e => setProgramForm(v => ({ ...v, cycle: e.target.value }))}/></label><label>Ключ статуса<select value={programForm.status} onChange={e => setProgramForm(v => ({ ...v, status: e.target.value }))}><option value="unknown">Не подтверждён</option><option value="registration_open">Регистрация открыта</option><option value="registration_closed">Регистрация завершена</option><option value="results_available">Результаты доступны</option><option value="visa_issuance_paused">Выдача виз приостановлена</option></select></label><label>Отображаемая подпись<input required value={programForm.status_label} onChange={e => setProgramForm(v => ({ ...v, status_label: e.target.value }))}/></label><label>Краткое пояснение<textarea rows="4" value={programForm.summary} onChange={e => setProgramForm(v => ({ ...v, summary: e.target.value }))}/></label><label>Официальный источник<input type="url" value={programForm.official_url} onChange={e => setProgramForm(v => ({ ...v, official_url: e.target.value }))}/></label><label className="checkbox-label"><input type="checkbox" checked={programForm.is_published} onChange={e => setProgramForm(v => ({ ...v, is_published: e.target.checked }))}/> Показывать пользователям</label><button className="primary-button" disabled={busy}>{busy ? 'Сохранение…' : 'Сохранить статус'}</button></form><section className="admin-list"><h2>Добавленные циклы ({programs.length})</h2>{programs.map(program => <article className="admin-item" key={program.id}><div><strong>{program.cycle}</strong><small>{program.status_label} · {program.is_published ? 'Опубликован' : 'Скрыт'}</small></div><button onClick={() => { setProgramForm({ cycle: program.cycle, status: program.status, status_label: program.status_label, summary: program.summary || '', official_url: program.official_url || '', is_published: program.is_published }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Изменить</button></article>)}</section></div>}
+          {tab === 'countries' && <div className="admin-layout"><form className="admin-form" onSubmit={saveCountryList}><h2>Список стран допуска</h2><p className="muted">Внесите полный перечень стран, natives которых не допускаются к выбранному циклу. Если список ещё не сверен целиком, не включайте подтверждение — пользовательский Checker покажет «Требуется проверка».</p><label>Цикл DV<select value={countryListForm.cycle} onChange={e => setCountryListForm({ cycle: e.target.value, excludedCodes: '', sourceUrl: 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html', notes: '', isVerified: false })}><option value="DV-2027">DV-2027</option><option value="DV-2028">DV-2028</option></select></label><label>Коды исключённых стран (ISO alpha-2)<textarea rows="5" value={countryListForm.excludedCodes} onChange={e => setCountryListForm(v => ({ ...v, excludedCodes: e.target.value }))} placeholder="Двухбуквенные коды, через запятую или с новой строки"/><small className="muted">Указывайте только коды стран из официального списка исключений для этого конкретного цикла.</small></label><label>Официальная ссылка<input required type="url" value={countryListForm.sourceUrl} onChange={e => setCountryListForm(v => ({ ...v, sourceUrl: e.target.value }))}/></label><label>Заметка администратора<textarea rows="3" value={countryListForm.notes} onChange={e => setCountryListForm(v => ({ ...v, notes: e.target.value }))} placeholder="Например, дата проверки и особенности территорий"/></label><label className="checkbox-label"><input type="checkbox" checked={countryListForm.isVerified} onChange={e => setCountryListForm(v => ({ ...v, isVerified: e.target.checked }))}/> Полный список сверён с официальными инструкциями этого цикла</label><div className="admin-alert">Важно: если поставить отметку подтверждения при неполном списке, страны, которые не внесены в список исключений, будут трактоваться Checker как предварительно допустимые. Не подтверждайте список, пока не проверили его полностью.</div><div className="admin-actions"><button className="primary-button" disabled={busy}>{busy ? 'Сохранение…' : 'Сохранить список стран'}</button><button type="button" className="secondary-button" onClick={() => setCountryListForm({ cycle: 'DV-2027', excludedCodes: '', sourceUrl: 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html', notes: '', isVerified: false })}>Очистить форму</button></div></form><section className="admin-list"><h2>Списки по циклам ({countryLists.length})</h2>{countryLists.map(item => <article className="admin-item" key={item.cycle}><div><strong>{item.cycle}</strong><small>{item.is_verified ? 'Проверен' : 'Не подтверждён'} · Исключений: {(item.excluded_country_codes || []).length}</small>{item.last_verified_at && <small>Проверен: {new Date(item.last_verified_at).toLocaleDateString('ru-RU')}</small>}</div><button type="button" onClick={() => editCountryList(item)}>Изменить</button></article>)}{!countryLists.length && <p className="muted">Списки циклов не найдены. Проверьте миграцию Eligibility Checker.</p>}</section></div>}
         </>}
         {message && <p className="admin-message">{message}</p>}
       </div>

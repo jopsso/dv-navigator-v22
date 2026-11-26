@@ -559,3 +559,84 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Eligibility Checker wizard */
+.eligibility-wizard-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .65fr); align-items: start; gap: 18px; }
+.eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card { border: 1px solid #e3eae3; border-radius: 20px; background: #fff; box-shadow: var(--shadow-sm); }
+.eligibility-wizard-card { padding: clamp(18px, 3vw, 31px); }
+.wizard-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.wizard-topline h2 { margin: 6px 0 0; color: var(--ink); font-size: clamp(20px, 2.2vw, 27px); line-height: 1.25; letter-spacing: -.9px; }
+.wizard-counter { flex: 0 0 auto; border: 1px solid #e3eae3; border-radius: 30px; padding: 7px 10px; color: #7d8b80; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
+.wizard-progress { height: 6px; margin: 22px 0 25px; overflow: hidden; border-radius: 10px; background: #edf2ed; }
+.wizard-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #28694f, #80a982); transition: width .2s ease; }
+.wizard-step-content { display: grid; gap: 17px; }
+.wizard-lead { margin: 0; color: #627167; font-size: 13px; line-height: 1.75; }
+.wizard-field { display: grid; gap: 8px; color: #34473a; font-size: 12px; font-weight: 800; }
+.wizard-field > span { line-height: 1.55; }
+.wizard-field select, .wizard-field input { width: 100%; min-height: 48px; border: 1px solid #dfe7df; border-radius: 11px; padding: 11px 13px; background: #fff; color: #263a2e; font-size: 13px; font-weight: 600; outline: none; }
+.wizard-field select:focus, .wizard-field input:focus { border-color: #86aa91; box-shadow: 0 0 0 3px #edf5ee; }
+.wizard-field small { color: #7c8a80; font-size: 10px; font-weight: 500; line-height: 1.6; }
+.wizard-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wizard-info { display: flex; align-items: flex-start; gap: 11px; padding: 14px 15px; border: 1px solid #e2ebe3; border-radius: 12px; background: #f4f8f3; color: #53705b; }
+.wizard-info svg { flex: 0 0 auto; margin-top: 1px; }
+.wizard-info p { margin: 0; color: #63766a; font-size: 11px; line-height: 1.7; }
+.wizard-subsection { display: grid; gap: 15px; padding: 17px; border: 1px solid #e8eee8; border-radius: 14px; background: #fbfcfa; }
+.wizard-subsection h3 { margin: 0; color: #274535; font-size: 14px; letter-spacing: -.3px; }
+.wizard-inline-link { display: inline-flex; align-items: center; gap: 7px; justify-self: start; font-size: 11px; font-weight: 800; }
+.wizard-footnote { color: #7c8a80; font-size: 10px; line-height: 1.65; }
+.wizard-save-option { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid #e3eae3; border-radius: 12px; background: #fff; cursor: pointer; }
+.wizard-save-option input { margin: 3px 0 0; accent-color: #23664f; }
+.wizard-save-option span { display: grid; gap: 3px; }
+.wizard-save-option b { color: #34473a; font-size: 11px; }
+.wizard-save-option small { color: #839087; font-size: 10px; line-height: 1.5; }
+.wizard-navigation, .wizard-result-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 24px; padding-top: 19px; border-top: 1px solid #edf1ed; }
+.button-ghost-light { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid #dfe7df; border-radius: 11px; background: #fff; color: #45634e; font-size: 11px; font-weight: 800; }
+.button-ghost-light:hover { background: #f5f8f4; }
+.eligibility-wizard-aside { display: grid; gap: 13px; }
+.eligibility-aside-card { display: grid; justify-items: start; gap: 11px; padding: 21px; }
+.eligibility-aside-card h3 { margin: 0; font-size: 15px; letter-spacing: -.4px; }
+.eligibility-aside-card p { margin: 0; color: #7c8a80; font-size: 11px; line-height: 1.7; }
+.eligibility-aside-card a { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; }
+.eligibility-result-wrap { display: grid; gap: 16px; margin-top: 22px; }
+.eligibility-result-banner { display: flex; align-items: flex-start; gap: 14px; padding: 19px; border: 1px solid #e0e9e1; border-radius: 15px; background: #f4f8f3; }
+.eligibility-result-banner.outcome-pass { border-color: #d7e9da; background: #f0f8f1; }
+.eligibility-result-banner.outcome-fail { border-color: #eedbd7; background: #fbf3f1; }
+.eligibility-result-banner.outcome-review { border-color: #eee4ce; background: #fbf8f0; }
+.result-symbol { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.8); color: #356c4a; }
+.outcome-fail .result-symbol { color: #9a574c; }
+.outcome-review .result-symbol { color: #927344; }
+.eligibility-result-banner h3 { margin: 5px 0 5px; font-size: 17px; line-height: 1.4; }
+.eligibility-result-banner p { margin: 0; color: #65746a; font-size: 11px; line-height: 1.7; }
+.eligibility-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.eligibility-result-detail { padding: 17px; border: 1px solid #e5ebe5; border-radius: 14px; background: #fff; }
+.eligibility-result-detail h3 { margin: 5px 0 9px; font-size: 14px; }
+.eligibility-result-detail p { margin: 8px 0; color: #718077; font-size: 11px; line-height: 1.7; }
+.eligibility-result-detail small { color: #8b978e; font-size: 10px; }
+.result-status-text { display: inline-block; font-size: 10px; }
+.status-pass { color: #3f8053; }
+.status-fail { color: #a45b50; }
+.status-review { color: #997642; }
+.eligibility-source-note { margin: 0; color: #7a887e; font-size: 10px; line-height: 1.6; }
+.eligibility-source-note a { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.eligibility-history-card { display: grid; gap: 11px; margin-top: 17px; padding: 19px 21px; }
+.eligibility-history-card h3 { margin: 4px 0 0; font-size: 15px; }
+.eligibility-history-row { display: grid; grid-template-columns: .6fr 1fr auto; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid #edf1ed; color: #56665a; font-size: 10px; }
+.eligibility-history-row small { color: #8a968d; text-align: right; }
+
+@media (max-width: 900px) {
+  .eligibility-wizard-layout { grid-template-columns: 1fr; }
+  .eligibility-wizard-aside { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .eligibility-wizard-card { padding: 17px; border-radius: 16px; }
+  .wizard-topline { flex-direction: column; }
+  .wizard-counter { align-self: flex-start; }
+  .wizard-field-grid, .eligibility-result-grid, .eligibility-wizard-aside { grid-template-columns: 1fr; }
+  .wizard-lead { font-size: 12px; }
+  .wizard-field { font-size: 11px; }
+  .wizard-field select, .wizard-field input { min-height: 49px; font-size: 13px; }
+  .wizard-navigation, .wizard-result-actions { flex-wrap: wrap; }
+  .wizard-navigation > *, .wizard-result-actions > * { flex: 1 1 auto; }
+  .eligibility-history-row { grid-template-columns: 1fr; gap: 4px; }
+  .eligibility-history-row small { text-align: left; }
+}

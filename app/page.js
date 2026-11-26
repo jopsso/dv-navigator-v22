@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
+import { COUNTRIES } from '../lib/countries.mjs';
+import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 
 const navItems = [
   { id: 'home', label: 'Главная', short: 'Главная', icon: 'home' },
@@ -12,6 +14,26 @@ const navItems = [
   { id: 'winner', label: 'Победителям', short: 'Победителям', icon: 'award' },
   { id: 'news', label: 'Новости DV', short: 'Новости', icon: 'news' },
 ];
+
+const EMPTY_ELIGIBILITY_FORM = {
+  cycle: 'DV-2027',
+  birthCountry: '',
+  marriedAtEntry: 'no',
+  spouseCountry: '',
+  spouseWillEnterTogether: 'unknown',
+  motherCountry: '',
+  fatherCountry: '',
+  parentBornOrResidentInBirthCountry: 'unknown',
+  education: '',
+  workTwoYearsLastFive: 'unknown',
+  workJobZone45: 'unknown',
+  workSvp7Plus: 'unknown',
+  occupation: '',
+};
+
+const OFFICIAL_DV_INSTRUCTIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html';
+const OFFICIAL_DV_QUALIFICATIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-if-you-are-selected/diversity-visa-confirm-your-qualifications.html';
+const ONET_SEARCH = 'https://www.onetonline.org/find/';
 
 const tasks = [
   { id: 'eligibility', title: 'Проверить предварительное соответствие', detail: 'Страна допуска, образование и условия выбранного цикла', tag: 'Старт' },
@@ -72,10 +94,14 @@ export default function HomePage() {
   const [programs, setPrograms] = useState([]);
   const [checkedTasks, setCheckedTasks] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [country, setCountry] = useState('');
-  const [birthCountry, setBirthCountry] = useState('');
-  const [education, setEducation] = useState('');
-  const [eligibilityMessage, setEligibilityMessage] = useState('');
+  const [eligibilityForm, setEligibilityForm] = useState({ ...EMPTY_ELIGIBILITY_FORM });
+  const [eligibilityStep, setEligibilityStep] = useState(0);
+  const [eligibilityResult, setEligibilityResult] = useState(null);
+  const [eligibilityError, setEligibilityError] = useState('');
+  const [eligibilitySaving, setEligibilitySaving] = useState(false);
+  const [saveEligibilityToProfile, setSaveEligibilityToProfile] = useState(false);
+  const [eligibilityHistory, setEligibilityHistory] = useState([]);
+  const [eligibilityHistoryMessage, setEligibilityHistoryMessage] = useState('');
   const [photoResult, setPhotoResult] = useState('');
   const [photoMeta, setPhotoMeta] = useState(null);
 
@@ -185,6 +211,31 @@ export default function HomePage() {
     return () => { active = false; };
   }, [session?.user?.id]);
 
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setEligibilityHistory([]);
+      return undefined;
+    }
+    let active = true;
+    async function loadEligibilityHistory() {
+      const { data, error } = await supabase
+        .from('user_eligibility_checks')
+        .select('id,cycle,overall_status,result,created_at')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false })
+        .limit(5);
+      if (!active) return;
+      if (error) {
+        setEligibilityHistoryMessage('История проверок пока недоступна. Проверьте, что установлена миграция Eligibility Checker.');
+        return;
+      }
+      setEligibilityHistoryMessage('');
+      setEligibilityHistory(data || []);
+    }
+    loadEligibilityHistory();
+    return () => { active = false; };
+  }, [session?.user?.id]);
+
   const completedCount = checkedTasks.length;
   const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
@@ -241,12 +292,78 @@ export default function HomePage() {
     image.src = objectUrl;
   }
 
-  function runEligibilityCheck() {
-    if (!birthCountry.trim() || !education) {
-      setEligibilityMessage('Заполните страну рождения и сведения об образовании, чтобы перейти к предварительной проверке.');
+  function updateEligibilityField(field, value) {
+    setEligibilityForm(current => ({ ...current, [field]: value }));
+    setEligibilityResult(null);
+    setEligibilityError('');
+  }
+
+  async function runEligibilityCheck() {
+    if (!eligibilityForm.birthCountry) {
+      setEligibilityError('Выберите страну рождения.');
+      setEligibilityStep(0);
       return;
     }
-    setEligibilityMessage('Данные собраны. Страна допуска и квалификация должны быть сверены с официальными требованиями именно выбранного цикла. Этот инструмент не выносит автоматического юридического заключения.');
+    if (!eligibilityForm.education) {
+      setEligibilityError('Укажите сведения об образовании.');
+      setEligibilityStep(2);
+      return;
+    }
+    setEligibilitySaving(true);
+    setEligibilityError('');
+    let cycleConfig = null;
+    let configError = '';
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('dv_cycle_country_lists')
+        .select('cycle,is_verified,excluded_country_codes,source_url,last_verified_at,notes')
+        .eq('cycle', eligibilityForm.cycle)
+        .maybeSingle();
+      cycleConfig = data || null;
+      if (error) configError = error.message;
+    } else {
+      configError = 'Supabase не подключён.';
+    }
+
+    const assessment = evaluateDvEligibility(eligibilityForm, cycleConfig, configError);
+    const countryAssessment = assessment.country;
+    const qualificationAssessment = assessment.qualification;
+    const overallStatus = assessment.overallStatus;
+    const result = {
+      ...assessment,
+      cycleListLastVerifiedAt: cycleConfig?.last_verified_at || null,
+      cycleListSource: cycleConfig?.source_url || OFFICIAL_DV_INSTRUCTIONS,
+      checkedAt: new Date().toISOString(),
+    };
+    setEligibilityResult(result);
+
+    if (saveEligibilityToProfile && session?.user?.id && supabase) {
+      const { error } = await supabase.from('user_eligibility_checks').insert({
+        user_id: session.user.id,
+        cycle: eligibilityForm.cycle,
+        answers: eligibilityForm,
+        overall_status: overallStatus,
+        country_status: countryAssessment.status,
+        qualification_status: qualificationAssessment.status,
+        result,
+      });
+      if (error) {
+        setEligibilityError(`Результат рассчитан, но не сохранён: ${error.message}`);
+      } else {
+        const { data } = await supabase.from('user_eligibility_checks').select('id,cycle,overall_status,result,created_at').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(5);
+        setEligibilityHistory(data || []);
+      }
+    } else if (saveEligibilityToProfile && !session?.user?.id) {
+      setEligibilityError('Результат рассчитан. Чтобы сохранить его в истории, откройте Mini App и войдите через Telegram.');
+    }
+    setEligibilitySaving(false);
+  }
+
+  function resetEligibilityCheck() {
+    setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM });
+    setEligibilityStep(0);
+    setEligibilityResult(null);
+    setEligibilityError('');
   }
 
   const statusTone = currentProgram?.status === 'visa_issuance_paused' ? 'warning' : currentProgram?.status === 'registration_open' ? 'positive' : 'neutral';
@@ -352,19 +469,74 @@ export default function HomePage() {
           </>}
 
           {section === 'eligibility' && <section className="page-panel">
-            <SectionHeader eyebrow="ПРЕДВАРИТЕЛЬНАЯ ОЦЕНКА" title="Проверка участия" description="Соберите основные сведения и узнайте, какие требования нужно сверить для выбранного цикла DV." aside={<span className="heading-status"><Icon name="clock" size={15}/> Информационный инструмент</span>}/>
-            <div className="two-column-layout eligibility-layout">
-              <div className="form-card form-card-spacious">
-                <div className="form-card-heading"><span className="form-step">01</span><div><strong>Основные сведения</strong><small>Заполните данные для предварительного разбора</small></div></div>
-                <label>Страна рождения<input value={birthCountry} onChange={e => setBirthCountry(e.target.value)} placeholder="Например, Казахстан" autoComplete="country-name"/></label>
-                <label>Гражданство <span className="label-muted">(не определяет страну допуска само по себе)</span><input value={country} onChange={e => setCountry(e.target.value)} placeholder="Например, США"/></label>
-                <label>Образование или профессиональный опыт<select value={education} onChange={e => setEducation(e.target.value)}><option value="">Выберите вариант</option><option value="secondary">Полное среднее образование</option><option value="higher">Высшее образование</option><option value="work">Хочу проверить квалификацию через опыт работы</option><option value="other">Другое / не уверен(а)</option></select></label>
-                <div className="form-hint"><Icon name="info" size={17}/><p>Страна допуска обычно связана со страной рождения. В отдельных обстоятельствах правила допускают использование страны рождения супруга или родителей — это нужно проверять по официальным инструкциям.</p></div>
-                <button className="button-primary form-submit" onClick={runEligibilityCheck}>Сформировать список проверок <Icon name="arrow" size={16}/></button>
-                {eligibilityMessage && <div className="result-panel"><Icon name="shield" size={18}/><p>{eligibilityMessage}</p></div>}
+            <SectionHeader eyebrow="DV ELIGIBILITY REVIEW" title="Проверка участия" description="Пошагово оцените страну допуска и квалификацию по выбранному циклу. Если официальный список стран ещё не подтверждён, приложение честно покажет, что автоматический вывод пока невозможен." aside={<span className="heading-status"><Icon name="shield" size={15}/> Предварительная оценка</span>}/>
+            <div className="eligibility-wizard-layout">
+              <div className="eligibility-wizard-card">
+                <div className="wizard-topline"><div><span className="section-label">ПЕРСОНАЛЬНАЯ ПРОВЕРКА</span><h2>{eligibilityResult ? 'Результат проверки' : ['Страна рождения', 'Альтернативная страна допуска', 'Образование и работа'][eligibilityStep]}</h2></div><span className="wizard-counter">{eligibilityResult ? 'ГОТОВО' : `ШАГ ${eligibilityStep + 1} ИЗ 3`}</span></div>
+                {!eligibilityResult && <div className="wizard-progress"><span style={{ width: `${((eligibilityStep + 1) / 3) * 100}%` }}/></div>}
+
+                {!eligibilityResult && eligibilityStep === 0 && <div className="wizard-step-content">
+                  <p className="wizard-lead">Для DV страна допуска обычно определяется местом рождения, а не гражданством или страной проживания.</p>
+                  <label className="wizard-field"><span>Программный цикл DV</span><select value={eligibilityForm.cycle} onChange={e => updateEligibilityField('cycle', e.target.value)}><option value="DV-2027">DV-2027</option><option value="DV-2028">DV-2028</option></select><small>Выберите тот год программы, по которому хотите проверить требования.</small></label>
+                  <label className="wizard-field"><span>В какой стране вы родились?</span><select value={eligibilityForm.birthCountry} onChange={e => updateEligibilityField('birthCountry', e.target.value)}><option value="">Выберите страну рождения</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}{item.territory ? ' · нужна ручная сверка' : ''}</option>)}</select><small>Указывайте страну или территорию места рождения, а не текущее гражданство.</small></label>
+                  <div className="wizard-info"><Icon name="info" size={18}/><p>Список стран, natives которых не допускаются, может меняться каждый год. Пока официальный список именно выбранного цикла не подтверждён в DV Navigator, приложение не будет автоматически считать страну допустимой или исключённой.</p></div>
+                  <div className="wizard-info"><Icon name="info" size={18}/><p>Гражданство и место проживания сами по себе не заменяют страну рождения при определении chargeability. Для зависимых территорий и специальных административных районов могут действовать отдельные правила отнесения к стране.</p></div>
+                </div>}
+
+                {!eligibilityResult && eligibilityStep === 1 && <div className="wizard-step-content">
+                  <p className="wizard-lead">Если страна рождения не подходит для выбранного цикла, в некоторых случаях можно использовать страну рождения супруга или одного из родителей. Эта проверка рассчитана на основного заявителя.</p>
+                  <div className="wizard-subsection"><h3>Через супруга / супругу</h3>
+                    <label className="wizard-field"><span>Вы состоите в законном браке на момент подачи заявки?</span><select value={eligibilityForm.marriedAtEntry} onChange={e => updateEligibilityField('marriedAtEntry', e.target.value)}><option value="no">Нет</option><option value="yes">Да</option><option value="unknown">Не уверен(а) / ситуация требует оценки</option></select></label>
+                    {eligibilityForm.marriedAtEntry === 'yes' && <>
+                      <label className="wizard-field"><span>Страна рождения супруга / супруги</span><select value={eligibilityForm.spouseCountry} onChange={e => updateEligibilityField('spouseCountry', e.target.value)}><option value="">Выберите страну</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}{item.territory ? ' · нужна ручная сверка' : ''}</option>)}</select></label>
+                      <label className="wizard-field"><span>Будет ли супруг / супруга указан(а) в той же заявке, и готовы ли вы въехать в США вместе, если обоим выдадут визы?</span><select value={eligibilityForm.spouseWillEnterTogether} onChange={e => updateEligibilityField('spouseWillEnterTogether', e.target.value)}><option value="unknown">Не уверен(а)</option><option value="yes">Да</option><option value="no">Нет</option></select><small>Для этого альтернативного пути оба супруга должны быть указаны, признаны имеющими право на визы, получить визы и въехать вместе.</small></label>
+                    </>}
+                  </div>
+                  <div className="wizard-subsection"><h3>Через родителей</h3>
+                    <label className="wizard-field"><span>Был ли хотя бы один из ваших родителей рождён или проживал в стране вашего рождения на момент вашего рождения?</span><select value={eligibilityForm.parentBornOrResidentInBirthCountry} onChange={e => updateEligibilityField('parentBornOrResidentInBirthCountry', e.target.value)}><option value="unknown">Не знаю</option><option value="yes">Да</option><option value="no">Нет, ни один из родителей</option></select><small>По разъяснению Госдепартамента, простое посещение, учёба или временная работа обычно сами по себе не означают проживание для этой нормы.</small></label>
+                    {eligibilityForm.parentBornOrResidentInBirthCountry === 'no' && <div className="wizard-field-grid">
+                      <label className="wizard-field"><span>Страна рождения матери</span><select value={eligibilityForm.motherCountry} onChange={e => updateEligibilityField('motherCountry', e.target.value)}><option value="">Не указывать</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}{item.territory ? ' · ручная сверка' : ''}</option>)}</select></label>
+                      <label className="wizard-field"><span>Страна рождения отца</span><select value={eligibilityForm.fatherCountry} onChange={e => updateEligibilityField('fatherCountry', e.target.value)}><option value="">Не указывать</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}{item.territory ? ' · ручная сверка' : ''}</option>)}</select></label>
+                    </div>}
+                  </div>
+                  <div className="wizard-info"><Icon name="shield" size={18}/><p>Альтернативную страну можно выбрать только при выполнении точных условий инструкций. Неверное указание страны допуска может привести к дисквалификации.</p></div>
+                </div>}
+
+                {!eligibilityResult && eligibilityStep === 2 && <div className="wizard-step-content">
+                  <p className="wizard-lead">Эта проверка квалификации рассчитана на основного заявителя. Супругу и детям не нужно отдельно выполнять это требование как производным заявителям.</p>
+                  <label className="wizard-field"><span>Вы успешно завершили формальный курс начального и среднего образования, сопоставимый с 12-летним курсом в США?</span><select value={eligibilityForm.education} onChange={e => updateEligibilityField('education', e.target.value)}><option value="">Выберите ответ</option><option value="completed">Да, завершил(а) полный формальный курс</option><option value="not_completed">Нет, не завершил(а)</option><option value="ged_only">Только GED / сертификат эквивалентности</option><option value="correspondence_only">Только заочное / correspondence обучение</option><option value="unsure">Не уверен(а), требуется оценка документов</option></select><small>Имеется в виду формальное завершение 12-летнего курса или сопоставимого курса в другой стране. Сертификаты эквивалентности, включая GED, не принимаются; применимые детали сверяйте с инструкциями выбранного цикла.</small></label>
+                  {eligibilityForm.education !== 'completed' && <div className="wizard-subsection"><h3>Альтернатива: трудовой опыт</h3>
+                    <label className="wizard-field"><span>Было ли у вас не менее двух лет опыта в этой профессии за последние пять лет?</span><select value={eligibilityForm.workTwoYearsLastFive} onChange={e => updateEligibilityField('workTwoYearsLastFive', e.target.value)}><option value="unknown">Не уверен(а)</option><option value="yes">Да</option><option value="no">Нет</option></select></label>
+                    <label className="wizard-field"><span>Профессия относится к Job Zone 4 или 5 в O*NET?</span><select value={eligibilityForm.workJobZone45} onChange={e => updateEligibilityField('workJobZone45', e.target.value)}><option value="unknown">Не проверял(а)</option><option value="yes">Да</option><option value="no">Нет</option></select></label>
+                    <label className="wizard-field"><span>SVP rating профессии составляет 7.0 или выше?</span><select value={eligibilityForm.workSvp7Plus} onChange={e => updateEligibilityField('workSvp7Plus', e.target.value)}><option value="unknown">Не проверял(а)</option><option value="yes">Да</option><option value="no">Нет</option></select></label>
+                    <label className="wizard-field"><span>Название вашей профессии (необязательно)</span><input value={eligibilityForm.occupation} onChange={e => updateEligibilityField('occupation', e.target.value)} placeholder="Например, инженер-механик"/></label>
+                    <a className="wizard-inline-link" href={ONET_SEARCH} target="_blank" rel="noreferrer">Проверить профессию в O*NET <Icon name="arrow" size={14}/></a>
+                    <small className="wizard-footnote">Для трудового пути нужны одновременно два года опыта в последние пять лет и соответствующая классификация профессии. Не определяйте Job Zone или SVP только по названию должности.</small>
+                  </div>}
+                  <label className="wizard-save-option"><input type="checkbox" checked={saveEligibilityToProfile} onChange={e => setSaveEligibilityToProfile(e.target.checked)}/><span><b>Сохранить результат в моём профиле</b><small>Сохранится только если вы вошли через Telegram. Вы можете оставить эту опцию выключенной.</small></span></label>
+                </div>}
+
+                {eligibilityResult && <div className="eligibility-result-wrap">
+                  <div className={`eligibility-result-banner outcome-${eligibilityResult.overallStatus}`}><span className="result-symbol"><Icon name={eligibilityResult.overallStatus === 'pass' ? 'check' : eligibilityResult.overallStatus === 'fail' ? 'info' : 'shield'} size={22}/></span><div><span className="section-label">ИТОГ ПРЕДВАРИТЕЛЬНОЙ ПРОВЕРКИ</span><h3>{eligibilityResult.overallLabel}</h3><p>{eligibilityResult.summary}</p></div></div>
+                  <div className="eligibility-result-grid">
+                    <article className="eligibility-result-detail"><span className="section-label">ТРЕБОВАНИЕ 01</span><h3>Страна допуска</h3><b className={`result-status-text status-${eligibilityResult.country.status}`}>{eligibilityResult.country.status === 'pass' ? 'Предварительно подтверждено' : eligibilityResult.country.status === 'fail' ? 'Не подтверждено' : 'Требуется проверка'}</b><p>{eligibilityResult.country.message}</p>{eligibilityResult.country.route && <small>Путь: {eligibilityResult.country.route}</small>}</article>
+                    <article className="eligibility-result-detail"><span className="section-label">ТРЕБОВАНИЕ 02</span><h3>Образование / работа</h3><b className={`result-status-text status-${eligibilityResult.qualification.status}`}>{eligibilityResult.qualification.status === 'pass' ? 'Предварительно подтверждено' : eligibilityResult.qualification.status === 'fail' ? 'Не подтверждено' : 'Требуется проверка'}</b><p>{eligibilityResult.qualification.message}</p></article>
+                  </div>
+                  <div className="wizard-info"><Icon name="info" size={18}/><p>Это информационная оценка по вашим ответам, а не юридическое заключение. Страну допуска, профессию, образование и документы окончательно оценивает Госдепартамент США. Правила и список стран могут меняться от цикла к циклу.</p></div>
+                  {eligibilityResult.cycleListVerified && <p className="eligibility-source-note">Список исключённых стран для {eligibilityForm.cycle} отмечен администратором как проверенный{eligibilityResult.cycleListLastVerifiedAt ? ` · ${new Date(eligibilityResult.cycleListLastVerifiedAt).toLocaleDateString('ru-RU')}` : ''}. <a href={eligibilityResult.cycleListSource || OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">Источник цикла <Icon name="arrow" size={13}/></a></p>}
+                  {!eligibilityResult.cycleListVerified && <p className="eligibility-source-note">Список стран для {eligibilityForm.cycle} пока не подтверждён внутри DV Navigator. Это не означает, что ваша страна не подходит.</p>}
+                  {eligibilityError && <p className="inline-message">{eligibilityError}</p>}
+                  <div className="wizard-result-actions"><button className="button-primary" onClick={resetEligibilityCheck}>Начать новую проверку</button><button className="button-ghost-light" onClick={() => { setEligibilityResult(null); setEligibilityStep(2); }}>Изменить ответы</button></div>
+                </div>}
+
+                {!eligibilityResult && eligibilityError && <p className="inline-message">{eligibilityError}</p>}
+                {!eligibilityResult && <div className="wizard-navigation">{eligibilityStep > 0 ? <button className="button-ghost-light" onClick={() => { setEligibilityError(''); setEligibilityStep(step => step - 1); }}>Назад</button> : <span/>}{eligibilityStep < 2 ? <button className="button-primary" onClick={() => { if (eligibilityStep === 0 && !eligibilityForm.birthCountry) { setEligibilityError('Выберите страну рождения, чтобы продолжить.'); return; } setEligibilityError(''); setEligibilityStep(step => step + 1); }}>Продолжить <Icon name="arrow" size={15}/></button> : <button className="button-primary" onClick={runEligibilityCheck} disabled={eligibilitySaving}>{eligibilitySaving ? 'Проверяем…' : 'Проверить соответствие'} <Icon name="arrow" size={15}/></button>}</div>}
               </div>
-              <aside className="side-info-card"><span className="side-info-icon"><Icon name="book" size={21}/></span><span className="section-label">ПЕРВОИСТОЧНИК</span><h3>Проверяйте правила для своего цикла</h3><p>Требования, список стран допуска и квалификационные условия могут отличаться в зависимости от программного года.</p><a href="https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-if-you-are-selected/diversity-visa-confirm-your-qualifications.html" target="_blank" rel="noreferrer">Официальные квалификационные требования <Icon name="arrow" size={14}/></a></aside>
+              <aside className="eligibility-wizard-aside"><div className="eligibility-aside-card"><span className="side-info-icon"><Icon name="book" size={21}/></span><span className="section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span><h3>На чём основана проверка</h3><p>Условия страны допуска и альтернативной chargeability изложены в инструкциях Госдепартамента по каждому циклу.</p><a href={OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">Инструкции DV <Icon name="arrow" size={14}/></a><a href={OFFICIAL_DV_QUALIFICATIONS} target="_blank" rel="noreferrer">Образование и опыт <Icon name="arrow" size={14}/></a><a href={ONET_SEARCH} target="_blank" rel="noreferrer">База профессий O*NET <Icon name="arrow" size={14}/></a></div>
+                <div className="eligibility-aside-card"><span className="side-info-icon"><Icon name="shield" size={21}/></span><h3>Безопасность данных</h3><p>Для проверки не нужны паспорт, номер подтверждения заявки или сканы документов. История сохраняется в профиле только по вашему выбору.</p></div>
+              </aside>
             </div>
+            {eligibilityHistory.length > 0 && <div className="eligibility-history-card"><div><span className="section-label">ЛИЧНЫЙ ПРОФИЛЬ</span><h3>Последние проверки</h3></div>{eligibilityHistory.map(item => <div className="eligibility-history-row" key={item.id}><span>{item.cycle}</span><b className={`result-status-text status-${item.overall_status}`}>{item.overall_status === 'pass' ? 'Предварительно соответствует' : item.overall_status === 'fail' ? 'Требование не подтверждено' : 'Нужна проверка'}</b><small>{new Date(item.created_at).toLocaleDateString('ru-RU')}</small></div>)}{eligibilityHistoryMessage && <small>{eligibilityHistoryMessage}</small>}</div>}
           </section>}
 
           {section === 'photo' && <section className="page-panel">
