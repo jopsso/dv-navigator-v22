@@ -15,6 +15,7 @@ const navItems = [
   { id: 'preparation', label: 'Подготовка', short: 'План', icon: 'clipboard' },
   { id: 'winner', label: 'Победителям', short: 'Победителям', icon: 'award' },
   { id: 'news', label: 'Новости DV', short: 'Новости', icon: 'news' },
+  { id: 'premium', label: 'Premium', short: 'Premium', icon: 'spark' },
 ];
 
 const EMPTY_ELIGIBILITY_FORM = {
@@ -97,6 +98,10 @@ function SectionHeader({ eyebrow, title, description, aside }) {
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{aside ? <div className="heading-aside">{aside}</div> : null}</div>;
 }
 
+function productTitle(products, productKey) {
+  return products.find(product => product.product_key === productKey)?.title || (productKey === 'winner_plus_30d' ? 'Winner Plus' : 'DV Navigator Premium');
+}
+
 export default function HomePage() {
   const [section, setSection] = useState('home');
   const [session, setSession] = useState(null);
@@ -134,6 +139,14 @@ export default function HomePage() {
   const [winnerLoading, setWinnerLoading] = useState(false);
   const [winnerSaving, setWinnerSaving] = useState(false);
   const [winnerMessage, setWinnerMessage] = useState('');
+  const [premiumProducts, setPremiumProducts] = useState([]);
+  const [premiumEntitlements, setPremiumEntitlements] = useState([]);
+  const [premiumOrders, setPremiumOrders] = useState([]);
+  const [premiumLoading, setPremiumLoading] = useState(false);
+  const [premiumBusyKey, setPremiumBusyKey] = useState('');
+  const [premiumMessage, setPremiumMessage] = useState('');
+  const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
+  const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
 
 
   useEffect(() => {
@@ -333,6 +346,41 @@ export default function HomePage() {
     return () => { active = false; };
   }, [session?.user?.id, winnerProfile.cycle]);
 
+  async function refreshPremiumData(showErrors = false) {
+    if (!supabase || !session?.user?.id) {
+      setPremiumProducts([]);
+      setPremiumEntitlements([]);
+      setPremiumOrders([]);
+      return;
+    }
+    setPremiumLoading(true);
+    const nowIso = new Date().toISOString();
+    const [productsResult, entitlementsResult, ordersResult] = await Promise.all([
+      supabase.from('dv_products').select('product_key,title,description,tier,price_stars,duration_days,features,active,sort_order').eq('active', true).order('sort_order', { ascending: true }),
+      supabase.from('dv_user_entitlements').select('tier,starts_at,expires_at').eq('user_id', session.user.id).gt('expires_at', nowIso),
+      supabase.from('dv_payment_orders').select('id,product_key,amount_stars,status,created_at,paid_at').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(10),
+    ]);
+    if (!productsResult.error) setPremiumProducts(productsResult.data || []);
+    if (!entitlementsResult.error) setPremiumEntitlements(entitlementsResult.data || []);
+    if (!ordersResult.error) setPremiumOrders(ordersResult.data || []);
+    const migrationError = productsResult.error || entitlementsResult.error || ordersResult.error;
+    if (showErrors && migrationError) {
+      setPremiumMessage('Не удалось загрузить тарифы или историю. Проверьте, что миграция PREMIUM_STARS.sql выполнена в Supabase.');
+    }
+    setPremiumLoading(false);
+  }
+
+  useEffect(() => {
+    if (!session?.user?.id) {
+      setPremiumProducts([]);
+      setPremiumEntitlements([]);
+      setPremiumOrders([]);
+      return undefined;
+    }
+    refreshPremiumData(true);
+    return undefined;
+  }, [session?.user?.id]);
+
   const completedCount = checkedTasks.length;
   const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
@@ -341,6 +389,62 @@ export default function HomePage() {
   const winnerProgress = getWinnerProgress(winnerChecklist);
   const winnerCurrentGroup = WINNER_TASK_GROUPS[winnerTab] || WINNER_TASK_GROUPS.overview;
   const winnerGroupProgress = getWinnerProgress(winnerChecklist, winnerCurrentGroup.items);
+  const activePremiumTiers = premiumEntitlements.map(item => item.tier);
+  const hasWinnerPlusAccess = activePremiumTiers.includes('winner_plus');
+  const hasPremiumAccess = hasWinnerPlusAccess || activePremiumTiers.includes('premium');
+
+  async function buyPremiumProduct(productKey) {
+    if (!session?.access_token) {
+      setPremiumMessage('Сначала откройте Mini App через Telegram и войдите в свой профиль.');
+      return;
+    }
+    if (!premiumTermsAccepted) {
+      setPremiumMessage('Перед покупкой подтвердите, что прочитали условия предоставления цифрового доступа.');
+      return;
+    }
+    const telegramApp = window.Telegram?.WebApp;
+    if (!telegramApp?.openInvoice) {
+      setPremiumMessage('Оплата доступна только внутри Telegram Mini App. Откройте @DVNavigatorAppBot и запустите приложение через кнопку меню.');
+      return;
+    }
+    setPremiumBusyKey(productKey);
+    setPremiumMessage('Создаём защищённый счёт Telegram Stars…');
+    try {
+      const response = await fetch('/api/telegram/stars/invoice', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        cache: 'no-store',
+        body: JSON.stringify({ productKey, termsAccepted: true }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload?.ok || !payload?.invoiceUrl) {
+        setPremiumMessage(payload?.error || 'Не удалось создать счёт. Попробуйте позже.');
+        setPremiumBusyKey('');
+        return;
+      }
+      setPremiumMessage('Счёт создан. Завершите оплату в окне Telegram.');
+      telegramApp.openInvoice(payload.invoiceUrl, (status) => {
+        if (status === 'paid') {
+          setPremiumMessage('Telegram сообщил об оплате. Проверяем подтверждение и активируем доступ…');
+          window.setTimeout(() => refreshPremiumData(true), 1200);
+          window.setTimeout(() => refreshPremiumData(true), 4000);
+        } else if (status === 'cancelled') {
+          setPremiumMessage('Оплата отменена. Никаких списаний не произведено.');
+        } else if (status === 'failed') {
+          setPremiumMessage('Telegram не завершил платёж. Попробуйте ещё раз или обратитесь в поддержку.');
+        } else {
+          setPremiumMessage('Окно оплаты закрыто. Статус заказа можно проверить в истории покупок.');
+        }
+        setPremiumBusyKey('');
+      });
+    } catch {
+      setPremiumMessage('Не удалось связаться с сервером платежей. Проверьте интернет и повторите попытку.');
+      setPremiumBusyKey('');
+    }
+  }
 
   async function saveWinnerProfile(event) {
     event.preventDefault();
@@ -868,6 +972,64 @@ export default function HomePage() {
             </div>}
 
             <div className="winner-legal-footnote"><Icon name="shield" size={17}/><p>DV Navigator — независимый информационный сервис, не связанный с Госдепартаментом США. Отметки в приложении не означают, что Госдепартамент получил документы или подтвердил выполнение требований. Решения принимает только уполномоченный консульский сотрудник.</p></div>
+          </section>}
+
+          {section === 'premium' && <section className="page-panel premium-page">
+            <SectionHeader eyebrow="ДОПОЛНИТЕЛЬНЫЕ ВОЗМОЖНОСТИ" title="DV Navigator Premium" description="Расширенные инструкции и материалы для более организованной подготовки. Базовые проверки и официальные ссылки остаются бесплатными." aside={<span className="heading-status"><Icon name="spark" size={15}/> Доступ на 30 дней</span>}/>
+            <div className="premium-hero">
+              <div className="premium-hero-copy">
+                <span className="premium-eyebrow">БОЛЬШЕ ЯСНОСТИ НА КАЖДОМ ЭТАПЕ</span>
+                <h2>Подготовка, которой<br/><em>можно управлять.</em></h2>
+                <p>Пошаговые материалы, расширенные памятки и структурированные планы. Покупка — разовая, автоматического продления нет.</p>
+                <div className="premium-hero-pills"><span><Icon name="shield" size={14}/> Разовая оплата</span><span><Icon name="clock" size={14}/> 30 дней доступа</span><span><Icon name="lock" size={14}/> Через Telegram Stars</span></div>
+              </div>
+              <div className="premium-hero-mark"><div className="premium-star-orbit"><Icon name="spark" size={46}/></div><span>DV</span><small>NAVIGATOR PLUS</small></div>
+            </div>
+
+            {hasPremiumAccess && <div className="premium-active-banner"><span className="premium-active-check"><Icon name="check" size={18}/></span><div><strong>{hasWinnerPlusAccess ? 'Winner Plus активен' : 'Premium активен'}</strong><small>Доступ действует до {new Date([...premiumEntitlements].sort((a,b) => new Date(b.expires_at)-new Date(a.expires_at))[0]?.expires_at).toLocaleDateString('ru-RU')}.</small></div><span className="premium-active-tag">АКТИВНО</span></div>}
+
+            <div className="premium-section-heading"><div><span className="section-label">ТАРИФЫ</span><h2>Выберите доступ</h2><p>Оплата цифровых функций внутри Telegram проводится только в Telegram Stars.</p></div><span className="premium-payment-badge"><span/> XTR</span></div>
+            {premiumLoading && <div className="premium-inline-message">Загружаем тарифы и историю…</div>}
+            {!premiumLoading && !premiumProducts.length && <div className="premium-inline-message">Тарифы пока не загружены. Убедитесь, что миграция PREMIUM_STARS.sql выполнена в Supabase.</div>}
+            <div className="premium-products-grid">
+              {premiumProducts.map((product, index) => {
+                const entitled = product.tier === 'winner_plus' ? hasWinnerPlusAccess : hasPremiumAccess;
+                const features = Array.isArray(product.features) ? product.features : [];
+                return <article className={`premium-product-card ${index === 1 ? 'premium-product-featured' : ''}`} key={product.product_key}>
+                  {index === 1 && <span className="premium-recommended">ДЛЯ ПОБЕДИТЕЛЕЙ</span>}
+                  <div className="premium-product-top"><span className="premium-product-icon"><Icon name={product.tier === 'winner_plus' ? 'award' : 'spark'} size={21}/></span><span className="premium-product-duration">{product.duration_days} дней</span></div>
+                  <h3>{product.title}</h3><p className="premium-product-description">{product.description}</p>
+                  <div className="premium-price"><strong>{product.price_stars}</strong><span>⭐ Stars</span></div>
+                  <div className="premium-price-caption">Разовая оплата · без автопродления</div>
+                  <ul className="premium-feature-list">{features.map((feature, featureIndex) => <li key={`${product.product_key}-${featureIndex}`}><Icon name="check" size={15}/><span>{feature}</span></li>)}</ul>
+                  <button className={entitled ? 'premium-buy-button premium-owned-button' : 'premium-buy-button'} disabled={entitled || !paymentsUiEnabled || premiumBusyKey === product.product_key} onClick={() => buyPremiumProduct(product.product_key)}>
+                    {entitled ? 'Доступ активен' : premiumBusyKey === product.product_key ? 'Создаём счёт…' : 'Получить доступ'}
+                    {!entitled && <Icon name="arrow" size={15}/>}
+                  </button>
+                </article>;
+              })}
+            </div>
+
+            {!paymentsUiEnabled && <div className="premium-disabled-note"><Icon name="info" size={17}/><p><strong>Платежи пока выключены.</strong> Мы сначала проверим оплату в тестовой среде Telegram. Реальные списания сейчас не производятся.</p></div>}
+            <label className="premium-terms-check"><input type="checkbox" checked={premiumTermsAccepted} onChange={event => setPremiumTermsAccepted(event.target.checked)}/><span>Я прочитал(а) <a href="/terms" target="_blank" rel="noreferrer">условия цифрового доступа</a> и понимаю, что доступ предоставляется после подтверждённого платежа Telegram.</span></label>
+            {premiumMessage && <p className="premium-inline-message" role="status">{premiumMessage}</p>}
+
+            {hasPremiumAccess && <div className="premium-library">
+              <div className="premium-section-heading"><div><span className="section-label">БИБЛИОТЕКА</span><h2>Материалы Premium</h2><p>Справочные материалы для самостоятельной подготовки. Всегда сверяйте требования с инструкциями вашего консульства.</p></div></div>
+              <div className="premium-guide-grid">
+                <article className="premium-guide-card"><span>01 · ДОКУМЕНТЫ</span><h3>Система подготовки документов</h3><p>Разделите документы на личные, семейные, образовательные и относящиеся к истории проживания. Для каждого документа фиксируйте оригинал, перевод и источник выдачи.</p><details><summary>Открыть памятку</summary><ul><li>Сверьте написание имён и дат во всех документах.</li><li>Отдельно отметьте документы, требующие официального перевода.</li><li>Сверяйте требования по reciprocity schedule и инструкциям консульства.</li><li>Не отправляйте оригиналы или копии через сторонние формы приложения.</li></ul><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/reciprocity-by-country.html" target="_blank" rel="noreferrer">Официальная таблица документов по странам ↗</a></details></article>
+                <article className="premium-guide-card"><span>02 · DS-260</span><h3>Подготовка сведений к DS-260</h3><p>До открытия формы соберите непротиворечивую хронологию адресов, учёбы, работы, семейных событий и поездок.</p><details><summary>Открыть памятку</summary><ul><li>Подготовьте варианты написания имён, включая предыдущие фамилии.</li><li>Составьте адресную и рабочую хронологию без необъяснённых разрывов.</li><li>Сверьте даты с паспортами и официальными документами.</li><li>Сохраняйте подтверждение отправки DS-260 отдельно и безопасно.</li></ul><a href="https://ceac.state.gov/IV/Login.aspx" target="_blank" rel="noreferrer">Официальная система CEAC ↗</a></details></article>
+                <article className="premium-guide-card"><span>03 · ИНТЕРВЬЮ</span><h3>Организация папки интервью</h3><p>Подготовьте понятную последовательность оригиналов и переводов, соответствующую инструкциям назначенного консульства.</p><details><summary>Открыть памятку</summary><ul><li>Сверьте appointment letter и персональные инструкции консульства.</li><li>Проверьте требования к копиям, переводам и фотографиям.</li><li>Уточните порядок оплаты визового сбора и форму его подтверждения.</li><li>Не покупайте билеты и не принимайте необратимые решения до выдачи визы.</li></ul><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-interview.html" target="_blank" rel="noreferrer">Официальная подготовка к интервью ↗</a></details></article>
+                <article className="premium-guide-card"><span>04 · МЕДОСМОТР</span><h3>Подготовка к медосмотру</h3><p>Осмотр проводится врачом, назначенным консульством. Не используйте приложение для медицинских решений.</p><details><summary>Открыть памятку</summary><ul><li>Записывайтесь только к врачу из списка консульства.</li><li>Уточните, какие прививочные документы и медицинские записи взять.</li><li>Следуйте инструкциям клиники по срокам и способу передачи результатов.</li><li>Не вскрывайте запечатанный конверт, если клиника выдала именно его.</li></ul><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/panel-physicians.html" target="_blank" rel="noreferrer">Список panel physicians ↗</a></details></article>
+              </div>
+              {hasWinnerPlusAccess && <div className="premium-winner-extra"><span className="section-label">WINNER PLUS</span><h3>Расширенный план дела</h3><p>Составьте собственную последовательность подготовки: подтверждение отбора, DS-260, проверка гражданских документов, медосмотр, интервью и последующие действия. Сроки всегда сверяйте с официальным окном вашего программного года.</p><button className="button-primary" onClick={() => setSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>}
+            </div>}
+
+            <div className="premium-history-card"><div className="premium-section-heading"><div><span className="section-label">ПЛАТЕЖИ</span><h2>История покупок</h2></div><button className="premium-refresh-button" onClick={() => refreshPremiumData(true)} disabled={premiumLoading}><Icon name="clock" size={14}/> Обновить</button></div>
+              {premiumOrders.length ? <div className="premium-order-list">{premiumOrders.map(order => <div className="premium-order-row" key={order.id}><div><strong>{productTitle(premiumProducts, order.product_key)}</strong><small>{new Date(order.created_at).toLocaleString('ru-RU')}</small><code>#{order.id.slice(0, 8)}</code></div><div className="premium-order-meta"><b>{order.amount_stars} ⭐</b><span className={`premium-order-status status-${order.status}`}>{order.status === 'paid' ? 'Оплачен' : order.status === 'pending' ? 'Ожидает оплаты' : order.status === 'refunded' ? 'Возвращён' : 'Не завершён'}</span></div></div>)}</div> : <p className="premium-empty-history">Покупок пока нет.</p>}
+            </div>
+            <p className="premium-legal-note">Цифровой доступ предоставляется на указанный срок после получения подтверждённого события successful_payment от Telegram. Оплата не гарантирует участие, отбор, запись на интервью или выдачу визы. DV Navigator не является государственным сервисом или юридическим представителем.</p>
+            <div className="premium-support-links"><a href="/terms" target="_blank" rel="noreferrer">Условия покупки</a><a href="/paysupport" target="_blank" rel="noreferrer">Поддержка по платежам</a><a href="/admin/payments">Управление тарифами</a></div>
           </section>}
 
           {section === 'news' && <section className="page-panel">

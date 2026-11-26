@@ -75,7 +75,8 @@ async function findUserBySyntheticEmail(admin, email) {
 }
 
 export async function POST(request) {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const telegramTestMode = process.env.TELEGRAM_STARS_TEST_MODE === 'true';
+  const botToken = telegramTestMode ? process.env.TELEGRAM_TEST_BOT_TOKEN : process.env.TELEGRAM_BOT_TOKEN;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
