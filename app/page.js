@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
+import { signInWithTelegram } from '../lib/telegram-auth';
 
 const navItems = [
   { id: 'home', label: 'Главная', icon: '⌂' },
@@ -25,9 +26,10 @@ function Icon({ children }) { return <span className="icon" aria-hidden="true">{
 export default function HomePage() {
   const [section, setSection] = useState('home');
   const [session, setSession] = useState(null);
+  const [telegramUser, setTelegramUser] = useState(null);
+  const [telegramAuthStatus, setTelegramAuthStatus] = useState('checking');
   const [profile, setProfile] = useState(null);
   const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
   const [authMessage, setAuthMessage] = useState('');
   const [news, setNews] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -40,24 +42,77 @@ export default function HomePage() {
   const [photoMeta, setPhotoMeta] = useState(null);
 
   useEffect(() => {
-    try {
-      window.Telegram?.WebApp?.ready?.();
-      window.Telegram?.WebApp?.expand?.();
-    } catch (_) {}
+    if (!supabase) {
+      setTelegramAuthStatus('error');
+      setAuthMessage('Не настроено подключение к Supabase.');
+      return undefined;
+    }
 
-    if (!supabase) return undefined;
-    let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (mounted) setSession(data.session || null);
-    });
+    let active = true;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession || null);
+      if (active) setSession(nextSession || null);
     });
+
+    async function bootTelegramAuth() {
+      const telegramApp = window.Telegram?.WebApp;
+      telegramApp?.ready?.();
+      telegramApp?.expand?.();
+      const initData = telegramApp?.initData || '';
+
+      if (!initData) {
+        setTelegramAuthStatus('not_telegram');
+        setAuthMessage('Для входа откройте DV Navigator через кнопку меню в @DVNavigatorAppBot.');
+        const { data } = await supabase.auth.getSession();
+        if (active && data?.session && data.session.user?.user_metadata?.auth_provider !== 'telegram') {
+          await supabase.auth.signOut();
+        }
+        return;
+      }
+
+      setTelegramAuthStatus('authenticating');
+      setAuthMessage('Проверяем подлинность аккаунта Telegram…');
+      const result = await signInWithTelegram(supabase);
+      if (!active) return;
+      if (!result.ok) {
+        setTelegramAuthStatus('error');
+        setAuthMessage(result.error || 'Не удалось войти через Telegram.');
+        return;
+      }
+      setTelegramUser(result.telegram);
+      setSession(result.session);
+      setTelegramAuthStatus('authenticated');
+      setAuthMessage('Вы вошли через Telegram.');
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (active && data?.session?.user?.user_metadata?.auth_provider === 'telegram') {
+        setSession(data.session);
+      }
+    });
+    bootTelegramAuth();
+
     return () => {
-      mounted = false;
+      active = false;
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  async function loginWithTelegram() {
+    if (!supabase) return setAuthMessage('Supabase не подключён.');
+    setLoading(true);
+    setTelegramAuthStatus('authenticating');
+    const result = await signInWithTelegram(supabase);
+    setLoading(false);
+    if (!result.ok) {
+      setTelegramAuthStatus(result.outsideTelegram ? 'not_telegram' : 'error');
+      setAuthMessage(result.error);
+      return;
+    }
+    setTelegramUser(result.telegram);
+    setSession(result.session);
+    setTelegramAuthStatus('authenticated');
+    setAuthMessage('Вход через Telegram выполнен.');
+  }
 
   useEffect(() => {
     if (!supabase) return;
@@ -100,22 +155,8 @@ export default function HomePage() {
 
   const completedCount = checkedTasks.length;
   const progress = Math.round((completedCount / tasks.length) * 100);
-  const greeting = displayName.trim() || session?.user?.email?.split('@')[0] || 'друг';
+  const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
-
-  async function signIn(event) {
-    event.preventDefault();
-    setAuthMessage('');
-    if (!supabase) return setAuthMessage('Сначала нужно подключить Supabase в настройках проекта.');
-    if (!email.trim()) return setAuthMessage('Введите email.');
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
-    });
-    setLoading(false);
-    setAuthMessage(error ? `Не удалось отправить ссылку: ${error.message}` : 'Проверьте почту: мы отправили ссылку для входа.');
-  }
 
   async function saveProfile(event) {
     event.preventDefault();
@@ -141,7 +182,9 @@ export default function HomePage() {
 
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
-    setAuthMessage('Вы вышли из аккаунта.');
+    setTelegramUser(null);
+    setTelegramAuthStatus('signed_out');
+    setAuthMessage('Вы вышли из аккаунта Telegram. Чтобы войти снова, нажмите кнопку ниже.');
   }
 
   function inspectPhoto(file) {
@@ -216,7 +259,7 @@ export default function HomePage() {
 
           {section === 'news' && <section className="page-panel"><div className="eyebrow">ПРОВЕРЕННЫЕ ОБНОВЛЕНИЯ</div><h1 className="page-title">Новости DV</h1><p className="page-intro">Здесь отображаются материалы, опубликованные администратором и снабжённые ссылкой на источник.</p>{filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-meta">{item.category} {item.cycle ? `· ${item.cycle}` : ''} {item.published_at ? `· ${new Date(item.published_at).toLocaleDateString('ru-RU')}` : ''}</div><h2>{item.title}</h2><p>{item.summary}</p><details><summary>Читать подробнее</summary><p className="news-body">{item.body}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} ↗</a>}</details></article>)}</div> : <div className="empty-state"><div>◷</div><h2>Пока нет опубликованных материалов</h2><p>Новые подтверждённые обновления появятся здесь.</p></div>}</section>}
 
-          {section === 'profile' && <section className="page-panel"><div className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1 className="page-title">Мой профиль</h1><p className="page-intro">Вход по email. Пароль не требуется — ссылка для входа придёт на почту.</p><div className="profile-card">{session ? <><div className="signed-in"><div className="avatar large">{greeting.slice(0, 1).toUpperCase()}</div><div><strong>{session.user.email}</strong><small>Аккаунт подключён</small></div></div><form onSubmit={saveProfile}><label>Отображаемое имя<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Как к вам обращаться"/></label><button className="primary-button" disabled={loading}>{loading ? 'Сохранение…' : 'Сохранить профиль'}</button></form><button className="danger-link" onClick={signOut}>Выйти из аккаунта</button></> : <form onSubmit={signIn}><label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label><button className="primary-button" disabled={loading || !supabaseConfigured}>{loading ? 'Отправляем…' : 'Получить ссылку для входа'}</button>{!supabaseConfigured && <p className="inline-message">Подключение базы данных будет настроено на следующем шаге.</p>}</form>}{authMessage && <p className="inline-message">{authMessage}</p>}</div><div className="privacy-note">Не загружайте сюда сканы паспорта, confirmation number и другие чувствительные документы. DV Navigator не является государственным сервисом или юридическим представителем.</div></section>}
+          {section === 'profile' && <section className="page-panel"><div className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1 className="page-title">Мой профиль</h1><p className="page-intro">Вход и синхронизация выполняются через Telegram. Email и платная почтовая служба не нужны.</p><div className="telegram-connection-card"><div className="telegram-connection-heading"><span className="telegram-connection-mark">✈</span><div><strong>Telegram</strong><small>{session ? `${telegramUser?.first_name || session.user.user_metadata?.name || 'Пользователь'}${telegramUser?.username || session.user.user_metadata?.telegram_username ? ` · @${telegramUser?.username || session.user.user_metadata?.telegram_username}` : ''}` : 'Авторизация через Telegram'}</small></div><span className={`telegram-state ${telegramAuthStatus === 'authenticated' ? 'linked' : telegramAuthStatus === 'authenticating' || telegramAuthStatus === 'checking' ? 'linking' : telegramAuthStatus === 'error' ? 'error' : ''}`}>{telegramAuthStatus === 'authenticated' ? 'Выполнен вход' : telegramAuthStatus === 'authenticating' || telegramAuthStatus === 'checking' ? 'Проверяем' : telegramAuthStatus === 'not_telegram' ? 'Откройте Telegram' : telegramAuthStatus === 'signed_out' ? 'Вы вышли' : 'Требуется вход'}</span></div><p>{authMessage || (session ? 'Ваш профиль защищён проверкой подписи Telegram на сервере.' : 'Откройте это приложение через кнопку меню в @DVNavigatorAppBot. Данные запуска проверяются на сервере.')}</p>{session?.user?.user_metadata?.telegram_id && <p className="telegram-id-line">Telegram ID: <b>{session.user.user_metadata.telegram_id}</b></p>}</div><div className="profile-card">{session ? <><div className="signed-in"><div className="avatar large">{greeting.slice(0, 1).toUpperCase()}</div><div><strong>{telegramUser?.first_name || session.user.user_metadata?.name || greeting}</strong><small>{telegramUser?.username ? `@${telegramUser.username}` : session.user.user_metadata?.telegram_username ? `@${session.user.user_metadata.telegram_username}` : 'Аккаунт Telegram подключён'}</small></div></div><form onSubmit={saveProfile}><label>Отображаемое имя<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Как к вам обращаться"/></label><button className="primary-button" disabled={loading}>{loading ? 'Сохранение…' : 'Сохранить профиль'}</button></form><button className="danger-link" onClick={signOut}>Выйти из аккаунта</button></> : <div className="telegram-login-panel">{telegramAuthStatus === 'not_telegram' ? <><p>Авторизация доступна при открытии Mini App внутри Telegram.</p><a className="primary-link" href="https://t.me/DVNavigatorAppBot">Открыть @DVNavigatorAppBot ↗</a></> : <><p>Подтвердите вход своим Telegram-аккаунтом. Никаких писем и кодов не требуется.</p><button className="primary-button" onClick={loginWithTelegram} disabled={loading || !supabaseConfigured}>{loading ? 'Проверяем…' : 'Войти через Telegram'}</button></>}{!supabaseConfigured && <p className="inline-message">Подключение Supabase не настроено.</p>}</div>}{authMessage && <p className="inline-message">{authMessage}</p>}</div><div className="privacy-note">Используется Telegram ID и имя профиля для входа и синхронизации. Не загружайте сканы паспорта, confirmation number и другие чувствительные документы. DV Navigator не является государственным сервисом или юридическим представителем.</div></section>}
         </div>
         <footer className="footer"><span>© {new Date().getFullYear()} DV Navigator</span><span>Независимый информационный сервис · Не аффилирован с Госдепартаментом США</span><a href="https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry.html" target="_blank" rel="noreferrer">Официальный источник ↗</a></footer>
       </main>
