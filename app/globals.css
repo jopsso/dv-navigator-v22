@@ -640,3 +640,78 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .eligibility-history-row { grid-template-columns: 1fr; gap: 4px; }
   .eligibility-history-row small { text-align: left; }
 }
+
+
+/* Photo Checker v2: local file validation and manual composition review */
+.photo-checker-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(270px, .72fr); align-items: start; gap: 17px; }
+.photo-main-column, .photo-side-column { display: grid; gap: 16px; min-width: 0; }
+.photo-upload-card, .photo-self-review-card, .photo-spec-panel, .photo-guide-panel { border: 1px solid #e3eae3; border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
+.photo-upload-card, .photo-self-review-card { padding: clamp(18px, 2.7vw, 27px); }
+.photo-upload-heading { display: flex; align-items: flex-start; gap: 14px; }
+.photo-upload-icon, .photo-guide-icon { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border-radius: 14px; background: #f2eee3; color: #8a754c; }
+.photo-upload-heading h2, .photo-self-review-heading h2 { margin: 5px 0 5px; color: var(--ink); font-size: clamp(18px, 2vw, 22px); letter-spacing: -.6px; }
+.photo-upload-heading p, .photo-self-review-heading p { margin: 0; color: #7d8a80; font-size: 12px; line-height: 1.65; }
+.photo-select-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 47px; margin-top: 21px; padding: 0 17px; border: 1px solid #d9e5da; border-radius: 11px; background: #f4f8f3; color: #286246; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.photo-select-button:hover { background: #eaf3e9; transform: translateY(-1px); }
+.photo-select-button input { display: none; }
+.photo-local-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 15px; color: #718278; }
+.photo-local-note svg { flex: 0 0 auto; color: #4e8160; }
+.photo-local-note span { font-size: 10px; line-height: 1.55; }
+.photo-loading { margin-top: 15px; color: #6b7c70; font-size: 12px; font-weight: 700; }
+.photo-file-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 13px 14px; border: 1px solid #e8eee7; border-radius: 12px; background: #fbfcfa; }
+.photo-file-summary > div { display: grid; gap: 4px; min-width: 0; }
+.photo-file-summary strong { overflow-wrap: anywhere; color: #34483a; font-size: 11px; }
+.photo-file-summary span { color: #849087; font-size: 10px; }
+.photo-file-summary .photo-dimensions { flex: 0 0 auto; padding: 6px 8px; border-radius: 8px; background: #eef3ed; color: #486650; font-weight: 800; }
+.photo-preview-wrap { display: grid; grid-template-columns: minmax(130px, 180px) 1fr; align-items: center; gap: 15px; margin-top: 16px; padding: 13px; border: 1px solid #e9eee8; border-radius: 14px; background: #fcfdfb; }
+.photo-preview-image { width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid #e2e8e1; border-radius: 9px; background: #f3f5f1; }
+.photo-preview-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.photo-preview-caption { display: grid; gap: 5px; }
+.photo-preview-caption strong { color: #35483b; font-size: 12px; }
+.photo-preview-caption small { color: #7d8b81; font-size: 10px; line-height: 1.6; }
+.photo-result-banner { display: flex; align-items: flex-start; gap: 11px; margin-top: 17px; padding: 14px; border: 1px solid #e4eae2; border-radius: 13px; }
+.photo-result-pass { border-color: #d8e8d9; background: #f1f8f1; }
+.photo-result-fail { border-color: #efdfd7; background: #fbf4f1; }
+.photo-result-symbol { width: 31px; height: 31px; flex: 0 0 31px; display: grid; place-items: center; border-radius: 9px; background: #fff; color: #3a8052; }
+.photo-result-fail .photo-result-symbol { color: #a15f50; }
+.photo-result-banner strong { color: #35483a; font-size: 12px; }
+.photo-result-banner p { margin: 4px 0 0; color: #718077; font-size: 10px; line-height: 1.6; }
+.photo-check-results { display: grid; gap: 0; margin-top: 16px; border: 1px solid #e8eee7; border-radius: 13px; overflow: hidden; }
+.photo-check-results-head { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #f8faf7; color: #526458; }
+.photo-check-results-head strong { font-size: 11px; }
+.photo-check-results-head span { color: #87948b; font-size: 10px; }
+.photo-check-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-top: 1px solid #edf1ec; }
+.photo-check-mark { width: 21px; height: 21px; flex: 0 0 21px; display: grid; place-items: center; border-radius: 7px; background: #f0f4ef; color: #36734a; }
+.photo-check-row.failed .photo-check-mark { background: #fbefeb; color: #a45b4e; }
+.photo-check-row > div { display: grid; gap: 3px; }
+.photo-check-row strong { color: #3d5043; font-size: 11px; }
+.photo-check-row small { color: #809087; font-size: 10px; line-height: 1.5; }
+.photo-reset-button { justify-self: start; margin-top: 13px; padding: 7px 0; border: 0; background: transparent; color: #7d8b81; font-size: 10px; font-weight: 800; cursor: pointer; }
+.photo-reset-button:hover { color: #9b5f52; }
+.photo-self-review-heading { display: grid; gap: 2px; }
+.photo-self-review-progress { display: grid; gap: 7px; margin: 18px 0 7px; }
+.photo-self-review-progress > span { color: #617267; font-size: 10px; font-weight: 800; }
+.photo-self-review-progress > div { height: 6px; overflow: hidden; border-radius: 10px; background: #edf2ed; }
+.photo-self-review-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #28694f, #82a883); transition: width .2s ease; }
+.photo-self-review-list { display: grid; }
+.photo-self-check { display: flex; align-items: flex-start; gap: 11px; padding: 13px 2px; border-top: 1px solid #edf1ed; cursor: pointer; }
+.photo-self-check input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo-self-check-box { width: 21px; height: 21px; flex: 0 0 21px; display: grid; place-items: center; border: 1px solid #d5dfd5; border-radius: 7px; color: transparent; transition: all .15s ease; }
+.photo-self-check.checked .photo-self-check-box { border-color: #326b4b; background: #326b4b; color: #fff; }
+.photo-self-check > span:last-child { display: grid; gap: 4px; }
+.photo-self-check strong { color: #3c5042; font-size: 11px; line-height: 1.45; }
+.photo-self-check small { color: #839087; font-size: 10px; line-height: 1.55; }
+.photo-manual-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 13px; padding: 13px; border: 1px solid #e5ece3; border-radius: 11px; background: #f6f9f4; color: #6b806f; }
+.photo-manual-note svg { flex: 0 0 auto; }
+.photo-manual-note p { margin: 0; font-size: 10px; line-height: 1.6; }
+.photo-spec-panel, .photo-guide-panel { display: grid; gap: 12px; padding: 21px; }
+.photo-spec-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #edf1ed; color: #809087; font-size: 11px; }
+.photo-spec-line strong { color: #344a3a; font-size: 12px; }
+.photo-spec-footnote { color: #859188; font-size: 10px; line-height: 1.6; }
+.photo-guide-panel h3 { margin: 0; color: #314638; font-size: 15px; letter-spacing: -.3px; }
+.photo-guide-panel p { margin: 0; color: #7b897f; font-size: 11px; line-height: 1.7; }
+.photo-guide-panel a { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: #326a4b; font-size: 10px; font-weight: 800; }
+.photo-warning-panel { background: #fcfbf7; border-color: #ece6d7; }
+.photo-warning-panel .photo-guide-icon { background: #f4efe1; color: #8f7548; }
+@media (max-width: 900px) { .photo-checker-layout { grid-template-columns: 1fr; } .photo-side-column { grid-template-columns: 1fr 1fr; } .photo-spec-panel { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .photo-upload-card, .photo-self-review-card { padding: 17px; border-radius: 16px; } .photo-upload-heading { gap: 11px; } .photo-upload-icon { width: 40px; height: 40px; flex-basis: 40px; } .photo-upload-heading p, .photo-self-review-heading p { font-size: 11px; } .photo-select-button { width: 100%; } .photo-file-summary { align-items: flex-start; flex-direction: column; } .photo-preview-wrap { grid-template-columns: 112px minmax(0, 1fr); gap: 11px; padding: 9px; } .photo-side-column { grid-template-columns: 1fr; } .photo-spec-panel { grid-column: auto; } .photo-spec-panel, .photo-guide-panel { padding: 17px; } }

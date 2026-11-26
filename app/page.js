@@ -5,6 +5,7 @@ import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
+import { evaluatePhotoMetadata } from '../lib/photo-checker.mjs';
 
 const navItems = [
   { id: 'home', label: 'Главная', short: 'Главная', icon: 'home' },
@@ -30,6 +31,18 @@ const EMPTY_ELIGIBILITY_FORM = {
   workSvp7Plus: 'unknown',
   occupation: '',
 };
+
+const PHOTO_SELF_CHECKS = [
+  { id: 'recent', title: 'Фотография сделана в течение последних 6 месяцев', detail: 'Она должна отражать вашу текущую внешность.' },
+  { id: 'background', title: 'Фон белый или почти белый', detail: 'Фон однотонный; на лице и фоне нет заметных теней.' },
+  { id: 'front', title: 'Лицо полностью обращено к камере', detail: 'Снимок анфас, лицо расположено по центру.' },
+  { id: 'expression', title: 'Нейтральное выражение, оба глаза открыты', detail: 'Не используйте профиль, гримасы или прищур.' },
+  { id: 'head-size', title: 'Высота головы занимает 50–69% высоты кадра', detail: 'Измеряется от макушки до нижней точки подбородка.' },
+  { id: 'eye-line', title: 'Уровень глаз находится в диапазоне 56–69%', detail: 'Ориентируйтесь на официальный шаблон композиции.' },
+  { id: 'glasses', title: 'Нет очков, наушников и предметов, закрывающих лицо', detail: 'Слуховые аппараты обычно допускаются; для медицинского исключения по очкам действуют особые условия.' },
+  { id: 'attire', title: 'Обычная повседневная одежда', detail: 'Религиозный головной убор допускается, если носится ежедневно и не закрывает лицо.' },
+  { id: 'unaltered', title: 'Внешность не изменена цифровой обработкой', detail: 'Не используйте ретушь и AI-редактирование, меняющее внешность.' },
+];
 
 const OFFICIAL_DV_INSTRUCTIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html';
 const OFFICIAL_DV_QUALIFICATIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-if-you-are-selected/diversity-visa-confirm-your-qualifications.html';
@@ -102,8 +115,16 @@ export default function HomePage() {
   const [saveEligibilityToProfile, setSaveEligibilityToProfile] = useState(false);
   const [eligibilityHistory, setEligibilityHistory] = useState([]);
   const [eligibilityHistoryMessage, setEligibilityHistoryMessage] = useState('');
-  const [photoResult, setPhotoResult] = useState('');
+  const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
+  const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
+  const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
+
+  useEffect(() => {
+    if (!photoPreviewUrl) return undefined;
+    return () => URL.revokeObjectURL(photoPreviewUrl);
+  }, [photoPreviewUrl]);
 
   useEffect(() => {
     if (!supabase) {
@@ -272,24 +293,80 @@ export default function HomePage() {
     setAuthMessage('Вы вышли из аккаунта Telegram. Чтобы войти снова, откройте приложение через бота.');
   }
 
-  function inspectPhoto(file) {
-    setPhotoResult('');
+  async function inspectPhoto(file) {
+    setPhotoResult(null);
     setPhotoMeta(null);
+    setPhotoSelfChecks([]);
+    setPhotoPreviewUrl('');
     if (!file) return;
-    const meta = { name: file.name, size: file.size, type: file.type };
-    setPhotoMeta(meta);
-    const issues = [];
-    if (!['image/jpeg', 'image/jpg'].includes(file.type)) issues.push('Файл не в формате JPEG.');
-    if (file.size > 240 * 1024) issues.push('Файл больше 240 KB.');
-    const image = new Image();
-    const objectUrl = URL.createObjectURL(file);
-    image.onload = () => {
-      if (image.width !== 600 || image.height !== 600) issues.push(`Размер изображения ${image.width} × ${image.height}; ожидается 600 × 600.`);
-      URL.revokeObjectURL(objectUrl);
-      setPhotoResult(issues.length ? issues.join(' ') : 'Технические параметры файла соответствуют проверяемым условиям. Это не гарантирует соответствие всем требованиям Госдепартамента.');
-    };
-    image.onerror = () => { URL.revokeObjectURL(objectUrl); setPhotoResult('Не удалось прочитать изображение. Выберите другой файл.'); };
-    image.src = objectUrl;
+
+    setPhotoInspectionBusy(true);
+    const nameLooksJpeg = /\.(jpe?g)$/i.test(file.name || '');
+    let jpegSignature = false;
+    let dimensions = { width: null, height: null, readable: false };
+    let previewUrl = '';
+
+    try {
+      const header = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+      jpegSignature = header.length === 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+
+      if (jpegSignature && nameLooksJpeg && file.size <= 25 * 1024 * 1024) {
+        previewUrl = URL.createObjectURL(file);
+        const imageInfo = await new Promise(resolve => {
+          const image = new Image();
+          image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight, readable: true });
+          image.onerror = () => resolve({ width: null, height: null, readable: false });
+          image.src = previewUrl;
+        });
+        dimensions = imageInfo;
+        if (dimensions.readable) setPhotoPreviewUrl(previewUrl);
+        else {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = '';
+        }
+      }
+
+      const evaluation = evaluatePhotoMetadata({
+        jpegSignature: jpegSignature && nameLooksJpeg,
+        sizeBytes: file.size,
+        width: dimensions.width,
+        height: dimensions.height,
+        readable: dimensions.readable,
+      });
+
+      setPhotoMeta({
+        name: file.name,
+        size: file.size,
+        type: file.type || 'не определён браузером',
+        width: dimensions.width,
+        height: dimensions.height,
+        readable: dimensions.readable,
+      });
+      setPhotoResult(evaluation);
+    } catch (error) {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPhotoMeta({ name: file.name, size: file.size, type: file.type || 'не определён браузером' });
+      setPhotoResult({
+        technicalStatus: 'fail',
+        passedCount: 0,
+        checks: [{ id: 'read', label: 'Чтение файла', passed: false, detail: 'Не удалось прочитать файл в браузере. Попробуйте сохранить фотографию как JPEG и выбрать её снова.' }],
+      });
+    } finally {
+      setPhotoInspectionBusy(false);
+    }
+  }
+
+  function togglePhotoSelfCheck(checkId) {
+    setPhotoSelfChecks(current => current.includes(checkId)
+      ? current.filter(item => item !== checkId)
+      : [...current, checkId]);
+  }
+
+  function resetPhotoCheck() {
+    setPhotoResult(null);
+    setPhotoMeta(null);
+    setPhotoPreviewUrl('');
+    setPhotoSelfChecks([]);
   }
 
   function updateEligibilityField(field, value) {
@@ -540,8 +617,63 @@ export default function HomePage() {
           </section>}
 
           {section === 'photo' && <section className="page-panel">
-            <SectionHeader eyebrow="ТЕХНИЧЕСКАЯ ПРОВЕРКА" title="Проверка фотографии" description="Проверьте свойства файла до использования. Изображение обрабатывается в браузере и не отправляется на сервер."/>
-            <div className="upload-layout"><div className="upload-card"><div className="upload-card-icon"><Icon name="camera" size={27}/></div><h2>Загрузите фотографию</h2><p>Выберите JPEG-файл. Проверка охватывает только технические параметры, а не все требования к содержанию изображения.</p><label className="upload-button"><Icon name="plus" size={16}/> Выбрать фото<input type="file" accept="image/jpeg,image/jpg" onChange={e => inspectPhoto(e.target.files?.[0])}/></label>{photoMeta && <div className="file-meta"><strong>{photoMeta.name}</strong><span>{Math.round(photoMeta.size / 1024)} KB · {photoMeta.type || 'неизвестный формат'}</span></div>}{photoResult && <div className={`result-panel ${photoResult.startsWith('Технические параметры') ? 'result-success' : 'result-warning'}`}><Icon name={photoResult.startsWith('Технические параметры') ? 'check' : 'info'} size={18}/><p>{photoResult}</p></div>}</div><aside className="side-info-card photo-spec-card"><span className="section-label">ТЕХНИЧЕСКИЕ ПАРАМЕТРЫ В ЭТОМ ИНСТРУМЕНТЕ</span><div className="spec-row"><span>Формат</span><strong>JPEG</strong></div><div className="spec-row"><span>Размер изображения</span><strong>600 × 600 px</strong></div><div className="spec-row"><span>Максимальный файл</span><strong>240 KB</strong></div><div className="form-hint"><Icon name="shield" size={17}/><p>Даже успешная техническая проверка не гарантирует, что фотография соответствует всем официальным требованиям. Сверяйте правила конкретного цикла.</p></div><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фотографиям <Icon name="arrow" size={14}/></a></aside></div>
+            <SectionHeader eyebrow="PHOTO CHECKER" title="Проверка фотографии" description="Проверьте файл и самостоятельно сверьте композицию снимка с официальным шаблоном DV. Фотография остаётся на вашем устройстве и не отправляется на сервер."/>
+            <div className="photo-checker-layout">
+              <div className="photo-main-column">
+                <div className="photo-upload-card">
+                  <div className="photo-upload-heading">
+                    <span className="photo-upload-icon"><Icon name="camera" size={25}/></span>
+                    <div><span className="section-label">ШАГ 1 · ТЕХНИЧЕСКАЯ ПРОВЕРКА</span><h2>Загрузите JPEG-фотографию</h2><p>Инструмент проверит формат, размер файла и пиксельные размеры.</p></div>
+                  </div>
+                  <label className="photo-select-button">
+                    <Icon name="plus" size={17}/><span>{photoMeta ? 'Выбрать другое фото' : 'Выбрать фотографию'}</span>
+                    <input type="file" accept=".jpg,.jpeg,image/jpeg" onChange={e => inspectPhoto(e.target.files?.[0])}/>
+                  </label>
+                  <div className="photo-local-note"><Icon name="lock" size={15}/><span>Локальная обработка: файл не загружается в Supabase и не сохраняется на сервере.</span></div>
+                  {photoInspectionBusy && <div className="photo-loading" aria-live="polite">Проверяем фотографию…</div>}
+                  {photoMeta && <div className="photo-file-summary"><div><strong>{photoMeta.name}</strong><span>{(photoMeta.size / 1000).toFixed(1)} kB · {photoMeta.type}</span></div>{photoMeta.width && <span className="photo-dimensions">{photoMeta.width} × {photoMeta.height} px</span>}</div>}
+                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/></div><div className="photo-preview-caption"><strong>Предварительный просмотр</strong><small>Оцените положение головы и фон вручную по шаблону Госдепартамента.</small></div></div>}
+                  {photoResult && <div className={`photo-result-banner ${photoResult.technicalStatus === 'pass' ? 'photo-result-pass' : 'photo-result-fail'}`} aria-live="polite">
+                    <span className="photo-result-symbol"><Icon name={photoResult.technicalStatus === 'pass' ? 'check' : 'info'} size={19}/></span>
+                    <div><strong>{photoResult.technicalStatus === 'pass' ? 'Технические параметры пройдены' : 'Нужно исправить файл'}</strong><p>{photoResult.technicalStatus === 'pass' ? 'Файл соответствует трём проверяемым техническим параметрам. Это не подтверждает соответствие композиции и не означает одобрение фотографии.' : 'Один или несколько технических параметров не соответствуют требованиям для загрузки DV-фотографии.'}</p></div>
+                  </div>}
+                  {photoResult && <div className="photo-check-results"><div className="photo-check-results-head"><strong>Результаты проверки</strong><span>{photoResult.passedCount} из {photoResult.checks.length} пройдено</span></div>{photoResult.checks.map(item => <div className={`photo-check-row ${item.passed ? 'passed' : 'failed'}`} key={item.id}><span className="photo-check-mark"><Icon name={item.passed ? 'check' : 'info'} size={14}/></span><div><strong>{item.label}</strong><small>{item.detail}</small></div></div>)}</div>}
+                  {photoMeta && <button className="photo-reset-button" type="button" onClick={resetPhotoCheck}>Удалить фотографию и начать заново</button>}
+                </div>
+
+                <div className="photo-self-review-card">
+                  <div className="photo-self-review-heading"><span className="section-label">ШАГ 2 · ВИЗУАЛЬНАЯ САМОПРОВЕРКА</span><h2>Проверьте содержание снимка</h2><p>Эти пункты нужно оценить глазами. Приложение не распознаёт лицо автоматически и не измеряет положение головы.</p></div>
+                  <div className="photo-self-review-progress"><span>{photoSelfChecks.length} из 9 пунктов отмечено</span><div><i style={{ width: `${(photoSelfChecks.length / 9) * 100}%` }}/></div></div>
+                  <div className="photo-self-review-list">
+                    {PHOTO_SELF_CHECKS.map(item => <label className={`photo-self-check ${photoSelfChecks.includes(item.id) ? 'checked' : ''}`} key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)}/><span className="photo-self-check-box"><Icon name="check" size={13}/></span><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}
+                  </div>
+                  <div className="photo-manual-note"><Icon name="shield" size={17}/><p>Отмеченные пункты — ваша самостоятельная проверка, а не автоматическое заключение DV Navigator. Окончательное решение принимает Госдепартамент США.</p></div>
+                </div>
+              </div>
+
+              <aside className="photo-side-column">
+                <div className="photo-spec-panel">
+                  <span className="section-label">ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ DV</span>
+                  <div className="photo-spec-line"><span>Формат</span><strong>JPEG (.jpg)</strong></div>
+                  <div className="photo-spec-line"><span>Размер файла</span><strong>≤ 240 kB</strong></div>
+                  <div className="photo-spec-line"><span>Размер изображения</span><strong>600 × 600 px</strong></div>
+                  <div className="photo-spec-footnote">Для записи на участие DV требования к цифровому изображению отличаются от требований к распечатанным фотографиям на интервью.</div>
+                </div>
+                <div className="photo-guide-panel">
+                  <span className="photo-guide-icon"><Icon name="book" size={20}/></span>
+                  <span className="section-label">ОФИЦИАЛЬНЫЙ ШАБЛОН</span>
+                  <h3>Размер и положение головы</h3>
+                  <p>В официальном шаблоне указано: высота головы от макушки до подбородка — 50–69% высоты изображения; уровень глаз — 56–69% от нижнего края.</p>
+                  <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Открыть шаблон композиции <Icon name="arrow" size={14}/></a>
+                </div>
+                <div className="photo-guide-panel photo-warning-panel">
+                  <span className="photo-guide-icon"><Icon name="shield" size={20}/></span>
+                  <h3>Что инструмент не может подтвердить</h3>
+                  <p>Резкость, отсутствие теней, нейтральное выражение, актуальность внешности и соответствие фона требуют визуальной оценки. Не применяйте ретушь или AI-изменения внешности.</p>
+                  <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Все требования Госдепартамента <Icon name="arrow" size={14}/></a>
+                </div>
+              </aside>
+            </div>
           </section>}
 
           {section === 'preparation' && <section className="page-panel">
