@@ -1329,12 +1329,12 @@ export default function HomePage() {
                   {photoVisualReport && <div className="photo-ai-card">
                     <div className="photo-ai-heading">
                       <div><span className="section-label">ШАГ 2 · AI PHOTO ANALYSIS</span><h3>Анализ композиции и качества</h3><p>Проверки выполнены в браузере; предупреждения требуют визуальной оценки.</p></div>
-                      <span className={\`photo-ai-status \${photoVisualReport.visualStatus === 'pass' ? 'is-pass' : 'is-review'}\`}>{photoVisualReport.warningCount ? photoVisualReport.warningCount + ' замечаний' : photoVisualReport.unknownCount ? 'Нужна проверка' : 'Без замечаний'}</span>
+                      <span className={`photo-ai-status ${photoVisualReport.visualStatus === 'pass' ? 'is-pass' : 'is-review'}`}>{photoVisualReport.warningCount ? photoVisualReport.warningCount + ' замечаний' : photoVisualReport.unknownCount ? 'Нужна проверка' : 'Без замечаний'}</span>
                     </div>
                     {photoVisionMessage && <p className="photo-ai-message" aria-live="polite">{photoVisionMessage}</p>}
                     <div className="photo-ai-metrics"><span><strong>{photoVisualReport.passedCount}</strong> без замечаний</span><span><strong>{photoVisualReport.warningCount}</strong> предупреждений</span><span><strong>{photoVisualReport.unknownCount}</strong> не определено</span></div>
                     <div className="photo-visual-checks">
-                      {photoVisualReport.checks.map(item => <div className={\`photo-visual-check status-\${item.status}\`} key={item.id}>
+                      {photoVisualReport.checks.map(item => <div className={`photo-visual-check status-${item.status}`} key={item.id}>
                         <span className="photo-visual-check-icon"><Icon name={item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={14}/></span>
                         <div><strong>{item.label}</strong><small>{item.detail}</small></div>
                       </div>)}
