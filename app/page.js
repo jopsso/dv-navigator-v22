@@ -1575,7 +1575,7 @@ export default function HomePage() {
                     {photoExportUrl && photoExportMeta && <>
                       <div className="photo-export-result">
                         <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
-                        <div><strong>Файл подготовлен</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG · сжатие {Math.round(photoExportMeta.quality * 100)}%</small>{photoExportMeta.downloadAllowed ? <button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button> : <small className="photo-download-message">Сохранение заблокировано: проверьте технические предупреждения в отчёте.</small>}{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
+                        <div><strong>Файл подготовлен</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG · параметр качества {Math.round(photoExportMeta.quality * 100)}%</small>{photoExportMeta.downloadAllowed ? <button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button> : <small className="photo-download-message">Сохранение заблокировано: проверьте технические предупреждения в отчёте.</small>}{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
                       </div>
                       <div className="photo-export-audit">
                         <div className="photo-export-audit-heading">
