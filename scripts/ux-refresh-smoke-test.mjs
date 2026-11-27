@@ -20,11 +20,31 @@ const checks = [
   ['tier entitlement evaluation preserved', page.includes('deriveDvAccess(premiumEntitlements, isAdmin, accessClock)')],
   ['Telegram Stars checkout flow preserved', page.includes('buyPremiumProduct(product.product_key)') && page.includes('successful_payment')],
   ['admin profile entry preserved', page.includes('Администрирование') && page.includes('profile-admin-entry')],
-  ['mobile nav reduced to five columns', /\.mobile-nav\s*\{[^}]*grid-template-columns:\s*repeat\(5,/.test(css)],
+  ['official update centre has current State Department links', page.includes('ЦЕНТР ОФИЦИАЛЬНЫХ ОБНОВЛЕНИЙ') && page.includes('travel.state.gov') && page.includes('dvprogram.state.gov')],
+  ['Visa Bulletin is linked from update centre', page.includes('visa-law0/visa-bulletin.html')],
+  ['public update history is cycle-filterable', page.includes('newsCycleFilter') && page.includes('newsCycles.map') && page.includes('.limit(100)')],
+  ['public news exposes verification date', page.includes('Источник проверен') && page.includes('Дата проверки не указана')],
+  ['mobile navigation labels are readable', css.includes('font-size:clamp(8px,2.35vw,10px)') && css.includes('grid-template-columns:repeat(5,minmax(0,1fr)) !important')],
+  ['mobile controls meet 46px minimum', css.includes('min-height:46px') && css.includes('.admin-form input')],
+  ['mobile update filters stack vertically', css.includes('.updates-filter-row label') && css.includes('flex-direction:column')],
+
+  ['mobile nav has five columns for five primary destinations', css.includes('DV_MOBILE_AUDIT_V2') && /\.mobile-nav\s*\{[^}]*grid-template-columns:\s*repeat\(5,/.test(css.slice(css.indexOf('DV_MOBILE_AUDIT_V2')))],
   ['mobile body copy increased to 15px+', /\.hero-copy > p\s*\{[^}]*font-size:\s*calc\(15px/.test(css)],
   ['guide reading text increased to 15px+', /\.library-guide-content > p\s*\{[^}]*font-size:\s*calc\(15px/.test(css)],
   ['accessible 48px mobile buttons', /\.button-primary, \.button-ghost, \.primary-button, \.primary-link\s*\{[^}]*min-height:\s*48px/.test(css)],
 ];
+
+
+const admin = fs.readFileSync('app/admin/page.js', 'utf8');
+const updateChecks = [
+  ['news publishing requires an official HTTPS government source', admin.includes('isOfficialGovernmentSource') && admin.includes("url.protocol === 'https:'") && admin.includes("endsWith('.gov')")],
+  ['news publishing requires explicit manual source verification', admin.includes('articleForm.sourceVerified') && admin.includes('лично сверили текст')],
+  ['previous news revision is archived before update', admin.includes("status: 'archived'") && admin.includes('revisionError')],
+  ['program status requires explicit source verification', admin.includes('programForm.sourceVerified') && admin.includes('ручную сверку статуса')],
+  ['verified program changes are added to the public update feed', admin.includes('Обновление добавлено в официальную ленту') && admin.includes("category: 'Официальный статус программы'")],
+];
+
+checks.push(...updateChecks);
 
 let failed = 0;
 for (const [label, passed] of checks) {
