@@ -11,6 +11,7 @@ const preflight = read('../supabase/STAGE1_PREFLIGHT.sql');
 
 const checks = [
   ['user client requires a caller JWT', server.includes('createSupabaseUserClient(accessToken)') && server.includes('Authorization: `Bearer ${accessToken}`')],
+  ['Bearer parser accepts normal authorization whitespace', server.includes('authorization.match(/^Bearer\\s+(.+)$/i)')],
   ['Premium validates the JWT with Supabase Auth', premium.includes('userClient.auth.getUser(token)')],
   ['Premium checks admin membership through SECURITY DEFINER RPC', premium.includes("userClient.rpc('is_dv_admin')")],
   ['Premium reads only the authenticated user entitlement under RLS', premium.includes(".from('dv_user_entitlements')") && premium.includes(".eq('user_id', userId)")],
