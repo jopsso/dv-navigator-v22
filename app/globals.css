@@ -2258,3 +2258,92 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dv-report-importer-actions button { width: 100%; min-height: 46px; }
   .dv-report-importer-item-top { flex-direction: column; }
 }
+
+
+/* DV_EDITORIAL_REVIEW */
+.dv-report-importer-editor-intro {
+  margin: 0;
+  color: #7a877d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.dv-report-importer-select {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #405948;
+  font-size: 11px;
+  font-weight: 800;
+}
+.dv-report-importer-editor {
+  display: grid;
+  gap: 11px;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid #e7ede7;
+  border-radius: 11px;
+  background: #fff;
+}
+.dv-report-importer-editor label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #526557;
+  font-size: 10px;
+  font-weight: 800;
+}
+.dv-report-importer-editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.dv-report-importer-editor input,
+.dv-report-importer-editor textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 9px 10px;
+  border: 1px solid #dfe7df;
+  border-radius: 8px;
+  outline: none;
+  background: #fcfdfc;
+  color: #344c39;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.dv-report-importer-editor textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+.dv-report-importer-editor input:focus,
+.dv-report-importer-editor textarea:focus {
+  border-color: #7da388;
+  box-shadow: 0 0 0 3px rgba(84, 128, 98, .1);
+}
+.dv-report-importer-editor input:disabled,
+.dv-report-importer-editor textarea:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+.dv-report-importer-source-link {
+  justify-self: start;
+  color: #39744c;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.dv-report-importer-review-note {
+  margin: 9px 0 0;
+  color: #78867b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .dv-report-importer-editor { padding: 10px; }
+  .dv-report-importer-editor-row { grid-template-columns: 1fr; }
+  .dv-report-importer-editor input,
+  .dv-report-importer-editor textarea { font-size: 14px; }
+}
