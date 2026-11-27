@@ -56,6 +56,7 @@ assert.equal(
 const monitorSource = fs.readFileSync('lib/dv-source-monitor.mjs', 'utf8');
 const sql = fs.readFileSync('supabase/DV_SOURCE_MONITOR.sql', 'utf8');
 const alternateSql = fs.readFileSync('supabase/DV_SOURCE_MONITOR_ALTERNATE_SOURCES.sql', 'utf8');
+const blockedStatusSql = fs.readFileSync('supabase/DV_SOURCE_MONITOR_BLOCKED_STATUS.sql', 'utf8');
 const cron = fs.readFileSync('app/api/cron/dv-source-monitor/route.js', 'utf8');
 const adminApi = fs.readFileSync('app/api/admin/dv-source-monitor/route.js', 'utf8');
 const adminPanel = fs.readFileSync('app/admin/DvSourceMonitorPanel.js', 'utf8');
@@ -74,10 +75,15 @@ assert.match(monitorSource, /travel-visa-newsroom/);
 assert.match(monitorSource, /dv-issuance-guidance/);
 assert.match(alternateSql, /federal-register-dv/);
 assert.ok(alternateSql.includes('www.federalregister.gov/api/v1/documents.json'));
+assert.match(blockedStatusSql, /add column if not exists blocked_count integer not null default 0/i);
+assert.match(adminApi, /blocked_count/);
+assert.match(adminPanel, /Недоступны \(403\)/);
+assert.match(adminPanel, /не были проверены/);
 assert.match(adminPage, /<DvSourceMonitorPanel/);
 assert.ok(config.crons.some(item => item.path === '/api/cron/dv-source-monitor' && item.schedule === '0 10 * * *'));
 
 const sourceUpdates = [];
+const runUpdates = [];
 let rpcCalls = 0;
 const fakeAdmin = {
   from(table) {
@@ -107,6 +113,7 @@ const fakeAdmin = {
       },
       update(values) {
         if (table === 'dv_source_monitor_sources') sourceUpdates.push(values);
+        if (table === 'dv_source_monitor_runs') runUpdates.push(values);
         return { eq: async () => ({ error: null }) };
       },
     };
@@ -120,12 +127,14 @@ const fakeAdmin = {
 const blockedRun = await runDvSourceMonitor(fakeAdmin, {
   fetchImpl: async () => new Response('Forbidden', { status: 403, headers: { 'content-type': 'text/html' } }),
 });
-assert.equal(blockedRun.status, 'failed', 'a blocked source must not be marked as a successful check');
-assert.equal(blockedRun.error_count, 1);
+assert.equal(blockedRun.status, 'failed', 'a run with no accessible sources must be marked as failed');
+assert.equal(blockedRun.error_count, 0, 'HTTP 403 must not be counted as an unexpected technical error');
+assert.equal(blockedRun.blocked_count, 1, 'HTTP 403 must increment the blocked-source count');
 assert.equal(blockedRun.changed_count, 0);
 assert.equal(rpcCalls, 0, 'a 403 response must never be sent to change detection');
 assert.equal(sourceUpdates[0]?.last_http_status, 403, 'preserve the HTTP status for the admin dashboard');
 assert.match(sourceUpdates[0]?.last_error || '', /HTTP 403/);
+assert.equal(runUpdates.some(values => values.blocked_count === 1), true, 'persist the blocked-source count for the run history');
 
 console.log('PASS: official-source allowlist and normalized text hashing');
 console.log('PASS: HTTP 403 is recorded as an access block, never as a detected content change');
