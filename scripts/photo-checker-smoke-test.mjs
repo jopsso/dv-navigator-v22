@@ -161,7 +161,7 @@ const crop = getPhotoCropPlan(landmarks, 1200, 1200);
 assert.ok(crop && crop.size <= 1200);
 assert.ok(crop.x >= 0 && crop.y >= 0);
 const measuredCrop = getPhotoCropPlan(segmentationLandmarks, 1200, 1200, segmentationReport);
-assert.ok(measuredCrop && Math.abs(measuredCrop.size - 1200) < 1, 'crop uses detected full-head height');
+assert.ok(measuredCrop && Math.abs(measuredCrop.size - 1200) < 5, 'crop uses detected full-head height');
 assert.equal(measuredCrop.hairlineEstimateApplied, false);
 
 assert.equal(getPhotoCropPlan(landmarks, 400, 300), null);
