@@ -53,6 +53,7 @@ assert.equal(
   true
 );
 
+const monitorSource = fs.readFileSync('lib/dv-source-monitor.mjs', 'utf8');
 const sql = fs.readFileSync('supabase/DV_SOURCE_MONITOR.sql', 'utf8');
 const alternateSql = fs.readFileSync('supabase/DV_SOURCE_MONITOR_ALTERNATE_SOURCES.sql', 'utf8');
 const cron = fs.readFileSync('app/api/cron/dv-source-monitor/route.js', 'utf8');
@@ -69,8 +70,8 @@ assert.match(cron, /safeEqual/);
 assert.match(adminApi, /requireAdminRequest/);
 assert.match(adminPanel, /Проверить сейчас/);
 assert.match(adminPanel, /автоматической публикации нет/);
-assert.match(lib, /travel-visa-newsroom/);
-assert.match(lib, /dv-issuance-guidance/);
+assert.match(monitorSource, /travel-visa-newsroom/);
+assert.match(monitorSource, /dv-issuance-guidance/);
 assert.match(alternateSql, /federal-register-dv/);
 assert.ok(alternateSql.includes('www.federalregister.gov/api/v1/documents.json'));
 assert.match(adminPage, /<DvSourceMonitorPanel/);
