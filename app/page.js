@@ -226,6 +226,7 @@ export default function HomePage() {
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
+  const [photoBatchTotal, setPhotoBatchTotal] = useState(0);
   const [photoBatchMessage, setPhotoBatchMessage] = useState('');
   const [winnerTab, setWinnerTab] = useState('overview');
   const [winnerProfile, setWinnerProfile] = useState({
@@ -924,6 +925,7 @@ export default function HomePage() {
     if (!selectedFiles.length) return;
     const limitedFiles = selectedFiles.slice(0, 8);
     setPhotoBatchResults([]);
+    setPhotoBatchTotal(limitedFiles.length);
     setPhotoBatchMessage(selectedFiles.length > limitedFiles.length
       ? 'Выбраны первые 8 файлов. Для остальных запустите следующую проверку.'
       : 'Проверяем фотографии по очереди. Файлы остаются на этом устройстве.');
@@ -1016,6 +1018,7 @@ export default function HomePage() {
           technicalStatus: 'fail',
           technicalPassed: 0,
           technicalTotal: 3,
+          technicalIssues: ['Не удалось прочитать или проверить технические параметры файла.'],
           visualStatus: 'unknown',
           visualPassed: 0,
           visualWarnings: 0,
@@ -1489,16 +1492,17 @@ export default function HomePage() {
                     <Icon name="plus" size={17}/><span>Выбрать несколько фотографий</span>
                     <input type="file" accept=".jpg,.jpeg,image/jpeg" multiple onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
                   </label>
-                  {photoBatchBusy && <div className="photo-loading" aria-live="polite">Проверяем семейные фотографии… {photoBatchResults.length} из 8 готово</div>}
+                  {photoBatchBusy && <div className="photo-loading" aria-live="polite">Проверяем семейные фотографии… {photoBatchResults.length} из {photoBatchTotal} готово</div>}
                   {photoBatchMessage && <p className="photo-batch-message" aria-live="polite">{photoBatchMessage}</p>}
                   {photoBatchResults.length > 0 && <div className="photo-batch-list">
                     {photoBatchResults.map((item, index) => <div className="photo-batch-item" key={item.id}>
                       <div className="photo-batch-item-head">
                         <div><span>ЗАЯВИТЕЛЬ {index + 1}</span><strong>{item.name}</strong><small>{(item.size / 1000).toFixed(1)} kB{item.width ? ' · ' + item.width + ' × ' + item.height + ' px' : ''}</small></div>
-                        <span className={\`photo-batch-status \${item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'is-pass' : 'is-review'}\`}>{item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'Без замечаний' : 'Проверить'}</span>
+                        <span className={`photo-batch-status ${item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'is-pass' : 'is-review'}`}>{item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'Без замечаний' : 'Проверить'}</span>
                       </div>
                       <div className="photo-batch-item-stats"><span>Техника: <b>{item.technicalPassed}/{item.technicalTotal}</b></span><span>AI: <b>{item.visualPassed} ok</b></span><span>Предупреждения: <b>{item.visualWarnings}</b></span></div>
                       <p>{item.note}</p>
+                      {item.technicalIssues.map((detail, issueIndex) => <small className="photo-batch-warning" key={'tech-' + issueIndex}>Технические параметры: {detail}</small>)}
                       {item.checks.filter(check => check.status !== 'pass').map(check => <small className="photo-batch-warning" key={check.id}>{check.label}: {check.detail}</small>)}
                     </div>)}
                   </div>}
