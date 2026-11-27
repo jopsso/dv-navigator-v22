@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
+import './header-links.css';
 
 const STATUS_LABELS = {
   pending: 'Ожидает оплаты',
@@ -147,7 +148,7 @@ export default function AdminPaymentsPage() {
     <main className="admin-payments-page">
       <header className="admin-payments-header">
         <div><span className="eyebrow">DV NAVIGATOR · ADMIN</span><h1>Тарифы и платежи</h1><p>Управление цифровыми пакетами Telegram Stars и просмотр истории заказов.</p></div>
-        <Link href="/admin">← В административную панель</Link>
+        <div className="admin-payments-header-links"><Link href="/admin/analytics">Аналитика ↗</Link><Link href="/admin">← В административную панель</Link></div>
       </header>
 
       {loading && <div className="admin-payments-message">Проверяем права и загружаем данные…</div>}
