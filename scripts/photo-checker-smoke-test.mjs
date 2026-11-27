@@ -74,3 +74,12 @@ assert.equal(getPhotoCropPlan(null, 1000, 1000), null);
 assert.throws(() => analyzePhotoPixels(null), /браузер/);
 
 console.log('All ' + (cases.length + 15) + ' Photo Checker tests passed.');
+
+const liveReady = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:1,brightness:150});
+assert.equal(liveReady.status,'ready');
+assert.equal(getPhotoLiveGuidance({faceCount:0}).status,'warning');
+assert.equal(getPhotoLiveGuidance({faceCount:2}).status,'warning');
+assert.match(getPhotoLiveGuidance({faceCount:1,landmarks,brightness:40}).message,/освещения/i);
+const tooSmall=landmarks.map(point=>({...point}));
+tooSmall[10]={x:.5,y:.3,z:0}; tooSmall[152]={x:.5,y:.7,z:0};
+assert.match(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).message,/ближе/i);

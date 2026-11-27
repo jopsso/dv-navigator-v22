@@ -7,6 +7,7 @@ import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 import { analyzePhotoPixels, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
 import { detectPhotoFace } from '../lib/photo-vision.mjs';
+import PhotoLiveGuide from './PhotoLiveGuide';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
 import { deriveDvAccess } from '../lib/access-control.mjs';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
@@ -1426,6 +1427,7 @@ export default function HomePage() {
 
           {section === 'photo' && <section className="page-panel">
             <SectionHeader eyebrow="PHOTO CHECKER" title="Проверка фотографии" description="Проверьте файл и самостоятельно сверьте композицию снимка с официальным шаблоном DV. Фотография остаётся на вашем устройстве и не отправляется на сервер."/>
+            <PhotoLiveGuide onCapture={inspectPhoto}/>
             <div className="photo-checker-layout">
               <div className="photo-main-column">
                 <div className="photo-upload-card">
