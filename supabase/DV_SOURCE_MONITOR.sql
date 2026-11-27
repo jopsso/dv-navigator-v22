@@ -21,8 +21,8 @@ create table if not exists public.dv_source_monitor_sources (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint dv_source_monitor_sources_official_url check (
-    url ~ '^https://(travel\\.state\\.gov|dvprogram\\.state\\.gov)(/|$)' or
-    url ~ '^https://www\\.federalregister\\.gov/api/v1/documents\\.json(\\?|$)'
+    url ~ '^https://(travel\.state\.gov|dvprogram\.state\.gov)(/|$)' or
+    url ~ '^https://www\.federalregister\.gov/api/v1/documents\.json(\?|$)'
   )
 );
 
