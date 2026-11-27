@@ -9,6 +9,8 @@ const checks = [
   ['personal DV journey helper is integrated', page.includes('buildPreparationJourney') && page.includes('buildWinnerJourney') && page.includes('openPersonalJourney')],
   ['home dashboard uses the dynamic personal journey', page.includes('Ваш персональный маршрут DV') && page.includes('home-next-step-progress')],
   ['hero progress ring and mobile bar share the journey progress', page.includes('aria-valuenow={journeyProgress}') && page.includes('${journeyProgress * 3.6}deg')],
+  ['latest eligibility result only advances the same DV cycle', page.includes('eligibilityForm.cycle),') && page.includes('eligibilityHistory[0]')],
+  ['mobile journey label follows the selected journey', page.includes('hero-mobile-progress-foot"><strong>{personalJourney.stageTitle}')],
   ['winner journey remains protected by Winner Plus', page.includes('hasWinnerPlusAccess && winnerContent') && page.includes("setSection('premium')")],
   ['tools hub route exists', page.includes("section === 'tools'")],
   ['library route is independent from checkout', page.includes("section === 'library'") && page.includes("section === 'premium'")],

@@ -636,8 +636,8 @@ export default function HomePage() {
   const winnerCurrentGroup = winnerTaskGroups[winnerTab] || winnerTaskGroups.overview || { eyebrow: '', title: '', description: '', notice: '', sources: [], items: [] };
   const winnerGroupProgress = getWinnerProgress(winnerChecklist, winnerCurrentGroup.items);
   const preparationJourney = useMemo(
-    () => buildPreparationJourney(tasks, checkedTasks, eligibilityHistory[0]),
-    [checkedTasks, eligibilityHistory]
+    () => buildPreparationJourney(tasks, checkedTasks, eligibilityHistory[0], eligibilityForm.cycle),
+    [checkedTasks, eligibilityHistory, eligibilityForm.cycle]
   );
   const winnerJourney = useMemo(
     () => hasWinnerPlusAccess && winnerContent
@@ -1017,7 +1017,7 @@ export default function HomePage() {
                 <div className="hero-mobile-progress" aria-label="Прогресс персонального маршрута">
                   <div className="hero-mobile-progress-head"><span>ВАШ ПУТЬ DV</span><strong>{journeyProgress}%</strong></div>
                   <div className="hero-mobile-progress-track" role="progressbar" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${journeyProgress}%` }}/></div>
-                  <div className="hero-mobile-progress-foot"><strong>План подготовки</strong><span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span></div>
+                  <div className="hero-mobile-progress-foot"><strong>{personalJourney.stageTitle}</strong><span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span></div>
                 </div>
               </div>
               <div className="hero-visual" aria-hidden="true">

@@ -22,6 +22,21 @@ assert.equal(middle.completed, 2);
 assert.equal(middle.progress, 40);
 assert.equal(middle.targetSection, 'photo');
 
+const savedPass = buildPreparationJourney(preparationTasks, [], {
+  overall_status: 'pass',
+  cycle: 'DV-2027',
+}, 'DV-2027');
+assert.equal(savedPass.completed, 1);
+assert.equal(savedPass.progress, 20);
+assert.equal(savedPass.title, 'Паспортные требования');
+
+const oldCycleFail = buildPreparationJourney(preparationTasks, [], {
+  overall_status: 'fail',
+  cycle: 'DV-2027',
+}, 'DV-2028');
+assert.equal(oldCycleFail.title, 'Проверка участия');
+assert.equal(oldCycleFail.progress, 0);
+
 const review = buildPreparationJourney(preparationTasks, ['eligibility', 'passport', 'photo'], {
   overall_status: 'review',
   cycle: 'DV-2028',
@@ -98,4 +113,4 @@ const unknownStage = buildWinnerJourney({
 assert.equal(unknownStage.targetTab, 'overview');
 assert.equal(unknownStage.total, WINNER_ALL_TASKS.length);
 
-console.log('All 11 DV Journey tests passed.');
+console.log('All 13 DV Journey tests passed.');
