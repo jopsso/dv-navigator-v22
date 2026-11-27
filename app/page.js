@@ -1014,9 +1014,9 @@ export default function HomePage() {
                   <button className="button-ghost" onClick={() => setSection('tools')}>Все инструменты</button>
                 </div>
                 <div className="hero-trust"><Icon name="shield" size={16}/> Независимый информационный помощник · официальные источники</div>
-                <div className="hero-mobile-progress" aria-label="Прогресс плана подготовки">
-                  <div className="hero-mobile-progress-head"><span>ВАШ ПУТЬ DV</span><strong>{progress}%</strong></div>
-                  <div className="hero-mobile-progress-track" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }}/></div>
+                <div className="hero-mobile-progress" aria-label="Прогресс персонального маршрута">
+                  <div className="hero-mobile-progress-head"><span>ВАШ ПУТЬ DV</span><strong>{journeyProgress}%</strong></div>
+                  <div className="hero-mobile-progress-track" role="progressbar" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${journeyProgress}%` }}/></div>
                   <div className="hero-mobile-progress-foot"><strong>План подготовки</strong><span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span></div>
                 </div>
               </div>
@@ -1027,8 +1027,8 @@ export default function HomePage() {
                 <div className="journey-card">
                   <div className="journey-card-top"><span>ВАШ ПУТЬ DV</span><span className="journey-card-dot"/></div>
                   <div className="journey-progress-wrap">
-                    <div className="journey-progress-ring" style={{ background: `conic-gradient(#4b8b67 0deg, #4b8b67 ${progress * 3.6}deg, #e6ece4 ${progress * 3.6}deg, #e6ece4 360deg)` }}>
-                      <div><strong>{progress}%</strong><small>выполнено</small></div>
+                    <div className="journey-progress-ring" style={{ background: `conic-gradient(#4b8b67 0deg, #4b8b67 ${journeyProgress * 3.6}deg, #e6ece4 ${journeyProgress * 3.6}deg, #e6ece4 360deg)` }}>
+                      <div><strong>{journeyProgress}%</strong><small>выполнено</small></div>
                     </div>
                     <div className="journey-progress-copy"><strong>{personalJourney.stageTitle}</strong><span>{personalJourney.completed} из {personalJourney.total} действий</span><small>Ваш прогресс в одном месте</small></div>
                   </div>

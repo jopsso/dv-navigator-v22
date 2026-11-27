@@ -8,6 +8,7 @@ const checks = [
   ['five primary destinations', /const navItems = \[([\s\S]*?)\];/.exec(page)?.[1]?.match(/\{ id:/g)?.length === 5],
   ['personal DV journey helper is integrated', page.includes('buildPreparationJourney') && page.includes('buildWinnerJourney') && page.includes('openPersonalJourney')],
   ['home dashboard uses the dynamic personal journey', page.includes('Ваш персональный маршрут DV') && page.includes('home-next-step-progress')],
+  ['hero progress ring and mobile bar share the journey progress', page.includes('aria-valuenow={journeyProgress}') && page.includes('${journeyProgress * 3.6}deg')],
   ['winner journey remains protected by Winner Plus', page.includes('hasWinnerPlusAccess && winnerContent') && page.includes("setSection('premium')")],
   ['tools hub route exists', page.includes("section === 'tools'")],
   ['library route is independent from checkout', page.includes("section === 'library'") && page.includes("section === 'premium'")],
