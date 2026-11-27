@@ -1019,7 +1019,7 @@ export default function HomePage() {
               </div>
               <div className="cycle-status">
                 <span className={`status-badge ${statusTone}`}>{currentProgram?.status_label || 'Официальный статус не опубликован'}</span>
-                <small>{currentProgram?.last_verified_at ? `Последняя проверка · ${new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки пока не указана'}</small>
+                <small className={currentProgram?.last_verified_at ? 'cycle-verified-note' : 'cycle-pending-note'}>{currentProgram?.last_verified_at ? `Официальный источник проверен · ${new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU')}` : 'Официальный источник ожидает подтверждения'}</small>
               </div>
             </section>
 
@@ -1075,7 +1075,7 @@ export default function HomePage() {
               </div>
               <div className="panel-card updates-panel">
                 <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button className="text-link" onClick={() => setSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
-                {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ` · ${item.cycle}` : ''}</span><strong>{item.title}</strong><small>{item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Новые публикации с датами и ссылками на источники появятся здесь.</p></div>}
+                {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ` · ${item.cycle}` : ''}</span><strong>{item.title}</strong><small>{item.last_verified_at ? `Проверено ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : item.published_at ? `Опубликовано ${new Date(item.published_at).toLocaleDateString('ru-RU')} · проверка не указана` : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Новые публикации с датами и ссылками на источники появятся здесь.</p></div>}
               </div>
             </section>
             <div className="disclaimer-strip"><Icon name="shield" size={17}/><p><strong>Важно:</strong> DV Navigator — независимый информационный продукт. Он не связан с Госдепартаментом США, не подаёт заявки от вашего имени и не гарантирует отбор или выдачу визы.</p></div>
@@ -1375,8 +1375,16 @@ export default function HomePage() {
           </section>}
 
           {section === 'news' && <section className="page-panel">
-            <SectionHeader eyebrow="ПРОВЕРЕННЫЕ ОБНОВЛЕНИЯ" title="Новости программы DV" description="Публикации из административной панели. У каждой новости должен быть первоисточник и дата проверки."/>
-            {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span><span>{item.cycle || 'Diversity Visa'}</span>{item.published_at && <span>{new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}</div><h2>{item.title}</h2><p>{item.summary}</p><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary><p className="news-body">{item.body}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} <Icon name="arrow" size={13}/></a>}</details></article>)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="news" size={24}/></span><h2>Пока нет опубликованных материалов</h2><p>Новые подтверждённые обновления появятся здесь после публикации через административную панель.</p></div>}
+            <SectionHeader eyebrow="ЦЕНТР ОФИЦИАЛЬНЫХ ОБНОВЛЕНИЙ" title="Новости программы DV" description="Хронология подтверждённых публикаций по программным циклам. Сверяйте дату проверки и открывайте первоисточник перед принятием решения."/>
+            <div className="updates-official-panel">
+              <div className="updates-official-heading"><span className="updates-official-mark"><Icon name="shield" size={19}/></span><div><strong>Проверяйте информацию по первоисточнику</strong><p>Даты регистрации, результаты и доступность виз публикуются Госдепартаментом отдельно для каждого этапа и цикла.</p></div></div>
+              <div className="updates-official-links">
+                <a href="https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry.html" target="_blank" rel="noreferrer">Официальная страница DV <Icon name="arrow" size={13}/></a>
+                <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">Visa Bulletin <Icon name="arrow" size={13}/></a>
+                <a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Entrant Status Check <Icon name="arrow" size={13}/></a>
+              </div>
+            </div>
+            {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span><span>{item.cycle || 'Diversity Visa'}</span>{item.published_at && <span>Опубликовано · {new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}<span className={item.last_verified_at ? 'news-verification is-verified' : 'news-verification'}>{item.last_verified_at ? `Источник проверен · ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки не указана'}</span></div><h2>{item.title}</h2><p>{item.summary}</p><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary><p className="news-body">{item.body}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} <Icon name="arrow" size={13}/></a>}</details></article>)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="news" size={24}/></span><h2>Пока нет опубликованных материалов</h2><p>Здесь появятся подтверждённые администратором обновления с датой проверки и ссылкой на официальный источник.</p></div>}
           </section>}
 
           {section === 'profile' && <section className="page-panel">
