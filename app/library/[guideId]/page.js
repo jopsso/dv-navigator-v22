@@ -148,10 +148,19 @@ function GuideReaderPage() {
 
   useEffect(() => {
     if (status !== 'ready' || !guideId) return undefined;
-    const savedPosition = safeReadJson(`${POSITION_PREFIX}${guideId}`, null);
-    if (savedPosition && Number.isFinite(savedPosition.scrollY) && savedPosition.scrollY > 0) {
-      window.requestAnimationFrame(() => window.scrollTo({ top: savedPosition.scrollY, behavior: 'auto' }));
-      if (Number.isInteger(savedPosition.sectionIndex)) setActiveSection(savedPosition.sectionIndex);
+    const chapterParam = new URLSearchParams(window.location.search).get('chapter');
+    const requestedChapter = chapterParam === null ? -1 : Number(chapterParam);
+    if (Number.isInteger(requestedChapter) && requestedChapter >= 0 && requestedChapter < sections.length) {
+      setActiveSection(requestedChapter);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        document.getElementById(`guide-chapter-${requestedChapter}`)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }));
+    } else {
+      const savedPosition = safeReadJson(`${POSITION_PREFIX}${guideId}`, null);
+      if (savedPosition && Number.isFinite(savedPosition.scrollY) && savedPosition.scrollY > 0) {
+        window.requestAnimationFrame(() => window.scrollTo({ top: savedPosition.scrollY, behavior: 'auto' }));
+        if (Number.isInteger(savedPosition.sectionIndex)) setActiveSection(savedPosition.sectionIndex);
+      }
     }
 
     let timer = null;
@@ -292,7 +301,7 @@ function GuideReaderPage() {
       <p className="guide-reader-summary">{guide.summary}</p>
       <div className="guide-reader-meta"><span>◷ {guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span><span>Руководство {Math.max(1, guideIndex + 1)} из {guides.length || 4}</span></div>
 
-      {notice && <aside className="guide-reader-notice"><strong>{notice.title}</strong><p>{notice.text}</p><small>{notice.date} · <a href={notice.sourceUrl} target="_blank" rel="noreferrer">Официальное уведомление ↗</a></small></aside>}
+      {notice && <details className="guide-reader-notice"><summary className="guide-reader-notice-toggle"><strong>{notice.title}</strong><span>Подробнее ⌄</span></summary><div className="guide-reader-notice-content"><p>{notice.text}</p><small>{notice.date} · <a href={notice.sourceUrl} target="_blank" rel="noreferrer">Официальное уведомление ↗</a></small></div></details>}
 
       <div className="guide-reader-actions-row">
         <button type="button" className="guide-toc-trigger" onClick={() => setTocOpen((value) => !value)} aria-expanded={tocOpen}>☷ Оглавление <span>{activeSection + 1}/{sections.length}</span></button>
