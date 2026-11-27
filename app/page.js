@@ -172,8 +172,10 @@ export default function HomePage() {
   const [adminAccessChecked, setAdminAccessChecked] = useState(false);
   const [accessClock, setAccessClock] = useState(Date.now());
   const [premiumLibraryGuides, setPremiumLibraryGuides] = useState([]);
+  const [premiumLibraryNotice, setPremiumLibraryNotice] = useState(null);
   const [premiumLibraryLoading, setPremiumLibraryLoading] = useState(false);
   const [premiumLibraryError, setPremiumLibraryError] = useState('');
+  const [libraryReadIds, setLibraryReadIds] = useState([]);
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
   const derivedAccess = deriveDvAccess(premiumEntitlements, isAdmin, accessClock);
   const hasWinnerPlusAccess = derivedAccess.winnerPlus;
@@ -190,8 +192,18 @@ export default function HomePage() {
     try {
       const stored = Number(window.localStorage.getItem('dv-navigator-reader-scale'));
       if (Number.isFinite(stored) && stored >= 0.9 && stored <= 1.25) setReaderScale(stored);
-    } catch { /* Private browsing may disable local storage; default remains readable. */ }
+      const read = JSON.parse(window.localStorage.getItem('dv-navigator-library-read') || '[]');
+      if (Array.isArray(read)) setLibraryReadIds(read.filter(value => typeof value === 'string'));
+    } catch { /* Private browsing may disable local storage; defaults remain readable. */ }
   }, []);
+
+  function markLibraryGuideRead(guideId) {
+    setLibraryReadIds(current => {
+      const next = current.includes(guideId) ? current : [...current, guideId];
+      try { window.localStorage.setItem('dv-navigator-library-read', JSON.stringify(next)); } catch { /* Reading still works without local storage. */ }
+      return next;
+    });
+  }
 
   function adjustReaderScale(delta) {
     const next = Math.min(1.25, Math.max(0.9, Number((readerScale + delta).toFixed(2))));
@@ -490,6 +502,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!hasPremiumAccess || !session?.access_token) {
       setPremiumLibraryGuides([]);
+      setPremiumLibraryNotice(null);
       setPremiumLibraryError('');
       setPremiumLibraryLoading(false);
       return undefined;
@@ -507,10 +520,14 @@ export default function HomePage() {
         if (!response.ok || !payload?.ok || !Array.isArray(payload.guides)) {
           throw new Error(payload?.error || 'Не удалось подтвердить платный доступ.');
         }
-        if (active) setPremiumLibraryGuides(payload.guides);
+        if (active) {
+          setPremiumLibraryGuides(payload.guides);
+          setPremiumLibraryNotice(payload.currentNotice || null);
+        }
       } catch (error) {
         if (active) {
           setPremiumLibraryGuides([]);
+          setPremiumLibraryNotice(null);
           setPremiumLibraryError(error?.message || 'Не удалось загрузить материалы.');
         }
       } finally {
@@ -1144,12 +1161,17 @@ export default function HomePage() {
           </section>}
 
           {section === 'library' && <section className="page-panel library-page">
-            <SectionHeader eyebrow="DV NAVIGATOR LIBRARY" title="Библиотека материалов" description="Руководства собраны отдельно от оплаты. Откройте материал, читайте в удобном темпе и возвращайтесь к нему позже." aside={<button type="button" className="library-plan-link" onClick={() => setSection('premium')}>Тарифы и доступ <Icon name="arrow" size={14}/></button>}/>
-            {accessLoading ? <div className="dv-access-loading">Проверяем доступ к библиотеке…</div> : !hasPremiumAccess ? <div className="library-locked-panel"><span className="library-lock-icon"><Icon name="lock" size={25}/></span><div><span className="section-label">БИБЛИОТЕКА PREMIUM</span><h2>Материалы доступны с Premium</h2><p>Базовые проверки и официальные источники остаются бесплатными. Расширенные руководства по документам, DS-260, интервью и медосмотру открываются с Premium или Winner Plus.</p><button type="button" className="button-primary" onClick={() => setSection('premium')}>Посмотреть тарифы <Icon name="arrow" size={15}/></button></div></div> : <>
+            <SectionHeader eyebrow="DV NAVIGATOR LIBRARY" title="Библиотека материалов" description="Практические руководства с крупным текстом, пошаговыми пояснениями и прямыми ссылками на официальные источники." aside={<button type="button" className="library-plan-link" onClick={() => setSection('premium')}>Тарифы и доступ <Icon name="arrow" size={14}/></button>}/>
+            {accessLoading ? <div className="dv-access-loading">Проверяем доступ к библиотеке…</div> : !hasPremiumAccess ? <div className="library-locked-panel"><span className="library-lock-icon"><Icon name="lock" size={25}/></span><div><span className="section-label">БИБЛИОТЕКА PREMIUM</span><h2>Материалы доступны с Premium</h2><p>Базовые проверки и официальные источники остаются бесплатными. Четыре расширенных руководства по документам, DS-260, интервью и медосмотру открываются с Premium или Winner Plus.</p><button type="button" className="button-primary" onClick={() => setSection('premium')}>Посмотреть тарифы <Icon name="arrow" size={15}/></button></div></div> : <>
               <div className="library-access-banner"><span><Icon name="check" size={18}/></span><div><strong>{isAdmin ? 'Полный доступ администратора' : hasWinnerPlusAccess ? 'Библиотека включена в Winner Plus' : 'Библиотека включена в Premium'}</strong><small>{latestEntitlementExpiry ? `Доступ действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : isAdmin ? 'Администраторский доступ' : 'Действующая подписка подтверждена'}</small></div><button type="button" onClick={() => setSection('premium')}>Управление тарифом</button></div>
+              {premiumLibraryNotice && <aside className="library-current-notice" role="note"><div className="library-notice-heading"><Icon name="info" size={19}/><strong>{premiumLibraryNotice.title}</strong></div><p>{premiumLibraryNotice.text}</p><div className="library-notice-footer"><span>{premiumLibraryNotice.date}</span><a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">{premiumLibraryNotice.sourceLabel} ↗</a></div></aside>}
+              <div className="library-reading-progress"><div><strong>Ваш прогресс чтения</strong><span>{libraryReadIds.filter(id => premiumLibraryGuides.some(guide => guide.id === id)).length} из {premiumLibraryGuides.length} руководств отмечено</span></div><div className="library-progress-track"><span style={{ width: `${premiumLibraryGuides.length ? (libraryReadIds.filter(id => premiumLibraryGuides.some(guide => guide.id === id)).length / premiumLibraryGuides.length) * 100 : 0}%` }}/></div></div>
               {premiumLibraryLoading && <div className="premium-inline-message">Загружаем руководства…</div>}
               {premiumLibraryError && <div className="premium-inline-message" role="alert">{premiumLibraryError}</div>}
-              {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && <div className="library-guide-list">{premiumLibraryGuides.map((guide, index) => <article className="library-guide-card" key={guide.id}><div className="library-guide-number">{String(index + 1).padStart(2, '0')}</div><div className="library-guide-content"><span>{guide.number} · {guide.category}</span><h2>{guide.title}</h2><p>{guide.summary}</p><details><summary>Открыть руководство <Icon name="arrow" size={15}/></summary><ul>{guide.steps.map((step, stepIndex) => <li key={`${guide.id}-${stepIndex}`}>{step}</li>)}</ul><a href={guide.sourceUrl} target="_blank" rel="noreferrer">{guide.sourceLabel} ↗</a></details></div></article>)}</div>}
+              {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && <div className="library-guide-list">{premiumLibraryGuides.map((guide, index) => {
+                const isRead = libraryReadIds.includes(guide.id);
+                return <article className="library-guide-card" key={guide.id}><div className="library-guide-number">{String(index + 1).padStart(2, '0')}</div><div className="library-guide-content"><div className="library-guide-meta"><span>{guide.number} · {guide.category}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span></div><h2>{guide.title}</h2><p>{guide.summary}</p><details className="library-guide-details"><summary>Читать руководство <Icon name="arrow" size={15}/></summary><div className="library-reader-content">{guide.sections?.map((part, partIndex) => <section className="library-reader-section" key={`${guide.id}-section-${partIndex}`}><h3>{part.heading}</h3>{part.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${guide.id}-p-${partIndex}-${paragraphIndex}`}>{paragraph}</p>)}{part.bullets?.length > 0 && <ul>{part.bullets.map((bullet, bulletIndex) => <li key={`${guide.id}-b-${partIndex}-${bulletIndex}`}>{bullet}</li>)}</ul>}{part.note && <aside className={`library-reader-note ${part.note.tone === 'warning' ? 'warning' : 'info'}`}><strong>{part.note.title}</strong><p>{part.note.text}</p></aside>}</section>)}<div className="library-reader-sources"><strong>Официальные источники</strong>{guide.sources?.map((source, sourceIndex) => <a key={`${guide.id}-source-${sourceIndex}`} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div><button type="button" className={`library-read-button ${isRead ? 'is-read' : ''}`} onClick={() => markLibraryGuideRead(guide.id)}>{isRead ? 'Отмечено как прочитанное' : 'Отметить как прочитанное'} <Icon name={isRead ? 'check' : 'book'} size={16}/></button><p className="library-disclaimer">Материал носит информационный характер, не является юридической консультацией и не гарантирует право на визу или её выдачу. Проверяйте текущие инструкции своего программного года и консульского поста.</p></div></details></div></article>;
+              })}</div>}
               {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length === 0 && <div className="empty-state"><span className="empty-state-icon"><Icon name="book" size={24}/></span><h2>Материалы пока не опубликованы</h2><p>Когда руководства будут доступны, они появятся здесь.</p></div>}
             </>}
           </section>}
