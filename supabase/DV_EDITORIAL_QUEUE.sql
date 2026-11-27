@@ -44,7 +44,7 @@ revoke all on public.news_article_events from public, anon, authenticated;
 grant select on public.news_article_events to authenticated;
 
 create or replace function public.guard_news_article_editorial_transition()
-returns trigger language plpgsql security definer set search_path = public
+returns trigger language plpgsql security definer set search_path = pg_catalog
 as $$
 begin
   if new.editorial_status in ('verified', 'ready_to_publish') or new.status = 'published' then
@@ -71,8 +71,11 @@ create trigger guard_news_article_editorial_transition
   on public.news_articles for each row
   execute function public.guard_news_article_editorial_transition();
 
+-- Trigger-only handler; revoke direct RPC execution after the trigger is created.
+revoke execute on function public.guard_news_article_editorial_transition() from public, anon, authenticated;
+
 create or replace function public.log_news_article_editorial_event()
-returns trigger language plpgsql security definer set search_path = public
+returns trigger language plpgsql security definer set search_path = pg_catalog
 as $$
 declare
   v_action text;
@@ -126,3 +129,6 @@ drop trigger if exists log_news_article_editorial_event on public.news_articles;
 create trigger log_news_article_editorial_event
   after insert or update on public.news_articles for each row
   execute function public.log_news_article_editorial_event();
+
+-- Trigger-only handler; revoke direct RPC execution after the trigger is created.
+revoke execute on function public.log_news_article_editorial_event() from public, anon, authenticated;

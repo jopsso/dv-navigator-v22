@@ -10,8 +10,8 @@ create or replace function public.dv_has_current_access(p_required_tier text)
 returns boolean
 language sql
 stable
-security definer
-set search_path = public, pg_temp
+security invoker
+set search_path = pg_catalog
 as $$
   select
     exists (

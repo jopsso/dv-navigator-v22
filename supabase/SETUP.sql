@@ -32,6 +32,9 @@ create trigger on_dv_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_dv_user();
 
+-- Internal trigger handler: never expose it as a PostgREST RPC.
+revoke execute on function public.handle_new_dv_user() from public, anon, authenticated;
+
 alter table public.user_profiles enable row level security;
 drop policy if exists "Users read own profile" on public.user_profiles;
 create policy "Users read own profile" on public.user_profiles
@@ -75,15 +78,15 @@ create or replace function public.is_dv_admin()
 returns boolean
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
-as $$
+as $
   select exists (
     select 1 from public.admin_users a where a.user_id = auth.uid()
   );
 $$;
-revoke all on function public.is_dv_admin() from public;
-grant execute on function public.is_dv_admin() to anon, authenticated;
+revoke all on function public.is_dv_admin() from public, anon, authenticated;
+grant execute on function public.is_dv_admin() to authenticated;
 
 alter table public.admin_users enable row level security;
 drop policy if exists "Admins can read own admin membership" on public.admin_users;
@@ -112,8 +115,13 @@ create table if not exists public.news_articles (
 );
 alter table public.news_articles enable row level security;
 drop policy if exists "Public read published news" on public.news_articles;
-create policy "Public read published news" on public.news_articles
-  for select to anon, authenticated
+drop policy if exists "Anonymous read published news" on public.news_articles;
+drop policy if exists "Authenticated read published news and admin drafts" on public.news_articles;
+create policy "Anonymous read published news" on public.news_articles
+  for select to anon
+  using (status = 'published');
+create policy "Authenticated read published news and admin drafts" on public.news_articles
+  for select to authenticated
   using (status = 'published' or public.is_dv_admin());
 drop policy if exists "Admins insert news" on public.news_articles;
 create policy "Admins insert news" on public.news_articles
@@ -145,8 +153,13 @@ create table if not exists public.dv_programs (
 );
 alter table public.dv_programs enable row level security;
 drop policy if exists "Public read published DV status" on public.dv_programs;
-create policy "Public read published DV status" on public.dv_programs
-  for select to anon, authenticated
+drop policy if exists "Anonymous read published DV status" on public.dv_programs;
+drop policy if exists "Authenticated read published DV status and admin drafts" on public.dv_programs;
+create policy "Anonymous read published DV status" on public.dv_programs
+  for select to anon
+  using (is_published);
+create policy "Authenticated read published DV status and admin drafts" on public.dv_programs
+  for select to authenticated
   using (is_published or public.is_dv_admin());
 drop policy if exists "Admins insert DV status" on public.dv_programs;
 create policy "Admins insert DV status" on public.dv_programs
