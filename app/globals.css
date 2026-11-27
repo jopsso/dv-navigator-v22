@@ -2347,3 +2347,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dv-report-importer-editor input,
   .dv-report-importer-editor textarea { font-size: 14px; }
 }
+
+
+/* DV_EDITORIAL_SOURCE_CONFIRMATION */
+.dv-report-importer-flag.is-review {
+  color: #806c42;
+  background: #f7f2e8;
+}
+.dv-report-importer-source-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 2px;
+  color: #536557;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.dv-report-importer-source-check input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin: 1px 0 0;
+  accent-color: #28734b;
+}
+.dv-report-importer-source-check input:disabled {
+  cursor: not-allowed;
+}
