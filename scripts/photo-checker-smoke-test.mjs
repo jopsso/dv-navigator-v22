@@ -121,7 +121,7 @@ const passingFileReport = evaluatePhotoMetadata(valid);
 const exportAudit = buildPhotoExportAudit({
   technicalReport: passingFileReport,
   visualReport: clean,
-  compressionQuality: 0.94,
+  compressionRatio: 10,
 });
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'unknown hairline stays a manual review item');
@@ -131,11 +131,11 @@ assert.ok(exportAudit.checks.some(item => item.id === 'file-dimensions' && item.
 const exportWithWarnings = buildPhotoExportAudit({
   technicalReport: evaluatePhotoMetadata({ ...valid, sizeBytes: PHOTO_MAX_BYTES + 1 }),
   visualReport: smile,
-  compressionQuality: 0.7,
+  compressionRatio: 25,
 });
 assert.equal(exportWithWarnings.finalStatus, 'warning');
 assert.ok(exportWithWarnings.checks.some(item => item.id === 'file-size' && item.status === 'warning'));
-assert.ok(exportWithWarnings.checks.some(item => item.id === 'jpeg-compression' && item.status === 'warning'));
+assert.ok(exportWithWarnings.checks.some(item => item.id === 'jpeg-compression-ratio' && item.status === 'warning'));
 
 const exportWithoutVisualModel = buildPhotoExportAudit({
   technicalReport: passingFileReport,
