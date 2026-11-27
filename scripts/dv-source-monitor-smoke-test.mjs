@@ -95,9 +95,12 @@ const fakeAdmin = {
           eq() { return this; },
           order() { return this; },
           then(resolve, reject) {
-            return Promise.resolve(table === 'dv_source_monitor_sources'
-              ? [{ source_key: 'test-source', name: 'Test source', url: 'https://travel.state.gov/test', etag: null, last_modified: null }]
-              : []).then(resolve, reject);
+            return Promise.resolve({
+              data: table === 'dv_source_monitor_sources'
+                ? [{ source_key: 'test-source', name: 'Test source', url: 'https://travel.state.gov/test', etag: null, last_modified: null }]
+                : [],
+              error: null,
+            }).then(resolve, reject);
           },
         };
         return query;
