@@ -932,3 +932,44 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .profile-admin-entry strong { font-size: 12px; font-weight: 850; }
 .profile-admin-entry small { color: #78877b; font-size: 10px; }
 .profile-admin-entry-arrow { color: #66866d; font-size: 16px; font-weight: 800; }
+
+/* Paid-access gates: clear, responsive and intentionally fail-closed. */
+.dv-access-gate {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  max-width: 660px;
+  margin: 34px auto;
+  padding: clamp(26px, 5vw, 48px);
+  border: 1px solid #e4eadf;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 0%, rgba(222, 210, 174, .24), transparent 42%), #fff;
+  box-shadow: 0 16px 42px rgba(24, 59, 41, .07);
+}
+.dv-access-gate-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e7dfc9;
+  border-radius: 18px;
+  background: #fbf8ef;
+  color: #987849;
+}
+.dv-access-gate .section-label { color: #92764b; font-size: 9px; font-weight: 900; letter-spacing: 1.4px; }
+.dv-access-gate h2 { max-width: 520px; margin: 0; color: #213d2e; font-size: clamp(22px, 4vw, 30px); line-height: 1.18; letter-spacing: -.7px; }
+.dv-access-gate p { max-width: 500px; margin: 0 0 7px; color: #728076; font-size: 13px; line-height: 1.75; }
+.dv-access-gate .button-primary { min-height: 44px; padding: 0 18px; }
+.dv-access-loading { margin: 28px 0; padding: 22px; border: 1px solid #e4eae2; border-radius: 14px; background: #f8faf7; color: #637365; text-align: center; font-size: 12px; }
+.dv-premium-library-lock { display: flex; align-items: flex-start; gap: 14px; margin-top: 30px; padding: 19px; border: 1px solid #e7e2d5; border-radius: 16px; background: #fcfaf5; }
+.dv-premium-library-lock .dv-access-gate-icon { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 13px; }
+.dv-premium-library-lock strong { display: block; margin: 2px 0 5px; color: #3d4f40; font-size: 13px; }
+.dv-premium-library-lock p { margin: 0; color: #778176; font-size: 11px; line-height: 1.65; }
+@media (max-width: 620px) {
+  .dv-access-gate { margin: 18px auto; padding: 25px 18px; border-radius: 17px; }
+  .dv-premium-library-lock { padding: 14px; gap: 11px; }
+}
+.dv-access-error { max-width: 620px; margin: 26px auto; padding: 22px; border: 1px solid #f0d9d9; border-radius: 15px; background: #fff8f7; color: #7e4d4d; text-align: center; }
+.dv-access-error strong { display: block; margin-bottom: 7px; font-size: 14px; }
+.dv-access-error p { margin: 0 0 14px; color: #8c6c6c; font-size: 11px; line-height: 1.6; }

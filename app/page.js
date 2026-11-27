@@ -6,7 +6,8 @@ import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 import { evaluatePhotoMetadata } from '../lib/photo-checker.mjs';
-import { WINNER_SECTIONS, WINNER_TASK_GROUPS, WINNER_STAGE_OPTIONS, getWinnerProgress } from '../lib/winner-center.mjs';
+import { getWinnerProgress } from '../lib/winner-progress.mjs';
+import { deriveDvAccess } from '../lib/access-control.mjs';
 
 const navItems = [
   { id: 'home', label: 'Главная', short: 'Главная', icon: 'home' },
@@ -98,6 +99,16 @@ function SectionHeader({ eyebrow, title, description, aside }) {
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{aside ? <div className="heading-aside">{aside}</div> : null}</div>;
 }
 
+function AccessGate({ tierLabel, title, description, onUpgrade }) {
+  return <div className="dv-access-gate">
+    <span className="dv-access-gate-icon"><Icon name="lock" size={27}/></span>
+    <span className="section-label">ЗАКРЫТЫЙ РАЗДЕЛ · {tierLabel}</span>
+    <h2>{title}</h2>
+    <p>{description}</p>
+    <button type="button" className="button-primary" onClick={onUpgrade}>Посмотреть тарифы <Icon name="arrow" size={15}/></button>
+  </div>;
+}
+
 function productTitle(products, productKey) {
   return products.find(product => product.product_key === productKey)?.title || (productKey === 'winner_plus_30d' ? 'Winner Plus' : 'DV Navigator Premium');
 }
@@ -139,6 +150,10 @@ export default function HomePage() {
   const [winnerLoading, setWinnerLoading] = useState(false);
   const [winnerSaving, setWinnerSaving] = useState(false);
   const [winnerMessage, setWinnerMessage] = useState('');
+  const [winnerContent, setWinnerContent] = useState(null);
+  const [winnerContentLoading, setWinnerContentLoading] = useState(false);
+  const [winnerContentError, setWinnerContentError] = useState('');
+  const [winnerContentRetry, setWinnerContentRetry] = useState(0);
   const [premiumProducts, setPremiumProducts] = useState([]);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
   const [premiumOrders, setPremiumOrders] = useState([]);
@@ -146,8 +161,43 @@ export default function HomePage() {
   const [premiumBusyKey, setPremiumBusyKey] = useState('');
   const [premiumMessage, setPremiumMessage] = useState('');
   const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminAccessChecked, setAdminAccessChecked] = useState(false);
+  const [accessClock, setAccessClock] = useState(Date.now());
+  const [premiumLibraryGuides, setPremiumLibraryGuides] = useState([]);
+  const [premiumLibraryLoading, setPremiumLibraryLoading] = useState(false);
+  const [premiumLibraryError, setPremiumLibraryError] = useState('');
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
+  const derivedAccess = deriveDvAccess(premiumEntitlements, isAdmin, accessClock);
+  const hasWinnerPlusAccess = derivedAccess.winnerPlus;
+  const hasPremiumAccess = derivedAccess.premium;
+  const accessLoading = Boolean(session?.user?.id) && (!adminAccessChecked || premiumLoading);
 
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setAccessClock(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setIsAdmin(false);
+      setAdminAccessChecked(true);
+      return undefined;
+    }
+    let active = true;
+    setAdminAccessChecked(false);
+    supabase.rpc('is_dv_admin').then(({ data, error }) => {
+      if (!active) return;
+      setIsAdmin(!error && Boolean(data));
+      setAdminAccessChecked(true);
+    }).catch(() => {
+      if (!active) return;
+      setIsAdmin(false);
+      setAdminAccessChecked(true);
+    });
+    return () => { active = false; };
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (!photoPreviewUrl) return undefined;
@@ -286,10 +336,11 @@ export default function HomePage() {
   }, [session?.user?.id]);
 
   useEffect(() => {
-    if (!supabase || !session?.user?.id) {
+    if (!supabase || !session?.user?.id || !hasWinnerPlusAccess) {
       setWinnerProfile({ cycle: 'DV-2027', case_stage: 'selected', interview_country: '', interview_city: '', interview_date: '', applicants_count: 1 });
       setWinnerChecklist([]);
       setWinnerMessage('');
+      setWinnerLoading(false);
       return undefined;
     }
 
@@ -321,10 +372,10 @@ export default function HomePage() {
     }
     loadWinnerProfile();
     return () => { active = false; };
-  }, [session?.user?.id]);
+  }, [session?.user?.id, hasWinnerPlusAccess]);
 
   useEffect(() => {
-    if (!supabase || !session?.user?.id) {
+    if (!supabase || !session?.user?.id || !hasWinnerPlusAccess) {
       setWinnerChecklist([]);
       return undefined;
     }
@@ -344,7 +395,7 @@ export default function HomePage() {
     }
     loadWinnerChecklist();
     return () => { active = false; };
-  }, [session?.user?.id, winnerProfile.cycle]);
+  }, [session?.user?.id, winnerProfile.cycle, hasWinnerPlusAccess]);
 
   async function refreshPremiumData(showErrors = false) {
     if (!supabase || !session?.user?.id) {
@@ -362,6 +413,7 @@ export default function HomePage() {
     ]);
     if (!productsResult.error) setPremiumProducts(productsResult.data || []);
     if (!entitlementsResult.error) setPremiumEntitlements(entitlementsResult.data || []);
+    else setPremiumEntitlements([]);
     if (!ordersResult.error) setPremiumOrders(ordersResult.data || []);
     const migrationError = productsResult.error || entitlementsResult.error || ordersResult.error;
     if (showErrors && migrationError) {
@@ -381,18 +433,86 @@ export default function HomePage() {
     return undefined;
   }, [session?.user?.id]);
 
+  useEffect(() => {
+    if (!hasWinnerPlusAccess || !session?.access_token) {
+      setWinnerContent(null);
+      setWinnerContentError('');
+      setWinnerContentLoading(false);
+      return undefined;
+    }
+    let active = true;
+    async function loadWinnerContent() {
+      setWinnerContentLoading(true);
+      setWinnerContentError('');
+      try {
+        const response = await fetch('/api/winner-center/content', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload?.ok || !payload?.groups || !payload?.sections || !payload?.stageOptions) {
+          throw new Error(payload?.error || 'Не удалось подтвердить доступ к Winner Center.');
+        }
+        if (active) setWinnerContent(payload);
+      } catch (error) {
+        if (active) {
+          setWinnerContent(null);
+          setWinnerContentError(error?.message || 'Не удалось загрузить Winner Center.');
+        }
+      } finally {
+        if (active) setWinnerContentLoading(false);
+      }
+    }
+    loadWinnerContent();
+    return () => { active = false; };
+  }, [session?.access_token, hasWinnerPlusAccess, winnerContentRetry]);
+
+  useEffect(() => {
+    if (!hasPremiumAccess || !session?.access_token) {
+      setPremiumLibraryGuides([]);
+      setPremiumLibraryError('');
+      setPremiumLibraryLoading(false);
+      return undefined;
+    }
+    let active = true;
+    async function loadPremiumLibrary() {
+      setPremiumLibraryLoading(true);
+      setPremiumLibraryError('');
+      try {
+        const response = await fetch('/api/premium/library', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload?.ok || !Array.isArray(payload.guides)) {
+          throw new Error(payload?.error || 'Не удалось подтвердить платный доступ.');
+        }
+        if (active) setPremiumLibraryGuides(payload.guides);
+      } catch (error) {
+        if (active) {
+          setPremiumLibraryGuides([]);
+          setPremiumLibraryError(error?.message || 'Не удалось загрузить материалы.');
+        }
+      } finally {
+        if (active) setPremiumLibraryLoading(false);
+      }
+    }
+    loadPremiumLibrary();
+    return () => { active = false; };
+  }, [session?.access_token, hasPremiumAccess]);
+
   const completedCount = checkedTasks.length;
   const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
   const filteredNews = useMemo(() => news, [news]);
-  const winnerProgress = getWinnerProgress(winnerChecklist);
-  const winnerCurrentGroup = WINNER_TASK_GROUPS[winnerTab] || WINNER_TASK_GROUPS.overview;
+  const winnerSections = winnerContent?.sections || [];
+  const winnerTaskGroups = winnerContent?.groups || {};
+  const winnerStageOptions = winnerContent?.stageOptions || [];
+  const winnerAllTasks = Object.values(winnerTaskGroups).flatMap(group => group.items || []);
+  const winnerProgress = getWinnerProgress(winnerChecklist, winnerAllTasks);
+  const winnerCurrentGroup = winnerTaskGroups[winnerTab] || winnerTaskGroups.overview || { eyebrow: '', title: '', description: '', notice: '', sources: [], items: [] };
   const winnerGroupProgress = getWinnerProgress(winnerChecklist, winnerCurrentGroup.items);
-  const activePremiumTiers = premiumEntitlements.map(item => item.tier);
-  const hasWinnerPlusAccess = activePremiumTiers.includes('winner_plus');
-  const hasPremiumAccess = hasWinnerPlusAccess || activePremiumTiers.includes('premium');
-
   async function buyPremiumProduct(productKey) {
     if (!session?.access_token) {
       setPremiumMessage('Сначала откройте Mini App через Telegram и войдите в свой профиль.');
@@ -448,6 +568,11 @@ export default function HomePage() {
 
   async function saveWinnerProfile(event) {
     event.preventDefault();
+    if (!hasWinnerPlusAccess) {
+      setWinnerMessage('Для персонального маршрута нужен активный Winner Plus.');
+      setSection('premium');
+      return;
+    }
     if (!supabase || !session?.user?.id) {
       setWinnerMessage('Откройте приложение через Telegram, чтобы сохранить личный маршрут.');
       return;
@@ -478,6 +603,11 @@ export default function HomePage() {
   }
 
   async function toggleWinnerTask(taskKey) {
+    if (!hasWinnerPlusAccess) {
+      setWinnerMessage('Для сохранения чек-листа нужен активный Winner Plus.');
+      setSection('premium');
+      return;
+    }
     if (!supabase || !session?.user?.id) {
       setWinnerMessage('Войдите через Telegram, чтобы сохранять выполнение пунктов.');
       return;
@@ -916,6 +1046,7 @@ export default function HomePage() {
           </section>}
 
           {section === 'winner' && <section className="page-panel winner-center-panel">
+            {accessLoading ? <div className="dv-access-loading">Проверяем действующий доступ…</div> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы. Если подписка уже оплачена, обновите сведения о доступе на странице Premium." onUpgrade={() => setSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <div className="dv-access-loading">Загружаем защищённые материалы Winner Center…</div> : winnerContentError ? <div className="dv-access-error"><strong>Не удалось загрузить Winner Center</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить загрузку</button></div> : <>
             <SectionHeader eyebrow="WINNER CENTER · ЛИЧНЫЙ МАРШРУТ" title="После отбора" description="Персональный маршрут от подтверждения результата до интервью и дальнейших действий. Отбор не гарантирует выдачу визы." aside={<span className="winner-secure-label"><Icon name="shield" size={15}/> Личный чек-лист</span>}/>
 
             <div className="winner-overview-hero">
@@ -930,7 +1061,7 @@ export default function HomePage() {
             </div>
 
             <div className="winner-tabs" role="tablist" aria-label="Разделы Winner Center">
-              {WINNER_SECTIONS.map(item => <button type="button" key={item.id} role="tab" aria-selected={winnerTab === item.id} className={winnerTab === item.id ? 'active' : ''} onClick={() => setWinnerTab(item.id)}><span>{item.label}</span>{item.id !== 'overview' && <small>{getWinnerProgress(winnerChecklist, WINNER_TASK_GROUPS[item.id].items).completed}/{WINNER_TASK_GROUPS[item.id].items.length}</small>}</button>)}
+              {winnerSections.map(item => <button type="button" key={item.id} role="tab" aria-selected={winnerTab === item.id} className={winnerTab === item.id ? 'active' : ''} onClick={() => setWinnerTab(item.id)}><span>{item.label}</span>{item.id !== 'overview' && <small>{getWinnerProgress(winnerChecklist, winnerTaskGroups[item.id].items).completed}/{winnerTaskGroups[item.id].items.length}</small>}</button>)}
             </div>
 
             {winnerTab === 'overview' && <>
@@ -939,7 +1070,7 @@ export default function HomePage() {
                   <div className="winner-card-heading"><div><span className="section-label">МОЁ ДЕЛО</span><h2>Настройте маршрут</h2><p>Сохраните только общие сведения о процессе. Чувствительные номера и документы здесь не нужны.</p></div><span className="winner-card-icon"><Icon name="user" size={22}/></span></div>
                   <form className="winner-profile-form" onSubmit={saveWinnerProfile}>
                     <label>Программный год<input value={winnerProfile.cycle} onChange={event => setWinnerProfile(current => ({ ...current, cycle: event.target.value }))} placeholder="DV-2027" maxLength={7}/></label>
-                    <label>Текущий этап<select value={winnerProfile.case_stage} onChange={event => setWinnerProfile(current => ({ ...current, case_stage: event.target.value }))}>{WINNER_STAGE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+                    <label>Текущий этап<select value={winnerProfile.case_stage} onChange={event => setWinnerProfile(current => ({ ...current, case_stage: event.target.value }))}>{winnerStageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
                     <label>Страна интервью (если назначено)<input value={winnerProfile.interview_country} onChange={event => setWinnerProfile(current => ({ ...current, interview_country: event.target.value }))} placeholder="Например, Poland" maxLength={100}/></label>
                     <label>Город интервью (если назначено)<input value={winnerProfile.interview_city} onChange={event => setWinnerProfile(current => ({ ...current, interview_city: event.target.value }))} placeholder="Например, Warsaw" maxLength={100}/></label>
                     <label>Дата интервью (если назначено)<input type="date" value={winnerProfile.interview_date || ''} onChange={event => setWinnerProfile(current => ({ ...current, interview_date: event.target.value }))}/></label>
@@ -958,20 +1089,21 @@ export default function HomePage() {
               </div>
               <div className="winner-overview-checklist">
                 <div className="winner-section-heading"><div><span className="section-label">ПЕРВЫЕ ДЕЙСТВИЯ</span><h2>Начните с основного</h2></div><button type="button" className="winner-text-link" onClick={() => setWinnerTab('ds260')}>К DS-260 <Icon name="arrow" size={14}/></button></div>
-                <div className="winner-task-list">{WINNER_TASK_GROUPS.overview.items.map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
+                <div className="winner-task-list">{(winnerTaskGroups.overview?.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
               </div>
             </>}
 
             {winnerTab !== 'overview' && <div className="winner-workspace">
               <div className="winner-section-heading winner-workspace-heading"><div><span className="section-label">{winnerCurrentGroup.eyebrow}</span><h2>{winnerCurrentGroup.title}</h2><p>{winnerCurrentGroup.description}</p></div><div className="winner-section-progress"><strong>{winnerGroupProgress.completed}/{winnerGroupProgress.total}</strong><span>выполнено</span></div></div>
               {winnerCurrentGroup.notice && <div className="winner-important-note"><Icon name="info" size={18}/><p>{winnerCurrentGroup.notice}</p></div>}
-              <div className="winner-task-list">{winnerCurrentGroup.items.map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
-              <div className="winner-sources-card"><div><span className="section-label">ПЕРВОИСТОЧНИКИ</span><p>Проверяйте страновые и консульские инструкции для своего места интервью. Ссылки ведут на официальные страницы Госдепартамента США.</p></div><div className="winner-source-links">{winnerCurrentGroup.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} <Icon name="arrow" size={13}/></a>)}</div></div>
+              <div className="winner-task-list">{(winnerCurrentGroup.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
+              <div className="winner-sources-card"><div><span className="section-label">ПЕРВОИСТОЧНИКИ</span><p>Проверяйте страновые и консульские инструкции для своего места интервью. Ссылки ведут на официальные страницы Госдепартамента США.</p></div><div className="winner-source-links">{(winnerCurrentGroup.sources || []).map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} <Icon name="arrow" size={13}/></a>)}</div></div>
               {winnerMessage && <p className="winner-message" role="status">{winnerMessage}</p>}
-              <div className="winner-workspace-footer"><button type="button" className="button-ghost-light" onClick={() => setWinnerTab('overview')}>← К обзору</button><button type="button" className="button-primary" onClick={() => { const currentIndex = WINNER_SECTIONS.findIndex(item => item.id === winnerTab); setWinnerTab(WINNER_SECTIONS[Math.min(currentIndex + 1, WINNER_SECTIONS.length - 1)].id); }}>Следующий раздел <Icon name="arrow" size={15}/></button></div>
+              <div className="winner-workspace-footer"><button type="button" className="button-ghost-light" onClick={() => setWinnerTab('overview')}>← К обзору</button><button type="button" className="button-primary" onClick={() => { const currentIndex = winnerSections.findIndex(item => item.id === winnerTab); setWinnerTab(winnerSections[Math.min(currentIndex + 1, winnerSections.length - 1)].id); }}>Следующий раздел <Icon name="arrow" size={15}/></button></div>
             </div>}
 
             <div className="winner-legal-footnote"><Icon name="shield" size={17}/><p>DV Navigator — независимый информационный сервис, не связанный с Госдепартаментом США. Отметки в приложении не означают, что Госдепартамент получил документы или подтвердил выполнение требований. Решения принимает только уполномоченный консульский сотрудник.</p></div>
+            </>}
           </section>}
 
           {section === 'premium' && <section className="page-panel premium-page">
@@ -1015,15 +1147,17 @@ export default function HomePage() {
             {premiumMessage && <p className="premium-inline-message" role="status">{premiumMessage}</p>}
 
             {hasPremiumAccess && <div className="premium-library">
-              <div className="premium-section-heading"><div><span className="section-label">БИБЛИОТЕКА</span><h2>Материалы Premium</h2><p>Справочные материалы для самостоятельной подготовки. Всегда сверяйте требования с инструкциями вашего консульства.</p></div></div>
-              <div className="premium-guide-grid">
-                <article className="premium-guide-card"><span>01 · ДОКУМЕНТЫ</span><h3>Система подготовки документов</h3><p>Разделите документы на личные, семейные, образовательные и относящиеся к истории проживания. Для каждого документа фиксируйте оригинал, перевод и источник выдачи.</p><details><summary>Открыть памятку</summary><ul><li>Сверьте написание имён и дат во всех документах.</li><li>Отдельно отметьте документы, требующие официального перевода.</li><li>Сверяйте требования по reciprocity schedule и инструкциям консульства.</li><li>Не отправляйте оригиналы или копии через сторонние формы приложения.</li></ul><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/reciprocity-by-country.html" target="_blank" rel="noreferrer">Официальная таблица документов по странам ↗</a></details></article>
-                <article className="premium-guide-card"><span>02 · DS-260</span><h3>Подготовка сведений к DS-260</h3><p>До открытия формы соберите непротиворечивую хронологию адресов, учёбы, работы, семейных событий и поездок.</p><details><summary>Открыть памятку</summary><ul><li>Подготовьте варианты написания имён, включая предыдущие фамилии.</li><li>Составьте адресную и рабочую хронологию без необъяснённых разрывов.</li><li>Сверьте даты с паспортами и официальными документами.</li><li>Сохраняйте подтверждение отправки DS-260 отдельно и безопасно.</li></ul><a href="https://ceac.state.gov/IV/Login.aspx" target="_blank" rel="noreferrer">Официальная система CEAC ↗</a></details></article>
-                <article className="premium-guide-card"><span>03 · ИНТЕРВЬЮ</span><h3>Организация папки интервью</h3><p>Подготовьте понятную последовательность оригиналов и переводов, соответствующую инструкциям назначенного консульства.</p><details><summary>Открыть памятку</summary><ul><li>Сверьте appointment letter и персональные инструкции консульства.</li><li>Проверьте требования к копиям, переводам и фотографиям.</li><li>Уточните порядок оплаты визового сбора и форму его подтверждения.</li><li>Не покупайте билеты и не принимайте необратимые решения до выдачи визы.</li></ul><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-interview.html" target="_blank" rel="noreferrer">Официальная подготовка к интервью ↗</a></details></article>
-                <article className="premium-guide-card"><span>04 · МЕДОСМОТР</span><h3>Подготовка к медосмотру</h3><p>Осмотр проводится врачом, назначенным консульством. Не используйте приложение для медицинских решений.</p><details><summary>Открыть памятку</summary><ul><li>Записывайтесь только к врачу из списка консульства.</li><li>Уточните, какие прививочные документы и медицинские записи взять.</li><li>Следуйте инструкциям клиники по срокам и способу передачи результатов.</li><li>Не вскрывайте запечатанный конверт, если клиника выдала именно его.</li></ul><a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/panel-physicians.html" target="_blank" rel="noreferrer">Список panel physicians ↗</a></details></article>
-              </div>
-              {hasWinnerPlusAccess && <div className="premium-winner-extra"><span className="section-label">WINNER PLUS</span><h3>Расширенный план дела</h3><p>Составьте собственную последовательность подготовки: подтверждение отбора, DS-260, проверка гражданских документов, медосмотр, интервью и последующие действия. Сроки всегда сверяйте с официальным окном вашего программного года.</p><button className="button-primary" onClick={() => setSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>}
+              <div className="premium-section-heading"><div><span className="section-label">БИБЛИОТЕКА</span><h2>Материалы Premium</h2><p>Материалы загружаются с сервера только после подтверждения действующего доступа.</p></div></div>
+              {premiumLibraryLoading && <div className="premium-inline-message">Подтверждаем доступ и загружаем материалы…</div>}
+              {premiumLibraryError && <div className="premium-inline-message" role="alert">{premiumLibraryError}</div>}
+              {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && <div className="premium-guide-grid">
+                {premiumLibraryGuides.map(guide => <article className="premium-guide-card" key={guide.id}>
+                  <span>{guide.number} · {guide.category}</span><h3>{guide.title}</h3><p>{guide.summary}</p>
+                  <details><summary>Открыть памятку</summary><ul>{guide.steps.map((step, index) => <li key={`${guide.id}-${index}`}>{step}</li>)}</ul><a href={guide.sourceUrl} target="_blank" rel="noreferrer">{guide.sourceLabel} ↗</a></details>
+                </article>)}
+              </div>}
             </div>}
+            {!accessLoading && !hasPremiumAccess && <div className="dv-premium-library-lock"><span className="dv-access-gate-icon"><Icon name="lock" size={23}/></span><div><strong>Библиотека Premium закрыта</strong><p>Материалы по документам, DS-260, интервью и медосмотру доступны с активным Premium или Winner Plus.</p></div></div>}
 
             <div className="premium-history-card"><div className="premium-section-heading"><div><span className="section-label">ПЛАТЕЖИ</span><h2>История покупок</h2></div><button className="premium-refresh-button" onClick={() => refreshPremiumData(true)} disabled={premiumLoading}><Icon name="clock" size={14}/> Обновить</button></div>
               {premiumOrders.length ? <div className="premium-order-list">{premiumOrders.map(order => <div className="premium-order-row" key={order.id}><div><strong>{productTitle(premiumProducts, order.product_key)}</strong><small>{new Date(order.created_at).toLocaleString('ru-RU')}</small><code>#{order.id.slice(0, 8)}</code></div><div className="premium-order-meta"><b>{order.amount_stars} ⭐</b><span className={`premium-order-status status-${order.status}`}>{order.status === 'paid' ? 'Оплачен' : order.status === 'pending' ? 'Ожидает оплаты' : order.status === 'refunded' ? 'Возвращён' : 'Не завершён'}</span></div></div>)}</div> : <p className="premium-empty-history">Покупок пока нет.</p>}
