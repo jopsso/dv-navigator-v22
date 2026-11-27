@@ -918,3 +918,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .terms-page-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 17px; border-top: 1px solid var(--line); }
 .terms-page-footer a { color: var(--green-2); font-size: 10px; font-weight: 900; }
 @media (max-width: 700px) { .terms-page-card { padding: 21px 18px; border-radius: 16px; } .terms-page-card p, .terms-page-card li { font-size: 11px; } }
+
+
+/* Admin entry visible inside the mobile Profile screen */
+.profile-admin-entry {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 18px; padding: 14px 15px;
+  border: 1px solid #dce8dc; border-radius: 14px; background: #f5f8f4; color: #234b32; text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.profile-admin-entry:hover { background: #edf4ec; border-color: #bed2bf; transform: translateY(-1px); }
+.profile-admin-entry-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; background: #e2eee2; color: #376a45; font-size: 17px; }
+.profile-admin-entry > span:nth-child(2) { display: grid; gap: 3px; flex: 1; }
+.profile-admin-entry strong { font-size: 12px; font-weight: 850; }
+.profile-admin-entry small { color: #78877b; font-size: 10px; }
+.profile-admin-entry-arrow { color: #66866d; font-size: 16px; font-weight: 800; }
