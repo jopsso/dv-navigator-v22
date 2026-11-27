@@ -25,7 +25,7 @@ for (const [name, input, expected] of cases) {
 
 const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
 landmarks[10] = { x: 0.5, y: 0.2, z: 0 };
-landmarks[152] = { x: 0.5, y: 0.7, z: 0 };
+landmarks[152] = { x: 0.5, y: 0.705, z: 0 };
 landmarks[33] = { x: 0.4, y: 0.42, z: 0 };
 landmarks[263] = { x: 0.6, y: 0.42, z: 0 };
 landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
