@@ -984,6 +984,11 @@ export default function HomePage() {
                   <button className="button-ghost" onClick={() => setSection('tools')}>Все инструменты</button>
                 </div>
                 <div className="hero-trust"><Icon name="shield" size={16}/> Независимый информационный помощник · официальные источники</div>
+                <div className="hero-mobile-progress" aria-label="Прогресс плана подготовки">
+                  <div className="hero-mobile-progress-head"><span>ВАШ ПУТЬ DV</span><strong>{progress}%</strong></div>
+                  <div className="hero-mobile-progress-track" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }}/></div>
+                  <div className="hero-mobile-progress-foot"><strong>План подготовки</strong><span>{completedCount} из {tasks.length} шагов выполнено</span></div>
+                </div>
               </div>
               <div className="hero-visual" aria-hidden="true">
                 <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/><div className="visual-orbit orbit-c"/>
