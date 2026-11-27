@@ -78,7 +78,7 @@ assert.equal(noGlare.brightNeutralRatio, 0);
 assert.equal(noGlare.largestHighlightCluster, 0);
 
 const glarePixels = new Uint8ClampedArray(neutralEyePixels);
-for (const [x0, y0] of [[30, 36], [54, 36]]) {
+for (const [x0, y0] of [[30, 40], [54, 40]]) {
   for (let y = y0; y < y0 + 4; y += 1) {
     for (let x = x0; x < x0 + 5; x += 1) {
       const offset = (y * 100 + x) * 4;
