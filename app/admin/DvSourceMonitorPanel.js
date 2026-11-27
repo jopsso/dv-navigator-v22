@@ -77,7 +77,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
         <div>
           <span className="dv-source-monitor-eyebrow">АВТОМАТИЧЕСКИЙ КОНТРОЛЬ</span>
           <h2>Мониторинг официальных источников</h2>
-          <p>Ежедневная проверка официальных страниц, визовой ленты Госдепартамента и публикаций Federal Register по Diversity Visa. Изменения попадают в новости как черновики — автоматической публикации нет. Если источник отклоняет автоматический запрос, это отдельно отмечается и не считается изменением.</p>
+          <p>Ежедневная проверка официальных страниц, визовой ленты Госдепартамента и поисковой ленты Federal Register по Diversity Visa. Сигналы Federal Register требуют сверки с официальным PDF на GovInfo; Visa Bulletin и E-DV не заменяются этими каналами. Изменения попадают в новости как черновики — автоматической публикации нет.</p>
         </div>
         <button type="button" className="primary-button" onClick={runNow} disabled={running || loading}>
           {running ? 'Проверяем…' : 'Проверить сейчас'}
@@ -129,7 +129,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
         )) : <p>Пока изменений не обнаружено. Первый запуск только сохранит исходные версии страниц.</p>}
       </div>
 
-      <p className="dv-source-monitor-footnote">Монитор отслеживает изменения текста, а не юридический смысл публикаций. Перед публикацией обязательно откройте первоисточник и проверьте точный текст.</p>
+      <p className="dv-source-monitor-footnote">Монитор обнаруживает изменения текста, но не определяет их юридический смысл. Материалы Federal Register проверяйте по официальному PDF на GovInfo; любые DV-изменения сверяйте с первоисточником вручную.</p>
     </section>
   );
 }
