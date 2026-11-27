@@ -664,7 +664,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-file-summary span { color: #849087; font-size: 10px; }
 .photo-file-summary .photo-dimensions { flex: 0 0 auto; padding: 6px 8px; border-radius: 8px; background: #eef3ed; color: #486650; font-weight: 800; }
 .photo-preview-wrap { display: grid; grid-template-columns: minmax(130px, 180px) 1fr; align-items: center; gap: 15px; margin-top: 16px; padding: 13px; border: 1px solid #e9eee8; border-radius: 14px; background: #fcfdfb; }
-.photo-preview-image { width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid #e2e8e1; border-radius: 9px; background: #f3f5f1; }
+.photo-preview-image { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid #e2e8e1; border-radius: 9px; background: #f3f5f1; }
 .photo-preview-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .photo-preview-caption { display: grid; gap: 5px; }
 .photo-preview-caption strong { color: #35483b; font-size: 12px; }
@@ -2471,6 +2471,50 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* DV_PHOTO_AI_ANALYSIS */
+
+.photo-landmark-overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.photo-landmark-overlay line { stroke:#54d1b1; stroke-width:2.2; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; }
+.photo-landmark-overlay circle { fill:rgba(19,92,79,.2); stroke:#54d1b1; stroke-width:2.4; vector-effect:non-scaling-stroke; }
+.photo-landmark-legend { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+.photo-landmark-legend span { padding:4px 6px; border-radius:6px; background:#eef5f0; color:#5d7564; font-size:8px; font-weight:800; }
+.photo-ai-insights { display:grid; gap:9px; padding:12px; border:1px solid #e3eae3; border-radius:11px; background:#fff; }
+.photo-ai-insights.priority-high { border-color:#ead5cd; background:#fffaf8; }
+.photo-ai-insights.priority-medium { border-color:#eedfc8; background:#fffcf6; }
+.photo-ai-insights.priority-manual { border-color:#e3e8e3; background:#fafcf9; }
+.photo-ai-insights-head { display:flex; align-items:flex-start; justify-content:space-between; gap:9px; }
+.photo-ai-insights-head>div { display:grid; gap:4px; }
+.photo-ai-insights-head>div>span { color:#89958b; font-size:8px; font-weight:900; letter-spacing:.08em; }
+.photo-ai-insights-head>div>strong { color:#354b3b; font-size:11px; line-height:1.4; }
+.photo-ai-insights-head>b { flex:0 0 auto; padding:5px 7px; border-radius:20px; background:#edf4ed; color:#4c7152; font-size:8px; }
+.photo-ai-insights.priority-high .photo-ai-insights-head>b { background:#f7eae5; color:#9b5c4d; }
+.photo-ai-insights.priority-medium .photo-ai-insights-head>b { background:#f8f0e2; color:#92703d; }
+.photo-ai-insights>p { margin:0; color:#718076; font-size:9px; line-height:1.55; }
+.photo-ai-coverage { display:flex; flex-wrap:wrap; gap:7px 14px; color:#89958b; font-size:8px; }
+.photo-ai-coverage strong { color:#46634c; font-size:10px; }
+.photo-ai-actions { display:grid; gap:7px; }
+.photo-ai-actions>strong { color:#4c6151; font-size:9px; }
+.photo-ai-action { display:flex; align-items:flex-start; gap:8px; padding:8px; border:1px solid #e9eee8; border-radius:8px; background:#fff; }
+.photo-ai-action>span { display:grid; place-items:center; width:18px; height:18px; flex:0 0 18px; border-radius:6px; background:#f8f0e2; color:#92703d; font-size:11px; font-weight:900; }
+.photo-ai-action.status-unknown>span { background:#eef1ee; color:#718076; }
+.photo-ai-action>div { display:grid; gap:3px; min-width:0; }
+.photo-ai-action b { color:#4c5f51; font-size:9px; line-height:1.35; }
+.photo-ai-action small { color:#78867c; font-size:8px; line-height:1.5; }
+.photo-ai-insights .photo-ai-priority-note { color:#939c94; font-size:8px; line-height:1.5; }
+.photo-ai-all-clear { padding:8px; border-radius:8px; background:#f4f8f2; }
+.photo-before-after { display:grid; gap:8px; padding:11px; border:1px solid #e4ebe3; border-radius:10px; background:#fff; }
+.photo-before-after>div:first-child { display:grid; gap:3px; }
+.photo-before-after>div:first-child strong { color:#3e5844; font-size:10px; }
+.photo-before-after>div:first-child small { color:#829086; font-size:8px; line-height:1.5; }
+.photo-before-after-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.photo-before-after-grid figure { display:grid; gap:5px; min-width:0; margin:0; }
+.photo-before-after-grid img { display:block; width:100%; aspect-ratio:1; border:1px solid #e7ece6; border-radius:8px; object-fit:contain; background:#f6f7f4; }
+.photo-before-after-grid figcaption { color:#78867c; font-size:8px; font-weight:800; text-align:center; }
+@media(max-width:600px) {
+  .photo-ai-insights-head { flex-direction:column; }
+  .photo-ai-insights-head>b { align-self:flex-start; }
+  .photo-ai-coverage { gap:6px 10px; }
+}
+
 .photo-ai-card {
   display: grid;
   gap: 13px;

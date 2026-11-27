@@ -5,7 +5,7 @@ import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
-import { analyzePhotoPixels, buildPhotoExportAudit, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
+import { analyzePhotoPixels, buildPhotoAnalysisInsights, buildPhotoExportAudit, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
 import { detectPhotoFace } from '../lib/photo-vision.mjs';
 import PhotoLiveGuide from './PhotoLiveGuide';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
@@ -1291,6 +1291,9 @@ export default function HomePage() {
   }
 
   const statusTone = currentProgram?.status === 'visa_issuance_paused' ? 'warning' : currentProgram?.status === 'registration_open' ? 'positive' : 'neutral';
+  const photoLandmarks = photoVisualReport?.landmarks;
+  const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
+
   const activeNavId = ['eligibility', 'photo', 'news'].includes(section) ? 'tools' : section === 'winner' ? 'preparation' : section === 'premium' ? 'library' : section;
   const latestEntitlementExpiry = premiumEntitlements
     .filter(item => item.expires_at && new Date(item.expires_at).getTime() > accessClock)
@@ -1548,7 +1551,7 @@ export default function HomePage() {
                   <div className="photo-local-note"><Icon name="lock" size={15}/><span>Фото не загружается на сервер: распознавание и анализ выполняются на устройстве. Браузер скачивает MediaPipe и служебные файлы, но не передаёт им ваше изображение.</span></div>
                   {photoInspectionBusy && <div className="photo-loading" aria-live="polite">Проверяем фотографию…</div>}
                   {photoMeta && <div className="photo-file-summary"><div><strong>{photoMeta.name}</strong><span>{(photoMeta.size / 1000).toFixed(1)} kB · {photoMeta.type}</span></div>{photoMeta.width && <span className="photo-dimensions">{photoMeta.width} × {photoMeta.height} px</span>}</div>}
-                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/></div><div className="photo-preview-caption"><strong>Исходная фотография</strong><small>Результаты компьютерного анализа появятся ниже. Алгоритм не ретуширует и не меняет внешность.</small></div></div>}
+                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/>{photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && <svg className="photo-landmark-overlay" viewBox={"0 0 " + photoMeta.width + " " + photoMeta.height} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/><line x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>{[10, 152, 33, 263, 1].map(index => <circle key={index} cx={photoLandmarks[index].x * photoMeta.width} cy={photoLandmarks[index].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}</svg>}</div><div className="photo-preview-caption"><strong>Исходная фотография</strong><small>{photoLandmarks?.length >= 455 ? 'Метки показывают ориентиры лица, глаз и подбородка. Верх волос модель не определяет — его нужно сверить вручную.' : 'Результаты компьютерного анализа появятся ниже. Алгоритм не ретуширует и не меняет внешность.'}</small>{photoLandmarks?.length >= 455 && <div className="photo-landmark-legend"><span>Глаза</span><span>Ориентир лба</span><span>Подбородок</span></div>}</div></div>}
                   {photoResult && <div className={`photo-result-banner ${photoResult.technicalStatus === 'pass' ? 'photo-result-pass' : 'photo-result-fail'}`} aria-live="polite">
                     <span className="photo-result-symbol"><Icon name={photoResult.technicalStatus === 'pass' ? 'check' : 'info'} size={19}/></span>
                     <div><strong>{photoResult.technicalStatus === 'pass' ? 'Технические параметры пройдены' : 'Нужно исправить файл'}</strong><p>{photoResult.technicalStatus === 'pass' ? 'Файл соответствует трём проверяемым техническим параметрам. Это не подтверждает соответствие композиции и не означает одобрение фотографии.' : 'Один или несколько технических параметров не соответствуют требованиям для загрузки DV-фотографии.'}</p></div>
@@ -1561,6 +1564,16 @@ export default function HomePage() {
                     </div>
                     {photoVisionMessage && <p className="photo-ai-message" aria-live="polite">{photoVisionMessage}</p>}
                     <div className="photo-ai-metrics"><span><strong>{photoVisualReport.passedCount}</strong> без замечаний</span><span><strong>{photoVisualReport.warningCount}</strong> предупреждений</span><span><strong>{photoVisualReport.unknownCount}</strong> не определено</span></div>
+                    {photoAnalysisInsights && <div className={"photo-ai-insights priority-" + photoAnalysisInsights.priority}>
+                      <div className="photo-ai-insights-head">
+                        <div><span>ПРИОРИТЕТНЫЙ ВЫВОД AI</span><strong>{photoAnalysisInsights.headline}</strong></div>
+                        <b>{photoAnalysisInsights.priorityLabel}</b>
+                      </div>
+                      <p>{photoAnalysisInsights.summary}</p>
+                      <div className="photo-ai-coverage"><span>Автоматически оценено <strong>{photoAnalysisInsights.assessedCount} из {photoAnalysisInsights.totalCount}</strong></span><span>Ручная сверка <strong>{photoAnalysisInsights.unknownCount}</strong></span></div>
+                      {photoAnalysisInsights.actions.length > 0 ? <div className="photo-ai-actions"><strong>Что сделать дальше</strong>{photoAnalysisInsights.actions.map(item => <div key={item.id} className={"photo-ai-action status-" + item.status}><span>{item.status === 'warning' ? '!' : '?'}</span><div><b>{item.label}</b><small>{item.instruction}</small></div></div>)}</div> : <p className="photo-ai-all-clear">Критичных автоматических замечаний нет. Сверьте требования, которые AI не может проверить.</p>}
+                      <small className="photo-ai-priority-note">Приоритет показывает, что проверить сначала. Это не вероятность одобрения фотографии.</small>
+                    </div>}
                     <div className="photo-visual-checks">
                       {photoVisualReport.checks.map(item => <div className={`photo-visual-check status-${item.status}`} key={item.id}>
                         <span className="photo-visual-check-icon"><Icon name={item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={14}/></span>
@@ -1577,6 +1590,13 @@ export default function HomePage() {
                         <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
                         <div><strong>Файл подготовлен</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG · параметр качества {Math.round(photoExportMeta.quality * 100)}%</small>{photoExportMeta.downloadAllowed ? <button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button> : <small className="photo-download-message">Сохранение заблокировано: проверьте технические предупреждения в отчёте.</small>}{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
                       </div>
+                      {photoPreviewUrl && <div className="photo-before-after">
+                        <div><strong>До и после подготовки</strong><small>Сравните исходный снимок с JPEG, который будет сохранён. Изменяется только кадрирование и размер файла.</small></div>
+                        <div className="photo-before-after-grid">
+                          <figure><img src={photoPreviewUrl} alt="Исходная фотография до подготовки"/><figcaption>До · исходник</figcaption></figure>
+                          <figure><img src={photoExportUrl} alt="Подготовленная фотография после кадрирования"/><figcaption>После · 600 × 600 px</figcaption></figure>
+                        </div>
+                      </div>}
                       <div className="photo-export-audit">
                         <div className="photo-export-audit-heading">
                           <strong>Повторная проверка готового файла</strong>

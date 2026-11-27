@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   analyzePhotoPixels,
+  buildPhotoAnalysisInsights,
   buildPhotoExportAudit,
   evaluatePhotoMetadata,
   evaluatePhotoVisual,
@@ -65,6 +66,14 @@ for (const id of ['eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
 }
 assert.equal(clean.checks.find(item => item.id === 'head-size').status, 'unknown');
 assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
+
+const cleanInsights = buildPhotoAnalysisInsights(clean);
+assert.equal(cleanInsights.priority, 'manual', 'uncertain hairline requires a manual check');
+assert.equal(cleanInsights.assessedCount, clean.checks.length - 1);
+assert.equal(cleanInsights.unknownCount, 1);
+assert.ok(cleanInsights.actions.some(item => item.id === 'head-size'));
+assert.match(cleanInsights.actions.find(item => item.id === 'head-size').instruction, /макушки/);
+
 const unavailable = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: pixels });
 assert.equal(unavailable.checks.find(item => item.id === 'face-detection').status, 'unknown');
 assert.equal(unavailable.visualStatus, 'review');
@@ -103,6 +112,11 @@ const eyesClosed = evaluatePhotoVisual({
   pixelMetrics: pixels,
 });
 assert.equal(eyesClosed.checks.find(item => item.id === 'eyes').status, 'warning');
+const eyesClosedInsights = buildPhotoAnalysisInsights(eyesClosed);
+assert.equal(eyesClosedInsights.priority, 'high');
+assert.equal(eyesClosedInsights.actions[0].id, 'eyes', 'critical face checks lead the action list');
+assert.equal(eyesClosedInsights.actions[0].status, 'warning');
+
 
 const smile = evaluatePhotoVisual({
   faceDetectionAvailable: true, faceCount: 1, landmarks,
@@ -149,6 +163,10 @@ const darkBackground = evaluatePhotoVisual({
   pixelMetrics: { ...pixels, edgeBackgroundBrightness: 145, edgeBackgroundSpread: 52, edgeBackgroundDarkRatio: 0.2 },
 });
 assert.equal(darkBackground.checks.find(item => item.id === 'background').status, 'warning');
+assert.equal(buildPhotoAnalysisInsights(darkBackground).priority, 'medium');
+assert.equal(buildPhotoAnalysisInsights({ checks: [{ id: 'ok', status: 'pass' }] }).priority, 'low');
+assert.equal(buildPhotoAnalysisInsights({ checks: [] }).priority, 'manual');
+
 
 const faceShadow = evaluatePhotoVisual({
   faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes,
