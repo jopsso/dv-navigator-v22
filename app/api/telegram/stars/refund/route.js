@@ -1,38 +1,53 @@
 import { NextResponse } from 'next/server';
 import { callTelegram, createSupabaseAdmin, readBearerToken } from '../../../../../lib/telegram-stars-server';
+import { canRefundStarsOrder } from '../../../../../lib/refund-center.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const noStore = { 'Cache-Control': 'no-store, max-age=0' };
+
 export async function POST(request) {
   let admin;
   try { admin = createSupabaseAdmin(); }
-  catch { return NextResponse.json({ ok: false, error: 'Сервер платежей не настроен.' }, { status: 503 }); }
+  catch { return NextResponse.json({ ok: false, error: 'Сервер платежей не настроен.' }, { status: 503, headers: noStore }); }
 
   const token = readBearerToken(request);
-  if (!token) return NextResponse.json({ ok: false, error: 'Требуется авторизация.' }, { status: 401 });
+  if (!token) return NextResponse.json({ ok: false, error: 'Требуется авторизация.' }, { status: 401, headers: noStore });
   const { data: authData, error: authError } = await admin.auth.getUser(token);
-  if (authError || !authData?.user?.id) return NextResponse.json({ ok: false, error: 'Сессия недействительна.' }, { status: 401 });
+  const actorUserId = authData?.user?.id;
+  if (authError || !actorUserId) return NextResponse.json({ ok: false, error: 'Сессия недействительна.' }, { status: 401, headers: noStore });
 
-  const { data: adminRow, error: adminError } = await admin.from('admin_users').select('user_id').eq('user_id', authData.user.id).maybeSingle();
-  if (adminError || !adminRow) return NextResponse.json({ ok: false, error: 'Только администратор может оформлять возвраты.' }, { status: 403 });
+  const { data: adminRow, error: adminError } = await admin.from('admin_users').select('user_id').eq('user_id', actorUserId).maybeSingle();
+  if (adminError || !adminRow) return NextResponse.json({ ok: false, error: 'Только администратор может оформлять возвраты.' }, { status: 403, headers: noStore });
 
   let body;
   try { body = await request.json(); }
-  catch { return NextResponse.json({ ok: false, error: 'Некорректный запрос.' }, { status: 400 }); }
+  catch { return NextResponse.json({ ok: false, error: 'Некорректный запрос.' }, { status: 400, headers: noStore }); }
   const orderId = typeof body?.orderId === 'string' ? body.orderId : '';
-  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ ok: false, error: 'Неверный номер заказа.' }, { status: 400 });
+  const reason = typeof body?.reason === 'string' ? body.reason.trim() : 'Возврат через Admin Refund Center';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+    return NextResponse.json({ ok: false, error: 'Неверный номер заказа.' }, { status: 400, headers: noStore });
+  }
+  if (reason.length < 5 || reason.length > 500) return NextResponse.json({ ok: false, error: 'Причина возврата должна содержать от 5 до 500 символов.' }, { status: 400, headers: noStore });
 
   const { data: order, error: orderError } = await admin.from('dv_payment_orders')
-    .select('id,telegram_id,status,telegram_payment_charge_id')
+    .select('id,user_id,telegram_id,tier,status,telegram_payment_charge_id')
     .eq('id', orderId)
     .maybeSingle();
-  if (orderError || !order) return NextResponse.json({ ok: false, error: 'Заказ не найден.' }, { status: 404 });
-  if (order.status === 'refunded') return NextResponse.json({ ok: true, alreadyRefunded: true });
-  if (order.status !== 'paid' || !order.telegram_payment_charge_id) return NextResponse.json({ ok: false, error: 'Возврат доступен только для подтверждённого платежа.' }, { status: 409 });
+  if (orderError || !order) return NextResponse.json({ ok: false, error: 'Заказ не найден.' }, { status: 404, headers: noStore });
+  if (order.status === 'refunded') return NextResponse.json({ ok: true, alreadyRefunded: true }, { headers: noStore });
+  if (order.status !== 'paid') {
+    return NextResponse.json({ ok: false, error: 'Возврат доступен только для подтверждённого платежа.' }, { status: 409, headers: noStore });
+  }
+  if (!canRefundStarsOrder(order)) {
+    return NextResponse.json({ ok: false, error: 'Невозможно проверить Telegram ID или идентификатор платежа для возврата.' }, { status: 409, headers: noStore });
+  }
 
   const telegramUserId = Number(order.telegram_id);
-  if (!Number.isSafeInteger(telegramUserId) || telegramUserId <= 0) return NextResponse.json({ ok: false, error: 'Невозможно проверить Telegram ID для возврата.' }, { status: 500 });
+
+  const { data: entitlementBefore } = await admin.from('dv_user_entitlements')
+    .select('expires_at').eq('user_id', order.user_id).eq('tier', order.tier).maybeSingle();
 
   try {
     await callTelegram('refundStarPayment', {
@@ -40,7 +55,7 @@ export async function POST(request) {
       telegram_payment_charge_id: order.telegram_payment_charge_id,
     });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: `Telegram не выполнил возврат: ${String(error?.message || '').slice(0, 300)}` }, { status: 502 });
+    return NextResponse.json({ ok: false, error: `Telegram не выполнил возврат: ${String(error?.message || '').slice(0, 300)}` }, { status: 502, headers: noStore });
   }
 
   const { error: revokeError } = await admin.rpc('refund_dv_stars_order', { p_order_id: order.id });
@@ -56,9 +71,24 @@ export async function POST(request) {
       .eq('last_order_id', order.id);
     if (orderUpdateError || entitlementUpdateError) {
       console.error('Direct refund reconciliation failed:', orderUpdateError?.message || entitlementUpdateError?.message);
-      return NextResponse.json({ ok: false, refundedAtTelegram: true, error: 'Возврат в Telegram прошёл, но локальная синхронизация требует ручной проверки.' }, { status: 500 });
+      return NextResponse.json({ ok: false, refundedAtTelegram: true, error: 'Возврат в Telegram прошёл, но локальная синхронизация требует ручной проверки.' }, { status: 500, headers: noStore });
     }
   }
 
-  return NextResponse.json({ ok: true, refunded: true });
+  const { data: entitlementAfter } = await admin.from('dv_user_entitlements')
+    .select('expires_at').eq('user_id', order.user_id).eq('tier', order.tier).maybeSingle();
+  const { error: auditError } = await admin.from('dv_admin_subscription_actions').insert({
+    actor_user_id: actorUserId,
+    target_user_id: order.user_id,
+    tier: order.tier,
+    action: 'refund',
+    days_added: 0,
+    reason,
+    order_id: order.id,
+    old_expires_at: entitlementBefore?.expires_at || null,
+    new_expires_at: entitlementAfter?.expires_at || null,
+  });
+  if (auditError) console.error('Refund succeeded but admin audit insert failed:', auditError.message);
+
+  return NextResponse.json({ ok: true, refunded: true, auditRecorded: !auditError }, { headers: noStore });
 }
