@@ -121,6 +121,13 @@ function productTitle(products, productKey) {
 
 export default function HomePage() {
   const [section, setSection] = useState('home');
+
+  useEffect(() => {
+    const requestedSection = new URLSearchParams(window.location.search).get('section');
+    if (requestedSection === 'library' || requestedSection === 'premium') {
+      setSection(requestedSection);
+    }
+  }, []);
   const [readerScale, setReaderScale] = useState(1);
   const [session, setSession] = useState(null);
   const [telegramUser, setTelegramUser] = useState(null);
@@ -176,6 +183,7 @@ export default function HomePage() {
   const [premiumLibraryLoading, setPremiumLibraryLoading] = useState(false);
   const [premiumLibraryError, setPremiumLibraryError] = useState('');
   const [libraryReadIds, setLibraryReadIds] = useState([]);
+  const [libraryPositions, setLibraryPositions] = useState({});
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
   const derivedAccess = deriveDvAccess(premiumEntitlements, isAdmin, accessClock);
   const hasWinnerPlusAccess = derivedAccess.winnerPlus;
@@ -194,16 +202,19 @@ export default function HomePage() {
       if (Number.isFinite(stored) && stored >= 0.9 && stored <= 1.25) setReaderScale(stored);
       const read = JSON.parse(window.localStorage.getItem('dv-navigator-library-read') || '[]');
       if (Array.isArray(read)) setLibraryReadIds(read.filter(value => typeof value === 'string'));
+      const positions = {};
+      const prefix = 'dv-navigator-library-position-';
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (!key || !key.startsWith(prefix)) continue;
+        try {
+          const saved = JSON.parse(window.localStorage.getItem(key) || 'null');
+          if (saved && Number.isFinite(saved.progress)) positions[key.slice(prefix.length)] = saved;
+        } catch { /* Ignore malformed positions and keep the remaining library usable. */ }
+      }
+      setLibraryPositions(positions);
     } catch { /* Private browsing may disable local storage; defaults remain readable. */ }
   }, []);
-
-  function markLibraryGuideRead(guideId) {
-    setLibraryReadIds(current => {
-      const next = current.includes(guideId) ? current : [...current, guideId];
-      try { window.localStorage.setItem('dv-navigator-library-read', JSON.stringify(next)); } catch { /* Reading still works without local storage. */ }
-      return next;
-    });
-  }
 
   function adjustReaderScale(delta) {
     const next = Math.min(1.25, Math.max(0.9, Number((readerScale + delta).toFixed(2))));
@@ -1170,7 +1181,10 @@ export default function HomePage() {
               {premiumLibraryError && <div className="premium-inline-message" role="alert">{premiumLibraryError}</div>}
               {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && <div className="library-guide-list">{premiumLibraryGuides.map((guide, index) => {
                 const isRead = libraryReadIds.includes(guide.id);
-                return <article className="library-guide-card" key={guide.id}><div className="library-guide-number">{String(index + 1).padStart(2, '0')}</div><div className="library-guide-content"><div className="library-guide-meta"><span>{guide.number} · {guide.category}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span></div><h2>{guide.title}</h2><p>{guide.summary}</p><details className="library-guide-details"><summary>Читать руководство <Icon name="arrow" size={15}/></summary><div className="library-reader-content">{guide.sections?.map((part, partIndex) => <section className="library-reader-section" key={`${guide.id}-section-${partIndex}`}><h3>{part.heading}</h3>{part.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${guide.id}-p-${partIndex}-${paragraphIndex}`}>{paragraph}</p>)}{part.bullets?.length > 0 && <ul>{part.bullets.map((bullet, bulletIndex) => <li key={`${guide.id}-b-${partIndex}-${bulletIndex}`}>{bullet}</li>)}</ul>}{part.note && <aside className={`library-reader-note ${part.note.tone === 'warning' ? 'warning' : 'info'}`}><strong>{part.note.title}</strong><p>{part.note.text}</p></aside>}</section>)}<div className="library-reader-sources"><strong>Официальные источники</strong>{guide.sources?.map((source, sourceIndex) => <a key={`${guide.id}-source-${sourceIndex}`} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div><button type="button" className={`library-read-button ${isRead ? 'is-read' : ''}`} onClick={() => markLibraryGuideRead(guide.id)}>{isRead ? 'Отмечено как прочитанное' : 'Отметить как прочитанное'} <Icon name={isRead ? 'check' : 'book'} size={16}/></button><p className="library-disclaimer">Материал носит информационный характер, не является юридической консультацией и не гарантирует право на визу или её выдачу. Проверяйте текущие инструкции своего программного года и консульского поста.</p></div></details></div></article>;
+                return <article className="library-guide-card" key={guide.id}><div className="library-guide-number">{String(index + 1).padStart(2, '0')}</div><div className="library-guide-content"><div className="library-guide-meta"><span>{guide.number} · {guide.category}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span></div><h2>{guide.title}</h2><p>{guide.summary}</p><div className="library-guide-card-footer">
+                  <span className={isRead ? 'library-guide-status is-read' : 'library-guide-status'}>{isRead ? 'Прочитано' : libraryPositions[guide.id]?.progress ? 'Прогресс ' + libraryPositions[guide.id].progress + '%' : 'Доступно подписчикам'}</span>
+                  <a className="library-open-guide" href={'/library/' + encodeURIComponent(guide.id)} aria-label={'Открыть руководство: ' + guide.title}>{libraryPositions[guide.id]?.progress ? 'Продолжить чтение' : isRead ? 'Открыть снова' : 'Открыть руководство'} <Icon name="arrow" size={16}/></a>
+                </div></div></article>;
               })}</div>}
               {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length === 0 && <div className="empty-state"><span className="empty-state-icon"><Icon name="book" size={24}/></span><h2>Материалы пока не опубликованы</h2><p>Когда руководства будут доступны, они появятся здесь.</p></div>}
             </>}
