@@ -1667,3 +1667,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .home-dashboard .hero-mobile-progress-foot { align-items:flex-start; flex-direction:column; gap:3px; }
   .home-dashboard .hero-mobile-progress-foot > span { text-align:left; }
 }
+
+/* DV_HOME_MOBILE_TITLE_V1 — prevent a lone dash on narrow phones */
+@media (max-width:700px) {
+  .home-dashboard .hero-title-divider { display:none; }
+}
