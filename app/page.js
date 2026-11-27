@@ -5,7 +5,7 @@ import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
-import { analyzePhotoPixels, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
+import { analyzePhotoPixels, buildPhotoExportAudit, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
 import { detectPhotoFace } from '../lib/photo-vision.mjs';
 import PhotoLiveGuide from './PhotoLiveGuide';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
@@ -1121,13 +1121,74 @@ export default function HomePage() {
         return;
       }
 
+      // Re-open the exact JPEG that will be downloaded and repeat both file and
+      // visual checks after cropping/compression, not just on the source image.
+      const header = new Uint8Array(await outputBlob.slice(0, 3).arrayBuffer());
+      const jpegSignature = header.length === 3
+        && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+      const technicalReport = evaluatePhotoMetadata({
+        jpegSignature,
+        sizeBytes: outputBlob.size,
+        width: 600,
+        height: 600,
+        readable: true,
+      });
+      if (technicalReport.technicalStatus !== 'pass') {
+        setPhotoExportMessage('Финальная техническая проверка не пройдена. Файл не предлагается для сохранения; попробуйте другой исходный JPEG.');
+        return;
+      }
+
+      const auditUrl = URL.createObjectURL(outputBlob);
+      let exportedImage;
+      try {
+        exportedImage = await new Promise((resolve, reject) => {
+          const loaded = new Image();
+          loaded.onload = () => resolve(loaded);
+          loaded.onerror = () => reject(new Error('Не удалось открыть готовый JPEG для повторной проверки.'));
+          loaded.src = auditUrl;
+        });
+      } finally {
+        URL.revokeObjectURL(auditUrl);
+      }
+
+      let outputVision = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
+      try {
+        outputVision = await detectPhotoFace(exportedImage);
+      } catch {
+        // Keep the file checks, but make unavailable visual analysis explicit.
+      }
+      let outputPixelMetrics = null;
+      try {
+        outputPixelMetrics = analyzePhotoPixels(exportedImage, outputVision.landmarks);
+      } catch {
+        // Missing pixel metrics remain unverified in the final audit.
+      }
+      const outputVisualReport = evaluatePhotoVisual({
+        faceDetectionAvailable: outputVision.available,
+        faceCount: outputVision.faceCount,
+        landmarks: outputVision.landmarks,
+        blendshapes: outputVision.blendshapes,
+        pixelMetrics: outputPixelMetrics,
+      });
+      const audit = buildPhotoExportAudit({
+        technicalReport,
+        visualReport: outputVisualReport,
+        compressionQuality: outputQuality,
+      });
+
       setPhotoExportBlob(outputBlob);
       setPhotoDownloadMessage('');
       setPhotoExportUrl(URL.createObjectURL(outputBlob));
-      setPhotoExportMeta({ size: outputBlob.size, quality: outputQuality, width: 600, height: 600 });
-      setPhotoExportMessage('Готово: создан JPEG 600 × 600 px. Изображение только кадрировано и сжато — ретушь и изменение внешности не применялись.');
+      setPhotoExportMeta({
+        size: outputBlob.size,
+        quality: outputQuality,
+        width: 600,
+        height: 600,
+        ...audit,
+      });
+      setPhotoExportMessage('Готово: создан JPEG 600 × 600 px и повторно проверен после кадрирования и сжатия. Неопределённые визуальные параметры отмечены отдельно; ретушь и изменение внешности не применялись.');
     } catch (error) {
-      setPhotoExportMessage(error?.message || 'Не удалось сформировать файл. Попробуйте другой JPEG.');
+      setPhotoExportMessage(error?.message || 'Не удалось сформировать и проверить файл. Попробуйте другой JPEG.');
     }
   }
 
@@ -1513,7 +1574,7 @@ export default function HomePage() {
                       <div className="photo-export-audit">
                         <div className="photo-export-audit-heading">
                           <strong>Повторная проверка готового файла</strong>
-                          <span className={photoExportMeta.technicalStatus === 'pass' ? 'is-pass' : 'is-warning'}>{photoExportMeta.technicalStatus === 'pass' ? 'Формат, размер и разрешение — OK' : 'Техническая ошибка'}</span>
+                          <span className={photoExportMeta.finalStatus === 'pass' ? 'is-pass' : 'is-warning'}>{photoExportMeta.finalStatus === 'pass' ? 'Автопроверка пройдена' : photoExportMeta.finalStatus === 'warning' ? 'Есть замечания' : 'Нужна ручная проверка'}</span>
                         </div>
                         <div className="photo-export-audit-stats">
                           <span><b>{photoExportMeta.passedCount}</b> без замечаний</span>
@@ -1521,9 +1582,10 @@ export default function HomePage() {
                           <span><b>{photoExportMeta.unknownCount}</b> не определено</span>
                         </div>
                         <div className="photo-export-audit-list">
-                          {photoExportMeta.checks.filter(item => item.status !== 'pass').map(item => <div key={item.id}><strong>{item.label}</strong><small>{item.detail}</small></div>)}
+                          {photoExportMeta.checks.filter(item => item.status !== 'pass').map(item => <div className={`status-${item.status}`} key={item.id}><strong>{item.label}</strong><small>{item.detail}</small></div>)}
+                          {photoExportMeta.checks.every(item => item.status === 'pass') && <p className="photo-export-audit-clean">Автоматические проверки не выявили замечаний. Ручная сверка официального шаблона всё равно обязательна.</p>}
                         </div>
-                        <p>Это строгая предварительная техническая и компьютерная проверка. AI не может достоверно определить верх волос, дату съёмки, цифровую ретушь и все возможные тени. Перед отправкой обязательно сравните полный размер головы с официальным шаблоном и подтвердите ручной чек-лист.</p>
+                        <p>Проверен именно готовый JPEG после кадрирования и сжатия. AI не может достоверно определить верх волос, дату съёмки, цифровую ретушь и все возможные тени. Сверьте полный размер головы с официальным шаблоном перед отправкой.</p>
                       </div>
                     </>}
                     <p className="photo-ai-disclaimer">AI-результат ориентировочный. Сетка лица не измеряет макушку и волосы с абсолютной точностью; сравните экспорт с официальным шаблоном перед отправкой.</p>
