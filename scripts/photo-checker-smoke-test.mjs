@@ -66,8 +66,8 @@ assert.equal(unavailable.visualStatus, 'review');
 const multiple = evaluatePhotoVisual({ faceDetectionAvailable: true, faceCount: 2, pixelMetrics: pixels });
 assert.equal(multiple.checks.find(item => item.id === 'face-detection').status, 'warning');
 
-const crop = getPhotoCropPlan(landmarks, 1000, 1000);
-assert.ok(crop && crop.size <= 1000);
+const crop = getPhotoCropPlan(landmarks, 1200, 1200);
+assert.ok(crop && crop.size <= 1200);
 assert.ok(crop.x >= 0 && crop.y >= 0);
 assert.equal(getPhotoCropPlan(landmarks, 400, 300), null);
 assert.equal(getPhotoCropPlan(null, 1000, 1000), null);
