@@ -221,6 +221,8 @@ export default function HomePage() {
   const [photoVisualReport, setPhotoVisualReport] = useState(null);
   const [photoVisionMessage, setPhotoVisionMessage] = useState('');
   const [photoExportUrl, setPhotoExportUrl] = useState('');
+  const [photoExportBlob, setPhotoExportBlob] = useState(null);
+  const [photoDownloadMessage, setPhotoDownloadMessage] = useState('');
   const [photoExportMeta, setPhotoExportMeta] = useState(null);
   const [photoExportMessage, setPhotoExportMessage] = useState('');
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
@@ -826,6 +828,8 @@ export default function HomePage() {
     setPhotoVisualReport(null);
     setPhotoVisionMessage('');
     setPhotoExportUrl('');
+    setPhotoExportBlob(null);
+    setPhotoDownloadMessage('');
     setPhotoExportMeta(null);
     setPhotoExportMessage('');
     setPhotoSelfChecks([]);
@@ -1037,6 +1041,39 @@ export default function HomePage() {
     setPhotoBatchMessage('Проверка завершена: ' + results.length + ' фото обработано. Сверьте предупреждения и ручные требования для каждого человека.');
   }
 
+  async function downloadDvPhoto() {
+    const blob = photoExportBlob;
+    if (!blob) {
+      setPhotoDownloadMessage('Сначала сформируйте фотографию.');
+      return;
+    }
+    const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        let canShareFiles = true;
+        if (typeof navigator.canShare === 'function') canShareFiles = navigator.canShare({ files: [file] });
+        if (canShareFiles) {
+          await navigator.share({ files: [file], title: 'DV photo 600 × 600', text: 'Готовая фотография для DV Lottery' });
+          setPhotoDownloadMessage('Открылось системное меню. Выберите «Сохранить изображение» или «Сохранить в Файлы».');
+          return;
+        }
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = 'dv-photo-600x600.jpg';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      setPhotoDownloadMessage('Команда скачивания отправлена. Если браузер открыл фото, воспользуйтесь меню браузера «Поделиться» → «Сохранить в Файлы».');
+    } catch (error) {
+      if (error?.name === 'AbortError') setPhotoDownloadMessage('Сохранение отменено. Нажмите кнопку ещё раз, чтобы открыть меню сохранения.');
+      else setPhotoDownloadMessage('Не удалось открыть меню сохранения. Попробуйте открыть DV Navigator в Safari или Chrome и повторить.');
+    }
+  }
+
   async function exportDvPhoto() {
     setPhotoExportMessage('');
     setPhotoExportUrl('');
@@ -1084,6 +1121,8 @@ export default function HomePage() {
         return;
       }
 
+      setPhotoExportBlob(outputBlob);
+      setPhotoDownloadMessage('');
       setPhotoExportUrl(URL.createObjectURL(outputBlob));
       setPhotoExportMeta({ size: outputBlob.size, quality: outputQuality, width: 600, height: 600 });
       setPhotoExportMessage('Готово: создан JPEG 600 × 600 px. Изображение только кадрировано и сжато — ретушь и изменение внешности не применялись.');
@@ -1468,7 +1507,7 @@ export default function HomePage() {
                     {photoExportMessage && <p className="photo-export-message" aria-live="polite">{photoExportMessage}</p>}
                     {photoExportUrl && photoExportMeta && <div className="photo-export-result">
                       <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
-                      <div><strong>Файл готов</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG</small><a className="photo-download-link" href={photoExportUrl} download="dv-photo-600x600.jpg"><Icon name="file" size={14}/> Скачать готовое фото</a></div>
+                      <div><strong>Файл готов</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG</small><button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button>{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
                     </div>}
                     <p className="photo-ai-disclaimer">AI-результат ориентировочный. Сетка лица не измеряет макушку и волосы с абсолютной точностью; сравните экспорт с официальным шаблоном перед отправкой.</p>
                   </div>}

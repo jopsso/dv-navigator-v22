@@ -2615,3 +2615,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .photo-live-actions { flex-direction:column-reverse; }
   .photo-live-actions button { width:100%; min-height:44px; }
 }
+
+
+.photo-export-result .photo-download-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:42px; width:max-content; max-width:100%; padding:10px 14px; border:0; border-radius:9px; background:var(--accent,#315f42); color:#fff; font:inherit; font-size:12px; font-weight:800; text-decoration:none; cursor:pointer; touch-action:manipulation; -webkit-appearance:none; }
+.photo-export-result .photo-download-link:active { transform:translateY(1px); }
+.photo-download-message { display:block; max-width:320px; color:var(--muted,#68776c); font-size:11px; line-height:1.5; }
+@media(max-width:600px) { .photo-export-result .photo-download-link { width:100%; min-height:46px; } .photo-download-message { max-width:none; } }
