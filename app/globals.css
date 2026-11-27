@@ -2468,3 +2468,59 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .home-next-step-stage { margin-top:5px; font-size:9px; }
   .home-next-step-progress { margin-top:8px; }
 }
+
+
+/* DV_PHOTO_AI_ANALYSIS */
+.photo-ai-card {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 17px;
+  border: 1px solid #dfe9df;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #f8fbf7 0%, #fff 74%);
+}
+.photo-ai-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.photo-ai-heading h3 { margin:5px 0 4px; color:#314638; font-size:16px; }
+.photo-ai-heading p { margin:0; color:#7a897d; font-size:10px; line-height:1.55; }
+.photo-ai-status { flex:0 0 auto; padding:6px 9px; border-radius:20px; font-size:10px; font-weight:900; }
+.photo-ai-status.is-pass { background:#edf6ed; color:#47734f; }
+.photo-ai-status.is-review { background:#faf3e8; color:#8c6a36; }
+.photo-ai-message { margin:0; padding:10px 11px; border:1px solid #e8eee7; border-radius:9px; background:#fff; color:#5c7161; font-size:11px; line-height:1.55; }
+.photo-ai-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.photo-ai-metrics span { display:flex; align-items:center; gap:6px; min-width:0; padding:9px; border:1px solid #e8eee7; border-radius:9px; background:#fff; color:#78877d; font-size:9px; }
+.photo-ai-metrics strong { color:#355b40; font-size:17px; font-variant-numeric:tabular-nums; }
+.photo-visual-checks { display:grid; gap:0; border:1px solid #e8eee7; border-radius:11px; overflow:hidden; background:#fff; }
+.photo-visual-check { display:flex; align-items:flex-start; gap:9px; padding:10px 11px; border-top:1px solid #edf1ec; }
+.photo-visual-check:first-child { border-top:0; }
+.photo-visual-check-icon { display:grid; place-items:center; width:21px; height:21px; flex:0 0 21px; border-radius:7px; background:#eef5ed; color:#38734b; }
+.photo-visual-check.status-warning .photo-visual-check-icon { background:#faf2e5; color:#98713a; }
+.photo-visual-check.status-unknown .photo-visual-check-icon { background:#f0f2f0; color:#78877d; }
+.photo-visual-check>div { display:grid; gap:3px; min-width:0; }
+.photo-visual-check strong { color:#405447; font-size:10px; line-height:1.4; }
+.photo-visual-check small { color:#7f8d83; font-size:9px; line-height:1.5; }
+.photo-export-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border:1px solid #dfe9df; border-radius:11px; background:#f5f9f3; }
+.photo-export-tools>div { display:grid; gap:4px; min-width:0; }
+.photo-export-tools strong { color:#355440; font-size:11px; }
+.photo-export-tools small { color:#7b897e; font-size:9px; line-height:1.55; }
+.photo-export-tools button { flex:0 0 auto; min-height:39px; padding:8px 11px; font-size:10px; }
+.photo-export-tools button:disabled { opacity:.5; cursor:not-allowed; }
+.photo-export-message { margin:0; color:#6c7d70; font-size:10px; line-height:1.55; }
+.photo-export-result { display:flex; align-items:center; gap:12px; padding:10px; border:1px solid #e2ebe0; border-radius:11px; background:#fff; }
+.photo-export-result img { width:90px; height:90px; flex:0 0 90px; border:1px solid #e6ece5; border-radius:8px; object-fit:contain; background:#f6f7f4; }
+.photo-export-result>div { display:grid; gap:5px; min-width:0; }
+.photo-export-result strong { color:#355440; font-size:11px; }
+.photo-export-result small { color:#819086; font-size:9px; }
+.photo-download-link { display:inline-flex; align-items:center; gap:6px; margin-top:3px; color:#286246; font-size:10px; font-weight:900; text-decoration:underline; }
+.photo-ai-disclaimer { margin:0; color:#929b93; font-size:9px; line-height:1.6; }
+@media(max-width:600px) {
+  .photo-ai-card { padding:13px; }
+  .photo-ai-heading { flex-direction:column; gap:8px; }
+  .photo-ai-status { align-self:flex-start; }
+  .photo-ai-metrics { gap:5px; }
+  .photo-ai-metrics span { display:grid; gap:2px; padding:7px; font-size:8px; }
+  .photo-ai-metrics strong { font-size:15px; }
+  .photo-export-tools { align-items:stretch; flex-direction:column; }
+  .photo-export-tools button { width:100%; min-height:44px; }
+  .photo-export-result img { width:76px; height:76px; flex-basis:76px; }
+}

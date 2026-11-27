@@ -5,7 +5,8 @@ import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
-import { evaluatePhotoMetadata } from '../lib/photo-checker.mjs';
+import { analyzePhotoPixels, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
+import { detectPhotoFace } from '../lib/photo-vision.mjs';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
 import { deriveDvAccess } from '../lib/access-control.mjs';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
@@ -216,6 +217,12 @@ export default function HomePage() {
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoVisualReport, setPhotoVisualReport] = useState(null);
+  const [photoVisionMessage, setPhotoVisionMessage] = useState('');
+  const [photoExportUrl, setPhotoExportUrl] = useState('');
+  const [photoExportMeta, setPhotoExportMeta] = useState(null);
+  const [photoExportMessage, setPhotoExportMessage] = useState('');
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [winnerTab, setWinnerTab] = useState('overview');
@@ -314,6 +321,11 @@ export default function HomePage() {
     if (!photoPreviewUrl) return undefined;
     return () => URL.revokeObjectURL(photoPreviewUrl);
   }, [photoPreviewUrl]);
+
+  useEffect(() => {
+    if (!photoExportUrl) return undefined;
+    return () => URL.revokeObjectURL(photoExportUrl);
+  }, [photoExportUrl]);
 
   useEffect(() => {
     if (!supabase) {
@@ -807,8 +819,14 @@ export default function HomePage() {
   async function inspectPhoto(file) {
     setPhotoResult(null);
     setPhotoMeta(null);
+    setPhotoVisualReport(null);
+    setPhotoVisionMessage('');
+    setPhotoExportUrl('');
+    setPhotoExportMeta(null);
+    setPhotoExportMessage('');
     setPhotoSelfChecks([]);
     setPhotoPreviewUrl('');
+    setPhotoFile(file || null);
     if (!file) return;
 
     setPhotoInspectionBusy(true);
@@ -816,6 +834,7 @@ export default function HomePage() {
     let jpegSignature = false;
     let dimensions = { width: null, height: null, readable: false };
     let previewUrl = '';
+    let loadedImage = null;
 
     try {
       const header = new Uint8Array(await file.slice(0, 3).arrayBuffer());
@@ -825,11 +844,12 @@ export default function HomePage() {
         previewUrl = URL.createObjectURL(file);
         const imageInfo = await new Promise(resolve => {
           const image = new Image();
-          image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight, readable: true });
-          image.onerror = () => resolve({ width: null, height: null, readable: false });
+          image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight, readable: true, image });
+          image.onerror = () => resolve({ width: null, height: null, readable: false, image: null });
           image.src = previewUrl;
         });
         dimensions = imageInfo;
+        loadedImage = imageInfo.image;
         if (dimensions.readable) setPhotoPreviewUrl(previewUrl);
         else {
           URL.revokeObjectURL(previewUrl);
@@ -854,6 +874,37 @@ export default function HomePage() {
         readable: dimensions.readable,
       });
       setPhotoResult(evaluation);
+
+      if (loadedImage) {
+        let pixelMetrics = null;
+        try {
+          pixelMetrics = analyzePhotoPixels(loadedImage);
+        } catch (pixelError) {
+          setPhotoVisionMessage('Не удалось выполнить анализ света и резкости: ' + (pixelError?.message || 'ошибка браузера') + '.');
+        }
+
+        let faceDetection = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
+        try {
+          faceDetection = await detectPhotoFace(loadedImage);
+          if (faceDetection.faceCount === 1) {
+            setPhotoVisionMessage('Найдено одно лицо. Геометрия и выражение оценены непосредственно в браузере.');
+          } else if (faceDetection.faceCount > 1) {
+            setPhotoVisionMessage('Обнаружено несколько лиц. Для DV нужен отдельный снимок каждого заявителя.');
+          } else {
+            setPhotoVisionMessage('Лицо не распознано. Попробуйте чёткий снимок анфас или сверьте композицию вручную.');
+          }
+        } catch (visionError) {
+          setPhotoVisionMessage('AI-модель не загрузилась. Анализ света и резкости доступен, а положение лица проверьте вручную.');
+        }
+
+        setPhotoVisualReport(evaluatePhotoVisual({
+          faceDetectionAvailable: faceDetection.available,
+          faceCount: faceDetection.faceCount,
+          landmarks: faceDetection.landmarks,
+          blendshapes: faceDetection.blendshapes,
+          pixelMetrics,
+        }));
+      }
     } catch (error) {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       setPhotoMeta({ name: file.name, size: file.size, type: file.type || 'не определён браузером' });
@@ -867,6 +918,61 @@ export default function HomePage() {
     }
   }
 
+  async function exportDvPhoto() {
+    setPhotoExportMessage('');
+    setPhotoExportUrl('');
+    setPhotoExportMeta(null);
+    if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
+      setPhotoExportMessage('Для умного кадрирования нужно распознать одно лицо на фотографии.');
+      return;
+    }
+    if (photoMeta.width < 600 || photoMeta.height < 600) {
+      setPhotoExportMessage('Исходное изображение меньше 600 px по одной из сторон. Увеличение не добавит детализации — выберите более качественный оригинал.');
+      return;
+    }
+
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const loaded = new Image();
+        loaded.onload = () => resolve(loaded);
+        loaded.onerror = () => reject(new Error('Не удалось повторно открыть исходное изображение.'));
+        loaded.src = photoPreviewUrl;
+      });
+      const crop = getPhotoCropPlan(photoVisualReport.landmarks, image.naturalWidth, image.naturalHeight);
+      if (!crop) {
+        setPhotoExportMessage('Для автоматического кадрирования не хватает свободного пространства вокруг головы. Сделайте снимок с большим запасом по краям.');
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
+      const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+      if (!context) throw new Error('Браузер не поддерживает подготовку JPEG.');
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, 600, 600);
+      context.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, 600, 600);
+
+      let outputBlob = null;
+      let outputQuality = 0.94;
+      for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
+        outputBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+        outputQuality = quality;
+        if (outputBlob && outputBlob.size <= PHOTO_MAX_BYTES) break;
+      }
+      if (!outputBlob || outputBlob.size > PHOTO_MAX_BYTES) {
+        setPhotoExportMessage('Не удалось уменьшить файл до 240 kB без чрезмерного сжатия. Попробуйте исходник с более чистым фоном и меньшим шумом.');
+        return;
+      }
+
+      setPhotoExportUrl(URL.createObjectURL(outputBlob));
+      setPhotoExportMeta({ size: outputBlob.size, quality: outputQuality, width: 600, height: 600 });
+      setPhotoExportMessage('Готово: создан JPEG 600 × 600 px. Изображение только кадрировано и сжато — ретушь и изменение внешности не применялись.');
+    } catch (error) {
+      setPhotoExportMessage(error?.message || 'Не удалось сформировать файл. Попробуйте другой JPEG.');
+    }
+  }
+
   function togglePhotoSelfCheck(checkId) {
     setPhotoSelfChecks(current => current.includes(checkId)
       ? current.filter(item => item !== checkId)
@@ -877,6 +983,12 @@ export default function HomePage() {
     setPhotoResult(null);
     setPhotoMeta(null);
     setPhotoPreviewUrl('');
+    setPhotoFile(null);
+    setPhotoVisualReport(null);
+    setPhotoVisionMessage('');
+    setPhotoExportUrl('');
+    setPhotoExportMeta(null);
+    setPhotoExportMessage('');
     setPhotoSelfChecks([]);
   }
 
@@ -1202,31 +1314,55 @@ export default function HomePage() {
                 <div className="photo-upload-card">
                   <div className="photo-upload-heading">
                     <span className="photo-upload-icon"><Icon name="camera" size={25}/></span>
-                    <div><span className="section-label">ШАГ 1 · ТЕХНИЧЕСКАЯ ПРОВЕРКА</span><h2>Загрузите JPEG-фотографию</h2><p>Инструмент проверит формат, размер файла и пиксельные размеры.</p></div>
+                    <div><span className="section-label">ШАГ 1 · ПОЛНАЯ ПРОВЕРКА</span><h2>Загрузите фотографию</h2><p>Проверим JPEG и размеры, затем распознаем лицо, композицию, свет и резкость прямо в браузере.</p></div>
                   </div>
                   <label className="photo-select-button">
                     <Icon name="plus" size={17}/><span>{photoMeta ? 'Выбрать другое фото' : 'Выбрать фотографию'}</span>
                     <input type="file" accept=".jpg,.jpeg,image/jpeg" onChange={e => inspectPhoto(e.target.files?.[0])}/>
                   </label>
-                  <div className="photo-local-note"><Icon name="lock" size={15}/><span>Локальная обработка: файл не загружается в Supabase и не сохраняется на сервере.</span></div>
+                  <div className="photo-local-note"><Icon name="lock" size={15}/><span>Фото не загружается на сервер: распознавание и анализ выполняются на устройстве. Браузер скачивает MediaPipe и служебные файлы, но не передаёт им ваше изображение.</span></div>
                   {photoInspectionBusy && <div className="photo-loading" aria-live="polite">Проверяем фотографию…</div>}
                   {photoMeta && <div className="photo-file-summary"><div><strong>{photoMeta.name}</strong><span>{(photoMeta.size / 1000).toFixed(1)} kB · {photoMeta.type}</span></div>{photoMeta.width && <span className="photo-dimensions">{photoMeta.width} × {photoMeta.height} px</span>}</div>}
-                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/></div><div className="photo-preview-caption"><strong>Предварительный просмотр</strong><small>Оцените положение головы и фон вручную по шаблону Госдепартамента.</small></div></div>}
+                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/></div><div className="photo-preview-caption"><strong>Исходная фотография</strong><small>Результаты компьютерного анализа появятся ниже. Алгоритм не ретуширует и не меняет внешность.</small></div></div>}
                   {photoResult && <div className={`photo-result-banner ${photoResult.technicalStatus === 'pass' ? 'photo-result-pass' : 'photo-result-fail'}`} aria-live="polite">
                     <span className="photo-result-symbol"><Icon name={photoResult.technicalStatus === 'pass' ? 'check' : 'info'} size={19}/></span>
                     <div><strong>{photoResult.technicalStatus === 'pass' ? 'Технические параметры пройдены' : 'Нужно исправить файл'}</strong><p>{photoResult.technicalStatus === 'pass' ? 'Файл соответствует трём проверяемым техническим параметрам. Это не подтверждает соответствие композиции и не означает одобрение фотографии.' : 'Один или несколько технических параметров не соответствуют требованиям для загрузки DV-фотографии.'}</p></div>
                   </div>}
                   {photoResult && <div className="photo-check-results"><div className="photo-check-results-head"><strong>Результаты проверки</strong><span>{photoResult.passedCount} из {photoResult.checks.length} пройдено</span></div>{photoResult.checks.map(item => <div className={`photo-check-row ${item.passed ? 'passed' : 'failed'}`} key={item.id}><span className="photo-check-mark"><Icon name={item.passed ? 'check' : 'info'} size={14}/></span><div><strong>{item.label}</strong><small>{item.detail}</small></div></div>)}</div>}
+                  {photoVisualReport && <div className="photo-ai-card">
+                    <div className="photo-ai-heading">
+                      <div><span className="section-label">ШАГ 2 · AI PHOTO ANALYSIS</span><h3>Анализ композиции и качества</h3><p>Проверки выполнены в браузере; предупреждения требуют визуальной оценки.</p></div>
+                      <span className={\`photo-ai-status \${photoVisualReport.visualStatus === 'pass' ? 'is-pass' : 'is-review'}\`}>{photoVisualReport.warningCount ? photoVisualReport.warningCount + ' замечаний' : photoVisualReport.unknownCount ? 'Нужна проверка' : 'Без замечаний'}</span>
+                    </div>
+                    {photoVisionMessage && <p className="photo-ai-message" aria-live="polite">{photoVisionMessage}</p>}
+                    <div className="photo-ai-metrics"><span><strong>{photoVisualReport.passedCount}</strong> без замечаний</span><span><strong>{photoVisualReport.warningCount}</strong> предупреждений</span><span><strong>{photoVisualReport.unknownCount}</strong> не определено</span></div>
+                    <div className="photo-visual-checks">
+                      {photoVisualReport.checks.map(item => <div className={\`photo-visual-check status-\${item.status}\`} key={item.id}>
+                        <span className="photo-visual-check-icon"><Icon name={item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={14}/></span>
+                        <div><strong>{item.label}</strong><small>{item.detail}</small></div>
+                      </div>)}
+                    </div>
+                    <div className="photo-export-tools">
+                      <div><strong>Подготовить файл для DV</strong><small>Умное кадрирование по положению глаз и головы, JPEG 600 × 600 px, не более 240 kB. Без ретуши.</small></div>
+                      <button type="button" className="button-primary" onClick={exportDvPhoto} disabled={!photoVisualReport.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>Сформировать DV-фото <Icon name="arrow" size={14}/></button>
+                    </div>
+                    {photoExportMessage && <p className="photo-export-message" aria-live="polite">{photoExportMessage}</p>}
+                    {photoExportUrl && photoExportMeta && <div className="photo-export-result">
+                      <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
+                      <div><strong>Файл готов</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG</small><a className="photo-download-link" href={photoExportUrl} download="dv-photo-600x600.jpg"><Icon name="file" size={14}/> Скачать готовое фото</a></div>
+                    </div>}
+                    <p className="photo-ai-disclaimer">AI-результат ориентировочный. Сетка лица не измеряет макушку и волосы с абсолютной точностью; сравните экспорт с официальным шаблоном перед отправкой.</p>
+                  </div>}
                   {photoMeta && <button className="photo-reset-button" type="button" onClick={resetPhotoCheck}>Удалить фотографию и начать заново</button>}
                 </div>
 
                 <div className="photo-self-review-card">
-                  <div className="photo-self-review-heading"><span className="section-label">ШАГ 2 · ВИЗУАЛЬНАЯ САМОПРОВЕРКА</span><h2>Проверьте содержание снимка</h2><p>Эти пункты нужно оценить глазами. Приложение не распознаёт лицо автоматически и не измеряет положение головы.</p></div>
-                  <div className="photo-self-review-progress"><span>{photoSelfChecks.length} из 9 пунктов отмечено</span><div><i style={{ width: `${(photoSelfChecks.length / 9) * 100}%` }}/></div></div>
+                  <div className="photo-self-review-heading"><span className="section-label">ШАГ 3 · ФИНАЛЬНАЯ ПРОВЕРКА</span><h2>Подтвердите детали вручную</h2><p>Часть требований нельзя надёжно установить автоматически: давность снимка, реальный цвет фона, одежду, медицинские исключения и отсутствие цифровой ретуши.</p></div>
+                  <div className="photo-self-review-progress"><span>{photoSelfChecks.length} из 9 пунктов подтверждено вами</span><div><i style={{ width: `${(photoSelfChecks.length / 9) * 100}%` }}/></div></div>
                   <div className="photo-self-review-list">
                     {PHOTO_SELF_CHECKS.map(item => <label className={`photo-self-check ${photoSelfChecks.includes(item.id) ? 'checked' : ''}`} key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)}/><span className="photo-self-check-box"><Icon name="check" size={13}/></span><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}
                   </div>
-                  <div className="photo-manual-note"><Icon name="shield" size={17}/><p>Отмеченные пункты — ваша самостоятельная проверка, а не автоматическое заключение DV Navigator. Окончательное решение принимает Госдепартамент США.</p></div>
+                  <div className="photo-manual-note"><Icon name="shield" size={17}/><p>Алгоритм показывает только сигналы риска. Он не подтверждает, что фото принято Госдепартаментом США; окончательное решение остаётся за консульством.</p></div>
                 </div>
               </div>
 
@@ -1248,7 +1384,7 @@ export default function HomePage() {
                 <div className="photo-guide-panel photo-warning-panel">
                   <span className="photo-guide-icon"><Icon name="shield" size={20}/></span>
                   <h3>Что инструмент не может подтвердить</h3>
-                  <p>Резкость, отсутствие теней, нейтральное выражение, актуальность внешности и соответствие фона требуют визуальной оценки. Не применяйте ретушь или AI-изменения внешности.</p>
+                  <p>Алгоритм оценивает ориентиры лица, свет, углы фона и резкость. Давность снимка, одежду, тени на лице и отсутствие ретуши подтвердите сами. Не используйте обработку, меняющую внешность.</p>
                   <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Все требования Госдепартамента <Icon name="arrow" size={14}/></a>
                 </div>
               </aside>
