@@ -67,7 +67,7 @@ values
   ('edv-status-check', 'Electronic Diversity Visa / Entrant Status Check', 'https://dvprogram.state.gov/', 'Официальный портал E-DV и проверки статуса заявки.'),
   ('travel-visa-newsroom', 'Визовые новости Госдепартамента', 'https://travel.state.gov/en/newsroom.html?facetsTSGSearch=tsg_aem%3Anewsroom__tsg_aem%3Anewsroom%2Fvisas', 'Официальная категория Visas в новой ленте Travel.State.Gov. Новости по разным визовым категориям требуют ручной проверки релевантности DV.'),
   ('dv-issuance-guidance', 'Официальные обновления по Diversity Visa', 'https://travel.state.gov/en/newsroom/visas/2025/diversity-visa-issuance-updated-guidance.html', 'Официальная публикация Travel.State.Gov с разъяснениями по Diversity Visa.'),
-  ('federal-register-dv', 'Federal Register — публикации Госдепартамента по DV', 'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=state-department&conditions%5Bterm%5D=Diversity%20Visa&per_page=100&order=newest', 'Официальный API Federal Register (NARA): правила, проекты правил и уведомления Department of State по Diversity Visa. Не заменяет Visa Bulletin.')
+  ('federal-register-dv', 'Federal Register — публикации Госдепартамента по DV', 'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=state-department&conditions%5Bterm%5D=Diversity%20Visa&per_page=100&order=newest', 'Поисковая лента Federal Register (NARA) для обнаружения правил и уведомлений Department of State по Diversity Visa. Сигнал требует сверки с официальным PDF на GovInfo; не заменяет Visa Bulletin.')
 on conflict (source_key) do update
 set name = excluded.name,
     url = excluded.url,
