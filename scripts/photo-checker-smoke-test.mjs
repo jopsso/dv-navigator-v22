@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   analyzePhotoPixels,
+  evaluatePhotoEyeGlare,
   buildPhotoAnalysisInsights,
   buildPhotoExportAudit,
   evaluatePhotoMetadata,
@@ -52,6 +53,50 @@ const pixels = {
   clippedLightRatio: 0.01,
 };
 
+const eyeLandmarks = landmarks.map(point => ({ ...point }));
+eyeLandmarks[33] = { x: 0.34, y: 0.42, z: 0 };
+eyeLandmarks[133] = { x: 0.42, y: 0.42, z: 0 };
+eyeLandmarks[159] = { x: 0.38, y: 0.412, z: 0 };
+eyeLandmarks[145] = { x: 0.38, y: 0.428, z: 0 };
+eyeLandmarks[263] = { x: 0.66, y: 0.42, z: 0 };
+eyeLandmarks[362] = { x: 0.58, y: 0.42, z: 0 };
+eyeLandmarks[386] = { x: 0.62, y: 0.412, z: 0 };
+eyeLandmarks[374] = { x: 0.62, y: 0.428, z: 0 };
+
+const neutralEyePixels = new Uint8ClampedArray(100 * 100 * 4);
+for (let i = 0; i < 100 * 100; i += 1) {
+  neutralEyePixels[i * 4] = 100;
+  neutralEyePixels[i * 4 + 1] = 100;
+  neutralEyePixels[i * 4 + 2] = 100;
+  neutralEyePixels[i * 4 + 3] = 255;
+}
+const noGlare = evaluatePhotoEyeGlare({
+  pixelData: neutralEyePixels, pixelWidth: 100, pixelHeight: 100, landmarks: eyeLandmarks,
+});
+assert.equal(noGlare.available, true);
+assert.equal(noGlare.brightNeutralRatio, 0);
+assert.equal(noGlare.largestHighlightCluster, 0);
+
+const glarePixels = new Uint8ClampedArray(neutralEyePixels);
+for (const [x0, y0] of [[30, 36], [54, 36]]) {
+  for (let y = y0; y < y0 + 4; y += 1) {
+    for (let x = x0; x < x0 + 5; x += 1) {
+      const offset = (y * 100 + x) * 4;
+      glarePixels[offset] = 255;
+      glarePixels[offset + 1] = 255;
+      glarePixels[offset + 2] = 255;
+    }
+  }
+}
+const detectedGlare = evaluatePhotoEyeGlare({
+  pixelData: glarePixels, pixelWidth: 100, pixelHeight: 100, landmarks: eyeLandmarks,
+});
+assert.equal(detectedGlare.available, true);
+assert.ok(detectedGlare.brightNeutralRatio >= 0.1);
+assert.ok(detectedGlare.largestHighlightCluster >= 5);
+
+assert.equal(evaluatePhotoEyeGlare({ pixelData: neutralEyePixels, pixelWidth: 100, pixelHeight: 100 }).available, false);
+
 const clean = evaluatePhotoVisual({
   faceDetectionAvailable: true,
   faceCount: 1,
@@ -67,6 +112,9 @@ for (const id of ['eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
 }
 assert.equal(clean.checks.find(item => item.id === 'head-size').status, 'unknown');
 assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
+assert.equal(clean.checks.find(item => item.id === 'accessories').status, 'unknown', 'accessory absence is never inferred');
+assert.equal(clean.checks.find(item => item.id === 'face-visibility').status, 'unknown', 'full face visibility requires manual review');
+assert.equal(clean.checks.find(item => item.id === 'eye-glare').status, 'unknown', 'no glare signal does not prove absence of glasses');
 
 const cleanInsights = buildPhotoAnalysisInsights(clean);
 assert.equal(cleanInsights.priority, 'manual', 'uncertain hairline requires a manual check');
@@ -313,6 +361,17 @@ const faceShadow = evaluatePhotoVisual({
   pixelMetrics: { ...pixels, faceBrightness: 62, faceLightDifference: 58 },
 });
 assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'warning');
+
+const glareWarning = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks: eyeLandmarks,
+  blendshapes,
+  pixelMetrics: { ...pixels, eyeGlare: detectedGlare },
+});
+assert.equal(glareWarning.checks.find(item => item.id === 'eye-glare').status, 'warning');
+assert.equal(buildPhotoAnalysisInsights(glareWarning).priority, 'high');
+assert.ok(buildPhotoAnalysisInsights(glareWarning).actions.some(item => item.id === 'eye-glare'));
 
 // Balanced light must not be rejected solely because average face luminance is
 // naturally low or high. Synthetic fixtures cover the decision boundary only.
