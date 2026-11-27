@@ -72,7 +72,7 @@ assert.match(adminPanel, /автоматической публикации не
 assert.match(lib, /travel-visa-newsroom/);
 assert.match(lib, /dv-issuance-guidance/);
 assert.match(alternateSql, /federal-register-dv/);
-assert.match(alternateSql, /www\\.federalregister\\.gov\\/api\\/v1\\/documents\\.json/);
+assert.ok(alternateSql.includes('www.federalregister.gov/api/v1/documents.json'));
 assert.match(adminPage, /<DvSourceMonitorPanel/);
 assert.ok(config.crons.some(item => item.path === '/api/cron/dv-source-monitor' && item.schedule === '0 10 * * *'));
 
