@@ -977,7 +977,7 @@ export default function HomePage() {
             <section className="hero-panel home-hero">
               <div className="hero-copy">
                 <div className="hero-kicker"><span/> ЛИЧНОЕ ПРОСТРАНСТВО DV NAVIGATOR</div>
-                <h1>Подготовка к DV —<br/><em>понятно и по шагам.</em></h1>
+                <h1><span className="hero-title-main">Подготовка к DV</span><span className="hero-title-divider"> —</span><br/><em>понятно и по шагам.</em></h1>
                 <p>Проверяйте требования, готовьте документы и следите за важными этапами в одном удобном пространстве.</p>
                 <div className="hero-actions">
                   <button className="button-primary" onClick={() => setSection(completedCount ? 'preparation' : 'eligibility')}>{completedCount ? 'Продолжить подготовку' : 'Начать с проверки участия'} <Icon name="arrow" size={16}/></button>
