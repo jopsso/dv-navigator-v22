@@ -108,6 +108,38 @@ assert.equal(segmentationReport.available, true);
 assert.equal(segmentationReport.hairDetected, true);
 assert.ok(Math.abs(segmentationReport.headHeightPct - 60) < 1, 'hair segmentation measures chin-to-hair height');
 assert.ok(segmentationReport.backgroundMetrics.brightness > 240, 'background-only pixels are measured');
+
+// Exercise several valid hairline heights and mask widths. This verifies the
+// geometry evaluator, not the neural segmenter's accuracy on real hair types.
+for (const [expectedHeight, topRow, leftEdge, rightEdge] of [
+  [52, 23, 39, 61],
+  [60, 15, 42, 58],
+  [68, 7, 36, 64],
+]) {
+  const variantHairMask = new Uint8Array(100 * 100);
+  for (let y = topRow; y <= topRow + 12; y += 1) {
+    for (let x = leftEdge; x <= rightEdge; x += 1) variantHairMask[y * 100 + x] = 1;
+  }
+  const variant = evaluatePhotoSegmentationMasks({
+    hairMask: { width: 100, height: 100, data: variantHairMask },
+    personMask: { width: 20, height: 20, data: personMaskData },
+    landmarks: segmentationLandmarks,
+  });
+  assert.equal(variant.hairDetected, true, 'valid hair contour is detected');
+  assert.ok(Math.abs(variant.headHeightPct - expectedHeight) < 1.2, 'measured height remains stable across mask geometries');
+}
+
+const sparseHairMask = new Uint8Array(100 * 100);
+for (const y of [15, 16, 17]) {
+  sparseHairMask[y * 100 + 50] = 1;
+  sparseHairMask[y * 100 + 51] = 1;
+}
+const sparseHair = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 100, height: 100, data: sparseHairMask },
+  personMask: { width: 20, height: 20, data: personMaskData },
+  landmarks: segmentationLandmarks,
+});
+assert.equal(sparseHair.hairDetected, false, 'sparse mask noise is not accepted as a hairline');
 const segmentedVisual = evaluatePhotoVisual({
   faceDetectionAvailable: true,
   faceCount: 1,
@@ -150,6 +182,33 @@ const shadowReport = evaluatePhotoSegmentationMasks({
   pixelHeight: 20,
 });
 assert.ok(shadowReport.backgroundMetrics.darkRatio > 0, 'dark background pixels are counted');
+
+// Foreground luminance must not leak into the background-only measurement.
+// These are synthetic pixel fixtures, not real-photo demographic validation.
+for (const [label, rgb] of [
+  ['low foreground luminance', [38, 28, 24]],
+  ['mid foreground luminance', [128, 92, 78]],
+  ['high foreground luminance', [224, 190, 174]],
+]) {
+  const foregroundVariant = new Uint8ClampedArray(backgroundPixels);
+  for (let y = 5; y < 15; y += 1) {
+    for (let x = 6; x < 14; x += 1) {
+      const offset = (y * 20 + x) * 4;
+      foregroundVariant[offset] = rgb[0];
+      foregroundVariant[offset + 1] = rgb[1];
+      foregroundVariant[offset + 2] = rgb[2];
+    }
+  }
+  const isolatedBackground = evaluatePhotoSegmentationMasks({
+    hairMask: { width: 100, height: 100, data: hairMaskData },
+    personMask: { width: 20, height: 20, data: personMaskData },
+    landmarks: segmentationLandmarks,
+    pixelData: foregroundVariant,
+    pixelWidth: 20,
+    pixelHeight: 20,
+  });
+  assert.ok(isolatedBackground.backgroundMetrics.brightness > 240, label + ' does not alter background brightness');
+}
 
 const unavailable = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: pixels });
 assert.equal(unavailable.checks.find(item => item.id === 'face-detection').status, 'unknown');
@@ -254,6 +313,35 @@ const faceShadow = evaluatePhotoVisual({
   pixelMetrics: { ...pixels, faceBrightness: 62, faceLightDifference: 58 },
 });
 assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'warning');
+
+// Balanced light must not be rejected solely because average face luminance is
+// naturally low or high. Synthetic fixtures cover the decision boundary only.
+for (const [label, faceBrightness] of [
+  ['low face luminance', 48],
+  ['medium face luminance', 128],
+  ['high face luminance', 232],
+]) {
+  const balancedFace = evaluatePhotoVisual({
+    faceDetectionAvailable: true,
+    faceCount: 1,
+    landmarks,
+    blendshapes,
+    pixelMetrics: { ...pixels, faceBrightness, faceLightDifference: 18 },
+  });
+  assert.equal(
+    balancedFace.checks.find(item => item.id === 'face-light').status,
+    'pass',
+    label + ' with balanced left/right light remains acceptable'
+  );
+}
+const unevenFace = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: { ...pixels, faceBrightness: 48, faceLightDifference: 58 },
+});
+assert.equal(unevenFace.checks.find(item => item.id === 'face-light').status, 'warning', 'uneven light is still flagged regardless of average face luminance');
 
 const liveEyesClosed = getPhotoLiveGuidance({
   faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
