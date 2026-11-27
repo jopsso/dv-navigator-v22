@@ -21,8 +21,8 @@ create table if not exists public.dv_source_monitor_sources (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint dv_source_monitor_sources_official_url check (
-    url ~ '^https://(travel\.state\.gov|dvprogram\.state\.gov)(/|$)' or
-    url ~ '^https://www\.federalregister\.gov/api/v1/documents\.json(\?|$)'
+    url ~ '^https://(travel\\.state\\.gov|dvprogram\\.state\\.gov)(/|$)' or
+    url ~ '^https://www\\.federalregister\\.gov/api/v1/documents\\.json(\\?|$)'
   )
 );
 
@@ -60,19 +60,18 @@ create index if not exists dv_source_monitor_events_source_idx
   on public.dv_source_monitor_events(source_key, detected_at desc);
 
 insert into public.dv_source_monitor_sources (source_key, name, url, description)
-values
-  ('dv-program', 'Страница программы Diversity Visa', 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry.html', 'Основная страница Госдепартамента о программе Diversity Visa.'),
-  ('dv-instructions', 'Официальные инструкции Diversity Visa', 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html', 'Инструкции Госдепартамента по участию и требованиям DV.'),
-  ('visa-bulletin', 'Visa Bulletin Госдепартамента', 'https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html', 'Официальные ежемесячные Visa Bulletin, включая таблицы Diversity Visa.'),
-  ('edv-status-check', 'Electronic Diversity Visa / Entrant Status Check', 'https://dvprogram.state.gov/', 'Официальный портал E-DV и проверки статуса заявки.'),
-  ('travel-visa-newsroom', 'Визовые новости Госдепартамента', 'https://travel.state.gov/en/newsroom.html?facetsTSGSearch=tsg_aem%3Anewsroom__tsg_aem%3Anewsroom%2Fvisas', 'Официальная категория Visas в новой ленте Travel.State.Gov. Новости по разным визовым категориям требуют ручной проверки релевантности DV.'),
-  ('dv-issuance-guidance', 'Официальные обновления по Diversity Visa', 'https://travel.state.gov/en/newsroom/visas/2025/diversity-visa-issuance-updated-guidance.html', 'Официальная публикация Travel.State.Gov с разъяснениями по Diversity Visa.'),
-  ('federal-register-dv', 'Federal Register — публикации Госдепартамента по DV', 'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=state-department&conditions%5Bterm%5D=Diversity%20Visa&per_page=100&order=newest', 'Поисковая лента Federal Register (NARA) для обнаружения правил и уведомлений Department of State по Diversity Visa. Сигнал требует сверки с официальным PDF на GovInfo; не заменяет Visa Bulletin.')
+values (
+  'federal-register-dv',
+  'Federal Register — публикации Госдепартамента по DV',
+  'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=state-department&conditions%5Bterm%5D=Diversity%20Visa&per_page=100&order=newest',
+  'Поисковая лента Federal Register (NARA) для обнаружения правил и уведомлений Department of State по Diversity Visa. Сигнал требует сверки с официальным PDF на GovInfo; не заменяет Visa Bulletin.'
+)
 on conflict (source_key) do update
 set name = excluded.name,
     url = excluded.url,
     description = excluded.description,
     updated_at = now();
+
 
 alter table public.dv_source_monitor_sources enable row level security;
 alter table public.dv_source_monitor_runs enable row level security;

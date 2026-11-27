@@ -10,18 +10,24 @@ export async function GET(request) {
   const auth = await requireAdminRequest(request);
   if (auth.error) return auth.error;
 
-  const [sourcesResult, runsResult, eventsResult] = await Promise.all([
-    auth.admin.from('dv_source_monitor_sources')
-      .select('source_key,name,url,description,is_active,last_checked_at,last_http_status,last_error,last_changed_at')
-      .order('source_key', { ascending: true }),
+  const sourcesResult = await auth.admin.from('dv_source_monitor_sources')
+    .select('source_key,name,url,description,is_active,last_checked_at,last_http_status,last_error,last_changed_at')
+    .eq('is_active', true)
+    .order('source_key', { ascending: true });
+
+  const activeSourceKeys = (sourcesResult.data || []).map(source => source.source_key);
+  const [runsResult, eventsResult] = await Promise.all([
     auth.admin.from('dv_source_monitor_runs')
       .select('id,triggered_by,status,started_at,finished_at,checked_count,changed_count,error_count,summary')
       .order('started_at', { ascending: false })
       .limit(8),
-    auth.admin.from('dv_source_monitor_events')
-      .select('id,source_key,title,summary,detected_at,news_article_id')
-      .order('detected_at', { ascending: false })
-      .limit(8),
+    activeSourceKeys.length
+      ? auth.admin.from('dv_source_monitor_events')
+        .select('id,source_key,title,summary,detected_at,news_article_id')
+        .in('source_key', activeSourceKeys)
+        .order('detected_at', { ascending: false })
+        .limit(8)
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   const error = sourcesResult.error || runsResult.error || eventsResult.error;

@@ -56,6 +56,7 @@ assert.equal(
 const monitorSource = fs.readFileSync('lib/dv-source-monitor.mjs', 'utf8');
 const sql = fs.readFileSync('supabase/DV_SOURCE_MONITOR.sql', 'utf8');
 const alternateSql = fs.readFileSync('supabase/DV_SOURCE_MONITOR_ALTERNATE_SOURCES.sql', 'utf8');
+const disableBlockedSql = fs.readFileSync('supabase/DV_SOURCE_MONITOR_DISABLE_403.sql', 'utf8');
 const cron = fs.readFileSync('app/api/cron/dv-source-monitor/route.js', 'utf8');
 const adminApi = fs.readFileSync('app/api/admin/dv-source-monitor/route.js', 'utf8');
 const adminPanel = fs.readFileSync('app/admin/DvSourceMonitorPanel.js', 'utf8');
@@ -70,15 +71,22 @@ assert.match(cron, /safeEqual/);
 assert.match(adminApi, /requireAdminRequest/);
 assert.match(adminPanel, /Проверить сейчас/);
 assert.match(adminPanel, /автоматической публикации нет/);
-assert.match(monitorSource, /travel-visa-newsroom/);
-assert.match(monitorSource, /dv-issuance-guidance/);
+assert.doesNotMatch(monitorSource, /ALTERNATE_OFFICIAL_SOURCES|travel-visa-newsroom|dv-issuance-guidance/, 'blocked secondary sources must not be re-seeded by the monitor');
+assert.match(monitorSource, /\.eq\('is_active', true\)/, 'only active sources may be checked');
 assert.match(alternateSql, /federal-register-dv/);
 assert.ok(alternateSql.includes('www.federalregister.gov/api/v1/documents.json'));
 assert.match(adminApi, /error_count,summary/);
 assert.match(monitorSource, /summary = \{ sources: results, blocked_count: blockedCount \}/);
 assert.doesNotMatch(monitorSource, /blocked_count:\s*blockedCount,\s*summary,/);
-assert.match(adminPanel, /Недоступны \(403\)/);
-assert.match(adminPanel, /не были проверены/);
+assert.match(adminPanel, /Активных источников/);
+assert.doesNotMatch(adminPanel, /HTTP 403|Недоступны \(403\)/, '403 sites must no longer appear in the monitor panel');
+assert.match(adminApi, /\.eq\('is_active', true\)/, 'the admin panel must list active sources only');
+assert.match(adminApi, /\.in\('source_key', activeSourceKeys\)/, 'old events from disabled sources must be hidden');
+for (const sourceKey of ['dv-program', 'dv-instructions', 'visa-bulletin', 'edv-status-check', 'travel-visa-newsroom', 'dv-issuance-guidance']) {
+  assert.match(disableBlockedSql, new RegExp("'" + sourceKey + "'"), sourceKey + ' must be disabled by migration');
+}
+assert.match(disableBlockedSql, /set is_active = false/);
+assert.match(disableBlockedSql, /historical events/i, 'migration must preserve historical event records');
 assert.match(adminPage, /<DvSourceMonitorPanel/);
 assert.ok(config.crons.some(item => item.path === '/api/cron/dv-source-monitor' && item.schedule === '0 10 * * *'));
 
@@ -88,7 +96,6 @@ let rpcCalls = 0;
 const fakeAdmin = {
   from(table) {
     return {
-      upsert: async () => ({ error: null }),
       insert() {
         return {
           select() {
