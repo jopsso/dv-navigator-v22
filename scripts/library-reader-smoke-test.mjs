@@ -16,7 +16,7 @@ assert.doesNotMatch(rootPage, /<details className="library-guide-details"/, 'Inl
 assert.match(rootPage, /buildLibrarySearchGroups/, 'Search must normalize and expand common terms');
 assert.match(rootPage, /findLibrarySearchResults/, 'Search must return actionable passage-level results');
 assert.match(rootPage, /part\.paragraphs/, 'Search must index each guide chapter');
-assert.match(rootPage, /chapter=\\' \+ result\.chapterIndex/, 'Search result must link to the matching chapter');
+assert.ok(rootPage.includes("'?chapter=' + result.chapterIndex"), 'Search result must link to the matching chapter');
 assert.match(readerPage, /chapterParam/, 'Reader must read a chapter target from the URL');
 assert.match(readerPage, /scrollIntoView\(\{ behavior: 'auto', block: 'start' \}\)/, 'Reader must scroll to target chapter after loading');
 assert.match(rootPage, /<details className="library-current-notice"/, 'Library DV notice must be collapsed by default');
