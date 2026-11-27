@@ -329,7 +329,7 @@ const exportAudit = buildPhotoExportAudit({
 });
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'unknown hairline stays a manual review item');
-assert.equal(exportAudit.unknownCount, 1);
+assert.equal(exportAudit.unknownCount, 4, 'hairline, glare, accessories and face visibility remain manual checks');
 assert.ok(exportAudit.checks.some(item => item.id === 'file-dimensions' && item.status === 'pass'));
 
 const exportWithWarnings = buildPhotoExportAudit({
