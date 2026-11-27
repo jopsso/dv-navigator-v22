@@ -619,6 +619,7 @@ export default function HomePage() {
   const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
+  const nextHomeTask = tasks.find(task => !checkedTasks.includes(task.id)) || null;
   const filteredNews = useMemo(() => news, [news]);
   const normalizedLibrarySearch = librarySearch.trim();
   const librarySearchResults = useMemo(() => findLibrarySearchResults(premiumLibraryGuides, normalizedLibrarySearch), [premiumLibraryGuides, normalizedLibrarySearch]);
@@ -972,45 +973,90 @@ export default function HomePage() {
         </header>
 
         <div className="content-wrap">
-          {section === 'home' && <>
-            <section className="hero-panel">
+          {section === 'home' && <div className="home-dashboard">
+            <section className="hero-panel home-hero">
               <div className="hero-copy">
-                <div className="hero-kicker"><span/> ЛИЧНОЕ ПРОСТРАНСТВО УЧАСТНИКА DV</div>
-                <h1>Ваш следующий шаг<br/><em>начинается с ясности.</em></h1>
-                <p>Проверяйте требования, готовьте данные и держите важные этапы программы под контролем — спокойно и последовательно.</p>
+                <div className="hero-kicker"><span/> ЛИЧНОЕ ПРОСТРАНСТВО DV NAVIGATOR</div>
+                <h1>Подготовка к DV —<br/><em>понятно и по шагам.</em></h1>
+                <p>Проверяйте требования, готовьте документы и следите за важными этапами в одном удобном пространстве.</p>
                 <div className="hero-actions">
-                  <button className="button-primary" onClick={() => setSection('eligibility')}>Проверить участие <Icon name="arrow" size={16}/></button>
-                  <button className="button-ghost" onClick={() => setSection('preparation')}>Мой план подготовки</button>
+                  <button className="button-primary" onClick={() => setSection(completedCount ? 'preparation' : 'eligibility')}>{completedCount ? 'Продолжить подготовку' : 'Начать с проверки участия'} <Icon name="arrow" size={16}/></button>
+                  <button className="button-ghost" onClick={() => setSection('tools')}>Все инструменты</button>
                 </div>
-                <div className="hero-trust"><Icon name="shield" size={15}/> Независимый информационный помощник</div>
+                <div className="hero-trust"><Icon name="shield" size={16}/> Независимый информационный помощник · официальные источники</div>
               </div>
               <div className="hero-visual" aria-hidden="true">
                 <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/><div className="visual-orbit orbit-c"/>
                 <div className="visual-spark spark-a"><Icon name="spark" size={19}/></div>
                 <div className="visual-spark spark-b">✦</div>
                 <div className="journey-card">
-                  <div className="journey-card-top"><span>YOUR DV JOURNEY</span><span className="journey-card-dot"/></div>
-                  <div className="journey-progress-wrap"><div className="journey-progress-ring" style={{ background: `conic-gradient(#4b8b67 0deg, #4b8b67 ${progress * 3.6}deg, #e6ece4 ${progress * 3.6}deg, #e6ece4 360deg)` }}><div><strong>{progress}%</strong><small>готовность</small></div></div><div className="journey-progress-copy"><strong>Подготовка</strong><span>{completedCount} из {tasks.length} шагов</span><small>Каждый этап — ближе к уверенной подаче</small></div></div>
-                  <div className="journey-card-bottom"><span><i/> Персональный план</span><span>01 / 05</span></div>
+                  <div className="journey-card-top"><span>ВАШ ПУТЬ DV</span><span className="journey-card-dot"/></div>
+                  <div className="journey-progress-wrap">
+                    <div className="journey-progress-ring" style={{ background: `conic-gradient(#4b8b67 0deg, #4b8b67 ${progress * 3.6}deg, #e6ece4 ${progress * 3.6}deg, #e6ece4 360deg)` }}>
+                      <div><strong>{progress}%</strong><small>выполнено</small></div>
+                    </div>
+                    <div className="journey-progress-copy"><strong>План подготовки</strong><span>{completedCount} из {tasks.length} шагов</span><small>Ваш прогресс в одном месте</small></div>
+                  </div>
+                  <div className="journey-card-bottom"><span><i/> Персональный план</span><span>{String(Math.min(completedCount + 1, tasks.length)).padStart(2, '0')} / {String(tasks.length).padStart(2, '0')}</span></div>
                 </div>
-                <div className="floating-stamp"><Icon name="check" size={17}/><span><b>По шагам</b><small>без лишней суеты</small></span></div>
+                <div className="floating-stamp"><Icon name="check" size={17}/><span><b>По шагам</b><small>в удобном темпе</small></span></div>
               </div>
               <div className="hero-decor"/>
             </section>
 
-            <section className="cycle-card">
+            <section className="cycle-card" aria-label="Статус программы Diversity Visa">
               <div className="cycle-icon"><Icon name="globe" size={22}/></div>
-              <div className="cycle-main"><span className="section-label">СТАТУС ПРОГРАММЫ</span><h2>{currentProgram?.cycle || 'Diversity Visa Program'}</h2><p>{currentProgram?.summary || 'Здесь появятся только обновления, опубликованные администратором со ссылкой на официальный источник.'}</p>{currentProgram?.official_url && <a href={currentProgram.official_url} target="_blank" rel="noreferrer">Первоисточник <Icon name="arrow" size={13}/></a>}</div>
-              <div className="cycle-status"><span className={`status-badge ${statusTone}`}>{currentProgram?.status_label || 'Официальный статус не опубликован'}</span><small>{currentProgram?.last_verified_at ? `Последняя проверка · ${new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки пока не указана'}</small></div>
+              <div className="cycle-main">
+                <span className="section-label">СТАТУС ПРОГРАММЫ</span>
+                <h2>{currentProgram?.cycle || 'Diversity Visa Program'}</h2>
+                <p>{currentProgram?.summary || 'Следите за объявлениями и проверяйте актуальные требования на официальном сайте Госдепартамента США.'}</p>
+                {currentProgram?.official_url && <a href={currentProgram.official_url} target="_blank" rel="noreferrer">Открыть первоисточник <Icon name="arrow" size={13}/></a>}
+              </div>
+              <div className="cycle-status">
+                <span className={`status-badge ${statusTone}`}>{currentProgram?.status_label || 'Официальный статус не опубликован'}</span>
+                <small>{currentProgram?.last_verified_at ? `Последняя проверка · ${new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки пока не указана'}</small>
+              </div>
             </section>
 
-            <section className="content-section">
-              <div className="section-title-row"><div><span className="section-label">ВАШИ ИНСТРУМЕНТЫ</span><h2>Всё необходимое — в одном месте</h2><p>Выберите, с чего хотите начать сегодня.</p></div><span className="section-counter">01 — 04</span></div>
+            <section className="home-next-step" aria-label="Рекомендуемый следующий шаг">
+              <div className="home-next-step-icon"><Icon name={nextHomeTask?.id === 'photo' ? 'camera' : nextHomeTask?.id === 'eligibility' ? 'check' : 'clipboard'} size={23}/></div>
+              <div className="home-next-step-copy">
+                <span className="section-label">{nextHomeTask ? 'РЕКОМЕНДУЕМЫЙ СЛЕДУЮЩИЙ ШАГ' : 'ОСНОВНОЙ ПЛАН'}</span>
+                <h2>{nextHomeTask?.title || 'Основные шаги отмечены'}</h2>
+                <p>{nextHomeTask?.detail || 'Вы отметили все пять пунктов базового плана. Вернитесь к нему, чтобы перепроверить детали и актуальные инструкции.'}</p>
+                <small>{completedCount} из {tasks.length} шагов выполнено · {progress}%</small>
+              </div>
+              <button type="button" className="home-next-step-button" onClick={() => setSection(nextHomeTask?.id === 'eligibility' ? 'eligibility' : nextHomeTask?.id === 'photo' ? 'photo' : 'preparation')}>
+                {nextHomeTask ? 'Перейти к шагу' : 'Открыть мой план'} <Icon name="arrow" size={16}/>
+              </button>
+            </section>
+
+            <section className="content-section home-tools-section">
+              <div className="section-title-row">
+                <div><span className="section-label">БЫСТРЫЙ ДОСТУП</span><h2>Что вам нужно сейчас?</h2><p>Откройте нужный инструмент одним нажатием.</p></div>
+                <span className="section-counter">01 — 05</span>
+              </div>
               <div className="tool-grid">
-                <button className="tool-card tool-card-featured" onClick={() => setSection('eligibility')}><span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="check" size={21}/></span><span className="tool-index">01</span></span><strong>Проверка участия</strong><p>Предварительная оценка страны допуска и квалификационных требований.</p><span className="tool-card-link">Начать проверку <Icon name="arrow" size={15}/></span></button>
-                <button className="tool-card" onClick={() => setSection('photo')}><span className="tool-card-top"><span className="tool-icon icon-sand"><Icon name="camera" size={21}/></span><span className="tool-index">02</span></span><strong>Проверка фотографии</strong><p>Технические параметры изображения и предупреждения о возможных ошибках.</p><span className="tool-card-link">Проверить фото <Icon name="arrow" size={15}/></span></button>
-                <button className="tool-card" onClick={() => setSection('preparation')}><span className="tool-card-top"><span className="tool-icon icon-lilac"><Icon name="clipboard" size={21}/></span><span className="tool-index">03</span></span><strong>Подготовка заявки</strong><p>Персональный чек-лист, сохранение прогресса и понятные следующие шаги.</p><span className="tool-card-link">Открыть план <Icon name="arrow" size={15}/></span></button>
-                <button className="tool-card" onClick={() => setSection('winner')}><span className="tool-card-top"><span className="tool-icon icon-blue"><Icon name="award" size={21}/></span><span className="tool-index">04</span></span><strong>Winner Center</strong><p>Навигация после отбора: DS-260, документы, медосмотр и интервью.</p><span className="tool-card-link">Изучить этапы <Icon name="arrow" size={15}/></span></button>
+                <button className="tool-card tool-card-featured" onClick={() => setSection('eligibility')}>
+                  <span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="check" size={21}/></span><span className="tool-index">01</span></span>
+                  <strong>Проверка участия</strong><p>Страна допуска, образование и предварительные требования программы.</p><span className="tool-card-link">Начать проверку <Icon name="arrow" size={15}/></span>
+                </button>
+                <button className="tool-card" onClick={() => setSection('photo')}>
+                  <span className="tool-card-top"><span className="tool-icon icon-sand"><Icon name="camera" size={21}/></span><span className="tool-index">02</span></span>
+                  <strong>Проверка фотографии</strong><p>Размеры, формат файла и основные требования к DV-фото.</p><span className="tool-card-link">Проверить фото <Icon name="arrow" size={15}/></span>
+                </button>
+                <button className="tool-card" onClick={() => setSection('preparation')}>
+                  <span className="tool-card-top"><span className="tool-icon icon-lilac"><Icon name="clipboard" size={21}/></span><span className="tool-index">03</span></span>
+                  <strong>Мой план подготовки</strong><p>Пять базовых шагов и сохранение выполненных пунктов.</p><span className="tool-card-link">Открыть план <Icon name="arrow" size={15}/></span>
+                </button>
+                <button className="tool-card" onClick={() => setSection('winner')}>
+                  <span className="tool-card-top"><span className="tool-icon icon-blue"><Icon name="award" size={21}/></span><span className="tool-index">04</span></span>
+                  <strong>Winner Center</strong><p>Следующие этапы после отбора: DS-260, документы и интервью.</p><span className="tool-card-link">Изучить этапы <Icon name="arrow" size={15}/></span>
+                </button>
+                <button className="tool-card" onClick={() => setSection('library')}>
+                  <span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="book" size={21}/></span><span className="tool-index">05</span></span>
+                  <strong>Расширенная библиотека</strong><p>Подробные руководства, поиск по главам и удобное чтение.</p><span className="tool-card-link">Открыть библиотеку <Icon name="arrow" size={15}/></span>
+                </button>
               </div>
             </section>
 
@@ -1019,16 +1065,16 @@ export default function HomePage() {
                 <div className="panel-head"><div><span className="section-label">МОЙ ПРОГРЕСС</span><h2>План подготовки</h2></div><span className="panel-icon"><Icon name="clipboard" size={18}/></span></div>
                 <div className="progress-summary"><strong>{completedCount}<small> / {tasks.length} шагов</small></strong><span>{progress}%</span></div>
                 <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }}/></div>
-                <p className="panel-description">{session ? 'Ваш прогресс сохраняется в облачном профиле.' : 'Откройте Mini App через Telegram, чтобы сохранять прогресс.'}</p>
-                <button className="panel-action" onClick={() => setSection('preparation')}>Продолжить подготовку <Icon name="arrow" size={15}/></button>
+                <p className="panel-description">{session ? 'Прогресс сохраняется в вашем профиле.' : 'Войдите через Telegram, чтобы сохранять прогресс в профиле.'}</p>
+                <button className="panel-action" onClick={() => setSection('preparation')}>Перейти к плану <Icon name="arrow" size={15}/></button>
               </div>
               <div className="panel-card updates-panel">
                 <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button className="text-link" onClick={() => setSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
-                {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ` · ${item.cycle}` : ''}</span><strong>{item.title}</strong><small>{item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Опубликованные материалы появятся здесь после добавления через административную панель.</p></div>}
+                {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ` · ${item.cycle}` : ''}</span><strong>{item.title}</strong><small>{item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Новые публикации с датами и ссылками на источники появятся здесь.</p></div>}
               </div>
             </section>
             <div className="disclaimer-strip"><Icon name="shield" size={17}/><p><strong>Важно:</strong> DV Navigator — независимый информационный продукт. Он не связан с Госдепартаментом США, не подаёт заявки от вашего имени и не гарантирует отбор или выдачу визы.</p></div>
-          </>}
+          </div>}
 
           {section === 'tools' && <section className="page-panel tools-hub-page">
             <SectionHeader eyebrow="ИНСТРУМЕНТЫ DV" title="Выберите нужную проверку" description="Основные инструменты собраны в одном месте. Базовые проверки доступны бесплатно."/>
