@@ -8,6 +8,7 @@ const POSITION_PREFIX = 'dv-navigator-library-position-';
 const BOOKMARKS_KEY = 'dv-navigator-library-bookmarks';
 const READ_KEY = 'dv-navigator-library-read';
 const FONT_KEY = 'dv-navigator-library-font-size';
+const CHECKLIST_PREFIX = 'dv-navigator-guide-checklist-';
 
 function safeReadJson(key, fallback) {
   try {
@@ -27,6 +28,7 @@ function GuideReaderPage() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [fontSize, setFontSize] = useState(18);
+  const [checkedSteps, setCheckedSteps] = useState([]);
   const [progress, setProgress] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
   const [tocOpen, setTocOpen] = useState(false);
@@ -50,6 +52,8 @@ function GuideReaderPage() {
           setFontSize(Math.max(16, Math.min(24, Math.round(18 * oldScale))));
         }
       }
+      const savedSteps = safeReadJson(`${CHECKLIST_PREFIX}${guideId}`, []);
+      setCheckedSteps(Array.isArray(savedSteps) ? savedSteps.filter((value) => Number.isInteger(value) && value >= 0) : []);
       const readIds = safeReadJson(READ_KEY, []);
       setIsRead(Array.isArray(readIds) && readIds.includes(guideId));
       const bookmarks = safeReadJson(BOOKMARKS_KEY, {});
@@ -216,6 +220,15 @@ function GuideReaderPage() {
     try { window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next)); } catch { /* Bookmark remains active in this session. */ }
   }, [activeSection, guide?.title, guideId]);
 
+  const toggleChecklistStep = useCallback((stepIndex) => {
+    setCheckedSteps((current) => {
+      const next = current.includes(stepIndex) ? current.filter((value) => value !== stepIndex) : [...current, stepIndex];
+      try { window.localStorage.setItem(`${CHECKLIST_PREFIX}${guideId}`, JSON.stringify(next)); }
+      catch { /* The checklist remains usable for this session. */ }
+      return next;
+    });
+  }, [guideId]);
+
   const markAsRead = useCallback(() => {
     const current = safeReadJson(READ_KEY, []);
     const next = Array.isArray(current) ? current.filter((id) => id !== guideId) : [];
@@ -269,6 +282,7 @@ function GuideReaderPage() {
           <button type="button" onClick={() => changeFontSize(1)} disabled={fontSize >= 24} aria-label="Увеличить текст">A+</button>
         </div>
         <button className={`guide-bookmark-button ${isBookmarked ? 'is-saved' : ''}`} type="button" onClick={toggleBookmark} aria-pressed={isBookmarked}>{isBookmarked ? 'Закладка сохранена' : 'Сохранить место'}</button>
+        <button className="guide-print-button" type="button" onClick={() => window.print()} aria-label="Печать или сохранение руководства в PDF">Сохранить PDF</button>
       </div>
     </header>
 
@@ -289,7 +303,18 @@ function GuideReaderPage() {
         {toc.map((item) => <button type="button" key={item.index} className={activeSection === item.index ? 'active' : ''} onClick={() => navigateToSection(item.index)}><span>{String(item.index + 1).padStart(2, '0')}</span>{item.title}</button>)}
       </nav>}
 
-      {Array.isArray(guide.steps) && guide.steps.length > 0 && <aside className="guide-reader-quickstart"><strong>Краткий план</strong><ol>{guide.steps.map((step, index) => <li key={`step-${index}`}>{step}</li>)}</ol></aside>}
+      {Array.isArray(guide.steps) && guide.steps.length > 0 && <section className="guide-checklist">
+        <div className="guide-checklist-heading"><div><span className="guide-reader-kicker">ПЕРСОНАЛЬНАЯ ПОДГОТОВКА</span><h2>Мой чек-лист</h2></div><strong>{checkedSteps.length}/{guide.steps.length}</strong></div>
+        <div className="guide-checklist-track"><span style={{ width: `${Math.min(100, (checkedSteps.length / guide.steps.length) * 100)}%` }}/></div>
+        <p className="guide-checklist-help">Отмечайте выполненные пункты. Список сохраняется на этом устройстве отдельно для каждого руководства.</p>
+        <div className="guide-checklist-items">
+          {guide.steps.map((step, index) => <label className={checkedSteps.includes(index) ? 'guide-checklist-item is-done' : 'guide-checklist-item'} key={`check-${index}`}>
+            <input type="checkbox" checked={checkedSteps.includes(index)} onChange={() => toggleChecklistStep(index)}/>
+            <span>{step}</span>
+          </label>)}
+        </div>
+        {checkedSteps.length === guide.steps.length && <p className="guide-checklist-complete">Все пункты этого чек-листа отмечены. Перед дальнейшими действиями сверьтесь с актуальными официальными инструкциями.</p>}
+      </section>}
 
       <div className="guide-reader-chapters">
         {sections.map((section, index) => <section className="guide-reader-chapter" id={`guide-chapter-${index}`} data-guide-section key={`${guide.id}-chapter-${index}`}>
