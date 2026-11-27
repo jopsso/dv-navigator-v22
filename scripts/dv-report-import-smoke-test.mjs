@@ -5,23 +5,24 @@ import {
   isDuplicateDvReportRecord,
 } from '../lib/dv-report-import.mjs';
 
-const markdownReport = \`Ежедневный отчёт DV Navigator.
-
-### Новость 1
-
-**Заголовок (title):** Госдепартамент обновил официальные инструкции DV
-**Категория (category):** Официальные изменения
-**Цикл DV (cycle):** DV-2028
-**Краткое описание (summary):** Госдепартамент опубликовал обновлённую редакцию инструкции по программе Diversity Visa.
-**Текст новости (body):**
-Изменение относится к официальной инструкции.
-- Проверьте требования применительно к своему циклу.
-- Используйте только текущую официальную редакцию.
-
-**Источник (source_name):** U.S. Department of State
-**Ссылка на источник (source_url):** https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html
-**Статус (status):** published
-\`;
+const markdownReport = [
+  'Ежедневный отчёт DV Navigator.',
+  '',
+  '### Новость 1',
+  '',
+  '**Заголовок (title):** Госдепартамент обновил официальные инструкции DV',
+  '**Категория (category):** Официальные изменения',
+  '**Цикл DV (cycle):** DV-2028',
+  '**Краткое описание (summary):** Госдепартамент опубликовал обновлённую редакцию инструкции по программе Diversity Visa.',
+  '**Текст новости (body):**',
+  'Изменение относится к официальной инструкции.',
+  '- Проверьте требования применительно к своему циклу.',
+  '- Используйте только текущую официальную редакцию.',
+  '',
+  '**Источник (source_name):** U.S. Department of State',
+  '**Ссылка на источник (source_url):** https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html',
+  '**Статус (status):** published',
+].join('\n');
 
 const markdownRecords = parseDvReport(markdownReport);
 assert.equal(markdownRecords.length, 1);
@@ -34,18 +35,19 @@ assert.equal(markdownRecords[0].source_url, 'https://travel.state.gov/content/tr
 assert.equal(markdownRecords[0].status, 'draft', 'import parser must never preserve a published status');
 assert.deepEqual(validateDvReportRecord(markdownRecords[0]), []);
 
-const multiReport = \`### Новость 1
-**Заголовок (title):** Первая официальная новость
-**Краткое описание (summary):** Первое описание.
-**Текст новости (body):** Полный первый текст.
-**Ссылка на источник (source_url):** https://travel.state.gov/first
-
-### Новость 2
-**Заголовок (title):** Вторая официальная новость
-**Краткое описание (summary):** Второе описание.
-**Текст новости (body):** Полный второй текст.
-**Ссылка на источник (source_url):** https://www.federalregister.gov/second
-\`;
+const multiReport = [
+  '### Новость 1',
+  '**Заголовок (title):** Первая официальная новость',
+  '**Краткое описание (summary):** Первое описание.',
+  '**Текст новости (body):** Полный первый текст.',
+  '**Ссылка на источник (source_url):** https://travel.state.gov/first',
+  '',
+  '### Новость 2',
+  '**Заголовок (title):** Вторая официальная новость',
+  '**Краткое описание (summary):** Второе описание.',
+  '**Текст новости (body):** Полный второй текст.',
+  '**Ссылка на источник (source_url):** https://www.federalregister.gov/second',
+].join('\n');
 const multiple = parseDvReport(multiReport);
 assert.equal(multiple.length, 2, 'multiple labelled news items must be split into separate drafts');
 assert.equal(multiple[1].title, 'Вторая официальная новость');
