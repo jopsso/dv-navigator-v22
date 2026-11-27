@@ -7,10 +7,11 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:dv-source-monitor && npm run test:dv-report-import && next build",
+    "build": "npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs",
-    "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs"
+    "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs",
+    "test:dv-editorial": "node scripts/dv-editorial-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

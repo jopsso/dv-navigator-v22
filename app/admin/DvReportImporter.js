@@ -20,7 +20,7 @@ function reviewItems(items, existingArticles) {
   });
 }
 
-export default function DvReportImporter({ supabaseClient, userId, existingArticles = [], onImported }) {
+export default function DvReportImporter({ supabaseClient, userId, existingArticles = [], onImported, editorialSchemaReady = false }) {
   const [report, setReport] = useState('');
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -94,6 +94,10 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
       status: 'draft',
       published_at: null,
       last_verified_at: sourceReviewed ? now : null,
+      ...(editorialSchemaReady ? {
+        priority: 'normal',
+        editorial_status: sourceReviewed ? 'verified' : 'needs_review',
+      } : {}),
       created_by: userId,
       updated_by: userId,
       updated_at: now,
