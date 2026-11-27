@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run test:dv-source-monitor && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs"
   },
