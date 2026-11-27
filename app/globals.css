@@ -1259,3 +1259,101 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .library-reader-sources a { font-size: 15px; }
   .library-read-button { width: 100%; min-height: 50px; }
 }
+
+
+/* DV_LIBRARY_READER_V1 — standalone, mobile-first Premium guide reader */
+.library-guide-card-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:18px; padding-top:15px; border-top:1px solid #edf1ed; }
+.library-guide-status { color:#718077; font-size:13px; font-weight:750; }
+.library-guide-status.is-read { color:#28734b; }
+.library-open-guide { display:inline-flex; min-height:46px; align-items:center; justify-content:center; gap:9px; padding:0 16px; border:1px solid #cfe1d2; border-radius:12px; background:#f1f7f1; color:#23664f; font-size:14px; font-weight:850; text-decoration:none; transition:background .18s ease,border-color .18s ease,transform .18s ease; touch-action:manipulation; }
+.library-open-guide:hover { background:#e5f1e7; border-color:#a9cdb1; }
+.library-open-guide:active { transform:translateY(1px); }
+.library-open-guide:focus-visible { outline:3px solid rgba(54,132,94,.24); outline-offset:3px; }
+.guide-reader-page { min-height:100svh; padding:0 18px calc(56px + env(safe-area-inset-bottom)); background:#f5f7f4; color:#24352b; font-family:'Manrope',Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+.guide-reading-progress-top { position:sticky; top:0; z-index:40; width:min(100%,900px); height:4px; margin:0 auto; overflow:hidden; border-radius:0 0 4px 4px; background:#e5ebe5; }
+.guide-reading-progress-top > span { display:block; height:100%; border-radius:inherit; background:#2e8059; transition:width .2s ease; }
+.guide-reader-toolbar { position:sticky; top:4px; z-index:30; display:flex; width:min(100%,900px); align-items:center; justify-content:space-between; gap:14px; margin:0 auto; padding:12px 0; border-bottom:1px solid rgba(220,229,220,.9); background:rgba(245,247,244,.94); backdrop-filter:blur(14px); }
+.guide-reader-back { display:inline-flex; min-height:46px; flex:0 0 auto; align-items:center; gap:8px; padding:0 13px; border:1px solid #e1e9e1; border-radius:12px; background:#fff; color:#285d43; font-size:14px; font-weight:800; }
+.guide-reader-toolbar-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; }
+.guide-font-controls { display:inline-flex; min-height:44px; align-items:center; gap:5px; padding:4px; border:1px solid #e0e8df; border-radius:12px; background:#fff; }
+.guide-font-controls button { min-width:38px; min-height:36px; border:0; border-radius:8px; background:#edf4ed; color:#285d43; font-size:16px; font-weight:850; }
+.guide-font-controls button:disabled { opacity:.42; cursor:not-allowed; }
+.guide-font-controls span { min-width:43px; color:#53665a; font-size:12px; font-weight:800; text-align:center; }
+.guide-bookmark-button,.guide-toc-trigger,.guide-continue-button { min-height:44px; padding:0 13px; border:1px solid #dce7dc; border-radius:11px; background:#fff; color:#2c6246; font-size:13px; font-weight:800; }
+.guide-bookmark-button.is-saved { border-color:#b8d7c0; background:#edf7ef; }
+.guide-reader-article { width:min(100%,760px); margin:24px auto 0; padding:clamp(22px,4.2vw,48px); border:1px solid #e5ebe4; border-radius:22px; background:#fff; box-shadow:0 14px 42px rgba(24,54,41,.055); }
+.guide-reader-kicker { display:block; color:#77887b; font-size:11px; font-weight:900; letter-spacing:1.05px; line-height:1.5; }
+.guide-reader-article > h1 { margin:10px 0 12px; color:#203a2b; font-size:clamp(28px,5vw,38px); font-weight:850; letter-spacing:-.7px; line-height:1.16; }
+.guide-reader-summary { margin:0; color:#5e7064; font-size:17px; line-height:1.75; }
+.guide-reader-meta { display:flex; flex-wrap:wrap; gap:9px 18px; margin-top:18px; padding:14px 0 18px; border-bottom:1px solid #edf1ed; color:#78867c; font-size:12px; font-weight:700; }
+.guide-reader-notice { margin:20px 0; padding:17px 18px; border:1px solid #e9d6ad; border-radius:14px; background:#fff9ec; color:#5e4e31; }
+.guide-reader-notice strong { display:block; margin-bottom:7px; color:#74592b; font-size:16px; }
+.guide-reader-notice p { margin:0 0 8px; font-size:15px; line-height:1.75; }
+.guide-reader-notice small { color:#786849; font-size:12px; line-height:1.6; }
+.guide-reader-notice a { color:#6e552d; font-weight:800; text-decoration:underline; }
+.guide-reader-actions-row { display:flex; flex-wrap:wrap; gap:9px; margin:22px 0 18px; }
+.guide-toc-trigger { display:inline-flex; align-items:center; gap:12px; }
+.guide-toc-trigger span { color:#809084; font-size:12px; }
+.guide-continue-button { background:#f1f7f1; }
+.guide-reader-toc,.guide-reader-quickstart { margin:14px 0 22px; padding:19px; border:1px solid #e4ebe3; border-radius:15px; background:#f8fbf8; }
+.guide-reader-toc > strong,.guide-reader-quickstart > strong { display:block; margin-bottom:12px; color:#2d4937; font-size:15px; }
+.guide-reader-toc button { display:flex; width:100%; min-height:46px; align-items:center; gap:12px; padding:9px 4px; border:0; border-top:1px solid #e8eee8; background:transparent; color:#425b49; text-align:left; font-size:14px; line-height:1.5; }
+.guide-reader-toc button span { color:#38815a; font-size:12px; font-weight:900; }
+.guide-reader-toc button.active { color:#1f6843; font-weight:850; }
+.guide-reader-quickstart ol { display:grid; gap:9px; margin:0; padding-left:21px; color:#4e6254; font-size:14px; line-height:1.65; }
+.guide-reader-chapters { display:grid; gap:32px; margin-top:26px; }
+.guide-reader-chapter { scroll-margin-top:92px; padding-top:4px; }
+.guide-chapter-number { margin-bottom:8px; color:#37805a; font-size:11px; font-weight:900; letter-spacing:1.1px; }
+.guide-reader-chapter h2 { margin:0 0 14px; color:#243f2e; font-size:clamp(22px,3.7vw,27px); font-weight:850; line-height:1.3; }
+.guide-reader-chapter p,.guide-reader-chapter li { color:#3f5145; font-size:var(--guide-font-size,18px); line-height:1.82; }
+.guide-reader-chapter p { margin:0 0 16px; }
+.guide-reader-chapter ul { display:grid; gap:9px; margin:12px 0 19px; padding-left:24px; }
+.guide-reader-callout { margin:18px 0; padding:17px 18px; border:1px solid #cfe3d2; border-left:4px solid #4a9562; border-radius:12px; background:#f1f8f1; }
+.guide-reader-callout.warning { border-color:#ead6ad; border-left-color:#c18b35; background:#fff8e9; }
+.guide-reader-callout strong { display:block; margin-bottom:6px; color:#315b3d; font-size:15px; }
+.guide-reader-callout.warning strong { color:#765a2a; }
+.guide-reader-callout p { margin:0; font-size:var(--guide-font-size,18px); line-height:1.75; }
+.guide-chapter-top { min-height:40px; padding:0 11px; border:1px solid #e2ebe2; border-radius:10px; background:#fff; color:#457052; font-size:12px; font-weight:800; }
+.guide-reader-sources-panel { display:grid; gap:11px; margin-top:36px; padding:21px; border:1px solid #e4ebe3; border-radius:16px; background:#f8faf7; }
+.guide-reader-sources-panel h2 { margin:0; color:#2b4935; font-size:21px; }
+.guide-reader-sources-panel p { margin:0 0 3px; color:#637268; font-size:14px; line-height:1.7; }
+.guide-reader-sources-panel a { display:flex; min-height:43px; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid #e6ece5; color:#2f704b; font-size:14px; font-weight:800; line-height:1.5; }
+.guide-reader-disclaimer { margin:22px 0; color:#78857b; font-size:12px; line-height:1.7; }
+.guide-reader-finish { margin-top:26px; padding:22px; border:1px solid #dce9dc; border-radius:16px; background:#f3f8f2; }
+.guide-reader-finish h2 { margin:7px 0; color:#294633; font-size:21px; }
+.guide-reader-finish p { margin:0 0 16px; color:#627367; font-size:14px; line-height:1.7; }
+.guide-reader-primary { display:inline-flex; min-height:48px; align-items:center; justify-content:center; padding:0 18px; border:0; border-radius:12px; background:#246b49; color:#fff; font-size:14px; font-weight:850; cursor:pointer; }
+.guide-reader-primary.is-complete { background:#e2f0e4; color:#28734b; }
+.guide-reader-next-prev { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:25px; }
+.guide-reader-next-prev a { display:grid; min-height:76px; align-content:center; gap:5px; padding:13px 15px; border:1px solid #e1e9e0; border-radius:13px; background:#fff; color:#294936; }
+.guide-reader-next-prev a:last-child { text-align:right; }
+.guide-reader-next-prev small { color:#728276; font-size:11px; font-weight:800; }
+.guide-reader-next-prev strong { font-size:13px; line-height:1.45; }
+.guide-reader-floating-top { position:fixed; right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom)); z-index:25; display:grid; width:46px; height:46px; place-items:center; border:1px solid #d7e4d8; border-radius:50%; background:#fff; color:#286445; box-shadow:0 8px 24px rgba(24,54,41,.12); font-size:22px; font-weight:800; }
+.guide-reader-state { display:grid; min-height:100svh; place-items:center; padding:24px; }
+.guide-reader-state-card { width:min(100%,500px); padding:28px; border:1px solid #e1e9e0; border-radius:20px; background:#fff; box-shadow:0 14px 42px rgba(24,54,41,.07); }
+.guide-reader-state-card .guide-reader-back { margin-bottom:24px; }
+.guide-reader-state-icon { display:block; margin-bottom:12px; font-size:30px; }
+.guide-reader-state-card h1 { margin:0 0 9px; color:#243f2e; font-size:25px; }
+.guide-reader-state-card p { margin:0 0 18px; color:#607166; font-size:15px; line-height:1.7; }
+.guide-reader-state-card .guide-reader-primary { margin-top:4px; }
+
+@media (max-width: 600px) {
+  .guide-reader-page { padding:0 12px calc(34px + env(safe-area-inset-bottom)); }
+  .guide-reader-toolbar { align-items:flex-start; flex-wrap:wrap; gap:9px; padding:9px 0; }
+  .guide-reader-toolbar-actions { width:100%; justify-content:space-between; gap:7px; }
+  .guide-reader-back { min-height:44px; }
+  .guide-bookmark-button { flex:1 1 auto; min-width:0; padding:0 9px; font-size:12px; }
+  .guide-font-controls { flex:0 0 auto; }
+  .guide-reader-article { margin-top:12px; padding:22px 17px; border-radius:17px; }
+  .guide-reader-article > h1 { font-size:28px; line-height:1.2; }
+  .guide-reader-summary { font-size:16px; line-height:1.7; }
+  .guide-reader-meta { gap:7px 12px; font-size:11px; }
+  .guide-reader-chapter h2 { font-size:22px; }
+  .guide-reader-chapter p,.guide-reader-chapter li,.guide-reader-callout p { font-size:var(--guide-font-size,18px); line-height:1.8; }
+  .guide-reader-toc,.guide-reader-quickstart,.guide-reader-sources-panel,.guide-reader-finish { padding:16px; }
+  .guide-reader-next-prev { grid-template-columns:1fr; }
+  .guide-reader-next-prev a:last-child { text-align:left; }
+  .library-guide-card-footer { align-items:stretch; }
+  .library-open-guide { width:100%; min-height:48px; }
+}
