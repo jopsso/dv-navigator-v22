@@ -84,5 +84,7 @@ assert.match(getPhotoLiveGuidance({faceCount:1,landmarks,brightness:40}).message
 const tooSmall=landmarks.map(point=>({...point}));
 tooSmall[10]={x:.5,y:.3,z:0}; tooSmall[152]={x:.5,y:.7,z:0};
 assert.match(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).message,/ближе/i);
+const portraitScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:0.75});
+assert.match(portraitScale.message,/ближе/i);
 
 console.log('All ' + (cases.length + 20) + ' Photo Checker tests passed.');
