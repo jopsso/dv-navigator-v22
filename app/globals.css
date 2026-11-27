@@ -1672,3 +1672,171 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width:700px) {
   .home-dashboard .hero-title-divider { display:none; }
 }
+
+
+/* DV_MOBILE_AUDIT_V2 — readable mobile navigation, controls and content */
+@media (max-width:700px) {
+  .mobile-nav {
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    min-height:58px;
+    padding:6px 5px calc(6px + env(safe-area-inset-bottom));
+    gap:3px;
+  }
+  .mobile-nav button {
+    min-height:46px;
+    gap:4px;
+    padding:4px 1px;
+  }
+  .mobile-nav button svg { width:19px; height:19px; }
+  .mobile-nav button small {
+    display:block;
+    width:100%;
+    overflow:visible;
+    font-size:clamp(8px,2.35vw,10px) !important;
+    line-height:1.15;
+    text-align:center;
+    text-overflow:clip;
+    letter-spacing:-.15px;
+  }
+  .button-primary,.button-ghost,.primary-button,.primary-link,
+  .button-ghost-light,.home-next-step-button {
+    min-height:46px;
+    font-size:11px;
+  }
+  .content-wrap { width:calc(100% - 28px); }
+  .page-heading p { font-size:12px; line-height:1.7; }
+  .heading-status { font-size:10px; }
+  .form-card label,.profile-form label,.wizard-field { font-size:12px; }
+  .form-card input,.form-card select,.form-card textarea,
+  .profile-form input,.wizard-field input,.wizard-field select {
+    min-height:48px;
+    font-size:14px;
+  }
+  .wizard-lead { font-size:13px; }
+  .wizard-field small,.wizard-footnote { font-size:11px; }
+  .wizard-info p,.eligibility-aside-card p,.eligibility-result-banner p,
+  .eligibility-result-detail p { font-size:12px; }
+  .tool-card > strong { font-size:13px; }
+  .tool-card > p { min-height:0; font-size:12px; line-height:1.6; }
+  .tool-card-link { font-size:11px; }
+  .news-row strong { font-size:12px; line-height:1.45; }
+  .news-row-meta,.news-row small { font-size:10px; line-height:1.5; }
+  .news-card { padding:17px 16px; }
+  .news-card-top { font-size:10px; line-height:1.5; }
+  .news-card h2 { font-size:17px; line-height:1.35; }
+  .news-card > p,.news-card .news-body { font-size:13px; line-height:1.7; }
+  .news-card details summary { min-height:42px; display:flex; align-items:center; font-size:12px; }
+  .cycle-main p { font-size:11px; line-height:1.65; }
+  .cycle-status small,.status-badge { font-size:10px; }
+  .home-dashboard .disclaimer-strip p { font-size:10px; line-height:1.6; }
+  .winner-step h3,.winner-task-copy strong { font-size:12px; line-height:1.5; }
+  .winner-step p,.winner-task-copy small { font-size:10px; line-height:1.6; }
+  .winner-intro p { font-size:11px; }
+  .winner-section-heading p,.winner-important-note p { font-size:12px; }
+  .telegram-connection-card p,.profile-side-note p { font-size:12px; line-height:1.65; }
+  .telegram-state { font-size:9px; }
+  .premium-hero p,.premium-section-heading p { font-size:12px; line-height:1.65; }
+  .premium-hero-pills span { font-size:10px; }
+  .premium-product-description,.premium-feature-list li { font-size:12px; line-height:1.6; }
+  .premium-feature-list { gap:11px; }
+  .premium-product-duration,.premium-price-caption,.premium-legal-note,
+  .premium-support-links a { font-size:10px; }
+  .premium-buy-button { min-height:48px; font-size:12px; }
+  .admin-content { width:calc(100% - 28px); }
+  .admin-intro { font-size:12px; line-height:1.65; }
+  .admin-userbar { font-size:11px; }
+  .admin-userbar > div { width:100%; }
+  .secondary-button { min-height:40px; padding:8px 11px; font-size:11px; }
+  .admin-tabs { width:100%; overflow-x:auto; padding-bottom:3px; gap:7px; scrollbar-width:thin; }
+  .admin-tabs button { min-height:44px; flex:0 0 auto; padding:0 13px; font-size:12px; }
+  .admin-form,.admin-list { padding:18px 16px; }
+  .admin-form h2,.admin-list h2 { font-size:18px; }
+  .admin-form label { font-size:12px; line-height:1.45; }
+  .admin-form input,.admin-form select,.admin-form textarea {
+    width:100%;
+    min-width:0;
+    min-height:47px;
+    padding:11px 12px;
+    font-size:14px;
+  }
+  .admin-form textarea { min-height:100px; }
+  .admin-field-note { font-size:11px; line-height:1.6; }
+  .admin-item { gap:10px; padding:13px; }
+  .admin-item strong { font-size:12px; line-height:1.45; }
+  .admin-item small { font-size:10px; line-height:1.55; }
+  .admin-item-actions { width:100%; justify-content:flex-end; }
+  .admin-item button { min-height:40px; padding:8px 11px; font-size:11px; }
+  .state-badge { font-size:10px; }
+}
+@media (max-width:380px) {
+  .mobile-nav { padding-left:3px; padding-right:3px; gap:1px; }
+  .mobile-nav button small { font-size:8px !important; }
+  .tool-grid { gap:8px; }
+  .tool-card { padding-left:10px; padding-right:10px; }
+  .admin-content { width:calc(100% - 22px); }
+}
+
+/* Official update centre */
+.updates-official-panel {
+  display:grid;
+  gap:13px;
+  margin:17px 0 20px;
+  padding:17px 18px;
+  border:1px solid #dfe9df;
+  border-radius:15px;
+  background:linear-gradient(115deg,#f5faf5 0%,#fff 82%);
+}
+.updates-official-heading { display:flex; align-items:flex-start; gap:11px; }
+.updates-official-mark {
+  display:grid;
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  place-items:center;
+  border-radius:11px;
+  background:#e8f2e8;
+  color:#34734c;
+}
+.updates-official-heading strong { display:block; color:#2e4c37; font-size:13px; line-height:1.45; }
+.updates-official-heading p { margin:4px 0 0; color:#748277; font-size:11px; line-height:1.6; }
+.updates-official-links { display:flex; flex-wrap:wrap; gap:8px; }
+.updates-official-links a {
+  display:inline-flex;
+  min-height:38px;
+  align-items:center;
+  gap:6px;
+  padding:0 11px;
+  border:1px solid #dfe9df;
+  border-radius:9px;
+  background:#fff;
+  color:#2e6b49;
+  font-size:11px;
+  font-weight:800;
+}
+.news-verification {
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:3px 8px;
+  border:1px solid #eee4cf;
+  border-radius:30px;
+  background:#fbf7ee;
+  color:#8b7143;
+  font-size:9px;
+  font-weight:800;
+}
+.news-verification.is-verified {
+  border-color:#d7e8d8;
+  background:#edf6ed;
+  color:#33734a;
+}
+.cycle-verified-note { color:#3b7950 !important; }
+.cycle-pending-note { color:#967747 !important; }
+@media (max-width:700px) {
+  .updates-official-panel { gap:12px; padding:14px; }
+  .updates-official-heading strong { font-size:12px; }
+  .updates-official-heading p { font-size:12px; line-height:1.6; }
+  .updates-official-links { display:grid; grid-template-columns:1fr; }
+  .updates-official-links a { min-height:44px; justify-content:space-between; font-size:12px; }
+  .news-verification { min-height:26px; font-size:10px; }
+}
