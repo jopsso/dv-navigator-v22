@@ -25,10 +25,19 @@ create policy "Public read cycle country lists"
   on public.dv_cycle_country_lists for select to anon, authenticated
   using (true);
 drop policy if exists "Admins manage cycle country lists" on public.dv_cycle_country_lists;
-create policy "Admins manage cycle country lists"
-  on public.dv_cycle_country_lists for all to authenticated
+drop policy if exists "Admins insert cycle country lists" on public.dv_cycle_country_lists;
+drop policy if exists "Admins update cycle country lists" on public.dv_cycle_country_lists;
+drop policy if exists "Admins delete cycle country lists" on public.dv_cycle_country_lists;
+create policy "Admins insert cycle country lists"
+  on public.dv_cycle_country_lists for insert to authenticated
+  with check (public.is_dv_admin());
+create policy "Admins update cycle country lists"
+  on public.dv_cycle_country_lists for update to authenticated
   using (public.is_dv_admin())
   with check (public.is_dv_admin());
+create policy "Admins delete cycle country lists"
+  on public.dv_cycle_country_lists for delete to authenticated
+  using (public.is_dv_admin());
 revoke all on public.dv_cycle_country_lists from public, anon, authenticated;
 grant select on public.dv_cycle_country_lists to anon, authenticated;
 grant insert, update, delete on public.dv_cycle_country_lists to authenticated;
