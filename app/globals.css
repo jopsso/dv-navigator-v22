@@ -1611,3 +1611,59 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .home-dashboard .tool-card { min-height:0; }
   .home-dashboard .tool-card > p { min-height:0; }
 }
+
+
+/* DV_HOME_MOBILE_HERO_V2 — replace clipped desktop progress card with a full-width mobile progress panel */
+.home-dashboard .hero-mobile-progress { display:none; }
+@media (max-width:700px) {
+  .home-dashboard .hero-panel {
+    display:block;
+    min-height:0;
+    padding:25px 19px 19px;
+    overflow:hidden;
+    border-radius:20px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(111,157,119,.28), transparent 43%),
+      linear-gradient(145deg,#153f34 0%,#1b4b3b 62%,#245640 100%);
+  }
+  .home-dashboard .hero-copy { width:100%; max-width:none; }
+  .home-dashboard .hero-kicker { flex-wrap:wrap; gap:8px; font-size:9px; line-height:1.45; letter-spacing:.75px; }
+  .home-dashboard .hero-copy h1 { max-width:100%; margin:14px 0 11px; font-size:clamp(29px,8.1vw,35px); line-height:1.16; letter-spacing:-1.15px; overflow-wrap:normal; }
+  .home-dashboard .hero-copy > p { max-width:100%; font-size:13px; line-height:1.62; }
+  .home-dashboard .hero-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; margin-top:17px; }
+  .home-dashboard .hero-actions .button-primary,
+  .home-dashboard .hero-actions .button-ghost { width:100%; min-width:0; min-height:47px; padding:0 12px; font-size:12px; }
+  .home-dashboard .hero-trust { align-items:flex-start; margin-top:13px; font-size:10px; line-height:1.5; }
+  .home-dashboard .hero-trust svg { flex:0 0 16px; margin-top:1px; }
+  .home-dashboard .hero-visual { display:none !important; }
+  .home-dashboard .hero-mobile-progress {
+    display:grid;
+    gap:10px;
+    width:100%;
+    min-width:0;
+    margin-top:17px;
+    padding:13px 14px 12px;
+    border:1px solid rgba(236,245,234,.2);
+    border-radius:14px;
+    background:rgba(248,252,246,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+    color:#fff;
+  }
+  .home-dashboard .hero-mobile-progress-head,
+  .home-dashboard .hero-mobile-progress-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+  .home-dashboard .hero-mobile-progress-head > span { color:#c5d9c9; font-size:9px; font-weight:850; letter-spacing:1.05px; }
+  .home-dashboard .hero-mobile-progress-head > strong { flex:0 0 auto; color:#f0dfb8; font-size:19px; line-height:1; font-weight:900; font-variant-numeric:tabular-nums; }
+  .home-dashboard .hero-mobile-progress-track { height:7px; width:100%; overflow:hidden; border-radius:99px; background:rgba(237,245,234,.2); }
+  .home-dashboard .hero-mobile-progress-track > span { display:block; height:100%; max-width:100%; border-radius:inherit; background:#e4d3ad; transition:width .2s ease; }
+  .home-dashboard .hero-mobile-progress-foot { flex-wrap:wrap; }
+  .home-dashboard .hero-mobile-progress-foot > strong { color:#fff; font-size:12px; line-height:1.4; }
+  .home-dashboard .hero-mobile-progress-foot > span { color:#c5d9c9; font-size:10px; line-height:1.4; text-align:right; }
+  .home-dashboard .hero-decor { pointer-events:none; }
+}
+@media (max-width:380px) {
+  .home-dashboard .hero-panel { padding:22px 16px 16px; }
+  .home-dashboard .hero-copy h1 { font-size:29px; letter-spacing:-1px; }
+  .home-dashboard .hero-mobile-progress { padding:12px; }
+  .home-dashboard .hero-mobile-progress-foot { align-items:flex-start; flex-direction:column; gap:3px; }
+  .home-dashboard .hero-mobile-progress-foot > span { text-align:left; }
+}
