@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { canTransitionEditorial, isOfficialGovernmentSource, sortEditorialArticles, summarizeEditorialQueue } from '../../lib/dv-editorial.mjs';
+import { canTransitionEditorial, isOfficialGovernmentSource, isWithinEditorialDateRange, sortEditorialArticles, summarizeEditorialQueue } from '../../lib/dv-editorial.mjs';
 
 const STATUS_LABELS = { needs_review: 'На проверке', verified: 'Проверено', ready_to_publish: 'Готово к публикации', published: 'Опубликовано' };
 const PRIORITY_LABELS = { critical: 'Critical', high: 'High', normal: 'Normal' };
@@ -36,6 +36,8 @@ export default function DvEditorialQueue({ supabaseClient, articles = [], userId
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
   const [filterCycle, setFilterCycle] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState('');
   const [busyId, setBusyId] = useState('');
@@ -79,6 +81,7 @@ export default function DvEditorialQueue({ supabaseClient, articles = [], userId
       if (filterStatus !== 'all' && stage !== filterStatus) return false;
       if (filterPriority !== 'all' && article.priority !== filterPriority) return false;
       if (filterCycle !== 'all' && article.cycle !== filterCycle) return false;
+      if (!isWithinEditorialDateRange(article, dateFrom, dateTo)) return false;
       if (normalized) {
         const haystack = [article.title, article.summary, article.body, article.source_name, article.cycle].filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
         if (!haystack.includes(normalized)) return false;
@@ -86,7 +89,7 @@ export default function DvEditorialQueue({ supabaseClient, articles = [], userId
       return true;
     });
     return sortEditorialArticles(filtered);
-  }, [activeArticles, filterStatus, filterPriority, filterCycle, search]);
+  }, [activeArticles, filterStatus, filterPriority, filterCycle, dateFrom, dateTo, search]);
 
   async function updateArticle(article, patch, successMessage) {
     if (!supabaseClient || busyId) return false;
@@ -204,6 +207,8 @@ export default function DvEditorialQueue({ supabaseClient, articles = [], userId
             <label>Цикл<select value={filterCycle} onChange={event => setFilterCycle(event.target.value)}>
               <option value="all">Все циклы</option>{cycles.map(cycle => <option value={cycle} key={cycle}>{cycle}</option>)}
             </select></label>
+            <label>Обновлено с<input type="date" value={dateFrom} onChange={event => setDateFrom(event.target.value)} /></label>
+            <label>Обновлено по<input type="date" value={dateTo} onChange={event => setDateTo(event.target.value)} /></label>
           </div>
           {notice && <p className="dv-editorial-notice" role="status">{notice}</p>}
           <div className="dv-editorial-list">

@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
-import { canTransitionEditorial, isOfficialGovernmentSource, sortEditorialArticles, summarizeEditorialQueue } from '../lib/dv-editorial.mjs';
+import { canTransitionEditorial, isOfficialGovernmentSource, isWithinEditorialDateRange, sortEditorialArticles, summarizeEditorialQueue } from '../lib/dv-editorial.mjs';
 
 assert.equal(isOfficialGovernmentSource('https://travel.state.gov/content/example'), true);
 assert.equal(isOfficialGovernmentSource('https://www.federalregister.gov/documents/example'), true);
 assert.equal(isOfficialGovernmentSource('http://travel.state.gov/example'), false);
 assert.equal(isOfficialGovernmentSource('https://travel.state.gov.example.com/'), false);
 assert.equal(isOfficialGovernmentSource('https://example.com/'), false);
+
+const datedArticle = { updated_at: '2026-11-27T18:00:00.000Z' };
+assert.equal(isWithinEditorialDateRange(datedArticle, '2026-11-27', '2026-11-27'), true);
+assert.equal(isWithinEditorialDateRange(datedArticle, '2026-11-28', ''), false);
+assert.equal(isWithinEditorialDateRange(datedArticle, '', '2026-11-26'), false);
+assert.equal(isWithinEditorialDateRange({}, '', '2026-11-26'), false);
 
 const needsReview = { status: 'draft', editorial_status: 'needs_review', priority: 'normal', source_url: 'https://travel.state.gov/example' };
 assert.equal(canTransitionEditorial(needsReview, 'verified'), true);
