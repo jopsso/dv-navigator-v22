@@ -217,7 +217,6 @@ export default function HomePage() {
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
-  const [photoFile, setPhotoFile] = useState(null);
   const [photoVisualReport, setPhotoVisualReport] = useState(null);
   const [photoVisionMessage, setPhotoVisionMessage] = useState('');
   const [photoExportUrl, setPhotoExportUrl] = useState('');
@@ -826,7 +825,6 @@ export default function HomePage() {
     setPhotoExportMessage('');
     setPhotoSelfChecks([]);
     setPhotoPreviewUrl('');
-    setPhotoFile(file || null);
     if (!file) return;
 
     setPhotoInspectionBusy(true);
@@ -893,7 +891,7 @@ export default function HomePage() {
           } else {
             setPhotoVisionMessage('Лицо не распознано. Попробуйте чёткий снимок анфас или сверьте композицию вручную.');
           }
-        } catch (visionError) {
+        } catch {
           setPhotoVisionMessage('AI-модель не загрузилась. Анализ света и резкости доступен, а положение лица проверьте вручную.');
         }
 
@@ -983,7 +981,6 @@ export default function HomePage() {
     setPhotoResult(null);
     setPhotoMeta(null);
     setPhotoPreviewUrl('');
-    setPhotoFile(null);
     setPhotoVisualReport(null);
     setPhotoVisionMessage('');
     setPhotoExportUrl('');
