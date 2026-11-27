@@ -77,7 +77,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
         <div>
           <span className="dv-source-monitor-eyebrow">АВТОМАТИЧЕСКИЙ КОНТРОЛЬ</span>
           <h2>Мониторинг официальных источников</h2>
-          <p>Ежедневная проверка официальных страниц, визовой ленты Госдепартамента и поисковой ленты Federal Register по Diversity Visa. Сигналы Federal Register требуют сверки с официальным PDF на GovInfo; Visa Bulletin и E-DV не заменяются этими каналами. Изменения попадают в новости как черновики — автоматической публикации нет.</p>
+          <p>Ежедневная проверка доступных официальных каналов и поисковой ленты Federal Register по Diversity Visa. Страницы Госдепартамента и E-DV, которые блокируют серверные запросы (HTTP 403), отмечаются отдельно и требуют ручной сверки. Federal Register требует проверки публикаций по PDF на GovInfo; он не заменяет Visa Bulletin и E-DV. Изменения попадают в новости как черновики — автоматической публикации нет.</p>
         </div>
         <button type="button" className="primary-button" onClick={runNow} disabled={running || loading}>
           {running ? 'Проверяем…' : 'Проверить сейчас'}
@@ -88,15 +88,14 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
         <div><span>Последний запуск</span><strong>{formatDate(latestRun?.started_at)}</strong></div>
         <div><span>Результат</span><strong>{latestRun ? statusLabel(latestRun.status) : 'Ожидает первого запуска'}</strong></div>
         <div><span>Изменений найдено</span><strong>{latestRun?.changed_count ?? 0}</strong></div>
-        <div><span>Ошибок источников</span><strong>{latestRun?.error_count ?? 0}</strong></div>
+        <div><span>Недоступны (403)</span><strong>{latestRun?.blocked_count ?? 0}</strong></div>
+        <div><span>Технических ошибок</span><strong>{latestRun?.error_count ?? 0}</strong></div>
       </div>
 
       {error && <p className="dv-source-monitor-error">{error}</p>}
       {data.sources?.some(source => source.last_http_status === 403) && (
         <p className="dv-source-monitor-error">
-          Один или несколько сайтов Госдепартамента отклонили автоматический запрос (HTTP 403).
-          Это ограничение доступа для сервера мониторинга, а не подтверждение изменения правил DV.
-          Откройте официальный источник вручную; автоматическая проверка этого источника пока не состоялась.
+          Часть официальных страниц отклонила автоматический запрос (HTTP 403). Они не были проверены по содержимому; это не подтверждение отсутствия или наличия изменений правил DV. Откройте эти источники вручную.
         </p>
       )}
 
@@ -127,7 +126,15 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
             <div><strong>{event.title}</strong><small>{formatDate(event.detected_at)} · {event.source_key}</small></div>
             {event.news_article_id && <span>Черновик создан</span>}
           </div>
-        )) : <p>Пока изменений не обнаружено. Первый запуск только сохранит исходные версии страниц.</p>}
+        )) : (
+          <p>
+            {latestRun?.blocked_count > 0
+              ? 'Изменений среди доступных источников не обнаружено. Ещё ' + latestRun.blocked_count + ' источников получили HTTP 403 и не были проверены.'
+              : latestRun?.status === 'success'
+                ? 'Изменений среди успешно проверенных источников не обнаружено.'
+                : 'Пока нет обнаруженных изменений. Первый успешный запуск сохранит исходные версии доступных источников.'}
+          </p>
+        )}
       </div>
 
       <p className="dv-source-monitor-footnote">Монитор обнаруживает изменения текста, но не определяет их юридический смысл. Материалы Federal Register проверяйте по официальному PDF на GovInfo; любые DV-изменения сверяйте с первоисточником вручную.</p>
