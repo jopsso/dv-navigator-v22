@@ -1170,13 +1170,15 @@ export default function HomePage() {
         blendshapes: outputVision.blendshapes,
         pixelMetrics: outputPixelMetrics,
       });
+      const compressionRatio = (600 * 600 * 3) / outputBlob.size;
       const audit = buildPhotoExportAudit({
         technicalReport,
         visualReport: outputVisualReport,
-        compressionQuality: outputQuality,
+        compressionRatio,
       });
+      const downloadAllowed = audit.technicalStatus === 'pass' && compressionRatio <= 20;
 
-      setPhotoExportBlob(outputBlob);
+      setPhotoExportBlob(downloadAllowed ? outputBlob : null);
       setPhotoDownloadMessage('');
       setPhotoExportUrl(URL.createObjectURL(outputBlob));
       setPhotoExportMeta({
@@ -1184,9 +1186,13 @@ export default function HomePage() {
         quality: outputQuality,
         width: 600,
         height: 600,
+        compressionRatio,
+        downloadAllowed,
         ...audit,
       });
-      setPhotoExportMessage('Готово: создан JPEG 600 × 600 px и повторно проверен после кадрирования и сжатия. Неопределённые визуальные параметры отмечены отдельно; ретушь и изменение внешности не применялись.');
+      setPhotoExportMessage(downloadAllowed
+        ? 'Готово: создан JPEG 600 × 600 px и повторно проверен после кадрирования и сжатия. Неопределённые визуальные параметры отмечены отдельно; ретушь и изменение внешности не применялись.'
+        : 'Файл сформирован для просмотра, но не соответствует одному из технических параметров и не будет предложен для сохранения. Проверьте предупреждения ниже.');
     } catch (error) {
       setPhotoExportMessage(error?.message || 'Не удалось сформировать и проверить файл. Попробуйте другой JPEG.');
     }
@@ -1569,7 +1575,7 @@ export default function HomePage() {
                     {photoExportUrl && photoExportMeta && <>
                       <div className="photo-export-result">
                         <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
-                        <div><strong>Файл подготовлен</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG · сжатие {Math.round(photoExportMeta.quality * 100)}%</small><button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button>{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
+                        <div><strong>Файл подготовлен</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG · сжатие {Math.round(photoExportMeta.quality * 100)}%</small>{photoExportMeta.downloadAllowed ? <button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button> : <small className="photo-download-message">Сохранение заблокировано: проверьте технические предупреждения в отчёте.</small>}{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
                       </div>
                       <div className="photo-export-audit">
                         <div className="photo-export-audit-heading">
