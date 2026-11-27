@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   analyzePhotoPixels,
+  buildPhotoExportAudit,
   evaluatePhotoMetadata,
   evaluatePhotoVisual,
   getPhotoCropPlan,
@@ -64,6 +65,33 @@ for (const id of ['eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
 }
 assert.equal(clean.checks.find(item => item.id === 'head-size').status, 'unknown');
 assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
+const passingFileReport = evaluatePhotoMetadata(valid);
+const exportAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: clean,
+  compressionQuality: 0.94,
+});
+assert.equal(exportAudit.technicalStatus, 'pass');
+assert.equal(exportAudit.finalStatus, 'review', 'unknown hairline stays a manual review item');
+assert.equal(exportAudit.unknownCount, 1);
+assert.ok(exportAudit.checks.some(item => item.id === 'file-dimensions' && item.status === 'pass'));
+
+const exportWithWarnings = buildPhotoExportAudit({
+  technicalReport: evaluatePhotoMetadata({ ...valid, sizeBytes: PHOTO_MAX_BYTES + 1 }),
+  visualReport: smile,
+  compressionQuality: 0.7,
+});
+assert.equal(exportWithWarnings.finalStatus, 'warning');
+assert.ok(exportWithWarnings.checks.some(item => item.id === 'file-size' && item.status === 'warning'));
+assert.ok(exportWithWarnings.checks.some(item => item.id === 'jpeg-compression' && item.status === 'warning'));
+
+const exportWithoutVisualModel = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: null,
+});
+assert.equal(exportWithoutVisualModel.finalStatus, 'review');
+assert.ok(exportWithoutVisualModel.checks.some(item => item.id === 'visual-review' && item.status === 'unknown'));
+
 const unavailable = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: pixels });
 assert.equal(unavailable.checks.find(item => item.id === 'face-detection').status, 'unknown');
 assert.equal(unavailable.visualStatus, 'review');
