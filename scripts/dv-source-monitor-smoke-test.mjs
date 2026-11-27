@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   normalizeOfficialHtml,
+  normalizeOfficialResponse,
   isAllowedOfficialSource,
   hashOfficialText,
   runDvSourceMonitor,
@@ -17,9 +18,40 @@ assert.notEqual(hashOfficialText(first), hashOfficialText(first + ' revised'), '
 
 assert.equal(isAllowedOfficialSource('https://travel.state.gov/content/example.html'), true);
 assert.equal(isAllowedOfficialSource('https://dvprogram.state.gov/'), true);
+assert.equal(isAllowedOfficialSource('https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=DV'), true);
+assert.equal(isAllowedOfficialSource('https://www.federalregister.gov/documents/2026/01/01/2026-00001/test'), false);
+assert.equal(isAllowedOfficialSource('https://evil.www.federalregister.gov/api/v1/documents.json'), false);
 assert.equal(isAllowedOfficialSource('https://travel.state.gov.evil.example/page'), false);
 assert.equal(isAllowedOfficialSource('http://travel.state.gov/page'), false);
 assert.equal(isAllowedOfficialSource('https://example.gov/page'), false);
+
+const federalJson = JSON.stringify({
+  count: 1,
+  results: [{
+    document_number: '2026-00001',
+    publication_date: '2026-01-05',
+    type: 'Notice',
+    title: 'Diversity Visa Program notice',
+    abstract: 'The Department of State publishes a notice for the Diversity Visa Program.',
+    html_url: 'https://www.federalregister.gov/documents/2026/01/05/2026-00001/example',
+    pdf_url: 'https://www.govinfo.gov/content/pkg/FR-2026-01-05/pdf/2026-00001.pdf',
+  }],
+});
+const federalText = normalizeOfficialResponse(
+  federalJson,
+  'application/json; charset=utf-8',
+  'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=Diversity%20Visa'
+);
+assert.match(federalText, /2026-00001/);
+assert.match(federalText, /Department of State/);
+assert.equal(
+  normalizeOfficialResponse(
+    JSON.stringify({ count: 0, results: [] }),
+    'application/json',
+    'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=Diversity%20Visa'
+  ).includes('No matching documents'),
+  true
+);
 
 const sql = fs.readFileSync('supabase/DV_SOURCE_MONITOR.sql', 'utf8');
 const cron = fs.readFileSync('app/api/cron/dv-source-monitor/route.js', 'utf8');
@@ -36,6 +68,8 @@ assert.match(cron, /safeEqual/);
 assert.match(adminApi, /requireAdminRequest/);
 assert.match(adminPanel, /Проверить сейчас/);
 assert.match(adminPanel, /автоматической публикации нет/);
+assert.match(lib, /travel-visa-newsroom/);
+assert.match(lib, /dv-issuance-guidance/);
 assert.match(adminPage, /<DvSourceMonitorPanel/);
 assert.ok(config.crons.some(item => item.path === '/api/cron/dv-source-monitor' && item.schedule === '0 10 * * *'));
 
@@ -44,6 +78,7 @@ let rpcCalls = 0;
 const fakeAdmin = {
   from(table) {
     return {
+      upsert: async () => ({ error: null }),
       insert() {
         return {
           select() {
