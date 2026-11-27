@@ -14,6 +14,8 @@ function statusLabel(status) {
   if (status === 'failed') return 'Ошибка';
   if (status === 'running') return 'Выполняется';
   if (status === 304) return 'Без изменений (304)';
+  if (status === 403) return 'Автодоступ запрещён (403)';
+  if (status === 429) return 'Лимит запросов (429)';
   if (status >= 200 && status < 300) return 'Доступен';
   return 'Ожидает проверки';
 }
@@ -75,7 +77,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
         <div>
           <span className="dv-source-monitor-eyebrow">АВТОМАТИЧЕСКИЙ КОНТРОЛЬ</span>
           <h2>Мониторинг официальных источников</h2>
-          <p>Ежедневное сравнение официальных страниц. Изменения попадают в новости как черновики — автоматической публикации нет.</p>
+          <p>Ежедневное сравнение официальных страниц. Изменения попадают в новости как черновики — автоматической публикации нет. Если сайт отклоняет автоматический запрос, это отдельно отмечается и не считается изменением.</p>
         </div>
         <button type="button" className="primary-button" onClick={runNow} disabled={running || loading}>
           {running ? 'Проверяем…' : 'Проверить сейчас'}
@@ -90,6 +92,13 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
       </div>
 
       {error && <p className="dv-source-monitor-error">{error}</p>}
+      {data.sources?.some(source => source.last_http_status === 403) && (
+        <p className="dv-source-monitor-error">
+          Один или несколько сайтов Госдепартамента отклонили автоматический запрос (HTTP 403).
+          Это ограничение доступа для сервера мониторинга, а не подтверждение изменения правил DV.
+          Откройте официальный источник вручную; автоматическая проверка этого источника пока не состоялась.
+        </p>
+      )}
 
       <div className="dv-source-monitor-sources">
         <h3>Источники под наблюдением</h3>
