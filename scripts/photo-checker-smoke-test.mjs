@@ -106,7 +106,7 @@ const clean = evaluatePhotoVisual({
 });
 assert.equal(clean.visualStatus, 'review');
 assert.equal(clean.warningCount, 0);
-assert.equal(clean.unknownCount, 1, 'hairline is not inferred from forehead landmarks');
+assert.equal(clean.unknownCount, 4, 'hairline, glare, accessories and full-face visibility need manual review');
 for (const id of ['eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
   assert.equal(clean.checks.find(item => item.id === id).status, 'pass');
 }
@@ -118,9 +118,11 @@ assert.equal(clean.checks.find(item => item.id === 'eye-glare').status, 'unknown
 
 const cleanInsights = buildPhotoAnalysisInsights(clean);
 assert.equal(cleanInsights.priority, 'manual', 'uncertain hairline requires a manual check');
-assert.equal(cleanInsights.assessedCount, clean.checks.length - 1);
-assert.equal(cleanInsights.unknownCount, 1);
+assert.equal(cleanInsights.assessedCount, clean.checks.length - clean.unknownCount);
+assert.equal(cleanInsights.unknownCount, 4);
 assert.ok(cleanInsights.actions.some(item => item.id === 'head-size'));
+assert.equal(cleanInsights.actions[0].id, 'face-visibility', 'full-face visibility is surfaced as a priority manual check');
+assert.equal(cleanInsights.actions[1].id, 'accessories', 'accessory requirements are surfaced next');
 assert.match(cleanInsights.actions.find(item => item.id === 'head-size').instruction, /макушки/);
 
 
