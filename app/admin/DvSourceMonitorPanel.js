@@ -70,6 +70,8 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
   }
 
   const latestRun = data.runs?.[0] || null;
+  const blockedCount = latestRun?.summary?.blocked_count ??
+    latestRun?.summary?.sources?.filter(item => item.status === 'blocked').length ?? 0;
 
   return (
     <section className="dv-source-monitor-panel">
@@ -88,7 +90,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
         <div><span>Последний запуск</span><strong>{formatDate(latestRun?.started_at)}</strong></div>
         <div><span>Результат</span><strong>{latestRun ? statusLabel(latestRun.status) : 'Ожидает первого запуска'}</strong></div>
         <div><span>Изменений найдено</span><strong>{latestRun?.changed_count ?? 0}</strong></div>
-        <div><span>Недоступны (403)</span><strong>{latestRun?.blocked_count ?? 0}</strong></div>
+        <div><span>Недоступны (403)</span><strong>{blockedCount}</strong></div>
         <div><span>Технических ошибок</span><strong>{latestRun?.error_count ?? 0}</strong></div>
       </div>
 
@@ -128,7 +130,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
           </div>
         )) : (
           <p>
-            {latestRun?.blocked_count > 0
+            {blockedCount > 0
               ? 'Изменений среди доступных источников не обнаружено. Ещё ' + latestRun.blocked_count + ' источников получили HTTP 403 и не были проверены.'
               : latestRun?.status === 'success'
                 ? 'Изменений среди успешно проверенных источников не обнаружено.'
