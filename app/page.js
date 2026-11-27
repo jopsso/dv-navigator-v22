@@ -884,12 +884,6 @@ export default function HomePage() {
 
       if (loadedImage) {
         let pixelMetrics = null;
-        try {
-          pixelMetrics = analyzePhotoPixels(loadedImage);
-        } catch (pixelError) {
-          setPhotoVisionMessage('Не удалось выполнить анализ света и резкости: ' + (pixelError?.message || 'ошибка браузера') + '.');
-        }
-
         let faceDetection = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
         try {
           faceDetection = await detectPhotoFace(loadedImage);
@@ -902,6 +896,12 @@ export default function HomePage() {
           }
         } catch {
           setPhotoVisionMessage('AI-модель не загрузилась. Анализ света и резкости доступен, а положение лица проверьте вручную.');
+        }
+
+        try {
+          pixelMetrics = analyzePhotoPixels(loadedImage, faceDetection.landmarks);
+        } catch (pixelError) {
+          setPhotoVisionMessage(current => (current ? current + ' ' : '') + 'Не удалось выполнить анализ света, резкости и бликов: ' + (pixelError?.message || 'ошибка браузера') + '.');
         }
 
         let segmentation = { available: false };
@@ -986,17 +986,17 @@ export default function HomePage() {
         let pixelMetrics = null;
         let vision = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
         if (image) {
-          try {
-            pixelMetrics = analyzePhotoPixels(image);
-          } catch {
-            // Keep the remaining checks available if the browser cannot sample pixels.
-          }
           if (faceModelAvailable) {
             try {
               vision = await detectPhotoFace(image);
             } catch {
               faceModelAvailable = false;
             }
+          }
+          try {
+            pixelMetrics = analyzePhotoPixels(image, vision.landmarks);
+          } catch {
+            // Keep the remaining checks available if the browser cannot sample pixels.
           }
           let segmentation = { available: false };
           if (segmentationModelAvailable) {
