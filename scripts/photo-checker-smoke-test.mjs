@@ -4,6 +4,7 @@ import {
   evaluatePhotoMetadata,
   evaluatePhotoVisual,
   getPhotoCropPlan,
+  getPhotoLiveGuidance,
   PHOTO_MAX_BYTES,
 } from '../lib/photo-checker.mjs';
 
