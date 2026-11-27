@@ -2653,6 +2653,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-export-audit-stats b { color:#405d47; font-size:14px; }
 .photo-export-audit-list { display:grid; gap:7px; }
 .photo-export-audit-list>div { display:grid; gap:3px; padding:8px 9px; border:1px solid #f0e8d9; border-radius:8px; background:#fffcf6; }
+.photo-export-audit-list>div.status-unknown { border-color:#e7ebe7; background:#f8faf8; }
+.photo-export-audit-list>div.status-unknown strong { color:#66756a; }
+.photo-export-audit-list>div.status-warning { border-color:#f0e1cb; background:#fffcf6; }
+.photo-export-audit-clean { margin:0; padding:9px 10px; border:1px solid #e1eadf; border-radius:8px; background:#f7fbf6; color:#56715b; font-size:10px; line-height:1.5; }
+
 .photo-export-audit-list strong { color:#7a623f; font-size:10px; }
 .photo-export-audit-list small { color:#7b8179; font-size:9px; line-height:1.5; }
 .photo-export-audit>p { margin:0; color:#818c82; font-size:9px; line-height:1.6; }
