@@ -200,6 +200,7 @@ export default function HomePage() {
   const [displayName, setDisplayName] = useState('');
   const [authMessage, setAuthMessage] = useState('');
   const [news, setNews] = useState([]);
+  const [newsCycleFilter, setNewsCycleFilter] = useState('all');
   const [programs, setPrograms] = useState([]);
   const [checkedTasks, setCheckedTasks] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -389,7 +390,7 @@ export default function HomePage() {
     let active = true;
     async function loadPublicData() {
       const [newsResult, programResult] = await Promise.all([
-        supabase.from('news_articles').select('id,title,category,summary,body,cycle,source_name,source_url,published_at,last_verified_at').eq('status', 'published').order('published_at', { ascending: false }).limit(8),
+        supabase.from('news_articles').select('id,title,category,summary,body,cycle,source_name,source_url,published_at,last_verified_at').eq('status', 'published').order('published_at', { ascending: false }).limit(100),
         supabase.from('dv_programs').select('id,cycle,status,status_label,summary,official_url,last_verified_at').eq('is_published', true).order('cycle', { ascending: false }),
       ]);
       if (!active) return;
@@ -620,7 +621,11 @@ export default function HomePage() {
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
   const nextHomeTask = tasks.find(task => !checkedTasks.includes(task.id)) || null;
-  const filteredNews = useMemo(() => news, [news]);
+  const newsCycles = useMemo(() => [...new Set(news.map(item => item.cycle).filter(Boolean))].sort().reverse(), [news]);
+  const filteredNews = useMemo(
+    () => newsCycleFilter === 'all' ? news : news.filter(item => item.cycle === newsCycleFilter),
+    [news, newsCycleFilter]
+  );
   const normalizedLibrarySearch = librarySearch.trim();
   const librarySearchResults = useMemo(() => findLibrarySearchResults(premiumLibraryGuides, normalizedLibrarySearch), [premiumLibraryGuides, normalizedLibrarySearch]);
   const winnerSections = winnerContent?.sections || [];
@@ -1383,6 +1388,15 @@ export default function HomePage() {
                 <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">Visa Bulletin <Icon name="arrow" size={13}/></a>
                 <a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Entrant Status Check <Icon name="arrow" size={13}/></a>
               </div>
+            </div>
+            <div className="updates-filter-row">
+              <label>История цикла
+                <select value={newsCycleFilter} onChange={event => setNewsCycleFilter(event.target.value)}>
+                  <option value="all">Все циклы</option>
+                  {newsCycles.map(cycle => <option key={cycle} value={cycle}>{cycle}</option>)}
+                </select>
+              </label>
+              <span>{filteredNews.length} {filteredNews.length === 1 ? 'публикация' : filteredNews.length >= 2 && filteredNews.length <= 4 ? 'публикации' : 'публикаций'}</span>
             </div>
             {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span><span>{item.cycle || 'Diversity Visa'}</span>{item.published_at && <span>Опубликовано · {new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}<span className={item.last_verified_at ? 'news-verification is-verified' : 'news-verification'}>{item.last_verified_at ? `Источник проверен · ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки не указана'}</span></div><h2>{item.title}</h2><p>{item.summary}</p><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary><p className="news-body">{item.body}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} <Icon name="arrow" size={13}/></a>}</details></article>)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="news" size={24}/></span><h2>Пока нет опубликованных материалов</h2><p>Здесь появятся подтверждённые администратором обновления с датой проверки и ссылкой на официальный источник.</p></div>}
           </section>}
