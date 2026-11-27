@@ -2458,3 +2458,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  .dv-editorial-history-event{flex-direction:column;gap:5px}
  .dv-editorial-history-meta{text-align:left}
 }
+
+
+/* DV_PERSONAL_JOURNEY_V1 */
+.home-next-step-stage { display:inline-flex; width:fit-content; max-width:100%; margin-top:7px; padding:5px 9px; border:1px solid #dce9dc; border-radius:999px; background:#f4f8f3; color:#55745d; font-size:10px; font-weight:800; line-height:1.35; }
+.home-next-step-progress { width:100%; max-width:420px; height:5px; overflow:hidden; margin-top:9px; border-radius:20px; background:#e7eee7; }
+.home-next-step-progress span { display:block; height:100%; border-radius:inherit; background:#4b8b67; transition:width .25s ease; }
+@media (max-width:700px) {
+  .home-next-step-stage { margin-top:5px; font-size:9px; }
+  .home-next-step-progress { margin-top:8px; }
+}

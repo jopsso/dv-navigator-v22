@@ -8,6 +8,7 @@ import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 import { evaluatePhotoMetadata } from '../lib/photo-checker.mjs';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
 import { deriveDvAccess } from '../lib/access-control.mjs';
+import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
 
 // Five simple primary destinations. Specialist tools and commerce live inside
 // their own hubs so the mobile navigation stays readable in Telegram.
@@ -616,11 +617,10 @@ export default function HomePage() {
     return () => { active = false; };
   }, [session?.access_token, hasPremiumAccess]);
 
-  const completedCount = checkedTasks.length;
+  const completedCount = tasks.filter(task => checkedTasks.includes(task.id)).length;
   const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
-  const nextHomeTask = tasks.find(task => !checkedTasks.includes(task.id)) || null;
   const newsCycles = useMemo(() => [...new Set(news.map(item => item.cycle).filter(Boolean))].sort().reverse(), [news]);
   const filteredNews = useMemo(
     () => newsCycleFilter === 'all' ? news : news.filter(item => item.cycle === newsCycleFilter),
@@ -635,6 +635,31 @@ export default function HomePage() {
   const winnerProgress = getWinnerProgress(winnerChecklist, winnerAllTasks);
   const winnerCurrentGroup = winnerTaskGroups[winnerTab] || winnerTaskGroups.overview || { eyebrow: '', title: '', description: '', notice: '', sources: [], items: [] };
   const winnerGroupProgress = getWinnerProgress(winnerChecklist, winnerCurrentGroup.items);
+  const preparationJourney = useMemo(
+    () => buildPreparationJourney(tasks, checkedTasks, eligibilityHistory[0]),
+    [checkedTasks, eligibilityHistory]
+  );
+  const winnerJourney = useMemo(
+    () => hasWinnerPlusAccess && winnerContent
+      ? buildWinnerJourney({
+          stage: winnerProfile.case_stage,
+          stageOptions: winnerStageOptions,
+          groups: winnerTaskGroups,
+          completedTaskIds: winnerChecklist,
+        })
+      : null,
+    [hasWinnerPlusAccess, winnerContent, winnerProfile.case_stage, winnerStageOptions, winnerTaskGroups, winnerChecklist]
+  );
+  const personalJourney = winnerJourney || preparationJourney;
+  const journeyProgress = personalJourney.progress;
+
+  function openPersonalJourney() {
+    if (personalJourney.targetSection === 'winner') {
+      setWinnerTab(personalJourney.targetTab || 'overview');
+    }
+    setSection(personalJourney.targetSection);
+  }
+
   async function buyPremiumProduct(productKey) {
     if (!session?.access_token) {
       setPremiumMessage('Сначала откройте Mini App через Telegram и войдите в свой профиль.');
@@ -985,14 +1010,14 @@ export default function HomePage() {
                 <h1><span className="hero-title-main">Подготовка к DV</span><span className="hero-title-divider"> —</span><br/><em>понятно и по шагам.</em></h1>
                 <p>Проверяйте требования, готовьте документы и следите за важными этапами в одном удобном пространстве.</p>
                 <div className="hero-actions">
-                  <button className="button-primary" onClick={() => setSection(completedCount ? 'preparation' : 'eligibility')}>{completedCount ? 'Продолжить подготовку' : 'Начать с проверки участия'} <Icon name="arrow" size={16}/></button>
+                  <button className="button-primary" onClick={openPersonalJourney}>{personalJourney.type === 'winner' ? 'Продолжить Winner Center' : completedCount ? 'Продолжить подготовку' : 'Начать с проверки участия'} <Icon name="arrow" size={16}/></button>
                   <button className="button-ghost" onClick={() => setSection('tools')}>Все инструменты</button>
                 </div>
                 <div className="hero-trust"><Icon name="shield" size={16}/> Независимый информационный помощник · официальные источники</div>
                 <div className="hero-mobile-progress" aria-label="Прогресс плана подготовки">
                   <div className="hero-mobile-progress-head"><span>ВАШ ПУТЬ DV</span><strong>{progress}%</strong></div>
                   <div className="hero-mobile-progress-track" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }}/></div>
-                  <div className="hero-mobile-progress-foot"><strong>План подготовки</strong><span>{completedCount} из {tasks.length} шагов выполнено</span></div>
+                  <div className="hero-mobile-progress-foot"><strong>План подготовки</strong><span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span></div>
                 </div>
               </div>
               <div className="hero-visual" aria-hidden="true">
@@ -1005,9 +1030,9 @@ export default function HomePage() {
                     <div className="journey-progress-ring" style={{ background: `conic-gradient(#4b8b67 0deg, #4b8b67 ${progress * 3.6}deg, #e6ece4 ${progress * 3.6}deg, #e6ece4 360deg)` }}>
                       <div><strong>{progress}%</strong><small>выполнено</small></div>
                     </div>
-                    <div className="journey-progress-copy"><strong>План подготовки</strong><span>{completedCount} из {tasks.length} шагов</span><small>Ваш прогресс в одном месте</small></div>
+                    <div className="journey-progress-copy"><strong>{personalJourney.stageTitle}</strong><span>{personalJourney.completed} из {personalJourney.total} действий</span><small>Ваш прогресс в одном месте</small></div>
                   </div>
-                  <div className="journey-card-bottom"><span><i/> Персональный план</span><span>{String(Math.min(completedCount + 1, tasks.length)).padStart(2, '0')} / {String(tasks.length).padStart(2, '0')}</span></div>
+                  <div className="journey-card-bottom"><span><i/> Персональный маршрут</span><span>{String(Math.min(personalJourney.completed + 1, personalJourney.total)).padStart(2, '0')} / {String(personalJourney.total).padStart(2, '0')}</span></div>
                 </div>
                 <div className="floating-stamp"><Icon name="check" size={17}/><span><b>По шагам</b><small>в удобном темпе</small></span></div>
               </div>
@@ -1028,16 +1053,18 @@ export default function HomePage() {
               </div>
             </section>
 
-            <section className="home-next-step" aria-label="Рекомендуемый следующий шаг">
-              <div className="home-next-step-icon"><Icon name={nextHomeTask?.id === 'photo' ? 'camera' : nextHomeTask?.id === 'eligibility' ? 'check' : 'clipboard'} size={23}/></div>
+            <section className="home-next-step" aria-label="Ваш персональный маршрут DV">
+              <div className="home-next-step-icon"><Icon name={personalJourney.icon} size={23}/></div>
               <div className="home-next-step-copy">
-                <span className="section-label">{nextHomeTask ? 'РЕКОМЕНДУЕМЫЙ СЛЕДУЮЩИЙ ШАГ' : 'ОСНОВНОЙ ПЛАН'}</span>
-                <h2>{nextHomeTask?.title || 'Основные шаги отмечены'}</h2>
-                <p>{nextHomeTask?.detail || 'Вы отметили все пять пунктов базового плана. Вернитесь к нему, чтобы перепроверить детали и актуальные инструкции.'}</p>
-                <small>{completedCount} из {tasks.length} шагов выполнено · {progress}%</small>
+                <span className="section-label">{personalJourney.eyebrow}</span>
+                <span className="home-next-step-stage">{personalJourney.stageLabel}</span>
+                <h2>{personalJourney.title}</h2>
+                <p>{personalJourney.description}</p>
+                <small>{personalJourney.completed} из {personalJourney.total} действий выполнено · {journeyProgress}%</small>
+                <div className="home-next-step-progress" role="progressbar" aria-label="Прогресс персонального маршрута" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${journeyProgress}%` }}/></div>
               </div>
-              <button type="button" className="home-next-step-button" onClick={() => setSection(nextHomeTask?.id === 'eligibility' ? 'eligibility' : nextHomeTask?.id === 'photo' ? 'photo' : 'preparation')}>
-                {nextHomeTask ? 'Перейти к шагу' : 'Открыть мой план'} <Icon name="arrow" size={16}/>
+              <button type="button" className="home-next-step-button" onClick={openPersonalJourney}>
+                {personalJourney.buttonLabel} <Icon name="arrow" size={16}/>
               </button>
             </section>
 
@@ -1072,11 +1099,11 @@ export default function HomePage() {
 
             <section className="dashboard-lower">
               <div className="panel-card progress-panel">
-                <div className="panel-head"><div><span className="section-label">МОЙ ПРОГРЕСС</span><h2>План подготовки</h2></div><span className="panel-icon"><Icon name="clipboard" size={18}/></span></div>
-                <div className="progress-summary"><strong>{completedCount}<small> / {tasks.length} шагов</small></strong><span>{progress}%</span></div>
-                <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }}/></div>
-                <p className="panel-description">{session ? 'Прогресс сохраняется в вашем профиле.' : 'Войдите через Telegram, чтобы сохранять прогресс в профиле.'}</p>
-                <button className="panel-action" onClick={() => setSection('preparation')}>Перейти к плану <Icon name="arrow" size={15}/></button>
+                <div className="panel-head"><div><span className="section-label">МОЙ ПРОГРЕСС</span><h2>{personalJourney.stageTitle}</h2></div><span className="panel-icon"><Icon name="clipboard" size={18}/></span></div>
+                <div className="progress-summary"><strong>{personalJourney.completed}<small> / {personalJourney.total} действий</small></strong><span>{journeyProgress}%</span></div>
+                <div className="progress-track"><div className="progress-fill" style={{ width: `${journeyProgress}%` }}/></div>
+                <p className="panel-description">{personalJourney.type === 'winner' ? 'Маршрут рассчитан по этапу, указанному в Winner Center. Отметки не подтверждают действия Госдепартамента.' : session ? 'Прогресс сохраняется в вашем профиле.' : 'Войдите через Telegram, чтобы сохранять прогресс в профиле.'}</p>
+                <button className="panel-action" onClick={openPersonalJourney}>{personalJourney.buttonLabel} <Icon name="arrow" size={15}/></button>
               </div>
               <div className="panel-card updates-panel">
                 <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button className="text-link" onClick={() => setSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
