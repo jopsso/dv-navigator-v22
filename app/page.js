@@ -119,6 +119,71 @@ function productTitle(products, productKey) {
   return products.find(product => product.product_key === productKey)?.title || (productKey === 'winner_plus_30d' ? 'Winner Plus' : 'DV Navigator Premium');
 }
 
+const LIBRARY_SEARCH_SYNONYMS = [
+  ['ds 260', 'ds260', 'анкета', 'форма ds 260'],
+  ['медосмотр', 'медосмотра', 'медицинское обследование', 'медицинский осмотр', 'врач', 'medical exam'],
+  ['интервью', 'собеседование', 'консульство', 'посольство'],
+  ['свидетельство о рождении', 'свидетельство', 'рождение', 'birth certificate'],
+  ['полицейская справка', 'справка о несудимости', 'несудимость', 'police certificate'],
+  ['перевод', 'переводы', 'переводчик', 'translation'],
+  ['брак', 'супруг', 'супруга', 'свидетельство о браке', 'marriage certificate'],
+  ['военная служба', 'армия', 'военный билет', 'military service'],
+];
+
+function normalizeLibrarySearchText(value) {
+  return String(value || '').toLocaleLowerCase('ru').replace(/ё/g, 'е').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function buildLibrarySearchGroups(query) {
+  const normalized = normalizeLibrarySearchText(query);
+  if (!normalized) return [];
+  const matchedAliases = LIBRARY_SEARCH_SYNONYMS.filter((group) => group.some((alias) => normalized.includes(normalizeLibrarySearchText(alias))));
+  const coveredWords = new Set(matchedAliases.flatMap((group) => group.flatMap((alias) => normalizeLibrarySearchText(alias).split(' '))));
+  const leftoverWords = normalized.split(' ').filter((word) => word && !coveredWords.has(word));
+  return [...matchedAliases.map((group) => group.map(normalizeLibrarySearchText)), ...leftoverWords.map((word) => [word])];
+}
+
+function libraryTextMatchesGroups(value, groups) {
+  const normalized = normalizeLibrarySearchText(value);
+  return groups.every((group) => group.some((term) => normalized.includes(term)));
+}
+
+function makeLibrarySearchSnippet(candidates, groups) {
+  const clean = candidates.map((value) => String(value || '').trim()).filter(Boolean);
+  const ranked = clean.map((text) => ({
+    text,
+    score: groups.reduce((total, group) => total + (group.some((term) => normalizeLibrarySearchText(text).includes(term)) ? 1 : 0), 0),
+  })).sort((a, b) => b.score - a.score);
+  const snippet = (ranked[0]?.text || clean[0] || '').replace(/\s+/g, ' ').trim();
+  return snippet.length <= 210 ? snippet : snippet.slice(0, 207).trimEnd() + '…';
+}
+
+function findLibrarySearchResults(guides, query) {
+  const groups = buildLibrarySearchGroups(query);
+  if (!groups.length) return [];
+  const results = [];
+  guides.forEach((guide) => {
+    const overviewFields = [guide.title, guide.category, guide.summary, ...(guide.steps || [])];
+    if (libraryTextMatchesGroups(overviewFields.join(' '), groups)) {
+      results.push({
+        key: guide.id + ':overview', guideId: guide.id, guideNumber: guide.number, guideTitle: guide.title,
+        chapterIndex: -1, chapterTitle: 'Обзор руководства',
+        excerpt: makeLibrarySearchSnippet(overviewFields, groups) || guide.summary,
+        score: 100 + (libraryTextMatchesGroups(guide.title, groups) ? 20 : 0),
+      });
+    }
+    (guide.sections || []).forEach((part, chapterIndex) => {
+      const candidates = [part.heading, ...(part.paragraphs || []), ...(part.bullets || []), part.note?.title, part.note?.text].filter(Boolean);
+      if (!libraryTextMatchesGroups(candidates.join(' '), groups)) return;
+      results.push({
+        key: guide.id + ':' + chapterIndex, guideId: guide.id, guideNumber: guide.number, guideTitle: guide.title,
+        chapterIndex, chapterTitle: part.heading, excerpt: makeLibrarySearchSnippet(candidates, groups),
+        score: 80 + (libraryTextMatchesGroups(part.heading, groups) ? 20 : 0),
+      });
+    });
+  });
+  return results.sort((a, b) => b.score - a.score).slice(0, 20);
+}
 export default function HomePage() {
   const [section, setSection] = useState('home');
 
@@ -555,22 +620,8 @@ export default function HomePage() {
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
   const filteredNews = useMemo(() => news, [news]);
-  const normalizedLibrarySearch = librarySearch.trim().toLocaleLowerCase('ru');
-  const visibleLibraryGuides = useMemo(() => {
-    if (!normalizedLibrarySearch) return premiumLibraryGuides;
-    return premiumLibraryGuides.filter((guide) => {
-      const searchable = [
-        guide.title, guide.category, guide.summary,
-        ...(guide.steps || []),
-        ...(guide.sections || []).flatMap((part) => [
-          part.heading, ...(part.paragraphs || []), ...(part.bullets || []),
-          part.note?.title, part.note?.text,
-        ]),
-        ...(guide.sources || []).map((source) => source.label),
-      ].filter(Boolean).join(' ').toLocaleLowerCase('ru');
-      return searchable.includes(normalizedLibrarySearch);
-    });
-  }, [premiumLibraryGuides, normalizedLibrarySearch]);
+  const normalizedLibrarySearch = librarySearch.trim();
+  const librarySearchResults = useMemo(() => findLibrarySearchResults(premiumLibraryGuides, normalizedLibrarySearch), [premiumLibraryGuides, normalizedLibrarySearch]);
   const winnerSections = winnerContent?.sections || [];
   const winnerTaskGroups = winnerContent?.groups || {};
   const winnerStageOptions = winnerContent?.stageOptions || [];
@@ -1192,7 +1243,7 @@ export default function HomePage() {
             <SectionHeader eyebrow="DV NAVIGATOR LIBRARY" title="Библиотека материалов" description="Практические руководства с крупным текстом, пошаговыми пояснениями и прямыми ссылками на официальные источники." aside={<button type="button" className="library-plan-link" onClick={() => setSection('premium')}>Тарифы и доступ <Icon name="arrow" size={14}/></button>}/>
             {accessLoading ? <div className="dv-access-loading">Проверяем доступ к библиотеке…</div> : !hasPremiumAccess ? <div className="library-locked-panel"><span className="library-lock-icon"><Icon name="lock" size={25}/></span><div><span className="section-label">БИБЛИОТЕКА PREMIUM</span><h2>Материалы доступны с Premium</h2><p>Базовые проверки и официальные источники остаются бесплатными. Четыре расширенных руководства по документам, DS-260, интервью и медосмотру открываются с Premium или Winner Plus.</p><button type="button" className="button-primary" onClick={() => setSection('premium')}>Посмотреть тарифы <Icon name="arrow" size={15}/></button></div></div> : <>
               <div className="library-access-banner"><span><Icon name="check" size={18}/></span><div><strong>{isAdmin ? 'Полный доступ администратора' : hasWinnerPlusAccess ? 'Библиотека включена в Winner Plus' : 'Библиотека включена в Premium'}</strong><small>{latestEntitlementExpiry ? `Доступ действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : isAdmin ? 'Администраторский доступ' : 'Действующая подписка подтверждена'}</small></div><button type="button" onClick={() => setSection('premium')}>Управление тарифом</button></div>
-              {premiumLibraryNotice && <aside className="library-current-notice" role="note"><div className="library-notice-heading"><Icon name="info" size={19}/><strong>{premiumLibraryNotice.title}</strong></div><p>{premiumLibraryNotice.text}</p><div className="library-notice-footer"><span>{premiumLibraryNotice.date}</span><a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">{premiumLibraryNotice.sourceLabel} ↗</a></div></aside>}
+              {premiumLibraryNotice && <details className="library-current-notice"><summary className="library-notice-toggle"><span className="library-notice-heading"><Icon name="info" size={18}/><strong>{premiumLibraryNotice.title}</strong></span><span className="library-notice-expand">Подробнее <span aria-hidden="true">⌄</span></span></summary><div className="library-notice-content"><p>{premiumLibraryNotice.text}</p><div className="library-notice-footer"><span>{premiumLibraryNotice.date}</span><a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">{premiumLibraryNotice.sourceLabel} ↗</a></div></div></details>}
               <div className="library-search">
                 <label className="library-search-label" htmlFor="premium-library-search">Найти в библиотеке</label>
                 <div className="library-search-control">
@@ -1200,19 +1251,26 @@ export default function HomePage() {
                   <input id="premium-library-search" type="search" value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} placeholder="Например: свидетельство о рождении, DS-260, интервью…" autoComplete="off"/>
                   {librarySearch && <button type="button" onClick={() => setLibrarySearch('')} aria-label="Очистить поиск">×</button>}
                 </div>
-                <span className="library-search-hint">{librarySearch ? 'Найдено руководств: ' + visibleLibraryGuides.length : 'Поиск выполняется также по главам и тексту руководств'}</span>
+                <span className="library-search-hint">{librarySearch ? 'Найдено совпадений: ' + librarySearchResults.length : 'Ищите по названию, терминам и содержанию глав'}</span>
               </div>
+              {normalizedLibrarySearch && !premiumLibraryLoading && !premiumLibraryError && <div className="library-search-results" aria-live="polite">
+                <div className="library-search-results-heading"><strong>Результаты поиска</strong><span>{librarySearchResults.length} совпадений</span></div>
+                {librarySearchResults.length > 0 ? librarySearchResults.map((result) => <a className="library-search-result" key={result.key} href={result.chapterIndex >= 0 ? '/library/' + encodeURIComponent(result.guideId) + '?chapter=' + result.chapterIndex : '/library/' + encodeURIComponent(result.guideId)}>
+                  <span className="library-search-result-number">{result.guideNumber}</span>
+                  <span className="library-search-result-copy"><strong>{result.guideTitle}</strong><small>{result.chapterTitle}</small><span>{result.excerpt}</span></span>
+                  <span className="library-search-result-action">Открыть <Icon name="arrow" size={15}/></span>
+                </a>) : <div className="library-search-empty"><Icon name="search" size={24}/><strong>Ничего не найдено</strong><p>Попробуйте другое слово: «DS-260», «справка», «интервью» или «медосмотр».</p><button type="button" onClick={() => setLibrarySearch('')}>Очистить поиск</button></div>}
+              </div>}
               <div className="library-reading-progress"><div><strong>Ваш прогресс чтения</strong><span>{libraryReadIds.filter(id => premiumLibraryGuides.some(guide => guide.id === id)).length} из {premiumLibraryGuides.length} руководств отмечено</span></div><div className="library-progress-track"><span style={{ width: `${premiumLibraryGuides.length ? (libraryReadIds.filter(id => premiumLibraryGuides.some(guide => guide.id === id)).length / premiumLibraryGuides.length) * 100 : 0}%` }}/></div></div>
               {premiumLibraryLoading && <div className="premium-inline-message">Загружаем руководства…</div>}
               {premiumLibraryError && <div className="premium-inline-message" role="alert">{premiumLibraryError}</div>}
-              {!premiumLibraryLoading && !premiumLibraryError && visibleLibraryGuides.length > 0 && <div className="library-guide-list">{visibleLibraryGuides.map((guide, index) => {
+              {!normalizedLibrarySearch && !premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && <div className="library-guide-list">{premiumLibraryGuides.map((guide, index) => {
                 const isRead = libraryReadIds.includes(guide.id);
                 return <article className="library-guide-card" key={guide.id}><div className="library-guide-number">{String(index + 1).padStart(2, '0')}</div><div className="library-guide-content"><div className="library-guide-meta"><span>{guide.number} · {guide.category}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span></div><h2>{guide.title}</h2><p>{guide.summary}</p><div className="library-guide-card-footer">
                   <span className={isRead ? 'library-guide-status is-read' : 'library-guide-status'}>{isRead ? 'Прочитано' : libraryPositions[guide.id]?.progress ? 'Прогресс ' + libraryPositions[guide.id].progress + '%' : 'Доступно подписчикам'}</span>
                   <a className="library-open-guide" href={'/library/' + encodeURIComponent(guide.id)} aria-label={'Открыть руководство: ' + guide.title}>{libraryPositions[guide.id]?.progress ? 'Продолжить чтение' : isRead ? 'Открыть снова' : 'Открыть руководство'} <Icon name="arrow" size={16}/></a>
                 </div></div></article>;
               })}</div>}
-              {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && visibleLibraryGuides.length === 0 && <div className="library-search-empty"><Icon name="search" size={24}/><strong>Ничего не найдено</strong><p>Попробуйте другое слово или очистите поиск.</p><button type="button" onClick={() => setLibrarySearch('')}>Сбросить поиск</button></div>}
               {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length === 0 && <div className="empty-state"><span className="empty-state-icon"><Icon name="book" size={24}/></span><h2>Материалы пока не опубликованы</h2><p>Когда руководства будут доступны, они появятся здесь.</p></div>}
             </>}
           </section>}
