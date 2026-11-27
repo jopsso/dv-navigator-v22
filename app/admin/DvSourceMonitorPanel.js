@@ -108,6 +108,7 @@ export default function DvSourceMonitorPanel({ accessToken, onRefresh }) {
               <div>
                 <strong>{source.name}</strong>
                 <a href={source.url} target="_blank" rel="noreferrer">{source.url}</a>
+                {source.description && <small>{source.description}</small>}
                 {source.last_error && <small className="dv-source-monitor-error-text">{source.last_error}</small>}
               </div>
               <div className="dv-source-monitor-source-status">
