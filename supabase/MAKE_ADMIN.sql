@@ -5,11 +5,11 @@
 insert into public.admin_users (user_id)
 select ta.user_id
 from public.telegram_accounts ta
-where ta.telegram_id = 'YOUR_TELEGRAM_ID'
+where ta.telegram_id = '771925894'
 on conflict (user_id) do nothing;
 
 -- Verify that the Telegram account received admin access:
 select ta.telegram_id, ta.username, ta.first_name, au.created_at
 from public.admin_users au
 join public.telegram_accounts ta on ta.user_id = au.user_id
-where ta.telegram_id = 'YOUR_TELEGRAM_ID';
+where ta.telegram_id = '771925894';
