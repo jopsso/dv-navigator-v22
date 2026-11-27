@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createSupabaseAdmin, readBearerToken } from '../../../../lib/telegram-stars-server';
+import { createSupabaseUserClient, readBearerToken } from '../../../../lib/telegram-stars-server';
 import { deriveDvAccess } from '../../../../lib/access-control.mjs';
 import { PREMIUM_GUIDES, CURRENT_DV_NOTICE } from '../../../../lib/premium-library-content.mjs';
 
@@ -14,32 +14,40 @@ export async function GET(request) {
     return NextResponse.json({ ok: false, error: 'Требуется авторизация.' }, { status: 401, headers: noStore });
   }
 
-  let admin;
+  let userClient;
   try {
-    admin = createSupabaseAdmin();
+    userClient = createSupabaseUserClient(token);
   } catch (error) {
-    console.error('Premium library configuration error:', error?.message || error);
+    console.error('Premium library user client configuration error:', error?.message || error);
     return NextResponse.json({ ok: false, error: 'Сервер доступа Premium не настроен.' }, { status: 503, headers: noStore });
   }
 
-  const { data: authData, error: authError } = await admin.auth.getUser(token);
+  const { data: authData, error: authError } = await userClient.auth.getUser(token);
   const userId = authData?.user?.id;
   if (authError || !userId) {
     return NextResponse.json({ ok: false, error: 'Сессия недействительна. Откройте Mini App заново.' }, { status: 401, headers: noStore });
   }
 
+  // Read the caller's own entitlements through RLS and check admin membership
+  // through the existing SECURITY DEFINER RPC. Never query admin_users directly.
   const now = new Date().toISOString();
   const [adminResult, entitlementResult] = await Promise.all([
-    admin.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle(),
-    admin.from('dv_user_entitlements').select('tier,starts_at,expires_at').eq('user_id', userId).gt('expires_at', now),
+    userClient.rpc('is_dv_admin'),
+    userClient.from('dv_user_entitlements')
+      .select('tier,starts_at,expires_at')
+      .eq('user_id', userId)
+      .gt('expires_at', now),
   ]);
 
   if (adminResult.error || entitlementResult.error) {
     console.error('Premium library access lookup failed:', adminResult.error?.message || entitlementResult.error?.message);
-    return NextResponse.json({ ok: false, error: 'Не удалось проверить тариф. Попробуйте обновить страницу.' }, { status: 503, headers: noStore });
+    return NextResponse.json(
+      { ok: false, error: 'Не удалось проверить тариф. Проверьте миграцию PREMIUM_STARS.sql и функцию is_dv_admin.' },
+      { status: 503, headers: noStore },
+    );
   }
 
-  const access = deriveDvAccess(entitlementResult.data || [], Boolean(adminResult.data), Date.now());
+  const access = deriveDvAccess(entitlementResult.data || [], adminResult.data === true, Date.now());
   if (!access.premium) {
     return NextResponse.json({ ok: false, error: 'Материалы доступны с активным Premium или Winner Plus.' }, { status: 403, headers: noStore });
   }

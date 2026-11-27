@@ -52,10 +52,12 @@ export async function GET(request) {
   if (ids.length) {
     const profilesResult = await admin.from('user_profiles').select('id,display_name').in('id', ids);
     if (profilesResult.error) {
-      console.error('Refund Center profile lookup failed:', profilesResult.error.message);
-      return NextResponse.json({ ok: false, error: 'Не удалось загрузить сведения покупателей. Проверьте миграцию профилей.' }, { status: 503, headers: noStore });
+      // Profile names are enrichment only; do not take the entire Refund Center
+      // offline when a deployment role lacks profile-table privileges.
+      console.warn('Refund Center profile lookup unavailable; using Telegram names:', profilesResult.error.message);
+    } else {
+      profiles = profilesResult.data || [];
     }
-    profiles = profilesResult.data || [];
   }
 
   const profileMap = new Map(profiles.map(row => [row.id, row]));

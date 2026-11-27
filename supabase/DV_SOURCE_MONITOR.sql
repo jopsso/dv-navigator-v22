@@ -35,6 +35,7 @@ create table if not exists public.dv_source_monitor_runs (
   checked_count integer not null default 0,
   changed_count integer not null default 0,
   error_count integer not null default 0,
+  blocked_count integer not null default 0,
   summary jsonb not null default '{}'::jsonb
 );
 
