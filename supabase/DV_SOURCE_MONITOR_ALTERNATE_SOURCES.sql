@@ -16,7 +16,7 @@ values (
   'federal-register-dv',
   'Federal Register — публикации Госдепартамента по DV',
   'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=state-department&conditions%5Bterm%5D=Diversity%20Visa&per_page=100&order=newest',
-  'Официальный API Federal Register (NARA): правила, проекты правил и уведомления Department of State по Diversity Visa. Не заменяет Visa Bulletin.'
+  'Поисковая лента Federal Register (NARA) для обнаружения правил и уведомлений Department of State по Diversity Visa. Сигнал требует сверки с официальным PDF на GovInfo; не заменяет Visa Bulletin.'
 )
 on conflict (source_key) do update
 set name = excluded.name,
