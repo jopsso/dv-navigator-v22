@@ -38,7 +38,7 @@ const checks = [
 const admin = fs.readFileSync('app/admin/page.js', 'utf8');
 const updateChecks = [
   ['news publishing requires an official HTTPS government source', admin.includes('isOfficialGovernmentSource') && admin.includes("url.protocol === 'https:'") && admin.includes("endsWith('.gov')")],
-  ['news publishing requires explicit manual source verification', admin.includes('articleForm.sourceVerified') && admin.includes('лично сверили текст')],
+  ['news publishing requires explicit manual source verification', admin.includes('articleForm.sourceVerified') && admin.includes('лично сверил(а) текст')],
   ['previous news revision is archived before update', admin.includes("status: 'archived'") && admin.includes('revisionError')],
   ['program status requires explicit source verification', admin.includes('programForm.sourceVerified') && admin.includes('ручную сверку статуса')],
   ['verified program changes are added to the public update feed', admin.includes('Обновление добавлено в официальную ленту') && admin.includes("category: 'Официальный статус программы'")],
