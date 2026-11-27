@@ -224,6 +224,9 @@ export default function HomePage() {
   const [photoExportMessage, setPhotoExportMessage] = useState('');
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
+  const [photoBatchResults, setPhotoBatchResults] = useState([]);
+  const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
+  const [photoBatchMessage, setPhotoBatchMessage] = useState('');
   const [winnerTab, setWinnerTab] = useState('overview');
   const [winnerProfile, setWinnerProfile] = useState({
     cycle: 'DV-2027',
@@ -916,6 +919,120 @@ export default function HomePage() {
     }
   }
 
+  async function inspectPhotoBatch(files) {
+    const selectedFiles = Array.from(files || []);
+    if (!selectedFiles.length) return;
+    const limitedFiles = selectedFiles.slice(0, 8);
+    setPhotoBatchResults([]);
+    setPhotoBatchMessage(selectedFiles.length > limitedFiles.length
+      ? 'Выбраны первые 8 файлов. Для остальных запустите следующую проверку.'
+      : 'Проверяем фотографии по очереди. Файлы остаются на этом устройстве.');
+    setPhotoBatchBusy(true);
+    let faceModelAvailable = true;
+    const results = [];
+
+    for (let index = 0; index < limitedFiles.length; index += 1) {
+      const file = limitedFiles[index];
+      let objectUrl = '';
+      try {
+        const signature = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+        const hasJpegSignature = signature.length === 3
+          && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
+        const hasJpegName = /\.(jpe?g)$/i.test(file.name || '');
+        let image = null;
+        let width = null;
+        let height = null;
+        if (hasJpegSignature && hasJpegName && file.size <= 25 * 1024 * 1024) {
+          objectUrl = URL.createObjectURL(file);
+          const loaded = await new Promise(resolve => {
+            const candidate = new Image();
+            candidate.onload = () => resolve(candidate);
+            candidate.onerror = () => resolve(null);
+            candidate.src = objectUrl;
+          });
+          image = loaded;
+          width = loaded?.naturalWidth || null;
+          height = loaded?.naturalHeight || null;
+        }
+
+        const technical = evaluatePhotoMetadata({
+          jpegSignature: hasJpegSignature && hasJpegName,
+          sizeBytes: file.size,
+          width,
+          height,
+          readable: Boolean(image),
+        });
+
+        let visual = null;
+        let pixelMetrics = null;
+        let vision = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
+        if (image) {
+          try {
+            pixelMetrics = analyzePhotoPixels(image);
+          } catch {
+            // Keep the remaining checks available if the browser cannot sample pixels.
+          }
+          if (faceModelAvailable) {
+            try {
+              vision = await detectPhotoFace(image);
+            } catch {
+              faceModelAvailable = false;
+            }
+          }
+          visual = evaluatePhotoVisual({
+            faceDetectionAvailable: vision.available,
+            faceCount: vision.faceCount,
+            landmarks: vision.landmarks,
+            blendshapes: vision.blendshapes,
+            pixelMetrics,
+          });
+        }
+
+        results.push({
+          id: file.name + '-' + index,
+          name: file.name || ('Фото ' + (index + 1)),
+          size: file.size,
+          width,
+          height,
+          technicalStatus: technical.technicalStatus,
+          technicalPassed: technical.passedCount,
+          technicalTotal: technical.checks.length,
+          visualStatus: visual?.visualStatus || 'unknown',
+          visualPassed: visual?.passedCount || 0,
+          visualWarnings: visual?.warningCount || 0,
+          visualUnknown: visual?.unknownCount || 0,
+          checks: visual?.checks || [],
+          note: image
+            ? (vision.available
+              ? (vision.faceCount === 1 ? 'Обнаружено одно лицо.' : vision.faceCount > 1 ? 'Несколько лиц: нужен отдельный снимок каждого человека.' : 'Лицо не распознано.')
+              : 'AI-модель недоступна; показана только доступная проверка качества.')
+            : 'Файл не удалось открыть как JPEG. Проверьте расширение, формат или размер файла.',
+        });
+      } catch {
+        results.push({
+          id: file.name + '-' + index,
+          name: file.name || ('Фото ' + (index + 1)),
+          size: file.size,
+          technicalStatus: 'fail',
+          technicalPassed: 0,
+          technicalTotal: 3,
+          visualStatus: 'unknown',
+          visualPassed: 0,
+          visualWarnings: 0,
+          visualUnknown: 0,
+          checks: [],
+          note: 'Не удалось обработать этот файл в браузере.',
+        });
+      } finally {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
+      setPhotoBatchResults([...results]);
+    }
+
+    setPhotoBatchBusy(false);
+    setPhotoBatchMessage('Проверка завершена: ' + results.length + ' фото обработано. Сверьте предупреждения и ручные требования для каждого человека.');
+  }
+
   async function exportDvPhoto() {
     setPhotoExportMessage('');
     setPhotoExportUrl('');
@@ -1360,6 +1477,32 @@ export default function HomePage() {
                     {PHOTO_SELF_CHECKS.map(item => <label className={`photo-self-check ${photoSelfChecks.includes(item.id) ? 'checked' : ''}`} key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)}/><span className="photo-self-check-box"><Icon name="check" size={13}/></span><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}
                   </div>
                   <div className="photo-manual-note"><Icon name="shield" size={17}/><p>Алгоритм показывает только сигналы риска. Он не подтверждает, что фото принято Госдепартаментом США; окончательное решение остаётся за консульством.</p></div>
+                </div>
+
+                <div className="photo-batch-card">
+                  <div className="photo-self-review-heading">
+                    <span className="section-label">СЕМЕЙНЫЙ РЕЖИМ</span>
+                    <h2>Проверить фотографии всей семьи</h2>
+                    <p>Загрузите до 8 отдельных JPEG-фотографий. Каждый человек проверяется отдельно; лица не должны находиться вместе в одном кадре.</p>
+                  </div>
+                  <label className="photo-select-button photo-batch-select">
+                    <Icon name="plus" size={17}/><span>Выбрать несколько фотографий</span>
+                    <input type="file" accept=".jpg,.jpeg,image/jpeg" multiple onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
+                  </label>
+                  {photoBatchBusy && <div className="photo-loading" aria-live="polite">Проверяем семейные фотографии… {photoBatchResults.length} из 8 готово</div>}
+                  {photoBatchMessage && <p className="photo-batch-message" aria-live="polite">{photoBatchMessage}</p>}
+                  {photoBatchResults.length > 0 && <div className="photo-batch-list">
+                    {photoBatchResults.map((item, index) => <div className="photo-batch-item" key={item.id}>
+                      <div className="photo-batch-item-head">
+                        <div><span>ЗАЯВИТЕЛЬ {index + 1}</span><strong>{item.name}</strong><small>{(item.size / 1000).toFixed(1)} kB{item.width ? ' · ' + item.width + ' × ' + item.height + ' px' : ''}</small></div>
+                        <span className={\`photo-batch-status \${item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'is-pass' : 'is-review'}\`}>{item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'Без замечаний' : 'Проверить'}</span>
+                      </div>
+                      <div className="photo-batch-item-stats"><span>Техника: <b>{item.technicalPassed}/{item.technicalTotal}</b></span><span>AI: <b>{item.visualPassed} ok</b></span><span>Предупреждения: <b>{item.visualWarnings}</b></span></div>
+                      <p>{item.note}</p>
+                      {item.checks.filter(check => check.status !== 'pass').map(check => <small className="photo-batch-warning" key={check.id}>{check.label}: {check.detail}</small>)}
+                    </div>)}
+                  </div>}
+                  <div className="photo-manual-note"><Icon name="lock" size={17}/><p>Семейная проверка выполняется по очереди, локально в браузере. Снимки и результаты не сохраняются в профиле и не передаются на сервер.</p></div>
                 </div>
               </div>
 
