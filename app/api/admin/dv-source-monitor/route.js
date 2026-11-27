@@ -12,7 +12,7 @@ export async function GET(request) {
 
   const [sourcesResult, runsResult, eventsResult] = await Promise.all([
     auth.admin.from('dv_source_monitor_sources')
-      .select('source_key,name,url,is_active,last_checked_at,last_http_status,last_error,last_changed_at')
+      .select('source_key,name,url,description,is_active,last_checked_at,last_http_status,last_error,last_changed_at')
       .order('source_key', { ascending: true }),
     auth.admin.from('dv_source_monitor_runs')
       .select('id,triggered_by,status,started_at,finished_at,checked_count,changed_count,error_count')
