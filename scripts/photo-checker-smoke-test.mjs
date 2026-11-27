@@ -4,6 +4,7 @@ import {
   buildPhotoAnalysisInsights,
   buildPhotoExportAudit,
   evaluatePhotoMetadata,
+  evaluatePhotoSegmentationMasks,
   evaluatePhotoVisual,
   getPhotoCropPlan,
   getPhotoLiveGuidance,
@@ -74,6 +75,82 @@ assert.equal(cleanInsights.unknownCount, 1);
 assert.ok(cleanInsights.actions.some(item => item.id === 'head-size'));
 assert.match(cleanInsights.actions.find(item => item.id === 'head-size').instruction, /макушки/);
 
+
+const hairMaskData = new Uint8Array(100 * 100);
+for (let y = 15; y <= 30; y += 1) {
+  for (let x = 35; x <= 65; x += 1) hairMaskData[y * 100 + x] = 1;
+}
+const personMaskData = new Uint8Array(20 * 20);
+for (let y = 5; y < 15; y += 1) {
+  for (let x = 6; x < 14; x += 1) personMaskData[y * 20 + x] = 1;
+}
+const backgroundPixels = new Uint8ClampedArray(20 * 20 * 4);
+for (let i = 0; i < 20 * 20; i += 1) {
+  backgroundPixels[i * 4] = 242;
+  backgroundPixels[i * 4 + 1] = 242;
+  backgroundPixels[i * 4 + 2] = 242;
+  backgroundPixels[i * 4 + 3] = 255;
+}
+const segmentationLandmarks = landmarks.map(point => ({ ...point }));
+segmentationLandmarks[10] = { x: 0.5, y: 0.35, z: 0 };
+segmentationLandmarks[152] = { x: 0.5, y: 0.75, z: 0 };
+segmentationLandmarks[234] = { x: 0.35, y: 0.52, z: 0 };
+segmentationLandmarks[454] = { x: 0.65, y: 0.52, z: 0 };
+const segmentationReport = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 100, height: 100, data: hairMaskData },
+  personMask: { width: 20, height: 20, data: personMaskData },
+  landmarks: segmentationLandmarks,
+  pixelData: backgroundPixels,
+  pixelWidth: 20,
+  pixelHeight: 20,
+});
+assert.equal(segmentationReport.available, true);
+assert.equal(segmentationReport.hairDetected, true);
+assert.ok(Math.abs(segmentationReport.headHeightPct - 60) < 1, 'hair segmentation measures chin-to-hair height');
+assert.ok(segmentationReport.backgroundMetrics.brightness > 240, 'background-only pixels are measured');
+const segmentedVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks: segmentationLandmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  segmentation: segmentationReport,
+});
+assert.equal(segmentedVisual.checks.find(item => item.id === 'head-size').status, 'pass');
+assert.equal(segmentedVisual.checks.find(item => item.id === 'background').status, 'pass');
+const noHair = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 100, height: 100, data: new Uint8Array(100 * 100) },
+  personMask: { width: 20, height: 20, data: personMaskData },
+  landmarks: segmentationLandmarks,
+  pixelData: backgroundPixels,
+  pixelWidth: 20,
+  pixelHeight: 20,
+});
+assert.equal(noHair.hairDetected, false);
+assert.equal(evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks: segmentationLandmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  segmentation: noHair,
+}).checks.find(item => item.id === 'head-size').status, 'unknown', 'undetected hair is not marked as a pass');
+const shadowPixels = new Uint8ClampedArray(backgroundPixels);
+for (let i = 0; i < 40; i += 1) {
+  shadowPixels[i * 4] = 75;
+  shadowPixels[i * 4 + 1] = 75;
+  shadowPixels[i * 4 + 2] = 75;
+}
+const shadowReport = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 100, height: 100, data: hairMaskData },
+  personMask: { width: 20, height: 20, data: personMaskData },
+  landmarks: segmentationLandmarks,
+  pixelData: shadowPixels,
+  pixelWidth: 20,
+  pixelHeight: 20,
+});
+assert.ok(shadowReport.backgroundMetrics.darkRatio > 0, 'dark background pixels are counted');
+
 const unavailable = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: pixels });
 assert.equal(unavailable.checks.find(item => item.id === 'face-detection').status, 'unknown');
 assert.equal(unavailable.visualStatus, 'review');
@@ -83,6 +160,10 @@ assert.equal(multiple.checks.find(item => item.id === 'face-detection').status, 
 const crop = getPhotoCropPlan(landmarks, 1200, 1200);
 assert.ok(crop && crop.size <= 1200);
 assert.ok(crop.x >= 0 && crop.y >= 0);
+const measuredCrop = getPhotoCropPlan(segmentationLandmarks, 1200, 1200, segmentationReport);
+assert.ok(measuredCrop && Math.abs(measuredCrop.size - 1200) < 1, 'crop uses detected full-head height');
+assert.equal(measuredCrop.hairlineEstimateApplied, false);
+
 assert.equal(getPhotoCropPlan(landmarks, 400, 300), null);
 assert.equal(getPhotoCropPlan(null, 1000, 1000), null);
 assert.throws(() => analyzePhotoPixels(null), /браузер/);

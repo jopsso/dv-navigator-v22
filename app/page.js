@@ -6,7 +6,7 @@ import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
 import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 import { analyzePhotoPixels, buildPhotoAnalysisInsights, buildPhotoExportAudit, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
-import { detectPhotoFace } from '../lib/photo-vision.mjs';
+import { analyzePhotoSegmentation, detectPhotoFace } from '../lib/photo-vision.mjs';
 import PhotoLiveGuide from './PhotoLiveGuide';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
 import { deriveDvAccess } from '../lib/access-control.mjs';
@@ -904,12 +904,23 @@ export default function HomePage() {
           setPhotoVisionMessage('AI-модель не загрузилась. Анализ света и резкости доступен, а положение лица проверьте вручную.');
         }
 
+        let segmentation = { available: false };
+        try {
+          segmentation = await analyzePhotoSegmentation(loadedImage, faceDetection.landmarks);
+          if (segmentation.available) {
+            setPhotoVisionMessage(current => current + ' Отдельно проверены контур волос и участки фона.');
+          }
+        } catch {
+          // Face landmarks and pixel metrics remain available as a safe fallback.
+        }
+
         setPhotoVisualReport(evaluatePhotoVisual({
           faceDetectionAvailable: faceDetection.available,
           faceCount: faceDetection.faceCount,
           landmarks: faceDetection.landmarks,
           blendshapes: faceDetection.blendshapes,
           pixelMetrics,
+          segmentation,
         }));
       }
     } catch (error) {
@@ -936,6 +947,7 @@ export default function HomePage() {
       : 'Проверяем фотографии по очереди. Файлы остаются на этом устройстве.');
     setPhotoBatchBusy(true);
     let faceModelAvailable = true;
+    let segmentationModelAvailable = true;
     const results = [];
 
     for (let index = 0; index < limitedFiles.length; index += 1) {
@@ -986,12 +998,21 @@ export default function HomePage() {
               faceModelAvailable = false;
             }
           }
+          let segmentation = { available: false };
+          if (segmentationModelAvailable) {
+            try {
+              segmentation = await analyzePhotoSegmentation(image, vision.landmarks);
+            } catch {
+              segmentationModelAvailable = false;
+            }
+          }
           visual = evaluatePhotoVisual({
             faceDetectionAvailable: vision.available,
             faceCount: vision.faceCount,
             landmarks: vision.landmarks,
             blendshapes: vision.blendshapes,
             pixelMetrics,
+            segmentation,
           });
         }
 
@@ -1094,7 +1115,7 @@ export default function HomePage() {
         loaded.onerror = () => reject(new Error('Не удалось повторно открыть исходное изображение.'));
         loaded.src = photoPreviewUrl;
       });
-      const crop = getPhotoCropPlan(photoVisualReport.landmarks, image.naturalWidth, image.naturalHeight);
+      const crop = getPhotoCropPlan(photoVisualReport.landmarks, image.naturalWidth, image.naturalHeight, photoVisualReport.segmentation);
       if (!crop) {
         setPhotoExportMessage('Для автоматического кадрирования не хватает свободного пространства вокруг головы. Сделайте снимок с большим запасом по краям.');
         return;
@@ -1163,12 +1184,19 @@ export default function HomePage() {
       } catch {
         // Missing pixel metrics remain unverified in the final audit.
       }
+      let outputSegmentation = { available: false };
+      try {
+        outputSegmentation = await analyzePhotoSegmentation(exportedImage, outputVision.landmarks);
+      } catch {
+        // Missing segmentation remains an explicit manual review item.
+      }
       const outputVisualReport = evaluatePhotoVisual({
         faceDetectionAvailable: outputVision.available,
         faceCount: outputVision.faceCount,
         landmarks: outputVision.landmarks,
         blendshapes: outputVision.blendshapes,
         pixelMetrics: outputPixelMetrics,
+        segmentation: outputSegmentation,
       });
       const compressionRatio = (600 * 600 * 3) / outputBlob.size;
       const audit = buildPhotoExportAudit({
@@ -1551,7 +1579,7 @@ export default function HomePage() {
                   <div className="photo-local-note"><Icon name="lock" size={15}/><span>Фото не загружается на сервер: распознавание и анализ выполняются на устройстве. Браузер скачивает MediaPipe и служебные файлы, но не передаёт им ваше изображение.</span></div>
                   {photoInspectionBusy && <div className="photo-loading" aria-live="polite">Проверяем фотографию…</div>}
                   {photoMeta && <div className="photo-file-summary"><div><strong>{photoMeta.name}</strong><span>{(photoMeta.size / 1000).toFixed(1)} kB · {photoMeta.type}</span></div>{photoMeta.width && <span className="photo-dimensions">{photoMeta.width} × {photoMeta.height} px</span>}</div>}
-                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/>{photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && <svg className="photo-landmark-overlay" viewBox={"0 0 " + photoMeta.width + " " + photoMeta.height} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/><line x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>{[10, 152, 33, 263, 1].map(index => <circle key={index} cx={photoLandmarks[index].x * photoMeta.width} cy={photoLandmarks[index].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}</svg>}</div><div className="photo-preview-caption"><strong>Исходная фотография</strong><small>{photoLandmarks?.length >= 455 ? 'Метки показывают ориентиры лица, глаз и подбородка. Верх волос модель не определяет — его нужно сверить вручную.' : 'Результаты компьютерного анализа появятся ниже. Алгоритм не ретуширует и не меняет внешность.'}</small>{photoLandmarks?.length >= 455 && <div className="photo-landmark-legend"><span>Глаза</span><span>Ориентир лба</span><span>Подбородок</span></div>}</div></div>}
+                  {photoPreviewUrl && <div className="photo-preview-wrap"><div className="photo-preview-image"><img src={photoPreviewUrl} alt="Предварительный просмотр выбранной фотографии"/>{photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && <svg className="photo-landmark-overlay" viewBox={"0 0 " + photoMeta.width + " " + photoMeta.height} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/><line x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>{Number.isFinite(photoVisualReport?.segmentation?.hairTopY) && <line className="photo-hair-top-line" x1={(photoVisualReport.segmentation.hairBandLeft ?? 0.2) * photoMeta.width} y1={photoVisualReport.segmentation.hairTopY * photoMeta.height} x2={(photoVisualReport.segmentation.hairBandRight ?? 0.8) * photoMeta.width} y2={photoVisualReport.segmentation.hairTopY * photoMeta.height}/>} {[10, 152, 33, 263, 1].map(index => <circle key={index} cx={photoLandmarks[index].x * photoMeta.width} cy={photoLandmarks[index].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}</svg>}</div><div className="photo-preview-caption"><strong>Исходная фотография</strong><small>{photoLandmarks?.length >= 455 ? '{Number.isFinite(photoVisualReport?.segmentation?.hairTopY) ? 'Метки показывают лицо, глаза и верхнюю точку волос (пунктир). Сверьте линию с макушкой.' : 'Метки показывают ориентиры лица, глаз и подбородка. Надёжный контур волос не найден — верх головы проверьте вручную.'}' : 'Результаты компьютерного анализа появятся ниже. Алгоритм не ретуширует и не меняет внешность.'}</small>{photoLandmarks?.length >= 455 && <div className="photo-landmark-legend"><span>Глаза</span><span>Ориентир лба</span><span>Подбородок</span></div>}</div></div>}
                   {photoResult && <div className={`photo-result-banner ${photoResult.technicalStatus === 'pass' ? 'photo-result-pass' : 'photo-result-fail'}`} aria-live="polite">
                     <span className="photo-result-symbol"><Icon name={photoResult.technicalStatus === 'pass' ? 'check' : 'info'} size={19}/></span>
                     <div><strong>{photoResult.technicalStatus === 'pass' ? 'Технические параметры пройдены' : 'Нужно исправить файл'}</strong><p>{photoResult.technicalStatus === 'pass' ? 'Файл соответствует трём проверяемым техническим параметрам. Это не подтверждает соответствие композиции и не означает одобрение фотографии.' : 'Один или несколько технических параметров не соответствуют требованиям для загрузки DV-фотографии.'}</p></div>
@@ -1611,10 +1639,10 @@ export default function HomePage() {
                           {photoExportMeta.checks.filter(item => item.status !== 'pass').map(item => <div className={`status-${item.status}`} key={item.id}><strong>{item.label}</strong><small>{item.detail}</small></div>)}
                           {photoExportMeta.checks.every(item => item.status === 'pass') && <p className="photo-export-audit-clean">Автоматические проверки не выявили замечаний. Ручная сверка официального шаблона всё равно обязательна.</p>}
                         </div>
-                        <p>Проверен именно готовый JPEG после кадрирования и сжатия. AI не может достоверно определить верх волос, дату съёмки, цифровую ретушь и все возможные тени. Сверьте полный размер головы с официальным шаблоном перед отправкой.</p>
+                        <p>Проверен именно готовый JPEG после кадрирования и сжатия. Сегментация оценивает видимые волосы и фон, но может ошибаться на светлых/редких волосах, головных уборах и тенях. Дату съёмки и цифровую ретушь она не проверяет. Сверьте полный размер головы с официальным шаблоном.</p>
                       </div>
                     </>}
-                    <p className="photo-ai-disclaimer">AI-результат ориентировочный. Сетка лица не измеряет макушку и волосы с абсолютной точностью; сравните экспорт с официальным шаблоном перед отправкой.</p>
+                    <p className="photo-ai-disclaimer">AI оценивает видимые волосы и сегментированный фон. При неуверенной маске измерение остаётся ручным; сверяйте итоговый JPEG с официальным шаблоном.</p>
                   </div>}
                   {photoMeta && <button className="photo-reset-button" type="button" onClick={resetPhotoCheck}>Удалить фотографию и начать заново</button>}
                 </div>

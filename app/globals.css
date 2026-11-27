@@ -2474,6 +2474,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .photo-landmark-overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .photo-landmark-overlay line { stroke:#54d1b1; stroke-width:2.2; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; }
+.photo-landmark-overlay .photo-hair-top-line { stroke:#e0a13c; stroke-width:2.4; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; }
+
 .photo-landmark-overlay circle { fill:rgba(19,92,79,.2); stroke:#54d1b1; stroke-width:2.4; vector-effect:non-scaling-stroke; }
 .photo-landmark-legend { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
 .photo-landmark-legend span { padding:4px 6px; border-radius:6px; background:#eef5f0; color:#5d7564; font-size:8px; font-weight:800; }
