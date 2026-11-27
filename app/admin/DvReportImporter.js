@@ -28,7 +28,7 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
   const [busy, setBusy] = useState(false);
 
   const readyCount = useMemo(
-    () => items.filter(item => selected.includes(item.id) && !item.errors.length && !item.duplicate).length,
+    () => items.filter(item => selected.includes(item.id) && !item.errors.length && !item.duplicate && item.sourceReviewed).length,
     [items, selected]
   );
 
@@ -46,6 +46,7 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
       record,
       errors: [],
       duplicate: false,
+      sourceReviewed: false,
     })), existingArticles);
 
     setItems(nextItems);
@@ -59,7 +60,7 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
     setItems(current => reviewItems(current.map(item => {
       if (item.id !== id) return item;
       const nextValue = field === 'cycle' && !String(value).trim() ? null : value;
-      return { ...item, record: { ...item.record, [field]: nextValue } };
+      return { ...item, record: { ...item.record, [field]: nextValue }, sourceReviewed: false };
     }), existingArticles));
   }
 
@@ -74,14 +75,15 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
     const chosen = items.filter(item =>
       selected.includes(item.id) &&
       !item.errors.length &&
-      !item.duplicate
+      !item.duplicate &&
+      item.sourceReviewed
     );
     if (!chosen.length) return;
 
     setBusy(true);
     setNotice('');
     const now = new Date().toISOString();
-    const payload = chosen.map(({ record }) => ({
+    const payload = chosen.map(({ record, sourceReviewed }) => ({
       title: record.title.trim(),
       category: record.category?.trim() || 'Официальные изменения',
       summary: record.summary.trim(),
@@ -91,7 +93,7 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
       source_url: record.source_url.trim(),
       status: 'draft',
       published_at: null,
-      last_verified_at: null,
+      last_verified_at: sourceReviewed ? now : null,
       created_by: userId,
       updated_by: userId,
       updated_at: now,
@@ -171,7 +173,9 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
                     ? <span className="dv-report-importer-flag is-duplicate">Возможный дубликат</span>
                     : item.errors.length
                       ? <span className="dv-report-importer-flag is-invalid">Нужно исправить</span>
-                      : <span className="dv-report-importer-flag is-ready">Поля заполнены</span>}
+                      : item.sourceReviewed
+                      ? <span className="dv-report-importer-flag is-ready">Источник сверен</span>
+                      : <span className="dv-report-importer-flag is-review">Нужна сверка</span>}
                 </div>
 
                 <div className="dv-report-importer-editor">
@@ -250,6 +254,17 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
                       Открыть официальный источник ↗
                     </a>
                   )}
+                  <label className="dv-report-importer-source-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.sourceReviewed)}
+                      disabled={busy || item.errors.length > 0 || item.duplicate || !sourceCanOpen}
+                      onChange={event => setItems(current => current.map(entry =>
+                        entry.id === item.id ? { ...entry, sourceReviewed: event.target.checked } : entry
+                      ))}
+                    />
+                    Я открыл ссылку выше и сверил текст новости с первоисточником
+                  </label>
                 </div>
 
                 {item.errors.length > 0 && (
@@ -259,7 +274,11 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
                 )}
                 {item.duplicate && <p className="dv-report-importer-warning">В базе или в этом отчёте уже есть материал с таким заголовком или ссылкой для этого цикла. Повторный импорт заблокирован.</p>}
                 {!item.errors.length && !item.duplicate && (
-                  <p className="dv-report-importer-review-note">Обязательные поля заполнены. Сверьте текст с первоисточником перед публикацией.</p>
+                  <p className="dv-report-importer-review-note">
+                    {item.sourceReviewed
+                      ? 'Ручная сверка отмечена. При импорте запись останется черновиком.'
+                      : 'Откройте первоисточник выше и подтвердите сверку, чтобы разрешить импорт.'}
+                  </p>
                 )}
               </article>
             );
@@ -267,7 +286,7 @@ export default function DvReportImporter({ supabaseClient, userId, existingArtic
         </div>
       )}
 
-      <p className="dv-report-importer-footnote">Проверка формата не подтверждает юридическую достоверность публикации: система проверяет HTTPS и домен .gov, но не содержание страницы. Импорт всегда создаёт черновик; перед публикацией откройте первоисточник и подтвердите проверку в форме новости.</p>
+      <p className="dv-report-importer-footnote">Проверка формата проверяет HTTPS и домен .gov, но не содержание страницы. Перед импортом вручную откройте источник и подтвердите сверку. Эта отметка фиксируется как last_verified_at; публикация не выполняется, материал всегда сохраняется как Draft.</p>
     </section>
   );
 }
