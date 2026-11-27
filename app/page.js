@@ -1505,10 +1505,27 @@ export default function HomePage() {
                       <button type="button" className="button-primary" onClick={exportDvPhoto} disabled={!photoVisualReport.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>Сформировать DV-фото <Icon name="arrow" size={14}/></button>
                     </div>
                     {photoExportMessage && <p className="photo-export-message" aria-live="polite">{photoExportMessage}</p>}
-                    {photoExportUrl && photoExportMeta && <div className="photo-export-result">
-                      <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
-                      <div><strong>Файл готов</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG</small><button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button>{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
-                    </div>}
+                    {photoExportUrl && photoExportMeta && <>
+                      <div className="photo-export-result">
+                        <img src={photoExportUrl} alt="Подготовленная фотография DV размером 600 на 600 пикселей"/>
+                        <div><strong>Файл подготовлен</strong><small>{(photoExportMeta.size / 1000).toFixed(1)} kB · {photoExportMeta.width} × {photoExportMeta.height} px · JPEG · сжатие {Math.round(photoExportMeta.quality * 100)}%</small><button className="photo-download-link" type="button" onClick={downloadDvPhoto}><Icon name="file" size={14}/> Сохранить фото</button>{photoDownloadMessage && <small className="photo-download-message" aria-live="polite">{photoDownloadMessage}</small>}</div>
+                      </div>
+                      <div className="photo-export-audit">
+                        <div className="photo-export-audit-heading">
+                          <strong>Повторная проверка готового файла</strong>
+                          <span className={photoExportMeta.technicalStatus === 'pass' ? 'is-pass' : 'is-warning'}>{photoExportMeta.technicalStatus === 'pass' ? 'Формат, размер и разрешение — OK' : 'Техническая ошибка'}</span>
+                        </div>
+                        <div className="photo-export-audit-stats">
+                          <span><b>{photoExportMeta.passedCount}</b> без замечаний</span>
+                          <span><b>{photoExportMeta.warningCount}</b> предупреждений</span>
+                          <span><b>{photoExportMeta.unknownCount}</b> не определено</span>
+                        </div>
+                        <div className="photo-export-audit-list">
+                          {photoExportMeta.checks.filter(item => item.status !== 'pass').map(item => <div key={item.id}><strong>{item.label}</strong><small>{item.detail}</small></div>)}
+                        </div>
+                        <p>Это строгая предварительная техническая и компьютерная проверка. AI не может достоверно определить верх волос, дату съёмки, цифровую ретушь и все возможные тени. Перед отправкой обязательно сравните полный размер головы с официальным шаблоном и подтвердите ручной чек-лист.</p>
+                      </div>
+                    </>}
                     <p className="photo-ai-disclaimer">AI-результат ориентировочный. Сетка лица не измеряет макушку и волосы с абсолютной точностью; сравните экспорт с официальным шаблоном перед отправкой.</p>
                   </div>}
                   {photoMeta && <button className="photo-reset-button" type="button" onClick={resetPhotoCheck}>Удалить фотографию и начать заново</button>}

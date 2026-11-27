@@ -6,14 +6,40 @@ import { getPhotoLiveGuidance } from '../lib/photo-checker.mjs';
 function sampleBrightness(video, canvas) {
   if (!video?.videoWidth || !video?.videoHeight) return null;
   try {
-    canvas.width = 24; canvas.height = 24;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const size = 32;
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
     if (!context) return null;
-    context.drawImage(video, 0, 0, 24, 24);
-    const pixels = context.getImageData(0, 0, 24, 24).data;
+    context.drawImage(video, 0, 0, size, size);
+    const pixels = context.getImageData(0, 0, size, size).data;
     let total = 0;
-    for (let i = 0; i < pixels.length; i += 4) total += 0.2126*pixels[i] + 0.7152*pixels[i+1] + 0.0722*pixels[i+2];
-    return total / (pixels.length / 4);
+    const cornerValues = [];
+    let cornerSaturation = 0;
+    const cornerSize = 5;
+    const corners = [[0,0],[size-cornerSize,0],[0,size-cornerSize],[size-cornerSize,size-cornerSize]];
+    for (let i = 0; i < pixels.length; i += 4) {
+      total += 0.2126*pixels[i] + 0.7152*pixels[i+1] + 0.0722*pixels[i+2];
+    }
+    for (const [startX,startY] of corners) {
+      let valueSum = 0, saturationSum = 0, count = 0;
+      for (let y=startY;y<startY+cornerSize;y+=1) {
+        for (let x=startX;x<startX+cornerSize;x+=1) {
+          const i=(y*size+x)*4;
+          valueSum += 0.2126*pixels[i] + 0.7152*pixels[i+1] + 0.0722*pixels[i+2];
+          saturationSum += Math.max(pixels[i],pixels[i+1],pixels[i+2])-Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+          count += 1;
+        }
+      }
+      cornerValues.push(valueSum/Math.max(1,count));
+      cornerSaturation += saturationSum/Math.max(1,count);
+    }
+    return {
+      brightness: total / (pixels.length / 4),
+      backgroundBrightness: cornerValues.reduce((a,b)=>a+b,0)/cornerValues.length,
+      backgroundSpread: Math.max(...cornerValues)-Math.min(...cornerValues),
+      backgroundSaturation: cornerSaturation/cornerValues.length,
+    };
   } catch { return null; }
 }
 
@@ -28,12 +54,16 @@ export default function PhotoLiveGuide({ onCapture }) {
   const detectorRef = useRef(null);
   const brightnessCanvasRef = useRef(null);
   const brightnessRef = useRef(null);
+  const stableSinceRef = useRef(null);
 
   function stopCamera() {
     if (rafRef.current !== null) { window.cancelAnimationFrame(rafRef.current); rafRef.current = null; }
     if (streamRef.current) { streamRef.current.getTracks().forEach(track => track.stop()); streamRef.current = null; }
     if (videoRef.current) { videoRef.current.pause(); videoRef.current.srcObject = null; }
     detectorRef.current = null;
+    stableSinceRef.current = null;
+    brightnessRef.current = null;
+    setGuidance({ status:'waiting', message:'Расположите лицо внутри овала', detail:'В кадре должен находиться один человек.' });
     setActive(false); setBusy(false);
   }
 
@@ -73,16 +103,31 @@ export default function PhotoLiveGuide({ onCapture }) {
           lastInference = timestamp;
           try {
             const result = detectorRef.current.detect(video, timestamp);
-            if (timestamp-lastBrightness >= 1100) {
+            if (timestamp-lastBrightness >= 850) {
               lastBrightness = timestamp;
               brightnessRef.current = sampleBrightness(video, brightnessCanvasRef.current);
             }
             const faces = Array.isArray(result.faceLandmarks) ? result.faceLandmarks : [];
-            setGuidance(getPhotoLiveGuidance({
-              faceCount:faces.length, landmarks:faces.length===1 ? faces[0] : null,
+            const candidate = getPhotoLiveGuidance({
+              faceCount:faces.length,
+              landmarks:faces.length===1 ? faces[0] : null,
+              blendshapes:result.faceBlendshapes?.[0]?.categories || [],
               frameAspectRatio:video.videoWidth/Math.max(1,video.videoHeight),
-              brightness:brightnessRef.current,
-            }));
+              brightness:brightnessRef.current?.brightness ?? null,
+              backgroundMetrics:brightnessRef.current,
+            });
+            if (candidate.status === 'ready') {
+              if (stableSinceRef.current === null) stableSinceRef.current = timestamp;
+              const heldFor = timestamp - stableSinceRef.current;
+              setGuidance(heldFor >= 950 ? candidate : {
+                status:'waiting',
+                message:'Почти готово — удерживайте положение',
+                detail:'Сохраняйте неподвижное положение ещё секунду. Кнопка снимка станет активной после стабильной проверки.',
+              });
+            } else {
+              stableSinceRef.current = null;
+              setGuidance(candidate);
+            }
           } catch { setMessage('Не удалось обработать видеокадр. Закройте камеру и попробуйте ещё раз.'); }
         }
         rafRef.current = window.requestAnimationFrame(processFrame);
@@ -100,7 +145,7 @@ export default function PhotoLiveGuide({ onCapture }) {
 
   async function capturePhoto() {
     const video = videoRef.current;
-    if (!video?.videoWidth || !video?.videoHeight || busy || !detectorRef.current) return;
+    if (!video?.videoWidth || !video?.videoHeight || busy || !detectorRef.current || guidance.status !== 'ready') return;
     setBusy(true); setMessage('Готовим снимок для полной проверки…');
     try {
       const canvas = document.createElement('canvas');
@@ -134,7 +179,7 @@ export default function PhotoLiveGuide({ onCapture }) {
         </div>
         <div className="photo-live-actions">
           <button type="button" className="button-secondary" onClick={()=>{stopCamera();setMessage('Камера выключена.');}}>Выключить камеру</button>
-          <button type="button" className="button-primary" onClick={capturePhoto} disabled={busy || !detectorRef.current}>{busy?'Подготовка…':'Сделать снимок'} <span aria-hidden="true">→</span></button>
+          <button type="button" className="button-primary" onClick={capturePhoto} disabled={busy || !detectorRef.current || guidance.status !== 'ready'}>{busy?'Подготовка…':'Сделать снимок'} <span aria-hidden="true">→</span></button>
         </div>
       </> : <div className="photo-live-start">
         <div className="photo-live-preview-icon" aria-hidden="true">◎</div>

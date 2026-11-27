@@ -25,7 +25,7 @@ for (const [name, input, expected] of cases) {
 
 const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
 landmarks[10] = { x: 0.5, y: 0.2, z: 0 };
-landmarks[152] = { x: 0.5, y: 0.8, z: 0 };
+landmarks[152] = { x: 0.5, y: 0.7, z: 0 };
 landmarks[33] = { x: 0.4, y: 0.42, z: 0 };
 landmarks[263] = { x: 0.6, y: 0.42, z: 0 };
 landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
@@ -56,11 +56,14 @@ const clean = evaluatePhotoVisual({
   blendshapes,
   pixelMetrics: pixels,
 });
-assert.equal(clean.visualStatus, 'pass');
+assert.equal(clean.visualStatus, 'review');
 assert.equal(clean.warningCount, 0);
-for (const id of ['head-size', 'eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
+assert.equal(clean.unknownCount, 1, 'hairline is not inferred from forehead landmarks');
+for (const id of ['eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
   assert.equal(clean.checks.find(item => item.id === id).status, 'pass');
 }
+assert.equal(clean.checks.find(item => item.id === 'head-size').status, 'unknown');
+assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
 const unavailable = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: pixels });
 assert.equal(unavailable.checks.find(item => item.id === 'face-detection').status, 'unknown');
 assert.equal(unavailable.visualStatus, 'review');
@@ -87,4 +90,63 @@ assert.match(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).message,/б�
 const portraitScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:0.75});
 assert.match(portraitScale.message,/ближе/i);
 
-console.log('All ' + (cases.length + 20) + ' Photo Checker tests passed.');
+const eyesClosed = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks,
+  blendshapes: [
+    { categoryName: 'eyeBlinkLeft', score: 0.8 },
+    { categoryName: 'eyeBlinkRight', score: 0.7 },
+    { categoryName: 'mouthSmileLeft', score: 0.02 },
+    { categoryName: 'mouthSmileRight', score: 0.02 },
+    { categoryName: 'jawOpen', score: 0.01 },
+  ],
+  pixelMetrics: pixels,
+});
+assert.equal(eyesClosed.checks.find(item => item.id === 'eyes').status, 'warning');
+
+const smile = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks,
+  blendshapes: [
+    { categoryName: 'eyeBlinkLeft', score: 0.02 },
+    { categoryName: 'eyeBlinkRight', score: 0.02 },
+    { categoryName: 'mouthSmileLeft', score: 0.8 },
+    { categoryName: 'mouthSmileRight', score: 0.8 },
+    { categoryName: 'jawOpen', score: 0.01 },
+  ],
+  pixelMetrics: pixels,
+});
+assert.equal(smile.checks.find(item => item.id === 'expression').status, 'warning');
+
+const darkBackground = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes, 
+  pixelMetrics: { ...pixels, edgeBackgroundBrightness: 145, edgeBackgroundSpread: 52, edgeBackgroundDarkRatio: 0.2 },
+});
+assert.equal(darkBackground.checks.find(item => item.id === 'background').status, 'warning');
+
+const faceShadow = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes,
+  pixelMetrics: { ...pixels, faceBrightness: 62, faceLightDifference: 58 },
+});
+assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'warning');
+
+const liveEyesClosed = getPhotoLiveGuidance({
+  faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
+  blendshapes: [{ categoryName: 'eyeBlinkLeft', score: 0.9 }, { categoryName: 'eyeBlinkRight', score: 0.8 }],
+});
+assert.equal(liveEyesClosed.status, 'warning');
+assert.match(liveEyesClosed.message, /глаза/i);
+
+const liveSmile = getPhotoLiveGuidance({
+  faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
+  blendshapes: [{ categoryName: 'mouthSmileLeft', score: 0.8 }],
+});
+assert.equal(liveSmile.status, 'warning');
+assert.match(liveSmile.message, /выражение/i);
+
+const liveDarkBackground = getPhotoLiveGuidance({
+  faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
+  backgroundMetrics: { backgroundBrightness: 120, backgroundSpread: 9, backgroundSaturation: 4 },
+});
+assert.equal(liveDarkBackground.status, 'warning');
+assert.match(liveDarkBackground.message, /фон/i);
+
+console.log('All Photo Checker tests passed.');
