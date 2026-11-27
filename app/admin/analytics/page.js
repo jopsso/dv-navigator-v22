@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
-import { signInWithTelegram } from '../../../lib/telegram-auth';
+import { fetchAdminWithSession } from '../../../lib/admin-client-session';
 import './analytics.css';
 
 const number = value => new Intl.NumberFormat('ru-RU').format(Number(value || 0));
@@ -41,40 +41,25 @@ export default function AdminAnalyticsPage() {
     }
 
     setLoading(true);
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    let currentSession = sessionData?.session || null;
-
-    // When this page is opened directly inside Telegram, restore the Telegram
-    // Supabase session instead of requiring the user to visit /admin first.
-    if (!sessionError && !currentSession?.access_token && window.Telegram?.WebApp?.initData) {
-      const authResult = await signInWithTelegram(supabase);
-      if (authResult.ok) currentSession = authResult.session;
-      else {
+    try {
+      const result = await fetchAdminWithSession(supabase, '/api/admin/analytics', { method: 'GET' });
+      if (!result.session?.access_token) {
         setAccess('denied');
-        setMessage(authResult.error || 'Не удалось войти через Telegram.');
-        setLoading(false);
+        setMessage(result.authError || 'Откройте Admin Analytics через @DVNavigatorAppBot под аккаунтом администратора.');
+        setSession(null);
+        setAnalytics(null);
         return;
       }
-    }
-
-    setSession(currentSession);
-
-    if (sessionError || !currentSession?.access_token) {
-      setAccess('denied');
-      setMessage('Откройте Admin Analytics внутри Telegram под аккаунтом администратора.');
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const response = await fetch('/api/admin/analytics', {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${currentSession.access_token}` },
-        cache: 'no-store',
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload.ok) {
-        setAccess(response.status === 401 || response.status === 403 ? 'denied' : 'error');
+      setSession(result.session);
+      if (!result.response) {
+        setAccess('error');
+        setMessage('Не удалось получить ответ сервера аналитики.');
+        setAnalytics(null);
+        return;
+      }
+      const payload = await result.response.json().catch(() => ({}));
+      if (!result.response.ok || !payload.ok) {
+        setAccess(result.response.status === 403 ? 'denied' : 'error');
         setMessage(payload.error || 'Не удалось загрузить аналитику.');
         setAnalytics(null);
         return;

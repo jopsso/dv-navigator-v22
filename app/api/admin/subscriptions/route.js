@@ -1,39 +1,13 @@
 import { NextResponse } from 'next/server';
-import { createSupabaseAdmin, readBearerToken } from '../../../../lib/telegram-stars-server';
+import { requireAdminRequest, noStore } from '../../../../lib/admin-api-auth';
 import { validateEntitlementAction } from '../../../../lib/refund-center.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const noStore = { 'Cache-Control': 'no-store, max-age=0' };
-
-async function requireAdmin(request) {
-  const bearer = readBearerToken(request);
-  if (!bearer) return { error: NextResponse.json({ ok: false, error: 'Требуется вход администратора.' }, { status: 401, headers: noStore }) };
-
-  let admin;
-  try {
-    admin = createSupabaseAdmin();
-  } catch (error) {
-    console.error('Refund Center configuration error:', error?.message || error);
-    return { error: NextResponse.json({ ok: false, error: 'Сервер управления подписками не настроен.' }, { status: 503, headers: noStore }) };
-  }
-
-  const { data: authData, error: authError } = await admin.auth.getUser(bearer);
-  const userId = authData?.user?.id;
-  if (authError || !userId) {
-    return { error: NextResponse.json({ ok: false, error: 'Сессия недействительна. Откройте Mini App заново.' }, { status: 401, headers: noStore }) };
-  }
-
-  const { data: adminRow, error: adminError } = await admin.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle();
-  if (adminError || !adminRow) {
-    return { error: NextResponse.json({ ok: false, error: 'Доступ разрешён только администраторам.' }, { status: 403, headers: noStore }) };
-  }
-  return { admin, actorUserId: userId };
-}
 
 export async function GET(request) {
-  const auth = await requireAdmin(request);
+  const auth = await requireAdminRequest(request);
   if (auth.error) return auth.error;
   const { admin } = auth;
 
@@ -118,7 +92,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const auth = await requireAdmin(request);
+  const auth = await requireAdminRequest(request);
   if (auth.error) return auth.error;
   const { admin, actorUserId } = auth;
 

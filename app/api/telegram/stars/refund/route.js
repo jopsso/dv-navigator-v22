@@ -1,25 +1,15 @@
 import { NextResponse } from 'next/server';
-import { callTelegram, createSupabaseAdmin, readBearerToken } from '../../../../../lib/telegram-stars-server';
+import { callTelegram } from '../../../../../lib/telegram-stars-server';
+import { requireAdminRequest, noStore } from '../../../../../lib/admin-api-auth';
 import { canRefundStarsOrder } from '../../../../../lib/refund-center.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const noStore = { 'Cache-Control': 'no-store, max-age=0' };
-
 export async function POST(request) {
-  let admin;
-  try { admin = createSupabaseAdmin(); }
-  catch { return NextResponse.json({ ok: false, error: 'Сервер платежей не настроен.' }, { status: 503, headers: noStore }); }
-
-  const token = readBearerToken(request);
-  if (!token) return NextResponse.json({ ok: false, error: 'Требуется авторизация.' }, { status: 401, headers: noStore });
-  const { data: authData, error: authError } = await admin.auth.getUser(token);
-  const actorUserId = authData?.user?.id;
-  if (authError || !actorUserId) return NextResponse.json({ ok: false, error: 'Сессия недействительна.' }, { status: 401, headers: noStore });
-
-  const { data: adminRow, error: adminError } = await admin.from('admin_users').select('user_id').eq('user_id', actorUserId).maybeSingle();
-  if (adminError || !adminRow) return NextResponse.json({ ok: false, error: 'Только администратор может оформлять возвраты.' }, { status: 403, headers: noStore });
+  const auth = await requireAdminRequest(request);
+  if (auth.error) return auth.error;
+  const { admin, actorUserId } = auth;
 
   let body;
   try { body = await request.json(); }

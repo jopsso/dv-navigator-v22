@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
+import { fetchAdminWithSession } from '../../../lib/admin-client-session';
 import './refunds.css';
 
 const number = value => new Intl.NumberFormat('ru-RU').format(Number(value || 0));
@@ -39,23 +40,23 @@ export default function RefundCenterPage() {
       return;
     }
     setLoading(true);
-    const { data: sessionData } = await supabase.auth.getSession();
-    const currentSession = sessionData?.session || null;
-    setSession(currentSession);
-    if (!currentSession?.access_token) {
-      setAccess('denied');
-      setMessage('Откройте Refund Center через Telegram Mini App под аккаунтом администратора.');
-      setLoading(false);
-      return;
-    }
     try {
-      const response = await fetch('/api/admin/subscriptions', {
-        headers: { Authorization: `Bearer ${currentSession.access_token}` },
-        cache: 'no-store',
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload.ok) {
-        setAccess(response.status === 401 || response.status === 403 ? 'denied' : 'error');
+      const result = await fetchAdminWithSession(supabase, '/api/admin/subscriptions', { method: 'GET' });
+      if (!result.session?.access_token) {
+        setSession(null);
+        setAccess('denied');
+        setMessage(result.authError || 'Откройте Refund Center через Telegram Mini App под аккаунтом администратора.');
+        return;
+      }
+      setSession(result.session);
+      if (!result.response) {
+        setAccess('error');
+        setMessage('Не удалось получить ответ сервера Refund Center.');
+        return;
+      }
+      const payload = await result.response.json().catch(() => ({}));
+      if (!result.response.ok || !payload.ok) {
+        setAccess(result.response.status === 403 ? 'denied' : 'error');
         setMessage(payload.error || 'Не удалось загрузить Refund Center.');
         setEntitlements([]);
         setCustomers([]);
@@ -79,9 +80,6 @@ export default function RefundCenterPage() {
 
   useEffect(() => {
     loadData();
-    if (!supabase) return undefined;
-    const { data: listener } = supabase.auth.onAuthStateChange(() => loadData());
-    return () => listener?.subscription?.unsubscribe();
   }, [loadData]);
 
   const activeCount = useMemo(() => entitlements.filter(isActive).length, [entitlements]);
@@ -125,7 +123,7 @@ export default function RefundCenterPage() {
 
   async function submitDialog(event) {
     event.preventDefault();
-    if (!dialog || !session?.access_token) return;
+    if (!dialog) return;
     const reason = dialog.reason.trim();
     if (reason.length < 5 || reason.length > 500) {
       setMessage('Укажите причину длиной от 5 до 500 символов.');
@@ -135,24 +133,30 @@ export default function RefundCenterPage() {
     setMessage(dialog.kind === 'refund' ? 'Отправляем запрос на возврат в Telegram…' : 'Обновляем срок доступа…');
     try {
       const isRefund = dialog.kind === 'refund';
-      const response = await fetch(isRefund ? '/api/telegram/stars/refund' : '/api/admin/subscriptions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
+      const result = await fetchAdminWithSession(
+        supabase,
+        isRefund ? '/api/telegram/stars/refund' : '/api/admin/subscriptions',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(isRefund ? {
+            orderId: dialog.item.id,
+            reason,
+          } : {
+            userId: dialog.item.user_id,
+            tier: dialog.item.tier,
+            action: dialog.kind,
+            days: dialog.kind === 'extend' ? Number(dialog.days) : 0,
+            reason,
+          }),
         },
-        body: JSON.stringify(isRefund ? {
-          orderId: dialog.item.id,
-          reason,
-        } : {
-          userId: dialog.item.user_id,
-          tier: dialog.item.tier,
-          action: dialog.kind,
-          days: dialog.kind === 'extend' ? Number(dialog.days) : 0,
-          reason,
-        }),
-        cache: 'no-store',
-      });
+      );
+      if (result.session) setSession(result.session);
+      if (!result.response) {
+        setMessage(result.authError || 'Не удалось получить ответ сервера.');
+        return;
+      }
+      const response = result.response;
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.ok) {
         setMessage(payload.error || 'Операция не выполнена.');
