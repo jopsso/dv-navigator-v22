@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
+import { signInWithTelegram } from '../../../lib/telegram-auth';
 import './analytics.css';
 
 const number = value => new Intl.NumberFormat('ru-RU').format(Number(value || 0));
@@ -41,7 +42,21 @@ export default function AdminAnalyticsPage() {
 
     setLoading(true);
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    const currentSession = sessionData?.session || null;
+    let currentSession = sessionData?.session || null;
+
+    // When this page is opened directly inside Telegram, restore the Telegram
+    // Supabase session instead of requiring the user to visit /admin first.
+    if (!sessionError && !currentSession?.access_token && window.Telegram?.WebApp?.initData) {
+      const authResult = await signInWithTelegram(supabase);
+      if (authResult.ok) currentSession = authResult.session;
+      else {
+        setAccess('denied');
+        setMessage(authResult.error || 'Не удалось войти через Telegram.');
+        setLoading(false);
+        return;
+      }
+    }
+
     setSession(currentSession);
 
     if (sessionError || !currentSession?.access_token) {
