@@ -54,6 +54,7 @@ assert.equal(
 );
 
 const sql = fs.readFileSync('supabase/DV_SOURCE_MONITOR.sql', 'utf8');
+const alternateSql = fs.readFileSync('supabase/DV_SOURCE_MONITOR_ALTERNATE_SOURCES.sql', 'utf8');
 const cron = fs.readFileSync('app/api/cron/dv-source-monitor/route.js', 'utf8');
 const adminApi = fs.readFileSync('app/api/admin/dv-source-monitor/route.js', 'utf8');
 const adminPanel = fs.readFileSync('app/admin/DvSourceMonitorPanel.js', 'utf8');
@@ -70,6 +71,8 @@ assert.match(adminPanel, /Проверить сейчас/);
 assert.match(adminPanel, /автоматической публикации нет/);
 assert.match(lib, /travel-visa-newsroom/);
 assert.match(lib, /dv-issuance-guidance/);
+assert.match(alternateSql, /federal-register-dv/);
+assert.match(alternateSql, /www\\.federalregister\\.gov\\/api\\/v1\\/documents\\.json/);
 assert.match(adminPage, /<DvSourceMonitorPanel/);
 assert.ok(config.crons.some(item => item.path === '/api/cron/dv-source-monitor' && item.schedule === '0 10 * * *'));
 
