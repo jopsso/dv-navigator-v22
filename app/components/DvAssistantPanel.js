@@ -62,7 +62,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027' }) {
         <span className="dv-assistant-mark"><Icon name="spark" size={24}/></span>
         <div><span className="section-label">DV NAVIGATOR · AI ASSISTANT</span><h2>Помощник по официальным правилам</h2><p>Ответы на основе официальных страниц Госдепартамента и опубликованных проверенных материалов.</p></div>
       </div>
-      <div className="dv-assistant-trust"><Icon name="shield-check" size={17}/><span>Помощник не принимает решения по делу и не заменяет инструкции посольства или консультацию адвоката.</span></div>
+      <div className="dv-assistant-trust"><Icon name="shield" size={17}/><span>Помощник не принимает решения по делу и не заменяет инструкции посольства или консультацию адвоката.</span></div>
       {!session?.access_token && <div className="dv-assistant-login"><Icon name="lock" size={18}/><p>Войдите через Telegram, чтобы задавать вопросы и использовать личную квоту.</p><a href="https://t.me/DVNavigatorAppBot">Открыть бота DV Navigator <Icon name="arrow" size={13}/></a></div>}
       <div className="dv-assistant-messages" aria-live="polite">
         {messages.length === 0 && <div className="dv-assistant-welcome"><strong>С чего начнём?</strong><p>Уточните вопрос и программный цикл. Я приложу ссылки на использованные официальные источники.</p><div className="dv-assistant-starters">{STARTER_QUESTIONS.map(item => <button type="button" key={item} disabled={!session?.access_token || busy} onClick={() => setQuestion(item)}>{item}</button>)}</div></div>}
