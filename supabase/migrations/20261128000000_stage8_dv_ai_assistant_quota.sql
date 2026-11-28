@@ -54,3 +54,19 @@ $function$;
 
 revoke all on function private.consume_dv_ai_assistant_quota(uuid, integer) from public, anon, authenticated;
 grant execute on function private.consume_dv_ai_assistant_quota(uuid, integer) to service_role;
+
+-- Public PostgREST entry point is invoker-only and executable by service_role alone.
+create or replace function public.consume_dv_ai_assistant_quota(
+  p_user_id uuid,
+  p_daily_limit integer default 15
+)
+returns table (allowed boolean, used integer, resets_at timestamptz)
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select * from private.consume_dv_ai_assistant_quota(p_user_id, p_daily_limit);
+$function$;
+
+revoke all on function public.consume_dv_ai_assistant_quota(uuid, integer) from public, anon, authenticated;
+grant execute on function public.consume_dv_ai_assistant_quota(uuid, integer) to service_role;
