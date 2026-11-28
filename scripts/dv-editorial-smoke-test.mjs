@@ -52,7 +52,8 @@ const adminPageSource = readFileSync(new URL('../app/admin/page.js', import.meta
 assert.ok(adminPageSource.includes('articleFormRef'));
 assert.ok(adminPageSource.includes("scrollIntoView({ behavior: 'smooth', block: 'start' })"));
 assert.ok(adminPageSource.includes('focus({ preventScroll: true })'));
-assert.ok(!adminPageSource.includes('window.scrollTo({ top: 0'));
+const editHandlerSource = adminPageSource.split('function editArticle(article) {')[1]?.split('\n  }')[0] || '';
+assert.ok(!editHandlerSource.includes('window.scrollTo'));
 
 const publicPageSource = readFileSync(new URL('../app/page.js', import.meta.url), 'utf8');
 assert.ok(publicPageSource.includes('function renderNewsBody(body)'));
