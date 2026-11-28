@@ -1337,7 +1337,7 @@ export default function HomePage() {
             <span><strong>Мой профиль</strong><small>{session ? 'Telegram подключён' : 'Войти через Telegram'}</small></span>
             <span className="account-chevron">↗</span>
           </button>
-          <a className="admin-link" href="/admin">Администрирование <span>↗</span></a>
+          {adminAccessChecked && isAdmin && <a className="admin-link" href="/admin">Администрирование <span>↗</span></a>}
         </div>
       </aside>
 
@@ -1897,6 +1897,16 @@ export default function HomePage() {
               </div>
             </section>
 
+            {adminAccessChecked && isAdmin && <section className="profile-admin-panel" aria-label="Панель администратора">
+              <span className="profile-admin-panel-icon"><Icon name="settings" size={21}/></span>
+              <div className="profile-admin-panel-copy">
+                <span>ADMINISTRATOR WORKSPACE</span>
+                <strong>Администрирование DV Navigator</strong>
+                <small>Новости, официальные статусы, мониторинг источников и управление доступом</small>
+              </div>
+              <a className="profile-admin-panel-link" href="/admin">Открыть панель <Icon name="arrow" size={15}/></a>
+            </section>}
+
             <div className="profile-content-grid">
               <section className="profile-card profile-account-card" aria-labelledby="profile-account-title">
                 <div className="profile-section-heading">
@@ -1919,7 +1929,7 @@ export default function HomePage() {
                   </form>
                   {authMessage && <p className="profile-inline-message" role="status">{authMessage}</p>}
                   <div className="profile-account-footer">
-                    {isAdmin && <a className="profile-admin-entry" href="/admin"><span className="profile-admin-entry-icon"><Icon name="settings" size={17}/></span><span><strong>Администрирование</strong><small>Панель управления DV Navigator</small></span><Icon name="arrow" size={15}/></a>}
+                    
                     <button type="button" className="profile-signout-button" onClick={signOut}>Выйти из аккаунта <Icon name="arrow" size={15}/></button>
                   </div>
                 </> : <div className="profile-login-panel">
