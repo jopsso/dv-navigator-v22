@@ -1877,14 +1877,14 @@ export default function HomePage() {
             </div>
 
             {!paymentsUiEnabled && <div className="premium-disabled-note"><Icon name="info" size={17}/><p><strong>Платежи пока выключены.</strong> Мы сначала проверим оплату в тестовой среде Telegram. Реальные списания сейчас не производятся.</p></div>}
-            <label className="premium-terms-check"><input type="checkbox" checked={premiumTermsAccepted} onChange={event => setPremiumTermsAccepted(event.target.checked)}/><span>Я прочитал(а) <a href="/terms" target="_blank" rel="noreferrer">условия цифрового доступа</a> и понимаю, что доступ предоставляется после подтверждённого платежа Telegram.</span></label>
+            <label className="premium-terms-check"><input type="checkbox" checked={premiumTermsAccepted} onChange={event => setPremiumTermsAccepted(event.target.checked)}/><span>Я прочитал(а) <a href="/terms" target="_blank" rel="noreferrer">условия цифрового доступа</a> и ознакомился(лась) с <a href="/privacy" target="_blank" rel="noreferrer">политикой конфиденциальности</a>. Доступ предоставляется после подтверждённого платежа Telegram.</span></label>
             {premiumMessage && <p className="premium-inline-message" role="status">{premiumMessage}</p>}
 
             <div className="premium-history-card"><div className="premium-section-heading"><div><span className="section-label">ПЛАТЕЖИ</span><h2>История покупок</h2></div><button className="premium-refresh-button" onClick={() => refreshPremiumData(true)} disabled={premiumLoading}><Icon name="clock" size={14}/> Обновить</button></div>
               {premiumOrders.length ? <div className="premium-order-list">{premiumOrders.map(order => <div className="premium-order-row" key={order.id}><div><strong>{productTitle(premiumProducts, order.product_key)}</strong><small>{new Date(order.created_at).toLocaleString('ru-RU')}</small><code>#{order.id.slice(0, 8)}</code></div><div className="premium-order-meta"><b>{order.amount_stars} ⭐</b><span className={`premium-order-status status-${order.status}`}>{order.status === 'paid' ? 'Оплачен' : order.status === 'pending' ? 'Ожидает оплаты' : order.status === 'refunded' ? 'Возвращён' : 'Не завершён'}</span></div></div>)}</div> : <p className="premium-empty-history">Покупок пока нет.</p>}
             </div>
             <p className="premium-legal-note">Цифровой доступ предоставляется на указанный срок после получения подтверждённого события successful_payment от Telegram. Оплата не гарантирует участие, отбор, запись на интервью или выдачу визы. DV Navigator не является государственным сервисом или юридическим представителем.</p>
-            <div className="premium-support-links"><a href="/terms" target="_blank" rel="noreferrer">Условия покупки</a><a href="/paysupport" target="_blank" rel="noreferrer">Поддержка по платежам</a><a href="/admin/payments">Управление тарифами</a></div>
+            <div className="premium-support-links"><a href="/terms" target="_blank" rel="noreferrer">Условия покупки</a><a href="/privacy" target="_blank" rel="noreferrer">Конфиденциальность</a><a href="/paysupport" target="_blank" rel="noreferrer">Поддержка по платежам</a><a href="/admin/payments">Управление тарифами</a></div>
           </section>}
 
           {section === 'news' && <section className="page-panel">
@@ -1919,7 +1919,7 @@ export default function HomePage() {
           </section>}
         </div>
 
-        <footer className="footer"><span>© {new Date().getFullYear()} DV Navigator</span><span>Независимый информационный сервис · Не аффилирован с Госдепартаментом США</span><a href="https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry.html" target="_blank" rel="noreferrer">Официальный источник <Icon name="arrow" size={12}/></a></footer>
+        <footer className="footer"><span>© {new Date().getFullYear()} DV Navigator</span><span>Независимый информационный сервис · Не аффилирован с Госдепартаментом США</span><nav className="footer-legal-links" aria-label="Юридическая информация"><a href="/privacy">Конфиденциальность</a><a href="/terms">Условия</a><a href="/paysupport">Поддержка платежей</a></nav><a href="https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry.html" target="_blank" rel="noreferrer">Официальный источник <Icon name="arrow" size={12}/></a></footer>
       </main>
 
       <nav className="mobile-nav" aria-label="Основная навигация">

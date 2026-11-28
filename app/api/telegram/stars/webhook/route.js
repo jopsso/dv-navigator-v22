@@ -89,20 +89,21 @@ async function processTextCommand(message) {
   const command = text.split(/\s+/, 1)[0].split('@')[0].toLowerCase();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://dv-navigator-v22.vercel.app';
   if (command === '/start') {
-    await reply(chatId, 'Добро пожаловать в DV Navigator. Откройте приложение, чтобы проверить требования, подготовиться к DV и управлять доступом.', {
+    await reply(chatId, 'Добро пожаловать в DV Navigator. Откройте приложение, чтобы проверить требования, подготовиться к DV и управлять доступом.\n\nКоманды: /privacy — конфиденциальность, /terms — условия цифрового доступа, /paysupport — помощь с оплатой.', {
       reply_markup: { inline_keyboard: [[{ text: 'Открыть DV Navigator', web_app: { url: appUrl } }]] },
     });
+  } else if (command === '/privacy') {
+    await reply(chatId, 'Политика конфиденциальности DV Navigator: ' + appUrl + '/privacy\n\nВ ней описаны данные Telegram-профиля, сохранённые ответы и чек-листы, сведения о заказах Stars и локальная обработка фотографий.');
   } else if (command === '/terms') {
-    await reply(chatId, `Условия цифрового доступа DV Navigator: ${appUrl}/terms\n\nПокупки внутри Telegram оплачиваются Telegram Stars (XTR). Доступ выдаётся только после подтверждённого successful_payment. Разовые пакеты не продлеваются автоматически.`);
+    await reply(chatId, 'Условия цифрового доступа DV Navigator: ' + appUrl + '/terms\nПолитика конфиденциальности: ' + appUrl + '/privacy\n\nПокупки внутри Telegram оплачиваются Telegram Stars (XTR). Разовые пакеты не продлеваются автоматически. Доступ выдаётся только после подтверждённого successful_payment.');
   } else if (command === '/paysupport') {
-    const support = process.env.SUPPORT_TELEGRAM_USERNAME;
+    const support = String(process.env.SUPPORT_TELEGRAM_USERNAME || '').trim();
     const messageText = support
-      ? `Поддержка платежей DV Navigator: напишите ${support}. Укажите короткий номер заказа из раздела Premium → История покупок. Не отправляйте паспортные данные или confirmation number.`
-      : 'Поддержка платежей ещё не настроена. До включения реальных продаж добавьте SUPPORT_TELEGRAM_USERNAME в переменные окружения Vercel и настройте канал поддержки.';
+      ? 'Поддержка платежей DV Navigator: напишите ' + support + '. Укажите короткий номер заказа из Premium → История покупок и кратко опишите проблему. Не отправляйте паспортные данные, коды входа или confirmation number.\n\nИнструкция: ' + appUrl + '/paysupport'
+      : 'Прямой контакт оператора поддержки ещё не опубликован. Не переводите Stars и не отправляйте данные неизвестным аккаунтам. Инструкция по заказам и сведения о канале поддержки: ' + appUrl + '/paysupport';
     await reply(chatId, messageText);
   }
 }
-
 export async function POST(request) {
   const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
   const receivedSecret = request.headers.get('x-telegram-bot-api-secret-token') || '';
