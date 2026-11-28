@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { canTransitionEditorial, isOfficialGovernmentSource, isWithinEditorialDateRange, sortEditorialArticles, summarizeEditorialQueue } from '../lib/dv-editorial.mjs';
 
 assert.equal(isOfficialGovernmentSource('https://travel.state.gov/content/example'), true);
@@ -45,3 +46,17 @@ assert.deepEqual(summarizeEditorialQueue([
 ]), { total: 4, needs_review: 1, verified: 1, ready_to_publish: 1, published: 1, critical: 1, high: 1 });
 
 console.log('DV editorial queue smoke tests passed.');
+
+
+const adminPageSource = readFileSync(new URL('../app/admin/page.js', import.meta.url), 'utf8');
+assert.ok(adminPageSource.includes('articleFormRef'));
+assert.ok(adminPageSource.includes("scrollIntoView({ behavior: 'smooth', block: 'start' })"));
+assert.ok(adminPageSource.includes('focus({ preventScroll: true })'));
+assert.ok(!adminPageSource.includes('window.scrollTo({ top: 0'));
+
+const publicPageSource = readFileSync(new URL('../app/page.js', import.meta.url), 'utf8');
+assert.ok(publicPageSource.includes('function renderNewsBody(body)'));
+assert.ok(publicPageSource.includes('news-body-section'));
+assert.ok(publicPageSource.includes('renderNewsBody(item.body)'));
+
+console.log('DV editorial UI and admin edit regression tests passed.');
