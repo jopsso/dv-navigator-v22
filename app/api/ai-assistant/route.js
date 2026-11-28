@@ -130,7 +130,6 @@ export async function POST(request) {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: 'Вопрос по ' + cycle + ': ' + question },
         ],
-        temperature: 0.2,
         max_tokens: 1100,
       }),
       cache: 'no-store',
