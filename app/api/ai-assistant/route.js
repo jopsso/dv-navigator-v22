@@ -118,7 +118,7 @@ export async function POST(request) {
   }
 
   const currentDate = new Date().toISOString().slice(0, 10);
-  if (cycle === 'DV-2027' && isDv2027StatusQuestion(question, cycle)) {
+  if (isDv2027StatusQuestion(question, cycle)) {
     const status = buildDv2027StatusAnswer(currentDate);
     return NextResponse.json({
       ok: true,
