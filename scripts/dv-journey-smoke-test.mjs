@@ -5,6 +5,7 @@ import { WINNER_STAGE_OPTIONS, WINNER_TASK_GROUPS, WINNER_ALL_TASKS } from '../l
 const preparationTasks = [
   { id: 'eligibility', title: 'Проверка участия', detail: 'Проверьте страну и квалификацию.' },
   { id: 'passport', title: 'Паспортные требования', detail: 'Сверьте требования цикла.' },
+  { id: 'documents', title: 'Документы', detail: 'Соберите supporting documents.' },
   { id: 'photo', title: 'Фотография', detail: 'Подготовьте корректную фотографию.' },
   { id: 'family', title: 'Сведения о семье', detail: 'Проверьте данные членов семьи.' },
   { id: 'official', title: 'Официальные инструкции', detail: 'Сверьте официальный источник.' },
@@ -17,17 +18,17 @@ assert.equal(first.targetSection, 'eligibility');
 assert.equal(first.progress, 0);
 
 const middle = buildPreparationJourney(preparationTasks, ['eligibility', 'passport']);
-assert.equal(middle.title, 'Фотография');
+assert.equal(middle.title, 'Документы');
 assert.equal(middle.completed, 2);
-assert.equal(middle.progress, 40);
-assert.equal(middle.targetSection, 'photo');
+assert.equal(middle.progress, 33);
+assert.equal(middle.targetSection, 'documents');
 
 const savedPass = buildPreparationJourney(preparationTasks, [], {
   overall_status: 'pass',
   cycle: 'DV-2027',
 }, 'DV-2027');
 assert.equal(savedPass.completed, 1);
-assert.equal(savedPass.progress, 20);
+assert.equal(savedPass.progress, 17);
 assert.equal(savedPass.title, 'Паспортные требования');
 
 const oldCycleFail = buildPreparationJourney(preparationTasks, [], {
@@ -50,7 +51,7 @@ assert.match(fail.description, /не является решением Госд�
 
 const finished = buildPreparationJourney(preparationTasks, preparationTasks.map((task) => task.id), { overall_status: 'pass' });
 assert.equal(finished.progress, 100);
-assert.equal(finished.total, 5);
+assert.equal(finished.total, 6);
 assert.equal(finished.title, 'Базовый план пройден');
 assert.equal(finished.targetSection, 'preparation');
 
