@@ -43,6 +43,10 @@ Typography uses the existing Manrope family with the system font stack as fallba
 - **News:** preserve editorial verification dates, cycle filters, and direct source links.
 - **Profile:** keep account state, access entitlement, and settings distinct and easy to scan.
 
+## Implementation
+
+The Stage 9 visual layer lives in `app/design-system.css`, imported immediately after the baseline `app/globals.css`. Keep new design tokens and overrides here rather than appending to the legacy stylesheet.
+
 ## Technical constraints
 
 - Keep the current Next.js App Router, React, plain CSS architecture, and existing class-based components.
