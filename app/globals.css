@@ -2847,3 +2847,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     font-size: 10px;
   }
 }
+
+
+/* DV news editorial system — readable, consistent, mobile-first */
+.news-list { gap: 18px; }
+.news-card {
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid #e1e9e2;
+  border-radius: 20px;
+  box-shadow: 0 8px 26px rgba(30, 55, 37, .045);
+}
+.news-card-top { align-items: center; gap: 8px; color: #78867c; font-size: 11px; line-height: 1.5; }
+.news-category, .news-cycle, .news-published, .news-verification {
+  display: inline-flex; align-items: center; min-height: 25px; padding: 4px 9px;
+  border-radius: 999px; background: #f2f6f1; font-size: 10px; font-weight: 750;
+}
+.news-category { color: #2f6846; background: #eaf3eb; }
+.news-cycle { color: #52635a; }
+.news-published { color: #68766d; background: #f6f7f5; }
+.news-verification { color: #7d6a43; background: #fbf5e8; }
+.news-verification.is-verified { color: #2f6846; background: #edf5ed; }
+.news-card .news-card-title { margin: 15px 0 8px; color: #1e2d23; font-size: clamp(20px, 2.4vw, 25px); line-height: 1.28; letter-spacing: -.45px; font-weight: 760; }
+.news-card .news-card-deck { max-width: 860px; color: #58675d; font-size: 15px; line-height: 1.72; }
+.news-card details { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e9eee9; }
+.news-card summary { min-height: 36px; font-size: 13px; }
+.news-body { display: grid; gap: 17px; margin-top: 16px; color: #435248; font-size: 14px; line-height: 1.78; white-space: normal; }
+.news-body-section { display: grid; gap: 6px; }
+.news-body-section h3 { margin: 0; color: #263d2e; font-size: 15px; line-height: 1.4; letter-spacing: -.1px; }
+.news-body-section p, .news-body-paragraph { margin: 0; color: #526157; font-size: 14px; line-height: 1.78; white-space: pre-line; }
+.news-card details > a { margin-top: 12px; font-size: 12px; }
+.admin-form-editing { scroll-margin-top: 22px; border-color: #9ab8a0 !important; box-shadow: 0 0 0 3px rgba(73, 127, 84, .09), var(--shadow-sm); }
+.admin-editing-banner { margin: 8px 0 16px; padding: 11px 13px; border: 1px solid #dce9dd; border-radius: 10px; background: #f4f8f3; color: #49624e; font-size: 12px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .news-card { padding: 18px; border-radius: 16px; }
+  .news-card .news-card-title { font-size: 20px; }
+  .news-card .news-card-deck { font-size: 14px; }
+  .news-body-section p, .news-body-paragraph { font-size: 13.5px; }
+  .news-card-top { gap: 6px; }
+}
