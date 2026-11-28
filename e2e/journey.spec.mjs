@@ -61,4 +61,6 @@ test('profile shows the personal DV hub and keeps the guest access boundary', as
   await expect(page.locator('.profile-content-grid .profile-login-panel')).toBeVisible();
   await expect(page.locator('.profile-ai-quota')).toContainText('15 вопросов в сутки');
   await expect(page.locator('.profile-delete-request')).toContainText('удаление аккаунта');
+  await expect(page.locator('.profile-admin-panel')).toHaveCount(0);
+  await expect(page.locator('.admin-link')).toHaveCount(0);
 });
