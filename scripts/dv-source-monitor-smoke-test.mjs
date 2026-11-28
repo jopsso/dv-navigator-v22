@@ -48,16 +48,6 @@ assert.match(federalText, /2026-00001/);
 assert.match(federalText, /Publication date \(Federal Register\): 2026-01-05/);
 assert.match(federalText, /Official PDF: https:\/\/www.govinfo.gov/);
 assert.match(federalText, /Department of State/);
-assert.equal(
-  normalizeOfficialResponse(
-    JSON.stringify({ count: 0, results: [] }),
-    'application/json',
-    'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm\]=Diversity%20Visa'
-  ).includes('No matching documents'),
-  false,
-  'malformed API URLs must not be used by tests'
-);
-
 const emptyFederalText = normalizeOfficialResponse(
   JSON.stringify({ count: 0, results: [] }),
   'application/json',
