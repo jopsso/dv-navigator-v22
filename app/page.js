@@ -10,6 +10,8 @@ import { evaluateDvEligibility } from '../lib/eligibility.mjs';
 import { analyzePhotoPixels, buildPhotoAnalysisInsights, buildPhotoExportAudit, evaluatePhotoMetadata, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_MAX_BYTES } from '../lib/photo-checker.mjs';
 import { analyzePhotoSegmentation, detectPhotoFace } from '../lib/photo-vision.mjs';
 import PhotoLiveGuide from './PhotoLiveGuide';
+import DocumentReadinessChecker from './components/DocumentReadinessChecker';
+import DvAssistantPanel from './components/DvAssistantPanel';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
 import { deriveDvAccess } from '../lib/access-control.mjs';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
@@ -119,6 +121,7 @@ const ONET_SEARCH = 'https://www.onetonline.org/find/';
 const tasks = [
   { id: 'eligibility', title: 'Проверить предварительное соответствие', detail: 'Страна допуска, образование и условия выбранного цикла', tag: 'Старт' },
   { id: 'passport', title: 'Сверить паспортные требования', detail: 'Проверить правила и исключения для нужного цикла DV', tag: 'Документы' },
+  { id: 'documents', title: 'Собрать и сверить supporting documents', detail: 'Документы заявителя и семьи, условные справки, переводы и требования страны', tag: 'Документы' },
   { id: 'photo', title: 'Подготовить фотографию', detail: 'Формат, разрешение, фон и кадрирование', tag: 'Фото' },
   { id: 'family', title: 'Подготовить сведения о семье', detail: 'Супруг или супруга и дети, если применимо', tag: 'Данные' },
   { id: 'official', title: 'Сверить официальные инструкции', detail: 'Проверить актуальные условия перед отправкой заявки', tag: 'Финальный шаг' },
@@ -1299,7 +1302,7 @@ export default function HomePage() {
   const photoLandmarks = photoVisualReport?.landmarks;
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
 
-  const activeNavId = ['eligibility', 'photo', 'news'].includes(section) ? 'tools' : section === 'winner' ? 'preparation' : section === 'premium' ? 'library' : section;
+  const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(section) ? 'tools' : section === 'winner' ? 'preparation' : section === 'premium' ? 'library' : section;
   const latestEntitlementExpiry = premiumEntitlements
     .filter(item => item.expires_at && new Date(item.expires_at).getTime() > accessClock)
     .sort((a, b) => new Date(b.expires_at) - new Date(a.expires_at))[0]?.expires_at;
@@ -1423,6 +1426,8 @@ export default function HomePage() {
             <div className="tools-hub-grid">
               <button className="tools-hub-card" onClick={() => navigateToSection('eligibility')}><span className="tools-hub-icon tools-hub-green"><Icon name="check" size={24}/></span><strong>Eligibility Checker</strong><p>Предварительная оценка страны допуска и квалификации для выбранного цикла DV.</p><span>Открыть проверку <Icon name="arrow" size={15}/></span></button>
               <button className="tools-hub-card" onClick={() => navigateToSection('photo')}><span className="tools-hub-icon tools-hub-sand"><Icon name="camera" size={24}/></span><strong>Photo Checker</strong><p>Проверка файла, размеров изображения и визуальный чек-лист требований.</p><span>Проверить фотографию <Icon name="arrow" size={15}/></span></button>
+              <button className="tools-hub-card" onClick={() => navigateToSection('documents')}><span className="tools-hub-icon tools-hub-blue"><Icon name="folder" size={24}/></span><strong>Проверка документов</strong><p>Локальная проверка формата файлов и личный список supporting documents.</p><span>Проверить документы <Icon name="arrow" size={15}/></span></button>
+              <button className="tools-hub-card" onClick={() => navigateToSection('assistant')}><span className="tools-hub-icon tools-hub-lilac"><Icon name="spark" size={24}/></span><strong>AI-помощник DV</strong><p>Ответы с опорой на официальные источники и ссылки на материалы.</p><span>Задать вопрос <Icon name="arrow" size={15}/></span></button>
               <button className="tools-hub-card" onClick={() => navigateToSection('news')}><span className="tools-hub-icon tools-hub-blue"><Icon name="news" size={24}/></span><strong>Новости DV</strong><p>Публикации с датами проверки и ссылками на официальные источники.</p><span>Читать новости <Icon name="arrow" size={15}/></span></button>
               <button className="tools-hub-card" onClick={() => navigateToSection('preparation')}><span className="tools-hub-icon tools-hub-lilac"><Icon name="clipboard" size={24}/></span><strong>План подготовки</strong><p>Пять базовых шагов для последовательной подготовки к подаче заявки.</p><span>Открыть мой план <Icon name="arrow" size={15}/></span></button>
             </div>
@@ -1645,6 +1650,17 @@ export default function HomePage() {
                 </div>
               </aside>
             </div>
+          </section>}
+
+
+          {section === 'documents' && <section className="page-panel">
+            <SectionHeader eyebrow="DOCUMENT READINESS" title="Проверка и подготовка документов" description="Проверяйте технический формат файлов прямо в браузере и ведите личный список документов. Содержимое паспортов и свидетельств никуда не загружается." aside={<button type="button" className="library-plan-link" onClick={() => navigateToSection('assistant')}>Спросить AI-помощника <Icon name="arrow" size={14}/></button>}/>
+            <DocumentReadinessChecker cycle={winnerProfile.cycle || eligibilityForm.cycle || 'DV-2027'} userId={session?.user?.id || ''}/>
+          </section>}
+
+          {section === 'assistant' && <section className="page-panel">
+            <SectionHeader eyebrow="SOURCE-GROUNDED IMMIGRATION GUIDE" title="AI-помощник DV Navigator" description="Получайте понятные ответы по DV Lottery со ссылками на первоисточники. Помощник использует только официальный справочный контекст и опубликованные материалы, проверенные редактором."/>
+            <DvAssistantPanel session={session} cycle={eligibilityForm.cycle || winnerProfile.cycle || 'DV-2027'}/>
           </section>}
 
           {section === 'preparation' && <section className="page-panel">
