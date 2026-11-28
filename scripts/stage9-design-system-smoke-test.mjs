@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const css = fs.readFileSync('app/globals.css', 'utf8');
+const css = fs.readFileSync('app/design-system.css', 'utf8');
 const assistant = fs.readFileSync('app/components/DvAssistantPanel.js', 'utf8');
 const navigation = fs.readFileSync('app/hooks/use-section-navigation.js', 'utf8');
 const page = fs.readFileSync('app/page.js', 'utf8');
