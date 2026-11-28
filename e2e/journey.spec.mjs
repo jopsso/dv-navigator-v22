@@ -63,4 +63,5 @@ test('profile shows the personal DV hub and keeps the guest access boundary', as
   await expect(page.locator('.profile-delete-request')).toContainText('удаление аккаунта');
   await expect(page.locator('.profile-admin-panel')).toHaveCount(0);
   await expect(page.locator('.admin-link')).toHaveCount(0);
+  await expect(page.locator('a[href="/admin/payments"]')).toHaveCount(0);
 });
