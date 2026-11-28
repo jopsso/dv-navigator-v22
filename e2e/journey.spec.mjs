@@ -19,7 +19,7 @@ test('preparation plan updates journey progress after a local checklist action',
   const firstTask = page.locator('.check-row').first();
   await firstTask.click();
   await expect(firstTask.locator('input')).toBeChecked();
-  await expect(progress).toHaveAttribute('aria-valuenow', '20');
+  await expect(progress).toHaveAttribute('aria-valuenow', '17');
   await expect(page.getByText(/Откройте Mini App через Telegram/)).toBeVisible();
 });
 
@@ -27,4 +27,27 @@ test('Winner Center keeps its access boundary for a guest', async ({ page }) => 
   await page.goto('/winner');
   await expect(page.getByRole('heading', { name: 'Winner Center доступен по тарифу Winner Plus' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Посмотреть тарифы' })).toBeVisible();
+});
+
+
+test('document checker validates file signatures locally and exposes the personal checklist', async ({ page }) => {
+  await page.goto('/documents');
+  await expect(page.getByRole('heading', { name: 'Проверка и подготовка документов' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Личный список подготовки' })).toBeVisible();
+
+  const fileInput = page.locator('.document-file-picker input[type="file"]');
+  await fileInput.setInputFiles({
+    name: 'sample.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.7\nLocal test only'),
+  });
+  await expect(page.getByText('PDF · базовая проверка пройдена')).toBeVisible();
+  await expect(page.getByText(/не проверяет подлинность документа/)).toBeVisible();
+});
+
+test('AI assistant explains its authentication boundary for guests', async ({ page }) => {
+  await page.goto('/assistant');
+  await expect(page.getByRole('heading', { name: 'AI-помощник DV Navigator' })).toBeVisible();
+  await expect(page.getByText(/Войдите через Telegram/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Задать вопрос' })).toBeDisabled();
 });
