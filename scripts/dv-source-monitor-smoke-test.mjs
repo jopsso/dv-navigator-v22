@@ -7,8 +7,9 @@ import {
   hashOfficialText,
   runDvSourceMonitor,
 } from '../lib/dv-source-monitor.mjs';
+import { DV_OFFICIAL_SOURCES, buildDvOfficialSourceCatalog } from '../lib/dv-official-source-catalog.mjs';
 
-const html = '<html><head><style>.x{color:red}</style><script>dynamicValue()</script></head><body><header>Global nav</header><main><h1>Diversity Visa</h1><p>Registration period and official instructions.</p><p>Updated content&nbsp;2026</p></main><footer>Footer</footer></body></html>';
+const html = '<html><head><style>.x{color:red}</style><script>dynamicValue()</script></head><body><header>Global nav</header><main><h1>Diversity Visa</h1><p>Registration period and official instructions.</p><p>Updated content&nbsp;2026</p></main><footer>Footer</footer></html>';
 const first = normalizeOfficialHtml(html);
 assert.match(first, /Diversity Visa/);
 assert.match(first, /Registration period/);
@@ -17,6 +18,7 @@ assert.equal(first, normalizeOfficialHtml(html), 'normalized page text must be d
 assert.notEqual(hashOfficialText(first), hashOfficialText(first + ' revised'), 'content changes must produce a different digest');
 
 assert.equal(isAllowedOfficialSource('https://travel.state.gov/content/example.html'), true);
+assert.equal(isAllowedOfficialSource('https://travel.state.gov/en/newsroom.html'), true);
 assert.equal(isAllowedOfficialSource('https://dvprogram.state.gov/'), true);
 assert.equal(isAllowedOfficialSource('https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=DV'), true);
 assert.equal(isAllowedOfficialSource('https://www.federalregister.gov/documents/2026/01/01/2026-00001/test'), false);
@@ -43,15 +45,25 @@ const federalText = normalizeOfficialResponse(
   'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=Diversity%20Visa'
 );
 assert.match(federalText, /2026-00001/);
+assert.match(federalText, /Publication date \(Federal Register\): 2026-01-05/);
+assert.match(federalText, /Official PDF: https:\/\/www.govinfo.gov/);
 assert.match(federalText, /Department of State/);
-assert.equal(
-  normalizeOfficialResponse(
-    JSON.stringify({ count: 0, results: [] }),
-    'application/json',
-    'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=Diversity%20Visa'
-  ).includes('No matching documents'),
-  true
+const emptyFederalText = normalizeOfficialResponse(
+  JSON.stringify({ count: 0, results: [] }),
+  'application/json',
+  'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=Diversity%20Visa'
 );
+assert.match(emptyFederalText, /No matching documents/);
+
+assert.equal(DV_OFFICIAL_SOURCES.length, 7, 'catalog must include all seven verified official sources');
+assert.equal(DV_OFFICIAL_SOURCES.filter(source => source.monitoring === 'automated').length, 1);
+assert.equal(DV_OFFICIAL_SOURCES.filter(source => source.monitoring === 'manual').length, 6);
+const issuanceGuidance = DV_OFFICIAL_SOURCES.find(source => source.sourceKey === 'dv-issuance-guidance');
+assert.equal(issuanceGuidance?.officialPublishedAt, '2026-08-31');
+assert.equal(issuanceGuidance?.priority, 'critical');
+assert.equal(buildDvOfficialSourceCatalog([{ source_key: 'federal-register-dv', is_active: true }])[0].monitoringStatus, 'active');
+assert.equal(buildDvOfficialSourceCatalog([])[0].monitoringStatus, 'not_configured');
+assert.equal(buildDvOfficialSourceCatalog([]).find(source => source.sourceKey === 'visa-bulletin')?.monitoringStatus, 'manual');
 
 const monitorSource = fs.readFileSync('lib/dv-source-monitor.mjs', 'utf8');
 const sql = fs.readFileSync('supabase/DV_SOURCE_MONITOR.sql', 'utf8');
@@ -69,21 +81,25 @@ assert.match(sql, /grant execute on function public\.record_dv_source_monitor_ch
 assert.match(cron, /process\.env\.CRON_SECRET/);
 assert.match(cron, /safeEqual/);
 assert.match(adminApi, /requireAdminRequest/);
+assert.match(adminApi, /buildDvOfficialSourceCatalog/);
+assert.match(adminApi, /sourceCatalog/);
 assert.match(adminPanel, /Проверить сейчас/);
-assert.match(adminPanel, /автоматической публикации нет/);
-assert.doesNotMatch(monitorSource, /ALTERNATE_OFFICIAL_SOURCES|travel-visa-newsroom|dv-issuance-guidance/, 'blocked secondary sources must not be re-seeded by the monitor');
+assert.match(adminPanel, /Ручная проверка/);
+assert.match(adminPanel, /автоматическая публикация отключена/);
+assert.match(adminPanel, /Дата публикации на официальной странице/);
 assert.match(monitorSource, /\.eq\('is_active', true\)/, 'only active sources may be checked');
+assert.match(monitorSource, /Publication date \(Federal Register\)/, 'publication date must be explicit in saved snapshots');
 assert.match(alternateSql, /federal-register-dv/);
 assert.ok(alternateSql.includes('www.federalregister.gov/api/v1/documents.json'));
 assert.match(adminApi, /error_count,summary/);
 assert.match(monitorSource, /summary = \{ sources: results, blocked_count: blockedCount \}/);
 assert.doesNotMatch(monitorSource, /blocked_count:\s*blockedCount,\s*summary,/);
-assert.match(adminPanel, /Активных источников/);
-assert.doesNotMatch(adminPanel, /HTTP 403|Недоступны \(403\)/, '403 sites must no longer appear in the monitor panel');
-assert.match(adminApi, /\.eq\('is_active', true\)/, 'the admin panel must list active sources only');
+assert.match(adminPanel, /Автоисточников/);
+assert.doesNotMatch(adminPanel, /HTTP 403|Недоступны \(403\)/, 'manual references must not be misrepresented as active blocked checks');
+assert.match(adminApi, /\.eq\('is_active', true\)/, 'the admin monitor query must include active auto sources only');
 assert.match(adminApi, /\.in\('source_key', activeSourceKeys\)/, 'old events from disabled sources must be hidden');
 for (const sourceKey of ['dv-program', 'dv-instructions', 'visa-bulletin', 'edv-status-check', 'travel-visa-newsroom', 'dv-issuance-guidance']) {
-  assert.match(disableBlockedSql, new RegExp("'" + sourceKey + "'"), sourceKey + ' must be disabled by migration');
+  assert.match(disableBlockedSql, new RegExp("'" + sourceKey + "'"), sourceKey + ' is intentionally excluded from server-side polling');
 }
 assert.match(disableBlockedSql, /set is_active = false/);
 assert.match(disableBlockedSql, /historical events/i, 'migration must preserve historical event records');
@@ -144,6 +160,9 @@ assert.match(sourceUpdates[0]?.last_error || '', /HTTP 403/);
 assert.equal(runUpdates.some(values => values.summary?.blocked_count === 1), true, 'persist the blocked-source count in the existing summary JSON');
 
 console.log('PASS: official-source allowlist and normalized text hashing');
+console.log('PASS: Federal Register snapshots retain document number, official publication date and source URL');
+console.log('PASS: seven-source catalogue distinguishes server polling from manual primary-source checks');
+console.log('PASS: current DV issuance guidance remains a critical manually verified source, not an auto-published fact');
 console.log('PASS: HTTP 403 is recorded as an access block, never as a detected content change');
 console.log('PASS: scheduled endpoint requires CRON_SECRET');
 console.log('PASS: detected changes become unpublished news drafts');

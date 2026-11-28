@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdminRequest, noStore } from '../../../../lib/admin-api-auth';
 import { runDvSourceMonitor } from '../../../../lib/dv-source-monitor.mjs';
+import { buildDvOfficialSourceCatalog } from '../../../../lib/dv-official-source-catalog.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,10 +40,13 @@ export async function GET(request) {
     );
   }
 
+  const sources = sourcesResult.data || [];
+  const sourceCatalog = buildDvOfficialSourceCatalog(sources);
   return NextResponse.json({
     ok: true,
     monitor: {
-      sources: sourcesResult.data || [],
+      sources,
+      sourceCatalog,
       runs: runsResult.data || [],
       events: eventsResult.data || [],
     },
