@@ -10,6 +10,8 @@ export function useSectionNavigation() {
     const targetSection = SECTION_LABELS[nextSection] ? nextSection : 'home';
 
     if (typeof window !== 'undefined') {
+      // Telegram haptics are optional and safely ignored in a regular browser.
+      try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.(); } catch {}
       const nextHref = buildSectionHref(targetSection, window.location.href);
       const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (nextHref !== currentHref) {
