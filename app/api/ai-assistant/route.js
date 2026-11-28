@@ -50,16 +50,21 @@ async function safeRows(queryPromise, sourceName) {
 
 function buildStatusSourceList(liveSources = []) {
   const byKey = new Map(DV_ASSISTANT_REFERENCE_SOURCES.map(source => [source.key, source]));
+  const liveByUrl = new Map((Array.isArray(liveSources) ? liveSources : [])
+    .filter(source => source?.type === 'official-live-page' && source?.url)
+    .map(source => [source.url, source]));
   const officialReferences = DV_2027_STATUS_SOURCE_KEYS.map((key, index) => {
     const source = byKey.get(key);
     if (!source) return null;
+    const liveSource = liveByUrl.get(source.url);
     return {
       citation: index + 1,
       title: source.title,
       url: source.url,
-      monitoring: source.monitoring,
+      monitoring: liveSource?.monitoring || source.monitoring,
       publishedAt: null,
-      lastVerifiedAt: DV_2027_STATUS_VERIFIED_AT,
+      lastVerifiedAt: liveSource?.lastVerifiedAt
+        || (key === 'dv-entrant-status-check' ? null : DV_2027_STATUS_VERIFIED_AT),
     };
   }).filter(Boolean);
 
