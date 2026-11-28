@@ -3,6 +3,17 @@
 import { useState } from 'react';
 import { Icon } from './AppUi';
 
+function sourceFreshness(source) {
+  const date = source.lastVerifiedAt
+    ? new Date(source.lastVerifiedAt).toLocaleDateString('ru-RU')
+    : '';
+  if (source.monitoring === 'live-fetch') return date ? 'Загружено при подготовке ответа · ' + date : 'Загружено непосредственно перед ответом';
+  if (source.monitoring === 'manual-legal-review') return date ? 'Судебный документ · ручная проверка ' + date : 'Судебный документ · ручная проверка';
+  if (source.monitoring === 'automatic') return date ? 'Автоматический мониторинг · ' + date : 'Автоматический официальный мониторинг';
+  if (source.monitoring === 'editorial-review') return date ? 'Публикация проверена редактором · ' + date : 'Публикация проверена редактором';
+  return date ? 'Проверено ' + date : 'Официальная справочная страница · ручная сверка';
+}
+
 const STARTER_QUESTIONS = [
   'Какие документы обычно готовят после отбора?',
   'Когда требуется справка о несудимости?',
@@ -15,7 +26,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027' }) {
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const remainingLabel = 'Лимит — до 15 вопросов в сутки на аккаунт. История чата не сохраняется на сервере.';
+  const remainingLabel = 'До 15 вопросов в сутки на аккаунт. После ответа покажем, сколько осталось.';
 
   async function submitQuestion(event) {
     event.preventDefault();
@@ -69,7 +80,8 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027' }) {
         {messages.map((message, index) => <article className={'dv-assistant-message is-' + message.role} key={index}>
           <span className="dv-assistant-message-role">{message.role === 'user' ? 'ВАШ ВОПРОС' : 'DV NAVIGATOR AI'}</span>
           <p>{message.text}</p>
-          {message.sources?.length > 0 && <div className="dv-assistant-sources"><strong>Источники ответа</strong>{message.sources.map(source => <a href={source.url} target="_blank" rel="noreferrer" key={source.citation}><span>[{source.citation}]</span><span>{source.title}<small>{source.lastVerifiedAt ? 'Проверено ' + new Date(source.lastVerifiedAt).toLocaleDateString('ru-RU') : source.monitoring === 'automatic' ? 'Автоматический официальный мониторинг' : source.monitoring === 'editorial-review' ? 'Публикация проверена редактором' : 'Официальная справочная страница · ручная сверка'}</small></span><Icon name="arrow" size={13}/></a>)}</div>}
+          {message.sources?.length > 0 && <div className="dv-assistant-sources"><strong>Источники ответа</strong>{message.sources.map(source => <a href={source.url} target="_blank" rel="noreferrer" key={source.citation}><span>[{source.citation}]</span><span>{source.title}<small>{sourceFreshness(source)}</small></span><Icon name="arrow" size={13}/></a>)}</div>}
+          {typeof message.remaining === 'number' && <small className="dv-assistant-remaining">Осталось сегодня: {message.remaining} из 15 вопросов</small>}
         </article>)}
       </div>
       <form className="dv-assistant-form" onSubmit={submitQuestion}>
