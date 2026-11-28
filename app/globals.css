@@ -2885,3 +2885,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .news-body-section p, .news-body-paragraph { font-size: 13.5px; }
   .news-card-top { gap: 6px; }
 }
+
+.news-source-inline-link { color: #2f6846; font-weight: 750; text-decoration: underline; text-decoration-color: #b6cbb9; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.news-source-inline-link:hover { color: #1d4f31; }
