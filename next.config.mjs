@@ -6,6 +6,8 @@ const sectionRoutes = [
   'profile',
   'eligibility',
   'photo',
+  'documents',
+  'assistant',
   'winner',
   'premium',
   'news',
