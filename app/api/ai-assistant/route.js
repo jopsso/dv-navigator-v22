@@ -8,6 +8,7 @@ import {
   DV_2027_STATUS_VERIFIED_AT,
   buildDv2027StatusAnswer,
   isDv2027StatusQuestion,
+  hasDv2027ScheduleAnnouncement,
 } from '../../../lib/dv-assistant-sources.mjs';
 import { fetchDvAssistantLiveSources } from '../../../lib/dv-assistant-live-sources.mjs';
 
@@ -47,9 +48,9 @@ async function safeRows(queryPromise, sourceName) {
   }
 }
 
-function buildStatusSourceList() {
+function buildStatusSourceList(liveSources = []) {
   const byKey = new Map(DV_ASSISTANT_REFERENCE_SOURCES.map(source => [source.key, source]));
-  return DV_2027_STATUS_SOURCE_KEYS.map((key, index) => {
+  const officialReferences = DV_2027_STATUS_SOURCE_KEYS.map((key, index) => {
     const source = byKey.get(key);
     if (!source) return null;
     return {
@@ -61,6 +62,19 @@ function buildStatusSourceList() {
       lastVerifiedAt: DV_2027_STATUS_VERIFIED_AT,
     };
   }).filter(Boolean);
+
+  const usedUrls = new Set(officialReferences.map(source => source.url));
+  const liveReferences = (Array.isArray(liveSources) ? liveSources : [])
+    .filter(source => source?.type === 'official-live-page' && source?.url && !usedUrls.has(source.url))
+    .map((source, index) => ({
+      citation: officialReferences.length + index + 1,
+      title: source.title,
+      url: source.url,
+      monitoring: source.monitoring,
+      publishedAt: null,
+      lastVerifiedAt: source.lastVerifiedAt || null,
+    }));
+  return [...officialReferences, ...liveReferences];
 }
 
 export async function POST(request) {
@@ -118,12 +132,15 @@ export async function POST(request) {
   }
 
   const currentDate = new Date().toISOString().slice(0, 10);
-  if (isDv2027StatusQuestion(question, cycle)) {
+  const liveSources = await fetchDvAssistantLiveSources({ question, cycle }).catch(() => []);
+  const statusQuestion = isDv2027StatusQuestion(question, cycle);
+  const newerScheduleFound = statusQuestion && hasDv2027ScheduleAnnouncement(liveSources);
+  if (statusQuestion && !newerScheduleFound) {
     const status = buildDv2027StatusAnswer(currentDate);
     return NextResponse.json({
       ok: true,
       answer: status.answer,
-      sources: buildStatusSourceList(),
+      sources: buildStatusSourceList(liveSources),
       remaining: Math.max(0, DAILY_LIMIT - Number(quotaRow.used || 1)),
     }, { headers: noStore });
   }
@@ -143,7 +160,6 @@ export async function POST(request) {
   const [articles, events, liveSources] = await Promise.all([
     safeRows(articleQuery, 'published-news'),
     safeRows(eventQuery, 'federal-register-events'),
-    fetchDvAssistantLiveSources({ question, cycle }).catch(() => []),
   ]);
 
   const sources = rankDvAssistantSources(question, {
