@@ -71,7 +71,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027' }) {
     <section className="dv-assistant-panel">
       <div className="dv-assistant-heading">
         <span className="dv-assistant-mark"><Icon name="spark" size={24}/></span>
-        <div><span className="section-label">DV NAVIGATOR · AI ASSISTANT</span><h2>Помощник по официальным правилам</h2><p>Ответы на основе официальных страниц Госдепартамента и опубликованных проверенных материалов.</p></div>
+        <div className="dv-assistant-heading-copy"><div className="dv-assistant-heading-topline"><span className="section-label">DV NAVIGATOR · AI ASSISTANT</span><span className="dv-assistant-source-badge"><Icon name="shield" size={12}/> ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span></div><h2>Помощник по официальным правилам</h2><p>Ответы с опорой на официальные страницы Госдепартамента и опубликованные материалы, проверенные редакцией.</p></div>
       </div>
       <div className="dv-assistant-trust"><Icon name="shield" size={17}/><span>Помощник не принимает решения по делу и не заменяет инструкции посольства или консультацию адвоката.</span></div>
       {!session?.access_token && <div className="dv-assistant-login"><Icon name="lock" size={18}/><p>Войдите через Telegram, чтобы задавать вопросы и использовать личную квоту.</p><a href="https://t.me/DVNavigatorAppBot">Открыть бота DV Navigator <Icon name="arrow" size={13}/></a></div>}
