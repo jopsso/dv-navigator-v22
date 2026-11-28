@@ -22,7 +22,7 @@ const RECIPROCITY_URL = 'https://travel.state.gov/content/travel/en/us-visas/Vis
 const INTERVIEW_URL = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-interview/diversity-visa-applicant-interview.html';
 
 export default function DocumentReadinessChecker({ cycle = 'DV-2027', userId = '' }) {
-  const storageKey = userId ? \`dv-document-checklist:\${userId}:\${cycle}\` : '';
+  const storageKey = userId ? `dv-document-checklist:${userId}:${cycle}` : '';
   const [checked, setChecked] = useState([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [fileBusy, setFileBusy] = useState(false);
@@ -78,7 +78,7 @@ export default function DocumentReadinessChecker({ cycle = 'DV-2027', userId = '
         </label>
         <small className="document-file-limit">Максимальный размер — {Math.round(DV_DOCUMENT_MAX_BYTES / (1024 * 1024))} МБ. Поддерживаются PDF, JPEG и PNG.</small>
         {fileResult && <div className={fileResult.ok ? 'document-file-result is-pass' : 'document-file-result is-warning'} role="status">
-          <strong><Icon name={fileResult.ok ? 'check' : 'info'} size={16}/> {fileResult.ok ? \`\${fileResult.format} · базовая проверка пройдена\` : 'Файл не прошёл проверку'}</strong>
+          <strong><Icon name={fileResult.ok ? 'check' : 'info'} size={16}/> {fileResult.ok ? `${fileResult.format} · базовая проверка пройдена` : 'Файл не прошёл проверку'}</strong>
           <p>{fileResult.message}</p>
           {fileResult.ok && <small>{(fileResult.sizeBytes / (1024 * 1024)).toFixed(2)} МБ. {fileResult.limitation}</small>}
         </div>}
