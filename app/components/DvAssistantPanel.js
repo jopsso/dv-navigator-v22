@@ -20,7 +20,7 @@ const STARTER_QUESTIONS = [
   'Как проверять актуальность Visa Bulletin?',
 ];
 
-export default function DvAssistantPanel({ session, cycle = 'DV-2027' }) {
+export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUpdate }) {
   const [question, setQuestion] = useState('');
   const [selectedCycle, setSelectedCycle] = useState(cycle);
   const [messages, setMessages] = useState([]);
@@ -51,7 +51,11 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027' }) {
         cache: 'no-store',
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload?.ok) throw new Error(payload?.error || 'Помощник временно недоступен. Повторите попытку позже.');
+      if (!response.ok || !payload?.ok) {
+        if (response.status === 429) onQuotaUpdate?.({ remaining: 0, resetsAt: payload?.resetsAt || null, checkedAt: new Date().toISOString() });
+        throw new Error(payload?.error || 'Помощник временно недоступен. Повторите попытку позже.');
+      }
+      if (typeof payload.remaining === 'number') onQuotaUpdate?.({ remaining: payload.remaining, resetsAt: payload.resetsAt || null, checkedAt: new Date().toISOString() });
       setMessages(current => [...current.slice(0, -1), {
         role: 'assistant',
         text: payload.answer,
