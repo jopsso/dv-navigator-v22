@@ -132,6 +132,7 @@ assert.ok(DV_ASSISTANT_REFERENCE_SOURCES.every(source =>
 
 assert.equal(isDv2027StatusQuestion('На каком этапе сейчас лотерия дв27?', 'DV-2027'), true);
 assert.equal(isDv2027StatusQuestion('Что такое DS-260?', 'DV-2027'), false);
+assert.equal(isDv2027StatusQuestion('На каком этапе мой DS-260?', 'DV-2027'), false);
 const currentStatus = buildDv2027StatusAnswer('2026-11-28');
 assert.equal(currentStatus.fresh, true);
 assert.match(currentStatus.answer, /29 октября 2026 года/);
