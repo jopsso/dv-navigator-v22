@@ -42,6 +42,18 @@ const NEWS_BODY_HEADINGS = new Set([
   'Редакционная отметка',
 ]);
 
+function renderNewsText(value) {
+  const parts = String(value || '').split(/(https:\/\/[^\s]+)/g);
+  return parts.map((part, index) => {
+    if (!part.startsWith('https://')) return part;
+    const cleanUrl = part.replace(/[),.;]+$/, '');
+    const trailing = part.slice(cleanUrl.length);
+    let label = 'Официальный документ';
+    try { label = new URL(cleanUrl).hostname; } catch {}
+    return <span key={index}><a className="news-source-inline-link" href={cleanUrl} target="_blank" rel="noreferrer">{label} ↗</a>{trailing}</span>;
+  });
+}
+
 function renderNewsBody(body) {
   const slash = String.fromCharCode(92);
   const normalized = String(body || '')
@@ -62,11 +74,11 @@ function renderNewsBody(body) {
           return (
             <section className="news-body-section" key={index}>
               <h3>{heading}</h3>
-              <p>{lines.slice(1).join('\n')}</p>
+              <p>{renderNewsText(lines.slice(1).join('\n'))}</p>
             </section>
           );
         }
-        return <p className="news-body-paragraph" key={index}>{block}</p>;
+        return <p className="news-body-paragraph" key={index}>{renderNewsText(block)}</p>;
       })}
     </div>
   );
