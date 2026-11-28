@@ -1415,40 +1415,44 @@ export default function HomePage() {
         </header>
 
         <div className="content-wrap">
-          {section === 'home' && <div className="home-dashboard">
-            <section className="hero-panel home-hero">
+          {section === 'home' && <div className={"home-dashboard " + (personalJourney.type === 'winner' ? 'is-winner' : 'is-preparation')}>
+            <section className="hero-panel home-hero-focused">
               <div className="hero-copy">
-                <div className="hero-kicker"><span/> ЛИЧНОЕ ПРОСТРАНСТВО DV NAVIGATOR</div>
-                <h1><span className="hero-title-main">Подготовка к DV</span><span className="hero-title-divider"> —</span><br/><em>понятно и по шагам.</em></h1>
-                <p>Проверяйте требования, готовьте документы и следите за важными этапами в одном удобном пространстве.</p>
+                <div className="hero-kicker"><span/>{personalJourney.type === 'winner' ? ' ПЕРСОНАЛЬНЫЙ МАРШРУТ ПОСЛЕ ОТБОРА' : ' ЛИЧНЫЙ МАРШРУТ DV NAVIGATOR'}</div>
+                <h1>
+                  <span className="hero-title-main">{personalJourney.type === 'winner' ? 'Ваш маршрут после отбора' : 'Подготовка к DV'}</span>
+                  <br/><em>{personalJourney.type === 'winner' ? 'следующий этап — по шагам.' : 'понятно и по шагам.'}</em>
+                </h1>
+                <p>{session ? 'Здравствуйте, ' + greeting + '. Ваш следующий шаг собран в одном месте.' : 'Проверяйте требования, готовьте документы и двигайтесь по персональному маршруту без лишней путаницы.'}</p>
                 <div className="hero-actions">
-                  <button className="button-primary" onClick={openPersonalJourney}>{personalJourney.type === 'winner' ? 'Продолжить Winner Center' : completedCount ? 'Продолжить подготовку' : 'Начать с проверки участия'} <Icon name="arrow" size={16}/></button>
-                  <button className="button-ghost" onClick={() => navigateToSection('tools')}>Все инструменты</button>
+                  <a className="button-primary" href={OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">Официальные инструкции <Icon name="arrow" size={16}/></a>
+                  <button type="button" className="button-ghost" onClick={() => navigateToSection('tools')}>Все инструменты</button>
                 </div>
-                <div className="hero-trust"><Icon name="shield" size={16}/> Независимый информационный помощник · официальные источники</div>
-                <div className="hero-mobile-progress" aria-label="Прогресс персонального маршрута">
-                  <div className="hero-mobile-progress-head"><span>ВАШ ПУТЬ DV</span><strong>{journeyProgress}%</strong></div>
-                  <div className="hero-mobile-progress-track" role="progressbar" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${journeyProgress}%` }}/></div>
-                  <div className="hero-mobile-progress-foot"><strong>{personalJourney.stageTitle}</strong><span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span></div>
-                </div>
+                <div className="hero-trust"><Icon name="shield" size={16}/> Независимый помощник · сверяйте решения с источниками Госдепартамента США</div>
               </div>
-              <div className="hero-visual" aria-hidden="true">
-                <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/><div className="visual-orbit orbit-c"/>
-                <div className="visual-spark spark-a"><Icon name="spark" size={19}/></div>
-                <div className="visual-spark spark-b">✦</div>
-                <div className="journey-card">
-                  <div className="journey-card-top"><span>ВАШ ПУТЬ DV</span><span className="journey-card-dot"/></div>
-                  <div className="journey-progress-wrap">
-                    <div className="journey-progress-ring" style={{ background: `conic-gradient(#4b8b67 0deg, #4b8b67 ${journeyProgress * 3.6}deg, #e6ece4 ${journeyProgress * 3.6}deg, #e6ece4 360deg)` }}>
-                      <div><strong>{journeyProgress}%</strong><small>выполнено</small></div>
-                    </div>
-                    <div className="journey-progress-copy"><strong>{personalJourney.stageTitle}</strong><span>{personalJourney.completed} из {personalJourney.total} действий</span><small>Ваш прогресс в одном месте</small></div>
+
+              <aside className="home-focus-card" aria-label="Ваш следующий шаг">
+                <div className="home-focus-topline">
+                  <div>
+                    <span className="home-focus-overline">ВАШ СЛЕДУЮЩИЙ ШАГ</span>
+                    <span className="home-focus-stage">{personalJourney.stageLabel}</span>
                   </div>
-                  <div className="journey-card-bottom"><span><i/> Персональный маршрут</span><span>{String(Math.min(personalJourney.completed + 1, personalJourney.total)).padStart(2, '0')} / {String(personalJourney.total).padStart(2, '0')}</span></div>
+                  <span className="home-focus-icon"><Icon name={personalJourney.icon} size={24}/></span>
                 </div>
-                <div className="floating-stamp"><Icon name="check" size={17}/><span><b>По шагам</b><small>в удобном темпе</small></span></div>
-              </div>
-              <div className="hero-decor"/>
+                <h2>{personalJourney.title}</h2>
+                <p>{personalJourney.description}</p>
+                <div className="home-focus-meta">
+                  <span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span>
+                  <strong>{journeyProgress}%</strong>
+                </div>
+                <div className="home-focus-track" role="progressbar" aria-label="Прогресс персонального маршрута" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100">
+                  <span style={{ width: journeyProgress + '%' }}/>
+                </div>
+                <button type="button" className="home-focus-button" onClick={openPersonalJourney}>
+                  {personalJourney.buttonLabel} <Icon name="arrow" size={16}/>
+                </button>
+                <small className="home-focus-footnote">{personalJourney.type === 'winner' ? 'Отметки в приложении не заменяют официальные уведомления и решения Госдепартамента.' : 'Прогресс — это ваш личный чек-лист, а не подтверждение соответствия официальным требованиям.'}</small>
+              </aside>
             </section>
 
             <section className="cycle-card" aria-label="Статус программы Diversity Visa">
@@ -1460,66 +1464,44 @@ export default function HomePage() {
                 {currentProgram?.official_url && <a href={currentProgram.official_url} target="_blank" rel="noreferrer">Открыть первоисточник <Icon name="arrow" size={13}/></a>}
               </div>
               <div className="cycle-status">
-                <span className={`status-badge ${statusTone}`}>{currentProgram?.status_label || 'Официальный статус не опубликован'}</span>
-                <small className={currentProgram?.last_verified_at ? 'cycle-verified-note' : 'cycle-pending-note'}>{currentProgram?.last_verified_at ? `Официальный источник проверен · ${new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU')}` : 'Официальный источник ожидает подтверждения'}</small>
+                <span className={'status-badge ' + statusTone}>{currentProgram?.status_label || 'Официальный статус не опубликован'}</span>
+                <small className={currentProgram?.last_verified_at ? 'cycle-verified-note' : 'cycle-pending-note'}>{currentProgram?.last_verified_at ? 'Официальный источник проверен · ' + new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU') : 'Официальный источник ожидает подтверждения'}</small>
               </div>
-            </section>
-
-            <section className="home-next-step" aria-label="Ваш персональный маршрут DV">
-              <div className="home-next-step-icon"><Icon name={personalJourney.icon} size={23}/></div>
-              <div className="home-next-step-copy">
-                <span className="section-label">{personalJourney.eyebrow}</span>
-                <span className="home-next-step-stage">{personalJourney.stageLabel}</span>
-                <h2>{personalJourney.title}</h2>
-                <p>{personalJourney.description}</p>
-                <small>{personalJourney.completed} из {personalJourney.total} действий выполнено · {journeyProgress}%</small>
-                <div className="home-next-step-progress" role="progressbar" aria-label="Прогресс персонального маршрута" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${journeyProgress}%` }}/></div>
-              </div>
-              <button type="button" className="home-next-step-button" onClick={openPersonalJourney}>
-                {personalJourney.buttonLabel} <Icon name="arrow" size={16}/>
-              </button>
             </section>
 
             <section className="content-section home-tools-section">
               <div className="section-title-row">
-                <div><span className="section-label">БЫСТРЫЙ ДОСТУП</span><h2>Что вам нужно сейчас?</h2><p>Откройте нужный инструмент одним нажатием.</p></div>
+                <div><span className="section-label">БЫСТРЫЙ ДОСТУП</span><h2>{personalJourney.type === 'winner' ? 'Инструменты для вашего дела' : 'Что можно сделать сейчас?'}</h2><p>Частые действия и материалы — в одном нажатии.</p></div>
                 <span className="section-counter">01 — 05</span>
               </div>
               <div className="tool-grid">
-                <button className="tool-card tool-card-featured" onClick={() => navigateToSection('eligibility')}>
+                <button type="button" className="tool-card tool-card-featured home-tool-eligibility" onClick={() => navigateToSection('eligibility')}>
                   <span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="check" size={21}/></span><span className="tool-index">01</span></span>
                   <strong>Проверка участия</strong><p>Страна допуска, образование и предварительные требования программы.</p><span className="tool-card-link">Начать проверку <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => navigateToSection('photo')}>
+                <button type="button" className="tool-card home-tool-photo" onClick={() => navigateToSection('photo')}>
                   <span className="tool-card-top"><span className="tool-icon icon-sand"><Icon name="camera" size={21}/></span><span className="tool-index">02</span></span>
                   <strong>Проверка фотографии</strong><p>Размеры, формат файла и основные требования к DV-фото.</p><span className="tool-card-link">Проверить фото <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => navigateToSection('preparation')}>
+                <button type="button" className="tool-card home-tool-preparation" onClick={() => navigateToSection('preparation')}>
                   <span className="tool-card-top"><span className="tool-icon icon-lilac"><Icon name="clipboard" size={21}/></span><span className="tool-index">03</span></span>
-                  <strong>Мой план подготовки</strong><p>Пять базовых шагов и сохранение выполненных пунктов.</p><span className="tool-card-link">Открыть план <Icon name="arrow" size={15}/></span>
+                  <strong>Мой план</strong><p>Базовые шаги подготовки и сохранение выполненных пунктов.</p><span className="tool-card-link">Открыть план <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => navigateToSection('winner')}>
+                <button type="button" className="tool-card home-tool-winner" onClick={() => navigateToSection('winner')}>
                   <span className="tool-card-top"><span className="tool-icon icon-blue"><Icon name="award" size={21}/></span><span className="tool-index">04</span></span>
-                  <strong>Winner Center</strong><p>Следующие этапы после отбора: DS-260, документы и интервью.</p><span className="tool-card-link">Изучить этапы <Icon name="arrow" size={15}/></span>
+                  <strong>Winner Center</strong><p>DS-260, документы, медосмотр и подготовка к интервью.</p><span className="tool-card-link">Открыть маршрут <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => navigateToSection('library')}>
+                <button type="button" className="tool-card home-tool-library" onClick={() => navigateToSection('library')}>
                   <span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="book" size={21}/></span><span className="tool-index">05</span></span>
-                  <strong>Расширенная библиотека</strong><p>Подробные руководства, поиск по главам и удобное чтение.</p><span className="tool-card-link">Открыть библиотеку <Icon name="arrow" size={15}/></span>
+                  <strong>Библиотека</strong><p>Руководства по этапам DV, поиск по главам и удобное чтение.</p><span className="tool-card-link">Открыть библиотеку <Icon name="arrow" size={15}/></span>
                 </button>
               </div>
             </section>
 
-            <section className="dashboard-lower">
-              <div className="panel-card progress-panel">
-                <div className="panel-head"><div><span className="section-label">МОЙ ПРОГРЕСС</span><h2>{personalJourney.stageTitle}</h2></div><span className="panel-icon"><Icon name="clipboard" size={18}/></span></div>
-                <div className="progress-summary"><strong>{personalJourney.completed}<small> / {personalJourney.total} действий</small></strong><span>{journeyProgress}%</span></div>
-                <div className="progress-track"><div className="progress-fill" style={{ width: `${journeyProgress}%` }}/></div>
-                <p className="panel-description">{personalJourney.type === 'winner' ? 'Маршрут рассчитан по этапу, указанному в Winner Center. Отметки не подтверждают действия Госдепартамента.' : session ? 'Прогресс сохраняется в вашем профиле.' : 'Войдите через Telegram, чтобы сохранять прогресс в профиле.'}</p>
-                <button className="panel-action" onClick={openPersonalJourney}>{personalJourney.buttonLabel} <Icon name="arrow" size={15}/></button>
-              </div>
+            <section className="dashboard-lower home-updates-row">
               <div className="panel-card updates-panel">
-                <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button className="text-link" onClick={() => navigateToSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
-                {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ` · ${item.cycle}` : ''}</span><strong>{item.title}</strong><small>{item.last_verified_at ? `Проверено ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : item.published_at ? `Опубликовано ${new Date(item.published_at).toLocaleDateString('ru-RU')} · проверка не указана` : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Новые публикации с датами и ссылками на источники появятся здесь.</p></div>}
+                <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button type="button" className="text-link" onClick={() => navigateToSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
+                {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ' · ' + item.cycle : ''}</span><strong>{item.title}</strong><small>{item.last_verified_at ? 'Проверено ' + new Date(item.last_verified_at).toLocaleDateString('ru-RU') : item.published_at ? 'Опубликовано ' + new Date(item.published_at).toLocaleDateString('ru-RU') + ' · проверка не указана' : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Новые публикации с датами и ссылками на источники появятся здесь.</p></div>}
               </div>
             </section>
             <div className="disclaimer-strip"><Icon name="shield" size={17}/><p><strong>Важно:</strong> DV Navigator — независимый информационный продукт. Он не связан с Госдепартаментом США, не подаёт заявки от вашего имени и не гарантирует отбор или выдачу визы.</p></div>
