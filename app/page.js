@@ -562,7 +562,6 @@ export default function HomePage() {
     [hasWinnerPlusAccess, winnerContent, winnerProfile.case_stage, winnerStageOptions, winnerTaskGroups, winnerChecklist]
   );
   const personalJourney = winnerJourney || preparationJourney;
-  const journeyProgress = personalJourney.progress;
 
   function openJourney(journey) {
     if (!journey) return;
