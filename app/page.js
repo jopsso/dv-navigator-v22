@@ -28,6 +28,62 @@ const navItems = [
   { id: 'profile', label: 'Профиль', short: 'Профиль', icon: 'user' },
 ];
 
+const NEWS_BODY_HEADINGS = new Set([
+  'Что произошло',
+  'Что действует сейчас',
+  'Что означает решение',
+  'Важное разграничение',
+  'Что это означает для заявителя',
+  'Что делать заявителю',
+  'Требование к паспорту',
+  'Регистрационный сбор',
+  'Что подготовить заранее',
+  'Официальные источники',
+  'Редакционная отметка',
+]);
+
+function renderNewsText(value) {
+  const parts = String(value || '').split(/(https:\/\/[^\s]+)/g);
+  return parts.map((part, index) => {
+    if (!part.startsWith('https://')) return part;
+    const cleanUrl = part.replace(/[),.;]+$/, '');
+    const trailing = part.slice(cleanUrl.length);
+    let label = 'Официальный документ';
+    try { label = new URL(cleanUrl).hostname; } catch {}
+    return <span key={index}><a className="news-source-inline-link" href={cleanUrl} target="_blank" rel="noreferrer">{label} ↗</a>{trailing}</span>;
+  });
+}
+
+function renderNewsBody(body) {
+  const slash = String.fromCharCode(92);
+  const normalized = String(body || '')
+    .replaceAll(slash + 'r' + slash + 'n', '\n')
+    .replaceAll(slash + 'n', '\n')
+    .replaceAll(slash + 'r', '\n')
+    .replace(/\r\n?/g, '\n')
+    .trim();
+  if (!normalized) return null;
+
+  const blocks = normalized.split(/\n[\t ]*\n+/).map(block => block.trim()).filter(Boolean);
+  return (
+    <div className="news-body">
+      {blocks.map((block, index) => {
+        const lines = block.split('\n');
+        const heading = lines[0]?.trim();
+        if (NEWS_BODY_HEADINGS.has(heading) && lines.length > 1) {
+          return (
+            <section className="news-body-section" key={index}>
+              <h3>{heading}</h3>
+              <p>{renderNewsText(lines.slice(1).join('\n'))}</p>
+            </section>
+          );
+        }
+        return <p className="news-body-paragraph" key={index}>{renderNewsText(block)}</p>;
+      })}
+    </div>
+  );
+}
+
 const EMPTY_ELIGIBILITY_FORM = {
   cycle: 'DV-2027',
   birthCountry: '',
@@ -1761,7 +1817,7 @@ export default function HomePage() {
               </label>
               <span>{filteredNews.length} {filteredNews.length === 1 ? 'публикация' : filteredNews.length >= 2 && filteredNews.length <= 4 ? 'публикации' : 'публикаций'}</span>
             </div>
-            {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span><span>{item.cycle || 'Diversity Visa'}</span>{item.published_at && <span>Опубликовано · {new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}<span className={item.last_verified_at ? 'news-verification is-verified' : 'news-verification'}>{item.last_verified_at ? `Источник проверен · ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки не указана'}</span></div><h2>{item.title}</h2><p>{item.summary}</p><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary><p className="news-body">{item.body}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} <Icon name="arrow" size={13}/></a>}</details></article>)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="news" size={24}/></span><h2>Пока нет опубликованных материалов</h2><p>Здесь появятся подтверждённые администратором обновления с датой проверки и ссылкой на официальный источник.</p></div>}
+            {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span><span className="news-cycle">{item.cycle || 'Diversity Visa'}</span>{item.published_at && <span className="news-published">Опубликовано · {new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}<span className={item.last_verified_at ? 'news-verification is-verified' : 'news-verification'}>{item.last_verified_at ? `Источник проверен · ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки не указана'}</span></div><h2 className="news-card-title">{item.title}</h2><p className="news-card-deck">{item.summary}</p><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary>{renderNewsBody(item.body)}{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} <Icon name="arrow" size={13}/></a>}</details></article>)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="news" size={24}/></span><h2>Пока нет опубликованных материалов</h2><p>Здесь появятся подтверждённые администратором обновления с датой проверки и ссылкой на официальный источник.</p></div>}
           </section>}
 
           {section === 'profile' && <section className="page-panel">
