@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && next build",
+    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:stage4-legal && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs",
     "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs",
@@ -16,7 +16,8 @@
     "test:photo-checker": "node scripts/photo-checker-smoke-test.mjs",
     "test:stage1-access": "node scripts/stage1-access-smoke-test.mjs",
     "test:navigation": "node scripts/navigation-smoke-test.mjs",
-    "test:home-dashboard": "node scripts/home-dashboard-smoke-test.mjs"
+    "test:home-dashboard": "node scripts/home-dashboard-smoke-test.mjs",
+    "test:stage4-legal": "node scripts/stage4-legal-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
