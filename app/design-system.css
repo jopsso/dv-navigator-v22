@@ -1148,3 +1148,198 @@ body {
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+
+/* Stage 12 — iOS Visual layer.
+   Additive presentation-only overrides: no component markup, routing, data,
+   auth, Supabase, or Telegram business logic is changed in this stage. */
+:root {
+  --ios-bg: #f5f6f4;
+  --ios-surface: rgba(255,255,255,.88);
+  --ios-glass: rgba(250,252,249,.76);
+  --ios-glass-border: rgba(255,255,255,.78);
+  --ios-ink: #17231d;
+  --ios-muted: #78847d;
+  --ios-green: #176044;
+  --ios-ease: cubic-bezier(.2,.75,.25,1);
+  --ios-shadow: 0 12px 34px rgba(24,45,34,.065), 0 2px 8px rgba(24,45,34,.025);
+}
+html { scroll-behavior: smooth; }
+body {
+  background: radial-gradient(1000px 520px at 88% -16%, rgba(216,231,217,.48), transparent 66%), var(--ios-bg);
+  color: var(--ios-ink);
+}
+::selection { background: rgba(52,119,83,.18); color: var(--ios-ink); }
+
+/* Soft, layered surfaces — preserve each screen's existing layout. */
+.panel-card, .form-card, .upload-card, .checklist-card, .profile-card,
+.side-info-card, .eligibility-wizard-card, .eligibility-aside-card,
+.eligibility-history-card, .news-card, .document-checker-card,
+.document-checklist-card, .winner-overview-card, .winner-next-card,
+.winner-sources-card, .cycle-card, .tool-card, .tools-hub-card {
+  border-color: rgba(218,228,219,.82);
+  box-shadow: var(--ios-shadow);
+  transition:
+    box-shadow .28s var(--ios-ease),
+    border-color .28s var(--ios-ease),
+    background-color .28s var(--ios-ease),
+    transform .28s var(--ios-ease);
+}
+.panel-card, .form-card, .upload-card, .checklist-card, .profile-card,
+.side-info-card, .eligibility-wizard-card, .eligibility-aside-card,
+.eligibility-history-card, .news-card, .document-checker-card,
+.document-checklist-card, .winner-overview-card, .winner-next-card,
+.winner-sources-card {
+  background: linear-gradient(155deg, rgba(255,255,255,.98), rgba(251,253,250,.94));
+}
+.tool-card, .tools-hub-card { background: rgba(255,255,255,.92); }
+.tool-card:hover, .tools-hub-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(156,190,160,.9);
+  box-shadow: 0 18px 42px rgba(24,54,41,.095);
+}
+.button-primary, .button-ghost, .primary-button, .primary-link,
+.profile-signout-button, .profile-admin-panel-link {
+  transition:
+    transform .24s var(--ios-ease),
+    box-shadow .24s var(--ios-ease),
+    background-color .24s var(--ios-ease),
+    border-color .24s var(--ios-ease),
+    color .24s var(--ios-ease);
+}
+.button-primary:active, .button-ghost:active, .primary-button:active,
+.primary-link:active, .profile-signout-button:active, .profile-admin-panel-link:active {
+  transform: scale(.975);
+}
+input, select, textarea {
+  transition: border-color .22s var(--ios-ease), box-shadow .22s var(--ios-ease), background-color .22s var(--ios-ease);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #8eb39a !important;
+  box-shadow: 0 0 0 4px rgba(54,125,78,.10) !important;
+}
+
+/* Desktop chrome: quiet translucent materials, familiar green identity. */
+@media (min-width: 701px) {
+  .sidebar {
+    background: rgba(250,252,249,.82);
+    backdrop-filter: saturate(160%) blur(24px);
+    -webkit-backdrop-filter: saturate(160%) blur(24px);
+    border-right-color: rgba(220,230,220,.72);
+  }
+  .topbar {
+    background: rgba(248,250,247,.72);
+    backdrop-filter: saturate(170%) blur(26px);
+    -webkit-backdrop-filter: saturate(170%) blur(26px);
+    border-bottom-color: rgba(220,230,220,.72);
+  }
+}
+
+/* Mobile: a floating glass dock, without changing tab order or behavior. */
+@media (max-width: 700px) {
+  body {
+    background: radial-gradient(760px 380px at 50% -180px, rgba(213,230,214,.48), transparent 72%), var(--ios-bg);
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    background: rgba(247,249,246,.78);
+    border-bottom-color: rgba(224,232,223,.58);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+  }
+  .topbar-mobile-title { color: #1d3025; letter-spacing: -.55px; }
+  .content-wrap { padding-top: 20px; }
+  .page-heading h1 { letter-spacing: -1.25px; }
+  .hero-panel {
+    border-radius: 25px;
+    box-shadow: 0 18px 42px rgba(20,64,48,.15), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .cycle-card, .tool-card, .panel-card, .form-card, .upload-card,
+  .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card,
+  .eligibility-aside-card, .eligibility-history-card, .news-card,
+  .document-checker-card, .document-checklist-card, .winner-overview-card,
+  .winner-next-card, .winner-sources-card, .tools-hub-card {
+    border-radius: 19px;
+  }
+  .mobile-nav {
+    position: fixed;
+    inset: auto 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr)) !important;
+    gap: 3px;
+    min-height: 66px;
+    padding: 6px 7px;
+    border: 1px solid var(--ios-glass-border);
+    border-radius: 23px;
+    background: rgba(249,251,248,.76);
+    box-shadow: 0 12px 38px rgba(24,43,32,.16), inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter: saturate(190%) blur(30px);
+    -webkit-backdrop-filter: saturate(190%) blur(30px);
+  }
+  .mobile-nav button {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 1px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background: transparent;
+    color: #78867d;
+    transition: color .24s var(--ios-ease), background .24s var(--ios-ease), transform .24s var(--ios-ease);
+  }
+  .mobile-nav button.active {
+    border-color: rgba(255,255,255,.72);
+    background: linear-gradient(155deg, rgba(255,255,255,.9), rgba(232,242,233,.72));
+    color: #185d3d;
+    box-shadow: 0 3px 10px rgba(34,75,48,.08), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  .mobile-nav button svg {
+    width: 20px;
+    height: 20px;
+    transition: transform .24s var(--ios-ease);
+  }
+  .mobile-nav button.active svg { transform: translateY(-1px) scale(1.04); }
+  .mobile-nav button small {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-size: clamp(8px,2.25vw,9px) !important;
+    font-weight: 750;
+    line-height: 1.15;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: -.12px;
+  }
+  .mobile-nav button:active { transform: scale(.94); }
+  .mobile-nav button:focus-visible { outline: 2px solid rgba(39,112,68,.45); outline-offset: 2px; }
+  .tool-card:hover, .tools-hub-card:hover { transform: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 700px) {
+    .mobile-nav { background: rgba(249,251,248,.97); }
+    .topbar { background: rgba(247,249,246,.97); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .panel-card, .form-card, .upload-card, .checklist-card, .profile-card,
+  .side-info-card, .eligibility-wizard-card, .eligibility-aside-card,
+  .eligibility-history-card, .news-card, .document-checker-card,
+  .document-checklist-card, .winner-overview-card, .winner-next-card,
+  .winner-sources-card, .cycle-card, .tool-card, .tools-hub-card,
+  .button-primary, .button-ghost, .primary-button, .primary-link,
+  .profile-signout-button, .profile-admin-panel-link, input, select, textarea,
+  .mobile-nav button, .mobile-nav button svg {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
