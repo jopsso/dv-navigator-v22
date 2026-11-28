@@ -11,6 +11,7 @@ import PhotoLiveGuide from './PhotoLiveGuide';
 import { getWinnerProgress } from '../lib/winner-progress.mjs';
 import { deriveDvAccess } from '../lib/access-control.mjs';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
+import { buildSectionHref, resolveSectionFromUrl } from '../lib/section-navigation.mjs';
 
 // Five simple primary destinations. Specialist tools and commerce live inside
 // their own hubs so the mobile navigation stays readable in Telegram.
@@ -190,11 +191,55 @@ function findLibrarySearchResults(guides, query) {
 export default function HomePage() {
   const [section, setSection] = useState('home');
 
-  useEffect(() => {
-    const requestedSection = new URLSearchParams(window.location.search).get('section');
-    if (requestedSection === 'library' || requestedSection === 'premium') {
-      setSection(requestedSection);
+  function navigateToSection(nextSection, { replace = false, scroll = true } = {}) {
+    const targetSection = SECTION_LABELS[nextSection] ? nextSection : 'home';
+
+    if (typeof window !== 'undefined') {
+      const nextHref = buildSectionHref(targetSection, window.location.href);
+      const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextHref !== currentHref) {
+        const currentState = window.history.state && typeof window.history.state === 'object'
+          ? window.history.state
+          : {};
+        window.history[replace ? 'replaceState' : 'pushState'](
+          { ...currentState, dvNavigatorSection: targetSection },
+          '',
+          nextHref,
+        );
+      }
+      if (scroll && !replace) window.scrollTo({ top: 0, behavior: 'auto' });
     }
+
+    setSection(targetSection);
+  }
+
+  useEffect(() => {
+    const syncSectionFromUrl = () => {
+      const nextSection = resolveSectionFromUrl(window.location.href);
+      setSection(nextSection);
+
+      // Normalize legacy ?section=... and #section links to clean app URLs.
+      const canonicalHref = buildSectionHref(nextSection, window.location.href);
+      const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (canonicalHref !== currentHref) {
+        const currentState = window.history.state && typeof window.history.state === 'object'
+          ? window.history.state
+          : {};
+        window.history.replaceState(
+          { ...currentState, dvNavigatorSection: nextSection },
+          '',
+          canonicalHref,
+        );
+      }
+    };
+
+    syncSectionFromUrl();
+    window.addEventListener('popstate', syncSectionFromUrl);
+    window.addEventListener('hashchange', syncSectionFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncSectionFromUrl);
+      window.removeEventListener('hashchange', syncSectionFromUrl);
+    };
   }, []);
   const [readerScale, setReaderScale] = useState(1);
   const [session, setSession] = useState(null);
@@ -675,7 +720,7 @@ export default function HomePage() {
     if (personalJourney.targetSection === 'winner') {
       setWinnerTab(personalJourney.targetTab || 'overview');
     }
-    setSection(personalJourney.targetSection);
+    navigateToSection(personalJourney.targetSection);
   }
 
   async function buyPremiumProduct(productKey) {
@@ -735,7 +780,7 @@ export default function HomePage() {
     event.preventDefault();
     if (!hasWinnerPlusAccess) {
       setWinnerMessage('Для персонального маршрута нужен активный Winner Plus.');
-      setSection('premium');
+      navigateToSection('premium');
       return;
     }
     if (!supabase || !session?.user?.id) {
@@ -770,7 +815,7 @@ export default function HomePage() {
   async function toggleWinnerTask(taskKey) {
     if (!hasWinnerPlusAccess) {
       setWinnerMessage('Для сохранения чек-листа нужен активный Winner Plus.');
-      setSection('premium');
+      navigateToSection('premium');
       return;
     }
     if (!supabase || !session?.user?.id) {
@@ -1330,7 +1375,7 @@ export default function HomePage() {
   return (
     <div className="app-shell" style={{ '--reader-scale': readerScale }}>
       <aside className="sidebar">
-        <a className="brand-lockup" href="#home" onClick={(event) => { event.preventDefault(); setSection('home'); }}>
+        <a className="brand-lockup" href="#home" onClick={(event) => { event.preventDefault(); navigateToSection('home'); }}>
           <span className="brand-mark">DV<span>.</span></span>
           <span className="brand-copy"><strong>DV Navigator</strong><small>GREEN CARD COMPANION</small></span>
         </a>
@@ -1338,7 +1383,7 @@ export default function HomePage() {
         <div className="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
         <nav className="side-nav" aria-label="Основная навигация">
           {navItems.map(item => (
-            <button key={item.id} className={`nav-item ${activeNavId === item.id ? 'active' : ''}`} onClick={() => setSection(item.id)}>
+            <button type="button" key={item.id} className={`nav-item ${activeNavId === item.id ? 'active' : ''}`} aria-current={activeNavId === item.id ? 'page' : undefined} onClick={() => navigateToSection(item.id)}>
               <Icon name={item.icon} size={19}/><span>{item.label}</span>{activeNavId === item.id && <span className="nav-active-indicator"/>}
             </button>
           ))}
@@ -1351,7 +1396,7 @@ export default function HomePage() {
             <p>Мы объясняем правила, но не являемся государственным сервисом или юридическим представителем.</p>
             <a href="https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry.html" target="_blank" rel="noreferrer">Официальный сайт Госдепартамента <Icon name="arrow" size={13}/></a>
           </div>
-          <button className={`sidebar-account ${section === 'profile' ? 'active' : ''}`} onClick={() => setSection('profile')}>
+          <button className={`sidebar-account ${section === 'profile' ? 'active' : ''}`} onClick={() => navigateToSection('profile')}>
             <span className="account-avatar"><Icon name="user" size={17}/></span>
             <span><strong>Мой профиль</strong><small>{session ? 'Telegram подключён' : 'Войти через Telegram'}</small></span>
             <span className="account-chevron">↗</span>
@@ -1366,7 +1411,7 @@ export default function HomePage() {
           <div className="topbar-spacer"/>
           <div className="topbar-status"><span className={`status-dot ${supabaseConfigured ? 'online' : ''}`}/>{supabaseConfigured ? 'Синхронизация включена' : 'Предварительный просмотр'}</div>
           <div className="reader-quick-controls" aria-label="Размер текста"><button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить текст">A−</button><button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить текст">A+</button></div>
-          <button className="profile-chip" onClick={() => setSection('profile')} aria-label="Открыть профиль"><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
+          <button className="profile-chip" onClick={() => navigateToSection('profile')} aria-label="Открыть профиль"><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
         </header>
 
         <div className="content-wrap">
@@ -1378,7 +1423,7 @@ export default function HomePage() {
                 <p>Проверяйте требования, готовьте документы и следите за важными этапами в одном удобном пространстве.</p>
                 <div className="hero-actions">
                   <button className="button-primary" onClick={openPersonalJourney}>{personalJourney.type === 'winner' ? 'Продолжить Winner Center' : completedCount ? 'Продолжить подготовку' : 'Начать с проверки участия'} <Icon name="arrow" size={16}/></button>
-                  <button className="button-ghost" onClick={() => setSection('tools')}>Все инструменты</button>
+                  <button className="button-ghost" onClick={() => navigateToSection('tools')}>Все инструменты</button>
                 </div>
                 <div className="hero-trust"><Icon name="shield" size={16}/> Независимый информационный помощник · официальные источники</div>
                 <div className="hero-mobile-progress" aria-label="Прогресс персонального маршрута">
@@ -1441,23 +1486,23 @@ export default function HomePage() {
                 <span className="section-counter">01 — 05</span>
               </div>
               <div className="tool-grid">
-                <button className="tool-card tool-card-featured" onClick={() => setSection('eligibility')}>
+                <button className="tool-card tool-card-featured" onClick={() => navigateToSection('eligibility')}>
                   <span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="check" size={21}/></span><span className="tool-index">01</span></span>
                   <strong>Проверка участия</strong><p>Страна допуска, образование и предварительные требования программы.</p><span className="tool-card-link">Начать проверку <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => setSection('photo')}>
+                <button className="tool-card" onClick={() => navigateToSection('photo')}>
                   <span className="tool-card-top"><span className="tool-icon icon-sand"><Icon name="camera" size={21}/></span><span className="tool-index">02</span></span>
                   <strong>Проверка фотографии</strong><p>Размеры, формат файла и основные требования к DV-фото.</p><span className="tool-card-link">Проверить фото <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => setSection('preparation')}>
+                <button className="tool-card" onClick={() => navigateToSection('preparation')}>
                   <span className="tool-card-top"><span className="tool-icon icon-lilac"><Icon name="clipboard" size={21}/></span><span className="tool-index">03</span></span>
                   <strong>Мой план подготовки</strong><p>Пять базовых шагов и сохранение выполненных пунктов.</p><span className="tool-card-link">Открыть план <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => setSection('winner')}>
+                <button className="tool-card" onClick={() => navigateToSection('winner')}>
                   <span className="tool-card-top"><span className="tool-icon icon-blue"><Icon name="award" size={21}/></span><span className="tool-index">04</span></span>
                   <strong>Winner Center</strong><p>Следующие этапы после отбора: DS-260, документы и интервью.</p><span className="tool-card-link">Изучить этапы <Icon name="arrow" size={15}/></span>
                 </button>
-                <button className="tool-card" onClick={() => setSection('library')}>
+                <button className="tool-card" onClick={() => navigateToSection('library')}>
                   <span className="tool-card-top"><span className="tool-icon icon-green"><Icon name="book" size={21}/></span><span className="tool-index">05</span></span>
                   <strong>Расширенная библиотека</strong><p>Подробные руководства, поиск по главам и удобное чтение.</p><span className="tool-card-link">Открыть библиотеку <Icon name="arrow" size={15}/></span>
                 </button>
@@ -1473,7 +1518,7 @@ export default function HomePage() {
                 <button className="panel-action" onClick={openPersonalJourney}>{personalJourney.buttonLabel} <Icon name="arrow" size={15}/></button>
               </div>
               <div className="panel-card updates-panel">
-                <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button className="text-link" onClick={() => setSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
+                <div className="panel-head"><div><span className="section-label">ИНФОРМАЦИЯ И ОБНОВЛЕНИЯ</span><h2>Последние новости</h2></div><button className="text-link" onClick={() => navigateToSection('news')}>Все новости <Icon name="arrow" size={14}/></button></div>
                 {filteredNews.length ? filteredNews.slice(0, 3).map(item => <article className="news-row" key={item.id}><span className="news-row-marker"><Icon name="file" size={15}/></span><div><span className="news-row-meta">{item.category}{item.cycle ? ` · ${item.cycle}` : ''}</span><strong>{item.title}</strong><small>{item.last_verified_at ? `Проверено ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : item.published_at ? `Опубликовано ${new Date(item.published_at).toLocaleDateString('ru-RU')} · проверка не указана` : 'Дата не указана'}</small></div><Icon name="arrow" size={15}/></article>) : <div className="news-empty"><Icon name="news" size={22}/><p>Новые публикации с датами и ссылками на источники появятся здесь.</p></div>}
               </div>
             </section>
@@ -1483,10 +1528,10 @@ export default function HomePage() {
           {section === 'tools' && <section className="page-panel tools-hub-page">
             <SectionHeader eyebrow="ИНСТРУМЕНТЫ DV" title="Выберите нужную проверку" description="Основные инструменты собраны в одном месте. Базовые проверки доступны бесплатно."/>
             <div className="tools-hub-grid">
-              <button className="tools-hub-card" onClick={() => setSection('eligibility')}><span className="tools-hub-icon tools-hub-green"><Icon name="check" size={24}/></span><strong>Eligibility Checker</strong><p>Предварительная оценка страны допуска и квалификации для выбранного цикла DV.</p><span>Открыть проверку <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => setSection('photo')}><span className="tools-hub-icon tools-hub-sand"><Icon name="camera" size={24}/></span><strong>Photo Checker</strong><p>Проверка файла, размеров изображения и визуальный чек-лист требований.</p><span>Проверить фотографию <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => setSection('news')}><span className="tools-hub-icon tools-hub-blue"><Icon name="news" size={24}/></span><strong>Новости DV</strong><p>Публикации с датами проверки и ссылками на официальные источники.</p><span>Читать новости <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => setSection('preparation')}><span className="tools-hub-icon tools-hub-lilac"><Icon name="clipboard" size={24}/></span><strong>План подготовки</strong><p>Пять базовых шагов для последовательной подготовки к подаче заявки.</p><span>Открыть мой план <Icon name="arrow" size={15}/></span></button>
+              <button className="tools-hub-card" onClick={() => navigateToSection('eligibility')}><span className="tools-hub-icon tools-hub-green"><Icon name="check" size={24}/></span><strong>Eligibility Checker</strong><p>Предварительная оценка страны допуска и квалификации для выбранного цикла DV.</p><span>Открыть проверку <Icon name="arrow" size={15}/></span></button>
+              <button className="tools-hub-card" onClick={() => navigateToSection('photo')}><span className="tools-hub-icon tools-hub-sand"><Icon name="camera" size={24}/></span><strong>Photo Checker</strong><p>Проверка файла, размеров изображения и визуальный чек-лист требований.</p><span>Проверить фотографию <Icon name="arrow" size={15}/></span></button>
+              <button className="tools-hub-card" onClick={() => navigateToSection('news')}><span className="tools-hub-icon tools-hub-blue"><Icon name="news" size={24}/></span><strong>Новости DV</strong><p>Публикации с датами проверки и ссылками на официальные источники.</p><span>Читать новости <Icon name="arrow" size={15}/></span></button>
+              <button className="tools-hub-card" onClick={() => navigateToSection('preparation')}><span className="tools-hub-icon tools-hub-lilac"><Icon name="clipboard" size={24}/></span><strong>План подготовки</strong><p>Пять базовых шагов для последовательной подготовки к подаче заявки.</p><span>Открыть мой план <Icon name="arrow" size={15}/></span></button>
             </div>
             <div className="tools-hub-note"><Icon name="shield" size={20}/><p>Проверки DV Navigator носят информационный характер. Перед действиями сверяйте требования с официальными инструкциями Госдепартамента США.</p></div>
           </section>}
@@ -1712,11 +1757,11 @@ export default function HomePage() {
           {section === 'preparation' && <section className="page-panel">
             <SectionHeader eyebrow="ПЛАН ДЕЙСТВИЙ" title="Подготовка к заявке" description="Отмечайте завершённые шаги. После входа через Telegram прогресс синхронизируется с вашим профилем." aside={<span className="heading-status"><Icon name="lock" size={15}/> Личный чек-лист</span>}/>
             <div className="checklist-layout"><div className="checklist-card"><div className="checklist-overview"><div><span className="section-label">МОЙ ПЛАН</span><h2>Ваши следующие шаги</h2><p>Двигайтесь последовательно и сверяйте каждый пункт с официальными инструкциями.</p></div><div className="checklist-score"><strong>{progress}%</strong><span>готово</span></div></div><div className="progress-track progress-track-large"><div className="progress-fill" style={{ width: `${progress}%` }}/></div><div className="checklist-count">{completedCount} из {tasks.length} задач выполнено</div>{tasks.map((task, index) => <label className={`check-row ${checkedTasks.includes(task.id) ? 'checked' : ''}`} key={task.id}><input type="checkbox" checked={checkedTasks.includes(task.id)} onChange={() => toggleTask(task.id)}/><span className="check-custom"><Icon name="check" size={14}/></span><span className="check-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className="task-tag">{task.tag}</span></label>)}{!session && <div className="form-hint"><Icon name="info" size={17}/><p>Откройте Mini App через Telegram, чтобы сохранять выполненные пункты в облачном профиле.</p></div>}</div><aside className="side-info-card"><span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span><h3>Не отправляйте анкету наспех</h3><p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p><a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a></aside></div>
-            <div className="plan-winner-callout"><span className="plan-winner-mark"><Icon name="award" size={22}/></span><div><strong>Уже получили уведомление об отборе?</strong><p>Откройте отдельный маршрут для DS-260, документов, медосмотра и интервью.</p></div><button type="button" className="button-primary" onClick={() => setSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>
+            <div className="plan-winner-callout"><span className="plan-winner-mark"><Icon name="award" size={22}/></span><div><strong>Уже получили уведомление об отборе?</strong><p>Откройте отдельный маршрут для DS-260, документов, медосмотра и интервью.</p></div><button type="button" className="button-primary" onClick={() => navigateToSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>
           </section>}
 
           {section === 'winner' && <section className="page-panel winner-center-panel">
-            {accessLoading ? <div className="dv-access-loading">Проверяем действующий доступ…</div> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы. Если подписка уже оплачена, обновите сведения о доступе на странице Premium." onUpgrade={() => setSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <div className="dv-access-loading">Загружаем защищённые материалы Winner Center…</div> : winnerContentError ? <div className="dv-access-error"><strong>Не удалось загрузить Winner Center</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить загрузку</button></div> : <>
+            {accessLoading ? <div className="dv-access-loading">Проверяем действующий доступ…</div> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы. Если подписка уже оплачена, обновите сведения о доступе на странице Premium." onUpgrade={() => navigateToSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <div className="dv-access-loading">Загружаем защищённые материалы Winner Center…</div> : winnerContentError ? <div className="dv-access-error"><strong>Не удалось загрузить Winner Center</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить загрузку</button></div> : <>
             <SectionHeader eyebrow="WINNER CENTER · ЛИЧНЫЙ МАРШРУТ" title="После отбора" description="Персональный маршрут от подтверждения результата до интервью и дальнейших действий. Отбор не гарантирует выдачу визы." aside={<span className="winner-secure-label"><Icon name="shield" size={15}/> Личный чек-лист</span>}/>
 
             <div className="winner-overview-hero">
@@ -1777,9 +1822,9 @@ export default function HomePage() {
           </section>}
 
           {section === 'library' && <section className="page-panel library-page">
-            <SectionHeader eyebrow="DV NAVIGATOR LIBRARY" title="Библиотека материалов" description="Практические руководства с крупным текстом, пошаговыми пояснениями и прямыми ссылками на официальные источники." aside={<button type="button" className="library-plan-link" onClick={() => setSection('premium')}>Тарифы и доступ <Icon name="arrow" size={14}/></button>}/>
-            {accessLoading ? <div className="dv-access-loading">Проверяем доступ к библиотеке…</div> : !hasPremiumAccess ? <div className="library-locked-panel"><span className="library-lock-icon"><Icon name="lock" size={25}/></span><div><span className="section-label">БИБЛИОТЕКА PREMIUM</span><h2>Материалы доступны с Premium</h2><p>Базовые проверки и официальные источники остаются бесплатными. Четыре расширенных руководства по документам, DS-260, интервью и медосмотру открываются с Premium или Winner Plus.</p><button type="button" className="button-primary" onClick={() => setSection('premium')}>Посмотреть тарифы <Icon name="arrow" size={15}/></button></div></div> : <>
-              <div className="library-access-banner"><span><Icon name="check" size={18}/></span><div><strong>{isAdmin ? 'Полный доступ администратора' : hasWinnerPlusAccess ? 'Библиотека включена в Winner Plus' : 'Библиотека включена в Premium'}</strong><small>{latestEntitlementExpiry ? `Доступ действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : isAdmin ? 'Администраторский доступ' : 'Действующая подписка подтверждена'}</small></div><button type="button" onClick={() => setSection('premium')}>Управление тарифом</button></div>
+            <SectionHeader eyebrow="DV NAVIGATOR LIBRARY" title="Библиотека материалов" description="Практические руководства с крупным текстом, пошаговыми пояснениями и прямыми ссылками на официальные источники." aside={<button type="button" className="library-plan-link" onClick={() => navigateToSection('premium')}>Тарифы и доступ <Icon name="arrow" size={14}/></button>}/>
+            {accessLoading ? <div className="dv-access-loading">Проверяем доступ к библиотеке…</div> : !hasPremiumAccess ? <div className="library-locked-panel"><span className="library-lock-icon"><Icon name="lock" size={25}/></span><div><span className="section-label">БИБЛИОТЕКА PREMIUM</span><h2>Материалы доступны с Premium</h2><p>Базовые проверки и официальные источники остаются бесплатными. Четыре расширенных руководства по документам, DS-260, интервью и медосмотру открываются с Premium или Winner Plus.</p><button type="button" className="button-primary" onClick={() => navigateToSection('premium')}>Посмотреть тарифы <Icon name="arrow" size={15}/></button></div></div> : <>
+              <div className="library-access-banner"><span><Icon name="check" size={18}/></span><div><strong>{isAdmin ? 'Полный доступ администратора' : hasWinnerPlusAccess ? 'Библиотека включена в Winner Plus' : 'Библиотека включена в Premium'}</strong><small>{latestEntitlementExpiry ? `Доступ действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : isAdmin ? 'Администраторский доступ' : 'Действующая подписка подтверждена'}</small></div><button type="button" onClick={() => navigateToSection('premium')}>Управление тарифом</button></div>
               {premiumLibraryNotice && <details className="library-current-notice"><summary className="library-notice-toggle"><span className="library-notice-heading"><Icon name="info" size={18}/><strong>{premiumLibraryNotice.title}</strong></span><span className="library-notice-expand">Подробнее <span aria-hidden="true">⌄</span></span></summary><div className="library-notice-content"><p>{premiumLibraryNotice.text}</p><div className="library-notice-footer"><span>{premiumLibraryNotice.date}</span><a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">{premiumLibraryNotice.sourceLabel} ↗</a></div></div></details>}
               <div className="library-search">
                 <label className="library-search-label" htmlFor="premium-library-search">Найти в библиотеке</label>
@@ -1814,7 +1859,7 @@ export default function HomePage() {
 
           {section === 'premium' && <section className="page-panel premium-page">
             <SectionHeader eyebrow="ТАРИФЫ И УПРАВЛЕНИЕ ДОСТУПОМ" title="Выберите свой уровень" description="Сравните возможности, проверьте срок действующего доступа и при необходимости оформите разовую покупку." aside={<span className="heading-status"><Icon name="clock" size={15}/> 30 дней · без автопродления</span>}/>
-            <div className="premium-page-actions"><button type="button" className="library-plan-link" onClick={() => setSection('library')}><Icon name="book" size={16}/> Перейти в библиотеку <Icon name="arrow" size={14}/></button></div>
+            <div className="premium-page-actions"><button type="button" className="library-plan-link" onClick={() => navigateToSection('library')}><Icon name="book" size={16}/> Перейти в библиотеку <Icon name="arrow" size={14}/></button></div>
             <div className="premium-hero">
               <div className="premium-hero-copy">
                 <span className="premium-eyebrow">БОЛЬШЕ ЯСНОСТИ НА КАЖДОМ ЭТАПЕ</span>
@@ -1885,7 +1930,7 @@ export default function HomePage() {
           {section === 'profile' && <section className="page-panel">
             <SectionHeader eyebrow="ЛИЧНЫЙ КАБИНЕТ" title="Мой профиль" description="Управляйте аккаунтом, тарифом и настройками чтения в одном месте."/>
             <div className="profile-preferences-grid">
-              <div className="profile-subscription-card"><span className="profile-preference-eyebrow">МОЙ ДОСТУП</span><div className="profile-subscription-main"><div><strong>{isAdmin ? 'ADMIN' : hasWinnerPlusAccess ? 'WINNER PLUS' : hasPremiumAccess ? 'PREMIUM' : 'FREE'}</strong><small>{isAdmin ? 'Полный доступ администратора' : latestEntitlementExpiry ? `Действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : 'Базовые функции доступны бесплатно'}</small></div><span className="profile-subscription-mark"><Icon name={isAdmin || hasPremiumAccess ? 'check' : 'spark'} size={20}/></span></div><div className="profile-subscription-actions"><button type="button" className="button-primary" onClick={() => setSection('premium')}>Тарифы и покупки <Icon name="arrow" size={14}/></button><button type="button" className="button-secondary" onClick={() => setSection('library')}>Моя библиотека</button></div></div>
+              <div className="profile-subscription-card"><span className="profile-preference-eyebrow">МОЙ ДОСТУП</span><div className="profile-subscription-main"><div><strong>{isAdmin ? 'ADMIN' : hasWinnerPlusAccess ? 'WINNER PLUS' : hasPremiumAccess ? 'PREMIUM' : 'FREE'}</strong><small>{isAdmin ? 'Полный доступ администратора' : latestEntitlementExpiry ? `Действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : 'Базовые функции доступны бесплатно'}</small></div><span className="profile-subscription-mark"><Icon name={isAdmin || hasPremiumAccess ? 'check' : 'spark'} size={20}/></span></div><div className="profile-subscription-actions"><button type="button" className="button-primary" onClick={() => navigateToSection('premium')}>Тарифы и покупки <Icon name="arrow" size={14}/></button><button type="button" className="button-secondary" onClick={() => navigateToSection('library')}>Моя библиотека</button></div></div>
               <div className="reader-settings-card"><span className="profile-preference-eyebrow">КОМФОРТ ЧТЕНИЯ</span><strong>Размер текста</strong><p>Настройка сохраняется на этом устройстве и применяется ко всем разделам.</p><div className="reader-setting-controls"><button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить размер текста">A−</button><span>{Math.round(readerScale * 100)}%</span><button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить размер текста">A+</button><button type="button" className="reader-reset" onClick={() => { setReaderScale(1); try { window.localStorage.setItem('dv-navigator-reader-scale', '1'); } catch {} }}>Сбросить</button></div></div>
             </div>
             <div className="profile-layout"><div className="profile-card"><div className="telegram-connection-card"><div className="telegram-connection-heading"><span className="telegram-connection-mark"><Icon name="user" size={19}/></span><div><strong>Telegram</strong><small>{session ? `${telegramUser?.first_name || session.user.user_metadata?.name || 'Пользователь'}${telegramUser?.username || session.user.user_metadata?.telegram_username ? ` · @${telegramUser?.username || session.user.user_metadata.telegram_username}` : ''}` : 'Авторизация через Telegram'}</small></div><span className={`telegram-state ${telegramAuthStatus === 'authenticated' ? 'linked' : telegramAuthStatus === 'authenticating' || telegramAuthStatus === 'checking' ? 'linking' : telegramAuthStatus === 'error' ? 'error' : ''}`}>{telegramAuthStatus === 'authenticated' ? 'Выполнен вход' : telegramAuthStatus === 'authenticating' || telegramAuthStatus === 'checking' ? 'Проверяем' : telegramAuthStatus === 'not_telegram' ? 'Откройте Telegram' : telegramAuthStatus === 'signed_out' ? 'Вы вышли' : 'Требуется вход'}</span></div><p>{authMessage || (session ? 'Профиль защищён серверной проверкой подписи Telegram.' : 'Откройте приложение через кнопку меню в @DVNavigatorAppBot. Данные запуска проверяются на сервере.')}</p>{session?.user?.user_metadata?.telegram_id && <p className="telegram-id-line">Telegram ID: <b>{session.user.user_metadata.telegram_id}</b></p>}</div>{session ? <><div className="profile-person"><span className="profile-person-avatar">{greeting.slice(0, 1).toUpperCase()}</span><div><strong>{telegramUser?.first_name || session.user.user_metadata?.name || greeting}</strong><small>{telegramUser?.username ? `@${telegramUser.username}` : session.user.user_metadata?.telegram_username ? `@${session.user.user_metadata.telegram_username}` : 'Аккаунт Telegram подключён'}</small></div><span className="profile-verified"><Icon name="check" size={14}/> Подтверждён</span></div><form className="profile-form" onSubmit={saveProfile}><label>Отображаемое имя<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Как к вам обращаться"/></label><button className="button-primary" disabled={loading}>{loading ? 'Сохранение…' : 'Сохранить профиль'} <Icon name="arrow" size={15}/></button></form><button className="danger-link" onClick={signOut}>Выйти из аккаунта</button></> : <div className="telegram-login-panel">{telegramAuthStatus === 'not_telegram' ? <><p>Авторизация доступна при открытии Mini App внутри Telegram.</p><a className="button-primary" href="https://t.me/DVNavigatorAppBot">Открыть @DVNavigatorAppBot <Icon name="arrow" size={15}/></a></> : <><p>Подтвердите вход своим Telegram-аккаунтом. Никаких писем и кодов не требуется.</p><button className="button-primary" onClick={loginWithTelegram} disabled={loading || !supabaseConfigured}>{loading ? 'Проверяем…' : 'Войти через Telegram'} <Icon name="arrow" size={15}/></button></>}{!supabaseConfigured && <p className="inline-message">Подключение Supabase не настроено.</p>}</div>}{authMessage && session && <p className="inline-message">{authMessage}</p>}{session && <a className="profile-admin-entry" href="/admin"><span className="profile-admin-entry-icon">⚙</span><span><strong>Администрирование</strong><small>Панель управления DV Navigator</small></span><span className="profile-admin-entry-arrow">↗</span></a>}</div><aside className="profile-side-note"><span className="side-info-icon"><Icon name="lock" size={20}/></span><strong>Ваши данные под защитой</strong><p>Используются Telegram ID и имя профиля. Не загружайте сканы паспорта, confirmation number и другие чувствительные документы.</p><span className="profile-side-meta">НЕЗАВИСИМЫЙ ИНФОРМАЦИОННЫЙ СЕРВИС</span></aside></div>
@@ -1896,7 +1941,7 @@ export default function HomePage() {
       </main>
 
       <nav className="mobile-nav" aria-label="Основная навигация">
-        {navItems.map(item => <button key={item.id} className={activeNavId === item.id ? 'active' : ''} onClick={() => setSection(item.id)}><Icon name={item.icon} size={19}/><small>{item.short}</small></button>)}
+        {navItems.map(item => <button type="button" key={item.id} className={activeNavId === item.id ? 'active' : ''} aria-current={activeNavId === item.id ? 'page' : undefined} onClick={() => navigateToSection(item.id)}><Icon name={item.icon} size={19}/><small>{item.short}</small></button>)}
       </nav>
     </div>
   );
