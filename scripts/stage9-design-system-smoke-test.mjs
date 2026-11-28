@@ -22,6 +22,12 @@ const checks = [
   ['document checker remains wired to the tools hub', page.includes("navigateToSection('documents')")],
   ['news centre remains a first-class tools destination', page.includes("navigateToSection('news')")],
   ['new design regression test runs in production build', pkg.scripts.build.includes('npm run test:stage9-design')],
+
+  ['visible Stage 9B visual overhaul is present', css.includes('STAGE 9B — Visible visual overhaul')],
+  ['desktop navigation now uses the deep-forest rail', css.includes('background: linear-gradient(180deg, #102e27 0%, #0d2721 56%, #0a211c 100%)')],
+  ['home quick-access grid has a featured two-column action', css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))') && css.includes('.tool-card-featured {\n  grid-column: span 2;')],
+  ['mobile quick-access cards become compact action rows', css.includes('grid-template-areas: "icon title" "icon description" "icon action"')],
+  ['mobile and desktop layouts are both explicitly covered', css.includes('@media (max-width: 700px)') && css.includes('@media (max-width: 1180px)')],
   ['no new Tailwind or animation framework dependency added', !pkg.dependencies?.tailwindcss && !pkg.dependencies?.['framer-motion']],
 ];
 
