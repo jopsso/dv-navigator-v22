@@ -1385,7 +1385,7 @@ export default function HomePage() {
           eyebrow: 'ЦЕНТР ОФИЦИАЛЬНЫХ ОБНОВЛЕНИЙ',
           title: 'Новости DV',
           description: (newsCycleFilter === 'all' ? 'Все программные циклы' : newsCycleFilter)
-            + ' · ' + filteredNews.length + ' публикаций',
+            + ' · Материалов: ' + filteredNews.length,
         };
       case 'profile':
         return {
@@ -1442,7 +1442,7 @@ export default function HomePage() {
           <div className="topbar-status"><span className={`status-dot ${supabaseConfigured ? 'online' : ''}`}/>{supabaseConfigured ? 'Синхронизация включена' : 'Предварительный просмотр'}</div>
           <div className="topbar-mobile-heading" aria-live="polite">
             <span className="topbar-mobile-eyebrow">{mobileHeader.eyebrow}</span>
-            <strong className="topbar-mobile-title">{mobileHeader.title}</strong>
+            <div className="topbar-mobile-title" role="heading" aria-level={1}>{mobileHeader.title}</div>
             <span className="topbar-mobile-description">{mobileHeader.description}</span>
             {Number.isFinite(mobileHeader.progress) && <div className="topbar-mobile-progress" role="progressbar" aria-label="Прогресс маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={mobileHeader.progress}><span style={{ width: mobileHeader.progress + '%' }}/></div>}
             {section === 'news' && <div className="topbar-mobile-control topbar-mobile-filter">
