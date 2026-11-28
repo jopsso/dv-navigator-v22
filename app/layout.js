@@ -1,5 +1,6 @@
 import Script from 'next/script';
 import './globals.css';
+import './design-system.css';
 
 export const metadata = {
   title: 'DV Navigator — ваш помощник по Diversity Visa',
