@@ -25,4 +25,4 @@ assert.match(css, /\.home-dashboard \.home-hero-focused/, 'Focused hero styles m
 assert.match(css, /\.home-focus-card/, 'Next-step card styles must exist.');
 assert.match(css, /@media \(max-width:700px\)[\s\S]*?\.home-focus-card/, 'The next-step card must have mobile-specific styles.');
 
-console.log('All 11 homepage dashboard smoke checks passed.');
+console.log('All 12 homepage dashboard smoke checks passed.');
