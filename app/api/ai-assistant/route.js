@@ -157,7 +157,7 @@ export async function POST(request) {
     .order('detected_at', { ascending: false })
     .limit(5);
 
-  const [articles, events, liveSources] = await Promise.all([
+  const [articles, events] = await Promise.all([
     safeRows(articleQuery, 'published-news'),
     safeRows(eventQuery, 'federal-register-events'),
   ]);
