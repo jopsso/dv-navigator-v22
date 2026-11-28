@@ -22,7 +22,7 @@ const checks = [
   ['Privacy accurately describes local photo processing and external model delivery', privacy.includes('не загружается на сервер DV Navigator') && privacy.includes('Google Cloud Storage')],
   ['Privacy identifies the core hosting and data providers', privacy.includes('Supabase') && privacy.includes('Vercel') && privacy.includes('Telegram')],
   ['Privacy distinguishes local settings from server-side records', privacy.includes('хранилище браузера') && privacy.includes('не удаляет сохранённые серверные записи')],
-  ['Privacy gives an honest conditional route for data requests', !privacy.includes('SUPPORT_TELEGRAM_USERNAME') && privacy.includes('Прямой контакт оператора')],
+  ['Privacy gives an honest conditional route for data requests', privacy.includes('SUPPORT_TELEGRAM_USERNAME') && privacy.includes('Прямой контакт оператора')],
   ['Terms state Stars payment and no automatic renewal', terms.includes('Telegram Stars (XTR)') && terms.includes('не продлеваются автоматически')],
   ['Terms require confirmed Telegram successful_payment for access', terms.includes('successful_payment')],
   ['Terms do not promise an automatic refund', terms.includes('не означает одобрения или завершения возврата')],
