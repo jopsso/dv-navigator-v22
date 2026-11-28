@@ -157,6 +157,7 @@ export default function HomePage() {
   const [telegramAuthStatus, setTelegramAuthStatus] = useState('checking');
   const [displayName, setDisplayName] = useState('');
   const [authMessage, setAuthMessage] = useState('');
+  const [aiQuotaSnapshot, setAiQuotaSnapshot] = useState(null);
   const [journeyMessage, setJourneyMessage] = useState('');
   const [news, setNews] = useState([]);
   const [newsCycleFilter, setNewsCycleFilter] = useState('all');
@@ -1660,7 +1661,7 @@ export default function HomePage() {
 
           {section === 'assistant' && <section className="page-panel">
             <SectionHeader eyebrow="SOURCE-GROUNDED IMMIGRATION GUIDE" title="AI-помощник DV Navigator" description="Получайте понятные ответы по DV Lottery со ссылками на первоисточники. Помощник использует только официальный справочный контекст и опубликованные материалы, проверенные редактором."/>
-            <DvAssistantPanel session={session} cycle={eligibilityForm.cycle || winnerProfile.cycle || 'DV-2027'}/>
+            <DvAssistantPanel session={session} cycle={eligibilityForm.cycle || winnerProfile.cycle || 'DV-2027'} onQuotaUpdate={setAiQuotaSnapshot}/>
           </section>}
 
           {section === 'preparation' && <section className="page-panel">
@@ -1836,13 +1837,141 @@ export default function HomePage() {
             {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span><span className="news-cycle">{item.cycle || 'Diversity Visa'}</span>{item.published_at && <span className="news-published">Опубликовано · {new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}<span className={item.last_verified_at ? 'news-verification is-verified' : 'news-verification'}>{item.last_verified_at ? `Источник проверен · ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата проверки не указана'}</span></div><h2 className="news-card-title">{item.title}</h2><p className="news-card-deck">{item.summary}</p><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary>{renderNewsBody(item.body)}{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Первоисточник'} <Icon name="arrow" size={13}/></a>}</details></article>)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="news" size={24}/></span><h2>Пока нет опубликованных материалов</h2><p>Здесь появятся подтверждённые администратором обновления с датой проверки и ссылкой на официальный источник.</p></div>}
           </section>}
 
-          {section === 'profile' && <section className="page-panel">
-            <SectionHeader eyebrow="ЛИЧНЫЙ КАБИНЕТ" title="Мой профиль" description="Управляйте аккаунтом, тарифом и настройками чтения в одном месте."/>
-            <div className="profile-preferences-grid">
-              <div className="profile-subscription-card"><span className="profile-preference-eyebrow">МОЙ ДОСТУП</span><div className="profile-subscription-main"><div><strong>{isAdmin ? 'ADMIN' : hasWinnerPlusAccess ? 'WINNER PLUS' : hasPremiumAccess ? 'PREMIUM' : 'FREE'}</strong><small>{isAdmin ? 'Полный доступ администратора' : latestEntitlementExpiry ? `Действует до ${new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}` : 'Базовые функции доступны бесплатно'}</small></div><span className="profile-subscription-mark"><Icon name={isAdmin || hasPremiumAccess ? 'check' : 'spark'} size={20}/></span></div><div className="profile-subscription-actions"><button type="button" className="button-primary" onClick={() => navigateToSection('premium')}>Тарифы и покупки <Icon name="arrow" size={14}/></button><button type="button" className="button-secondary" onClick={() => navigateToSection('library')}>Моя библиотека</button></div></div>
-              <div className="reader-settings-card"><span className="profile-preference-eyebrow">КОМФОРТ ЧТЕНИЯ</span><strong>Размер текста</strong><p>Настройка сохраняется на этом устройстве и применяется ко всем разделам.</p><div className="reader-setting-controls"><button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить размер текста">A−</button><span>{Math.round(readerScale * 100)}%</span><button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить размер текста">A+</button><button type="button" className="reader-reset" onClick={() => { setReaderScale(1); try { window.localStorage.setItem('dv-navigator-reader-scale', '1'); } catch {} }}>Сбросить</button></div></div>
+          {section === 'profile' && <section className="page-panel profile-page">
+            <SectionHeader eyebrow="ЛИЧНЫЙ КАБИНЕТ" title="Профиль" description="Персональный маршрут, доступ и настройки DV Navigator — в одном месте."/>
+
+            <div className="profile-hero">
+              <div className="profile-hero-identity">
+                <span className="profile-hero-avatar">{greeting.slice(0, 1).toUpperCase()}</span>
+                <div>
+                  <span className="profile-hero-eyebrow">DV NAVIGATOR ACCOUNT</span>
+                  <h2>{session ? greeting : 'Ваш личный кабинет'}</h2>
+                  <p>{session ? (telegramUser?.username ? '@' + telegramUser.username : session.user.user_metadata?.telegram_username ? '@' + session.user.user_metadata.telegram_username : 'Telegram подключён') : 'Войдите через Telegram, чтобы синхронизировать персональный маршрут.'}</p>
+                </div>
+              </div>
+              <span className={session ? 'profile-connection-pill is-connected' : 'profile-connection-pill is-guest'}>
+                <span/>
+                {session ? 'Аккаунт подключён' : 'Гостевой режим'}
+              </span>
             </div>
-            <div className="profile-layout"><div className="profile-card"><div className="telegram-connection-card"><div className="telegram-connection-heading"><span className="telegram-connection-mark"><Icon name="user" size={19}/></span><div><strong>Telegram</strong><small>{session ? `${telegramUser?.first_name || session.user.user_metadata?.name || 'Пользователь'}${telegramUser?.username || session.user.user_metadata?.telegram_username ? ` · @${telegramUser?.username || session.user.user_metadata.telegram_username}` : ''}` : 'Авторизация через Telegram'}</small></div><span className={`telegram-state ${telegramAuthStatus === 'authenticated' ? 'linked' : telegramAuthStatus === 'authenticating' || telegramAuthStatus === 'checking' ? 'linking' : telegramAuthStatus === 'error' ? 'error' : ''}`}>{telegramAuthStatus === 'authenticated' ? 'Выполнен вход' : telegramAuthStatus === 'authenticating' || telegramAuthStatus === 'checking' ? 'Проверяем' : telegramAuthStatus === 'not_telegram' ? 'Откройте Telegram' : telegramAuthStatus === 'signed_out' ? 'Вы вышли' : 'Требуется вход'}</span></div><p>{authMessage || (session ? 'Профиль защищён серверной проверкой подписи Telegram.' : 'Откройте приложение через кнопку меню в @DVNavigatorAppBot. Данные запуска проверяются на сервере.')}</p>{session?.user?.user_metadata?.telegram_id && <p className="telegram-id-line">Telegram ID: <b>{session.user.user_metadata.telegram_id}</b></p>}</div>{session ? <><div className="profile-person"><span className="profile-person-avatar">{greeting.slice(0, 1).toUpperCase()}</span><div><strong>{telegramUser?.first_name || session.user.user_metadata?.name || greeting}</strong><small>{telegramUser?.username ? `@${telegramUser.username}` : session.user.user_metadata?.telegram_username ? `@${session.user.user_metadata.telegram_username}` : 'Аккаунт Telegram подключён'}</small></div><span className="profile-verified"><Icon name="check" size={14}/> Подтверждён</span></div><form className="profile-form" onSubmit={saveProfile}><label>Отображаемое имя<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Как к вам обращаться"/></label><button className="button-primary" disabled={loading}>{loading ? 'Сохранение…' : 'Сохранить профиль'} <Icon name="arrow" size={15}/></button></form><button className="danger-link" onClick={signOut}>Выйти из аккаунта</button></> : <div className="telegram-login-panel">{telegramAuthStatus === 'not_telegram' ? <><p>Авторизация доступна при открытии Mini App внутри Telegram.</p><a className="button-primary" href="https://t.me/DVNavigatorAppBot">Открыть @DVNavigatorAppBot <Icon name="arrow" size={15}/></a></> : <><p>Подтвердите вход своим Telegram-аккаунтом. Никаких писем и кодов не требуется.</p><button className="button-primary" onClick={loginWithTelegram} disabled={loading || !supabaseConfigured}>{loading ? 'Проверяем…' : 'Войти через Telegram'} <Icon name="arrow" size={15}/></button></>}{!supabaseConfigured && <p className="inline-message">Подключение Supabase не настроено.</p>}</div>}{authMessage && session && <p className="inline-message">{authMessage}</p>}{session && <a className="profile-admin-entry" href="/admin"><span className="profile-admin-entry-icon">⚙</span><span><strong>Администрирование</strong><small>Панель управления DV Navigator</small></span><span className="profile-admin-entry-arrow">↗</span></a>}</div><aside className="profile-side-note"><span className="side-info-icon"><Icon name="lock" size={20}/></span><strong>Ваши данные под защитой</strong><p>Используются Telegram ID и имя профиля. Не загружайте сканы паспорта, confirmation number и другие чувствительные документы.</p><span className="profile-side-meta">НЕЗАВИСИМЫЙ ИНФОРМАЦИОННЫЙ СЕРВИС</span></aside></div>
+
+            <div className="profile-summary-grid">
+              <article className="profile-summary-card">
+                <span>ПРОГРАММНЫЙ ЦИКЛ</span>
+                <strong>{personalJourney.type === 'winner' ? winnerProfile.cycle : eligibilityForm.cycle}</strong>
+                <small>Выбран в вашем маршруте</small>
+              </article>
+              <article className="profile-summary-card">
+                <span>ТЕКУЩИЙ ЭТАП</span>
+                <strong>{personalJourney.type === 'winner' ? 'После отбора' : 'Подготовка'}</strong>
+                <small>{personalJourney.stageLabel}</small>
+              </article>
+              <article className="profile-summary-card">
+                <span>УРОВЕНЬ ДОСТУПА</span>
+                <strong>{isAdmin ? 'ADMIN' : hasWinnerPlusAccess ? 'WINNER PLUS' : hasPremiumAccess ? 'PREMIUM' : 'FREE'}</strong>
+                <small>{isAdmin ? 'Полный доступ администратора' : latestEntitlementExpiry ? 'Действует до ' + new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU') : 'Базовые функции доступны бесплатно'}</small>
+              </article>
+            </div>
+
+            <section className="profile-next-step" aria-labelledby="profile-next-step-title">
+              <div className="profile-next-step-copy">
+                <span className="profile-section-eyebrow"><Icon name="clipboard" size={14}/> ВАШ ПЕРСОНАЛЬНЫЙ МАРШРУТ</span>
+                <h2 id="profile-next-step-title">{personalJourney.stageTitle}</h2>
+                <strong>{personalJourney.title}</strong>
+                <p>{personalJourney.description}</p>
+                <button type="button" className="button-primary" onClick={openPersonalJourney}>
+                  Перейти к следующему шагу <Icon name="arrow" size={15}/>
+                </button>
+              </div>
+              <div className="profile-progress-card">
+                <div className="profile-progress-ring" style={{ '--profile-progress': personalJourney.progress + '%' }}>
+                  <div><strong>{personalJourney.progress}%</strong><small>прогресс</small></div>
+                </div>
+                <div className="profile-progress-caption">
+                  <strong>{personalJourney.completed} из {personalJourney.total}</strong>
+                  <span>{session ? 'пунктов сохранено в маршруте' : 'пунктов в текущей сессии'}</span>
+                </div>
+                <div className="profile-progress-track" role="progressbar" aria-label="Прогресс персонального маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={personalJourney.progress}>
+                  <span style={{ width: personalJourney.progress + '%' }}/>
+                </div>
+              </div>
+            </section>
+
+            <div className="profile-content-grid">
+              <section className="profile-card profile-account-card" aria-labelledby="profile-account-title">
+                <div className="profile-section-heading">
+                  <div><span className="profile-section-eyebrow">ЛИЧНЫЕ ДАННЫЕ</span><h2 id="profile-account-title">Аккаунт и безопасность</h2></div>
+                  <span className={session ? 'profile-account-status is-connected' : 'profile-account-status'}><Icon name={session ? 'check' : 'lock'} size={13}/>{session ? 'Подключён' : 'Не выполнен вход'}</span>
+                </div>
+
+                {session ? <>
+                  <div className="profile-telegram-identity">
+                    <span className="profile-telegram-avatar"><Icon name="user" size={19}/></span>
+                    <div>
+                      <strong>{telegramUser?.first_name || session.user.user_metadata?.name || greeting}</strong>
+                      <small>{telegramUser?.username ? '@' + telegramUser.username : session.user.user_metadata?.telegram_username ? '@' + session.user.user_metadata.telegram_username : 'Аккаунт Telegram подключён'}</small>
+                    </div>
+                    <span className="profile-verified-label"><Icon name="shield" size={14}/> Проверен</span>
+                  </div>
+                  <form className="profile-form" onSubmit={saveProfile}>
+                    <label>Отображаемое имя<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Как к вам обращаться" maxLength={80}/></label>
+                    <button type="submit" className="button-primary" disabled={loading}>{loading ? 'Сохраняем…' : 'Сохранить имя'} <Icon name="arrow" size={15}/></button>
+                  </form>
+                  {authMessage && <p className="profile-inline-message" role="status">{authMessage}</p>}
+                  <div className="profile-account-footer">
+                    {isAdmin && <a className="profile-admin-entry" href="/admin"><span className="profile-admin-entry-icon"><Icon name="settings" size={17}/></span><span><strong>Администрирование</strong><small>Панель управления DV Navigator</small></span><Icon name="arrow" size={15}/></a>}
+                    <button type="button" className="profile-signout-button" onClick={signOut}>Выйти из аккаунта <Icon name="arrow" size={15}/></button>
+                  </div>
+                </> : <div className="profile-login-panel">
+                  <span className="profile-login-icon"><Icon name="user" size={22}/></span>
+                  <div><strong>Войдите через Telegram</strong><p>Так персональный прогресс и настройки будут связаны с вашим аккаунтом, а не только с текущей сессией.</p></div>
+                  {telegramAuthStatus === 'not_telegram'
+                    ? <a className="button-primary" href="https://t.me/DVNavigatorAppBot">Открыть @DVNavigatorAppBot <Icon name="arrow" size={15}/></a>
+                    : <button type="button" className="button-primary" onClick={loginWithTelegram} disabled={loading || !supabaseConfigured}>{loading ? 'Проверяем…' : 'Войти через Telegram'} <Icon name="arrow" size={15}/></button>}
+                  {!supabaseConfigured && <p className="profile-inline-message">Подключение Supabase не настроено.</p>}
+                  {authMessage && <p className="profile-inline-message" role="status">{authMessage}</p>}
+                </div>}
+              </section>
+
+              <div className="profile-side-column">
+                <section className="profile-card profile-ai-quota" aria-labelledby="profile-ai-title">
+                  <div className="profile-section-heading">
+                    <div><span className="profile-section-eyebrow">AI NAVIGATOR</span><h2 id="profile-ai-title">Вопросы помощнику</h2></div>
+                    <span className="profile-ai-icon"><Icon name="spark" size={19}/></span>
+                  </div>
+                  <div className="profile-quota-value">
+                    <strong>{session && Number.isFinite(aiQuotaSnapshot?.remaining) ? aiQuotaSnapshot.remaining : '15'}</strong>
+                    <span>{session && Number.isFinite(aiQuotaSnapshot?.remaining) ? 'из 15 осталось по последнему ответу' : 'до 15 вопросов в сутки'}</span>
+                  </div>
+                  <p>{!session
+                    ? 'Войдите через Telegram, чтобы использовать личную дневную квоту.'
+                    : aiQuotaSnapshot?.resetsAt
+                      ? 'Обновление лимита: ' + new Date(aiQuotaSnapshot.resetsAt).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC.'
+                      : aiQuotaSnapshot?.checkedAt
+                        ? 'Последняя проверка: ' + new Date(aiQuotaSnapshot.checkedAt).toLocaleString('ru-RU') + '. Точный остаток обновится после следующего ответа.'
+                        : 'Точный остаток появится после первого ответа AI-помощника. Лимит обновляется ежедневно по UTC.'}</p>
+                  <button type="button" className="profile-card-link" onClick={() => navigateToSection('assistant')}>Задать вопрос <Icon name="arrow" size={14}/></button>
+                </section>
+
+                <section className="profile-card profile-reading-card" aria-labelledby="profile-reading-title">
+                  <div className="profile-section-heading"><div><span className="profile-section-eyebrow">ПРЕДПОЧТЕНИЯ</span><h2 id="profile-reading-title">Комфорт чтения</h2></div><span className="profile-reading-icon"><Icon name="book" size={18}/></span></div>
+                  <p>Размер текста применяется ко всем разделам и сохраняется на этом устройстве.</p>
+                  <div className="reader-setting-controls">
+                    <button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить размер текста">A−</button>
+                    <span>{Math.round(readerScale * 100)}%</span>
+                    <button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить размер текста">A+</button>
+                    <button type="button" className="reader-reset" onClick={() => { setReaderScale(1); try { window.localStorage.setItem('dv-navigator-reader-scale', '1'); } catch {} }}>Сбросить</button>
+                  </div>
+                </section>
+
+                <section className="profile-card profile-privacy-card" aria-labelledby="profile-privacy-title">
+                  <div className="profile-section-heading"><div><span className="profile-section-eyebrow">КОНФИДЕНЦИАЛЬНОСТЬ</span><h2 id="profile-privacy-title">Контроль данных</h2></div><span className="profile-privacy-icon"><Icon name="shield" size={18}/></span></div>
+                  <p>Не отправляйте в AI-помощник паспортные данные, confirmation number, номера дел и сканы документов. Проверка фото и файлов выполняется на устройстве.</p>
+                  <div className="profile-legal-links"><a href="/privacy" target="_blank" rel="noreferrer">Политика конфиденциальности <Icon name="arrow" size={13}/></a><a href="/terms" target="_blank" rel="noreferrer">Условия использования <Icon name="arrow" size={13}/></a></div>
+                  <div className="profile-delete-request"><span><strong>Нужен запрос на удаление аккаунта?</strong><small>Напишите в поддержку — запрос обработает команда вручную.</small></span><a href="https://t.me/dvn_support" target="_blank" rel="noreferrer" aria-label="Написать в поддержку по удалению аккаунта"><Icon name="arrow" size={15}/></a></div>
+                </section>
+              </div>
+            </div>
           </section>}
         </div>
 
