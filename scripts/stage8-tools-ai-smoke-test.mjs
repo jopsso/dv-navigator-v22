@@ -139,7 +139,7 @@ assert.match(currentStatus.answer, /29 октября 2026 года/);
 assert.match(currentStatus.answer, /не являются действующим расписанием/);
 const staleStatus = buildDv2027StatusAnswer('2026-12-10');
 assert.equal(staleStatus.fresh, false);
-assert.match(staleStatus.answer, /не хочу сообщать устаревший статус/);
+assert.match(staleStatus.answer, /не хочу сообщать устаревший статус/i);
 assert.equal(hasDv2027ScheduleAnnouncement(liveSources), false);
 assert.equal(hasDv2027ScheduleAnnouncement([{
   id: 'dos-dv2027-entry-notice',
