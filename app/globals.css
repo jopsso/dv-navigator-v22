@@ -3390,3 +3390,77 @@ select:focus-visible, textarea:focus-visible {
   .dv-assistant-form-footer { align-items: stretch; flex-direction: column; }
   .dv-assistant-form-footer .button-primary { width: 100%; }
 }
+
+
+/* Stage 9 — hubs, official update centre, and account surfaces. */
+.tools-hub-card {
+  min-height: 225px;
+  padding: 22px;
+  border-color: #e2eae1;
+  border-radius: 19px;
+  background: linear-gradient(155deg, #fff 0%, #fcfdfb 100%);
+  box-shadow: 0 5px 16px rgba(24, 54, 41, .035);
+}
+.tools-hub-card:hover {
+  border-color: #c9dbc9;
+  box-shadow: 0 15px 32px rgba(24, 54, 41, .07);
+  transform: translateY(-2px);
+}
+.tools-hub-icon { border-radius: 14px; }
+.tools-hub-card > strong {
+  color: #20372a;
+  font-size: 17px;
+  letter-spacing: -.3px;
+}
+.tools-hub-card > p { color: #718076; font-size: 12px; line-height: 1.75; }
+.tools-hub-card > span:last-child { color: #286849; font-size: 11px; }
+.tools-hub-note {
+  border-color: #e5ebe1;
+  border-radius: 15px;
+  background: #f4f7f1;
+}
+.updates-official-panel {
+  border-color: #e0e9df;
+  border-radius: 17px;
+  background: linear-gradient(115deg, #f3f8f2 0%, #fff 82%);
+}
+.updates-official-heading strong { color: #304b38; }
+.updates-official-heading p { color: #758479; line-height: 1.7; }
+.updates-official-links a {
+  min-height: 38px;
+  border: 1px solid #e3ebe2;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: rgba(255,255,255,.82);
+  transition: background .18s ease, border-color .18s ease;
+}
+.updates-official-links a:hover { border-color: #cbdccc; background: #fff; }
+.profile-subscription-card, .reader-settings-card {
+  border-color: #e2eae1;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #fff, #fcfdfb);
+}
+.profile-subscription-main strong { color: #1d5038; letter-spacing: -.2px; }
+.profile-subscription-mark { border: 1px solid #deeadf; }
+.telegram-connection-card {
+  border-color: #e2eae1;
+  border-radius: 14px;
+  background: #f6f9f5;
+}
+.profile-side-note {
+  border-color: #e3eae2;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #fff, #f8faf6);
+}
+.library-access-banner {
+  border-color: #dfe9df;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #f1f7f0, #fbfdf9);
+}
+@media (max-width: 700px) {
+  .tools-hub-card { min-height: 190px; padding: 17px; border-radius: 16px; }
+  .tools-hub-card > strong { font-size: 15px; }
+  .tools-hub-card > p { font-size: 11px; }
+  .profile-subscription-card, .reader-settings-card { padding: 17px; border-radius: 16px; }
+  .updates-official-panel { border-radius: 15px; }
+}
