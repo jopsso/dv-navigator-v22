@@ -147,6 +147,7 @@ export async function POST(request) {
       answer: status.answer,
       sources: buildStatusSourceList(liveSources),
       remaining: Math.max(0, DAILY_LIMIT - Number(quotaRow.used || 1)),
+      resetsAt: quotaRow?.resets_at || null,
     }, { headers: noStore });
   }
 
