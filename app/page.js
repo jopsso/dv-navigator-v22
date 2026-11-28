@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import PersonalJourneyCard from './components/PersonalJourneyCard';
+import { useChecklistProgress } from './hooks/use-checklist-progress';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { COUNTRIES } from '../lib/countries.mjs';
@@ -82,16 +84,24 @@ function productTitle(products, productKey) {
 
 export default function HomePage() {
   const { section, navigateToSection } = useSectionNavigation();
+  const preparationChecklist = useChecklistProgress();
+  const checkedTasks = preparationChecklist.checkedIds;
+  const setCheckedTasks = preparationChecklist.replace;
+  const savingTaskIds = preparationChecklist.savingIds;
+  const winnerChecklistState = useChecklistProgress();
+  const winnerChecklist = winnerChecklistState.checkedIds;
+  const setWinnerChecklist = winnerChecklistState.replace;
+  const winnerSavingTaskIds = winnerChecklistState.savingIds;
   const [readerScale, setReaderScale] = useState(1);
   const [session, setSession] = useState(null);
   const [telegramUser, setTelegramUser] = useState(null);
   const [telegramAuthStatus, setTelegramAuthStatus] = useState('checking');
   const [displayName, setDisplayName] = useState('');
   const [authMessage, setAuthMessage] = useState('');
+  const [journeyMessage, setJourneyMessage] = useState('');
   const [news, setNews] = useState([]);
   const [newsCycleFilter, setNewsCycleFilter] = useState('all');
   const [programs, setPrograms] = useState([]);
-  const [checkedTasks, setCheckedTasks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [eligibilityForm, setEligibilityForm] = useState({ ...EMPTY_ELIGIBILITY_FORM });
   const [eligibilityStep, setEligibilityStep] = useState(0);
@@ -126,7 +136,6 @@ export default function HomePage() {
     interview_date: '',
     applicants_count: 1,
   });
-  const [winnerChecklist, setWinnerChecklist] = useState([]);
   const [winnerLoading, setWinnerLoading] = useState(false);
   const [winnerSaving, setWinnerSaving] = useState(false);
   const [winnerMessage, setWinnerMessage] = useState('');
@@ -521,8 +530,6 @@ export default function HomePage() {
     return () => { active = false; };
   }, [session?.access_token, hasPremiumAccess]);
 
-  const completedCount = tasks.filter(task => checkedTasks.includes(task.id)).length;
-  const progress = Math.round((completedCount / tasks.length) * 100);
   const greeting = displayName.trim() || session?.user?.user_metadata?.name || telegramUser?.first_name || 'друг';
   const currentProgram = programs[0] || null;
   const newsCycles = useMemo(() => [...new Set(news.map(item => item.cycle).filter(Boolean))].sort().reverse(), [news]);
@@ -555,13 +562,17 @@ export default function HomePage() {
     [hasWinnerPlusAccess, winnerContent, winnerProfile.case_stage, winnerStageOptions, winnerTaskGroups, winnerChecklist]
   );
   const personalJourney = winnerJourney || preparationJourney;
-  const journeyProgress = personalJourney.progress;
+
+  function openJourney(journey) {
+    if (!journey) return;
+    if (journey.targetSection === 'winner') {
+      setWinnerTab(journey.targetTab || 'overview');
+    }
+    navigateToSection(journey.targetSection);
+  }
 
   function openPersonalJourney() {
-    if (personalJourney.targetSection === 'winner') {
-      setWinnerTab(personalJourney.targetTab || 'overview');
-    }
-    navigateToSection(personalJourney.targetSection);
+    openJourney(personalJourney);
   }
 
   async function buyPremiumProduct(productKey) {
@@ -663,18 +674,28 @@ export default function HomePage() {
       setWinnerMessage('Войдите через Telegram, чтобы сохранять выполнение пунктов.');
       return;
     }
-    const wasDone = winnerChecklist.includes(taskKey);
-    const next = wasDone ? winnerChecklist.filter(key => key !== taskKey) : [...winnerChecklist, taskKey];
-    setWinnerChecklist(next);
-    const query = supabase.from('dv_winner_checklist_items');
-    const result = wasDone
-      ? await query.delete().eq('user_id', session.user.id).eq('cycle', winnerProfile.cycle).eq('task_key', taskKey)
-      : await query.upsert({ user_id: session.user.id, cycle: winnerProfile.cycle, task_key: taskKey, is_done: true, completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: 'user_id,cycle,task_key' });
-    if (result.error) {
-      setWinnerChecklist(winnerChecklist);
-      setWinnerMessage(`Не удалось сохранить пункт: ${result.error.message}. Проверьте, что миграция Winner Center установлена.`);
-    } else {
+
+    try {
+      await winnerChecklistState.toggle(taskKey, async (isChecked) => {
+        const query = supabase.from('dv_winner_checklist_items');
+        const result = isChecked
+          ? await query.upsert({
+              user_id: session.user.id,
+              cycle: winnerProfile.cycle,
+              task_key: taskKey,
+              is_done: true,
+              completed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'user_id,cycle,task_key' })
+          : await query.delete()
+              .eq('user_id', session.user.id)
+              .eq('cycle', winnerProfile.cycle)
+              .eq('task_key', taskKey);
+        if (result.error) throw result.error;
+      });
       setWinnerMessage('Прогресс чек-листа сохранён.');
+    } catch (error) {
+      setWinnerMessage(`Не удалось сохранить пункт: ${error?.message || 'ошибка сети'}. Отметка восстановлена.`);
     }
   }
 
@@ -688,16 +709,30 @@ export default function HomePage() {
   }
 
   async function toggleTask(taskId) {
-    const wasChecked = checkedTasks.includes(taskId);
-    const next = wasChecked ? checkedTasks.filter(id => id !== taskId) : [...checkedTasks, taskId];
-    setCheckedTasks(next);
-    if (!supabase || !session?.user?.id) return;
-    if (wasChecked) {
-      const { error } = await supabase.from('user_checklist_items').delete().eq('user_id', session.user.id).eq('cycle', 'current').eq('task_key', taskId);
-      if (error) setAuthMessage(`Не удалось обновить прогресс: ${error.message}`);
-    } else {
-      const { error } = await supabase.from('user_checklist_items').upsert({ user_id: session.user.id, cycle: 'current', task_key: taskId, is_done: true, updated_at: new Date().toISOString() }, { onConflict: 'user_id,cycle,task_key' });
-      if (error) setAuthMessage(`Не удалось сохранить прогресс: ${error.message}`);
+    const persist = supabase && session?.user?.id
+      ? async (isChecked) => {
+          const query = supabase.from('user_checklist_items');
+          const result = isChecked
+            ? await query.upsert({
+                user_id: session.user.id,
+                cycle: 'current',
+                task_key: taskId,
+                is_done: true,
+                updated_at: new Date().toISOString(),
+              }, { onConflict: 'user_id,cycle,task_key' })
+            : await query.delete()
+                .eq('user_id', session.user.id)
+                .eq('cycle', 'current')
+                .eq('task_key', taskId);
+          if (result.error) throw result.error;
+        }
+      : undefined;
+
+    try {
+      const result = await preparationChecklist.toggle(taskId, persist);
+      if (result.persisted) setJourneyMessage('Прогресс сохранён в вашем профиле.');
+    } catch (error) {
+      setJourneyMessage(`Не удалось сохранить прогресс: ${error?.message || 'ошибка сети'}. Отметка восстановлена.`);
     }
   }
 
@@ -1272,28 +1307,7 @@ export default function HomePage() {
                 <div className="hero-trust"><Icon name="shield" size={16}/> Независимый помощник · сверяйте решения с источниками Госдепартамента США</div>
               </div>
 
-              <aside className="home-focus-card" aria-label="Ваш следующий шаг">
-                <div className="home-focus-topline">
-                  <div>
-                    <span className="home-focus-overline">ВАШ СЛЕДУЮЩИЙ ШАГ</span>
-                    <span className="home-focus-stage">{personalJourney.stageLabel}</span>
-                  </div>
-                  <span className="home-focus-icon"><Icon name={personalJourney.icon} size={24}/></span>
-                </div>
-                <h2>{personalJourney.title}</h2>
-                <p>{personalJourney.description}</p>
-                <div className="home-focus-meta">
-                  <span>{personalJourney.completed} из {personalJourney.total} действий выполнено</span>
-                  <strong>{journeyProgress}%</strong>
-                </div>
-                <div className="home-focus-track" role="progressbar" aria-label="Прогресс персонального маршрута" aria-valuenow={journeyProgress} aria-valuemin="0" aria-valuemax="100">
-                  <span style={{ width: journeyProgress + '%' }}/>
-                </div>
-                <button type="button" className="home-focus-button" onClick={openPersonalJourney}>
-                  {personalJourney.buttonLabel} <Icon name="arrow" size={16}/>
-                </button>
-                <small className="home-focus-footnote">{personalJourney.type === 'winner' ? 'Отметки в приложении не заменяют официальные уведомления и решения Госдепартамента.' : 'Прогресс — это ваш личный чек-лист, а не подтверждение соответствия официальным требованиям.'}</small>
-              </aside>
+              <PersonalJourneyCard journey={personalJourney} onOpen={openPersonalJourney}/>
             </section>
 
             <section className="cycle-card" aria-label="Статус программы Diversity Visa">
@@ -1579,7 +1593,7 @@ export default function HomePage() {
 
           {section === 'preparation' && <section className="page-panel">
             <SectionHeader eyebrow="ПЛАН ДЕЙСТВИЙ" title="Подготовка к заявке" description="Отмечайте завершённые шаги. После входа через Telegram прогресс синхронизируется с вашим профилем." aside={<span className="heading-status"><Icon name="lock" size={15}/> Личный чек-лист</span>}/>
-            <div className="checklist-layout"><div className="checklist-card"><div className="checklist-overview"><div><span className="section-label">МОЙ ПЛАН</span><h2>Ваши следующие шаги</h2><p>Двигайтесь последовательно и сверяйте каждый пункт с официальными инструкциями.</p></div><div className="checklist-score"><strong>{progress}%</strong><span>готово</span></div></div><div className="progress-track progress-track-large"><div className="progress-fill" style={{ width: `${progress}%` }}/></div><div className="checklist-count">{completedCount} из {tasks.length} задач выполнено</div>{tasks.map((task, index) => <label className={`check-row ${checkedTasks.includes(task.id) ? 'checked' : ''}`} key={task.id}><input type="checkbox" checked={checkedTasks.includes(task.id)} onChange={() => toggleTask(task.id)}/><span className="check-custom"><Icon name="check" size={14}/></span><span className="check-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className="task-tag">{task.tag}</span></label>)}{!session && <div className="form-hint"><Icon name="info" size={17}/><p>Откройте Mini App через Telegram, чтобы сохранять выполненные пункты в облачном профиле.</p></div>}</div><aside className="side-info-card"><span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span><h3>Не отправляйте анкету наспех</h3><p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p><a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a></aside></div>
+            <div className="checklist-layout"><div className="checklist-card"><PersonalJourneyCard journey={preparationJourney} onOpen={() => openJourney(preparationJourney)} className="plan-journey-card"/>{tasks.map((task, index) => <label className={`check-row ${checkedTasks.includes(task.id) ? 'checked' : ''}`} key={task.id}><input type="checkbox" checked={checkedTasks.includes(task.id)} onChange={() => toggleTask(task.id)} disabled={savingTaskIds.includes(task.id)}/><span className="check-custom"><Icon name="check" size={14}/></span><span className="check-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className="task-tag">{task.tag}</span></label>)}{journeyMessage && <p className="journey-save-message" role="status">{journeyMessage}</p>}{!session && <div className="form-hint"><Icon name="info" size={17}/><p>Без входа отметки действуют только в этой сессии. Откройте Mini App через Telegram, чтобы синхронизировать прогресс с облачным профилем.</p></div>}</div><aside className="side-info-card"><span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span><h3>Не отправляйте анкету наспех</h3><p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p><a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a></aside></div>
             <div className="plan-winner-callout"><span className="plan-winner-mark"><Icon name="award" size={22}/></span><div><strong>Уже получили уведомление об отборе?</strong><p>Откройте отдельный маршрут для DS-260, документов, медосмотра и интервью.</p></div><button type="button" className="button-primary" onClick={() => navigateToSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>
           </section>}
 
@@ -1627,14 +1641,14 @@ export default function HomePage() {
               </div>
               <div className="winner-overview-checklist">
                 <div className="winner-section-heading"><div><span className="section-label">ПЕРВЫЕ ДЕЙСТВИЯ</span><h2>Начните с основного</h2></div><button type="button" className="winner-text-link" onClick={() => setWinnerTab('ds260')}>К DS-260 <Icon name="arrow" size={14}/></button></div>
-                <div className="winner-task-list">{(winnerTaskGroups.overview?.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
+                <div className="winner-task-list">{(winnerTaskGroups.overview?.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session || winnerSavingTaskIds.includes(task.id)}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
               </div>
             </>}
 
             {winnerTab !== 'overview' && <div className="winner-workspace">
               <div className="winner-section-heading winner-workspace-heading"><div><span className="section-label">{winnerCurrentGroup.eyebrow}</span><h2>{winnerCurrentGroup.title}</h2><p>{winnerCurrentGroup.description}</p></div><div className="winner-section-progress"><strong>{winnerGroupProgress.completed}/{winnerGroupProgress.total}</strong><span>выполнено</span></div></div>
               {winnerCurrentGroup.notice && <div className="winner-important-note"><Icon name="info" size={18}/><p>{winnerCurrentGroup.notice}</p></div>}
-              <div className="winner-task-list">{(winnerCurrentGroup.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
+              <div className="winner-task-list">{(winnerCurrentGroup.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session || winnerSavingTaskIds.includes(task.id)}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small>{task.note && <em>{task.note}</em>}</span>{task.applicability && <span className="winner-task-tag">По ситуации</span>}</label>)}</div>
               <div className="winner-sources-card"><div><span className="section-label">ПЕРВОИСТОЧНИКИ</span><p>Проверяйте страновые и консульские инструкции для своего места интервью. Ссылки ведут на официальные страницы Госдепартамента США.</p></div><div className="winner-source-links">{(winnerCurrentGroup.sources || []).map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} <Icon name="arrow" size={13}/></a>)}</div></div>
               {winnerMessage && <p className="winner-message" role="status">{winnerMessage}</p>}
               <div className="winner-workspace-footer"><button type="button" className="button-ghost-light" onClick={() => setWinnerTab('overview')}>← К обзору</button><button type="button" className="button-primary" onClick={() => { const currentIndex = winnerSections.findIndex(item => item.id === winnerTab); setWinnerTab(winnerSections[Math.min(currentIndex + 1, winnerSections.length - 1)].id); }}>Следующий раздел <Icon name="arrow" size={15}/></button></div>

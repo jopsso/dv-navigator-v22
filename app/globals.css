@@ -2814,3 +2814,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .footer-legal-links { display:flex; flex-wrap:wrap; gap:8px 14px; }
 .footer-legal-links a { color:#6f8074; font-size:9px; font-weight:800; }
 @media(max-width:700px) { .footer-legal-links { width:100%; order:4; gap:10px 15px; } .privacy-contact-card { padding:13px; } }
+
+
+/* Stage 6 — shared journey presentation and checklist save feedback */
+.plan-journey-card {
+  max-width: none;
+  justify-self: stretch;
+  margin: 0 0 18px;
+  border-color: #e3eae3;
+  box-shadow: none;
+}
+.journey-save-message {
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #e1eadf;
+  border-radius: 10px;
+  background: #f5f9f3;
+  color: #426b4e;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.check-row:has(input:disabled) {
+  cursor: wait;
+  opacity: .72;
+}
+@media (max-width: 700px) {
+  .plan-journey-card {
+    padding: 17px;
+    margin-bottom: 15px;
+  }
+  .journey-save-message {
+    font-size: 10px;
+  }
+}

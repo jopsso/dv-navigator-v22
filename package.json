@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:stage4-legal && npm run test:library-search && npm run test:stage5-architecture && next build",
+    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:stage4-legal && npm run test:library-search && npm run test:stage5-architecture && npm run test:stage6-journey && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs",
     "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs",
@@ -20,6 +20,7 @@
     "test:stage4-legal": "node scripts/stage4-legal-smoke-test.mjs",
     "test:library-search": "node scripts/library-search-smoke-test.mjs",
     "test:stage5-architecture": "node scripts/stage5-architecture-smoke-test.mjs",
+    "test:stage6-journey": "node scripts/stage6-journey-smoke-test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
