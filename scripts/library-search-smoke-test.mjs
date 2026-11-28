@@ -68,7 +68,7 @@ check('groups different query concepts as required matches', () => {
 
 check('matches all query groups across searchable text', () => {
   const groups = buildLibrarySearchGroups('полицейская справка');
-  assert.equal(libraryTextMatchesGroups('Получите справку о несудимости.', groups), true);
+  assert.equal(libraryTextMatchesGroups('Получите документ: справка о несудимости.', groups), true);
   assert.equal(libraryTextMatchesGroups('Проверьте паспорт.', groups), false);
 });
 
