@@ -88,6 +88,7 @@ const documentComponent = read('app/components/DocumentReadinessChecker.js');
 const assistantComponent = read('app/components/DvAssistantPanel.js');
 const page = read('app/page.js');
 const quotaMigration = read('supabase/migrations/20261128000000_stage8_dv_ai_assistant_quota.sql');
+const nextConfig = read('next.config.mjs');
 
 assert.match(route, /readBearerToken\(request\)/);
 assert.match(route, /auth\.getUser\(token\)/);
@@ -105,6 +106,9 @@ assert.match(assistantComponent, /Не отправляйте номера де�
 assert.match(page, /<DocumentReadinessChecker/);
 assert.match(page, /<DvAssistantPanel/);
 assert.match(page, /id: 'documents'/);
+assert.match(nextConfig, /'documents'/);
+assert.match(nextConfig, /'assistant'/);
+assert.match(nextConfig, /beforeFiles/);
 assert.match(quotaMigration, /create schema if not exists private/);
 assert.match(quotaMigration, /enable row level security/i);
 assert.match(quotaMigration, /revoke all on function private\.consume_dv_ai_assistant_quota/);
