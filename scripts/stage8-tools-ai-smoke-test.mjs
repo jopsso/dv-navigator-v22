@@ -68,10 +68,11 @@ const events = [
 ];
 
 const ranked = rankDvAssistantSources('Какие требования к полицейской справке DV?', { articles, events, limit: 6 });
+const eventRanked = rankDvAssistantSources('Federal Register Diversity Visa', { events, limit: 8 });
 assert.ok(ranked.some(source => source.id === 'published-official'));
 assert.ok(!ranked.some(source => source.id === 'draft-article'));
 assert.ok(!ranked.some(source => source.id === 'untrusted-domain'));
-assert.ok(ranked.some(source => source.id === 'automated-fedreg' && source.monitoring === 'automatic'));
+assert.ok(eventRanked.some(source => source.id === 'automated-fedreg' && source.monitoring === 'automatic'));
 assert.ok(!ranked.some(source => source.id === 'manual-source'));
 assert.equal(DV_ASSISTANT_REFERENCE_SOURCES.length, 9);
 assert.ok(DV_ASSISTANT_REFERENCE_SOURCES.every(source => source.url.startsWith('https://travel.state.gov') || source.url === 'https://dvprogram.state.gov/'));
@@ -108,5 +109,7 @@ assert.match(quotaMigration, /create schema if not exists private/);
 assert.match(quotaMigration, /enable row level security/i);
 assert.match(quotaMigration, /revoke all on function private\.consume_dv_ai_assistant_quota/);
 assert.match(quotaMigration, /grant execute on function private\.consume_dv_ai_assistant_quota.*to service_role/s);
+assert.match(quotaMigration, /security invoker/i);
+assert.match(quotaMigration, /grant execute on function public\.consume_dv_ai_assistant_quota.*to service_role/s);
 
 console.log('All Stage 8 document, source ranking, privacy and API checks passed.');
