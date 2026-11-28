@@ -18,7 +18,7 @@ const checks = [
   ['Main page no longer owns the shared SVG icon map', !page.includes('const iconPaths = {')],
   ['Section URL state is delegated to a custom hook', page.includes('useSectionNavigation()') && hook.includes('export function useSectionNavigation')],
   ['Navigation still handles browser back and forward events', hook.includes("addEventListener('popstate'") && hook.includes("addEventListener('hashchange'")],
-  ['Navigation normalizes legacy links to canonical URLs', hook.includes('buildSectionHref(nextSection') || hook.includes('buildSectionHref(nextSection, window.location.href)')],
+  ['Navigation normalizes legacy links to canonical URLs', hook.includes('buildSectionHref(targetSection, window.location.href)')],
   ['All navigable sections have a display label', SECTION_IDS.every((id) => Boolean(SECTION_LABELS[id]))],
   ['Library search is imported as a pure library module', page.includes("from '../lib/library-search.mjs'")],
   ['Main page no longer contains search synonym tables', !page.includes('const LIBRARY_SEARCH_SYNONYMS = [')],
