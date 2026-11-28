@@ -14,7 +14,7 @@ const checks = [
   ['profile renders personal journey progress', page.includes('personalJourney.progress') && page.includes('profile-progress-track') && page.includes('aria-valuenow={personalJourney.progress}')],
   ['profile links the next action to the existing journey handler', page.includes('onClick={openPersonalJourney}')],
   ['profile keeps real Telegram sign-in, save-name and sign-out handlers', page.includes('onSubmit={saveProfile}') && page.includes('onClick={signOut}') && page.includes('onClick={loginWithTelegram}')],
-  ['profile only exposes admin navigation to admins', page.includes('{isAdmin && <a className="profile-admin-entry"')],
+  ['profile only exposes admin navigation to confirmed admins', page.includes('{adminAccessChecked && isAdmin && <section className="profile-admin-panel"') && page.includes('{adminAccessChecked && isAdmin && <a className="admin-link"')],
   ['profile provides privacy links and a support path for deletion requests', page.includes('href="https://t.me/dvn_support"') && page.includes('/privacy') && page.includes('/terms')],
   ['profile uses a real reader-size preference', page.includes('adjustReaderScale(-0.1)') && page.includes('adjustReaderScale(0.1)')],
   ['AI assistant reports actual remaining quota to the profile', assistant.includes('onQuotaUpdate?.(') && assistant.includes('payload.remaining')],
