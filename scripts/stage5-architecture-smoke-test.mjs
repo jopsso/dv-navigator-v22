@@ -8,6 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const page = read('app/page.js');
 const ui = read('app/components/AppUi.js');
+const journeyCard = read('app/components/PersonalJourneyCard.js');
 const hook = read('app/hooks/use-section-navigation.js');
 const search = read('lib/library-search.mjs');
 const pkg = JSON.parse(read('package.json'));
@@ -16,6 +17,8 @@ const checks = [
   ['Main page imports reusable UI components', page.includes("from './components/AppUi'")],
   ['Icon, SectionHeader and AccessGate are exported from their module', ui.includes('export function Icon') && ui.includes('export function SectionHeader') && ui.includes('export function AccessGate')],
   ['Main page no longer owns the shared SVG icon map', !page.includes('const iconPaths = {')],
+  ['Dashboard journey card is extracted as a reusable component', page.includes('<PersonalJourneyCard journey={personalJourney}') && journeyCard.includes('home-focus-card')],
+  ['Dashboard journey card is extracted as a reusable component', page.includes('<PersonalJourneyCard journey={personalJourney}') && journeyCard.includes('home-focus-card')],
   ['Section URL state is delegated to a custom hook', page.includes('useSectionNavigation()') && hook.includes('export function useSectionNavigation')],
   ['Navigation still handles browser back and forward events', hook.includes("addEventListener('popstate'") && hook.includes("addEventListener('hashchange'")],
   ['Navigation normalizes legacy links to canonical URLs', hook.includes('buildSectionHref(targetSection, window.location.href)')],
