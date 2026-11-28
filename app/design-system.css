@@ -1578,7 +1578,11 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   .profile-subscription-card, .reader-settings-card, .telegram-connection-card,
   .library-guide-card, .library-locked-panel, .library-current-notice,
   .winner-profile-card, .winner-privacy-card, .winner-center-panel,
-  .winner-overview-hero, .plan-journey-card, .journey-card
+  .plan-journey-card, .journey-card, .result-panel, .result-success,
+  .result-warning, .eligibility-result-banner, .photo-check-results,
+  .photo-export-result, .winner-overview-checklist, .premium-empty-history,
+  .privacy-page-card, .terms-page-card, .telegram-login-panel,
+  .home-focus-card, .home-next-step, .winner-quick-links
 ) {
   border: 1px solid rgba(255,255,255,.94);
   border-radius: var(--ios27-radius-card);
@@ -2149,4 +2153,75 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .winner-next-card, .winner-sources-card, .tool-card, .tools-hub-card,
     button, a
   ) { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+
+/* Stage 14 refinements — section-specific cards and result states. */
+.app-shell .main-area .content-wrap .premium-hero,
+.app-shell .main-area .content-wrap .winner-overview-hero {
+  border: 1px solid rgba(255,255,255,.26);
+  border-radius: 30px;
+  background:
+    radial-gradient(360px 250px at 93% 0%, rgba(197,225,196,.28), transparent 82%),
+    radial-gradient(320px 230px at 0% 100%, rgba(29,111,68,.28), transparent 84%),
+    linear-gradient(125deg, #123e2c, #1c6042);
+  box-shadow: 0 23px 55px rgba(17,64,39,.19), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.app-shell .main-area .content-wrap :is(
+  .result-panel, .result-success, .result-warning,
+  .eligibility-result-banner, .photo-check-results,
+  .photo-export-result, .winner-overview-checklist,
+  .premium-empty-history, .privacy-page-card, .terms-page-card,
+  .telegram-login-panel, .home-focus-card, .home-next-step,
+  .winner-quick-links
+) {
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: 24px;
+  background: linear-gradient(148deg, rgba(255,255,255,.97), rgba(245,249,245,.89));
+  box-shadow: var(--ios27-shadow);
+  backdrop-filter: saturate(150%) blur(18px);
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+}
+.app-shell .main-area .content-wrap .photo-result-banner {
+  border-radius: 24px;
+  padding: 20px 22px;
+  box-shadow: var(--ios27-shadow-raised);
+}
+.app-shell .main-area .content-wrap .photo-result-banner.photo-result-pass {
+  border: 1px solid rgba(173,211,180,.92);
+  background: linear-gradient(145deg, rgba(246,253,246,.98), rgba(225,243,229,.92));
+  color: #235d38;
+}
+.app-shell .main-area .content-wrap .photo-result-banner.photo-result-fail {
+  border: 1px solid rgba(231,208,168,.92);
+  background: linear-gradient(145deg, rgba(255,251,242,.98), rgba(249,239,216,.92));
+  color: #795d2d;
+}
+.app-shell .main-area .content-wrap :is(
+  .photo-check-row, .photo-visual-check, .photo-self-check-box,
+  .winner-step, .winner-overview-checklist, .document-file-result,
+  .document-checklist-item, .guide-checklist-item
+) {
+  border-radius: 16px;
+}
+.app-shell .main-area .content-wrap :is(
+  .result-panel, .result-success, .result-warning,
+  .eligibility-result-banner, .photo-check-results,
+  .photo-export-result, .winner-overview-checklist,
+  .premium-empty-history, .privacy-page-card, .terms-page-card,
+  .telegram-login-panel, .home-focus-card, .home-next-step,
+  .winner-quick-links
+):hover {
+  border-color: rgba(190,214,194,.92);
+  box-shadow: var(--ios27-shadow-raised);
+}
+@media (max-width: 700px) {
+  .app-shell .main-area .content-wrap :is(
+    .result-panel, .result-success, .result-warning,
+    .eligibility-result-banner, .photo-check-results,
+    .photo-export-result, .winner-overview-checklist,
+    .premium-empty-history, .privacy-page-card, .terms-page-card,
+    .telegram-login-panel, .home-focus-card, .home-next-step,
+    .winner-quick-links
+  ) { border-radius: 22px; }
 }
