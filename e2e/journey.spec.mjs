@@ -51,3 +51,14 @@ test('AI assistant explains its authentication boundary for guests', async ({ pa
   await expect(page.getByText(/Войдите через Telegram/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Задать вопрос' })).toBeDisabled();
 });
+
+test('profile shows the personal DV hub and keeps the guest access boundary', async ({ page }) => {
+  await page.goto('/profile');
+  await expect(page.getByRole('heading', { name: 'Профиль' })).toBeVisible();
+  await expect(page.locator('.profile-hero')).toBeVisible();
+  await expect(page.locator('.profile-summary-grid')).toContainText(/DV-2027|DV-2028/);
+  await expect(page.locator('.profile-next-step')).toBeVisible();
+  await expect(page.locator('.profile-content-grid .profile-login-panel')).toBeVisible();
+  await expect(page.locator('.profile-ai-quota')).toContainText('15 вопросов в сутки');
+  await expect(page.locator('.profile-delete-request')).toContainText('удаление аккаунта');
+});
