@@ -56,6 +56,7 @@ const editHandlerSource = adminPageSource.split('function editArticle(article) {
 assert.ok(!editHandlerSource.includes('window.scrollTo'));
 
 const publicPageSource = readFileSync(new URL('../app/page.js', import.meta.url), 'utf8');
+assert.ok(publicPageSource.includes('function renderNewsText(value)'));
 assert.ok(publicPageSource.includes('function renderNewsBody(body)'));
 assert.ok(publicPageSource.includes('news-body-section'));
 assert.ok(publicPageSource.includes('renderNewsBody(item.body)'));
