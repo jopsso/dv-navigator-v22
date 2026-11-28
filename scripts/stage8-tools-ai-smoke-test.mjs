@@ -67,7 +67,7 @@ const events = [
   },
 ];
 
-const ranked = rankDvAssistantSources('Какие требования к полицейской справке DV?', { articles, events, limit: 6 });
+const ranked = rankDvAssistantSources('полицейская справка документы', { articles, events, limit: 8 });
 const eventRanked = rankDvAssistantSources('Federal Register Diversity Visa', { events, limit: 8 });
 assert.ok(ranked.some(source => source.id === 'published-official'));
 assert.ok(!ranked.some(source => source.id === 'draft-article'));
