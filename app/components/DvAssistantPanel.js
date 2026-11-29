@@ -94,7 +94,6 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
         <div className="dv-assistant-form-footer"><small>{remainingLabel}</small><button type="submit" className="button-primary" disabled={!session?.access_token || busy || !question.trim()}>{busy ? 'Готовим ответ…' : 'Задать вопрос'} <Icon name="arrow" size={15}/></button></div>
         {error && <p className="dv-assistant-error" role="alert">{error}</p>}
       </form>
-      <div className="dv-assistant-privacy"><Icon name="lock" size={15}/><span>Не отправляйте номера дела, confirmation number, паспортные данные, адреса, даты рождения или фотографии документов. Текст вопроса не сохраняется DV Navigator; для ответа он передаётся AI-провайдеру. Чат не сохраняется после закрытия раздела.</span></div>
     </section>
   );
 }
