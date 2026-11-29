@@ -218,6 +218,9 @@ export default function HomePage() {
     const hadHtmlLock = html.classList.contains('tma-scroll-locked');
     const hadBodyLock = body.classList.contains('tma-scroll-locked');
     const previousViewportHeight = html.style.getPropertyValue('--dv-app-viewport-height');
+    const shell = document.querySelector('.native-app-shell');
+    const initialViewportHeight = Math.max(Number(window.innerHeight) || 0, Number(telegramApp?.viewportHeight) || 0);
+    let keyboardFocusActive = false;
 
     html.classList.add('tma-scroll-locked');
     body.classList.add('tma-scroll-locked');
@@ -240,16 +243,34 @@ export default function HomePage() {
       if (Number.isFinite(height) && height > 0) {
         html.style.setProperty('--dv-app-viewport-height', Math.round(height) + 'px');
       }
+
+      const activeElement = document.activeElement;
+      const textEntryFocused = activeElement instanceof HTMLElement && (
+        activeElement.matches('textarea,[contenteditable="true"]') ||
+        activeElement.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="hidden"])')
+      );
+      const viewportReduced = Number.isFinite(visualHeight) && visualHeight > 0
+        && initialViewportHeight - visualHeight >= 120;
+
+      if (textEntryFocused) keyboardFocusActive = true;
+      if (!viewportReduced) keyboardFocusActive = false;
+      if (keyboardFocusActive && viewportReduced) shell?.setAttribute('data-keyboard-open', 'true');
+      else shell?.removeAttribute('data-keyboard-open');
     };
 
     syncViewportHeight();
     window.addEventListener('resize', syncViewportHeight, { passive: true });
     window.visualViewport?.addEventListener('resize', syncViewportHeight, { passive: true });
+    document.addEventListener('focusin', syncViewportHeight, true);
+    document.addEventListener('focusout', syncViewportHeight, true);
     try { telegramApp?.onEvent?.('viewportChanged', syncViewportHeight); } catch {}
 
     return () => {
       window.removeEventListener('resize', syncViewportHeight);
       window.visualViewport?.removeEventListener('resize', syncViewportHeight);
+      document.removeEventListener('focusin', syncViewportHeight, true);
+      document.removeEventListener('focusout', syncViewportHeight, true);
+      shell?.removeAttribute('data-keyboard-open');
       try { telegramApp?.offEvent?.('viewportChanged', syncViewportHeight); } catch {}
       if (!hadHtmlLock) html.classList.remove('tma-scroll-locked');
       if (!hadBodyLock) body.classList.remove('tma-scroll-locked');
@@ -948,7 +969,6 @@ export default function HomePage() {
                     <select className="native-select" value={eligibilityForm.parentBornOrResidentInBirthCountry} onChange={e => updateEligibilityField('parentBornOrResidentInBirthCountry', e.target.value)}>
                       <option value="unknown">Не знаю</option><option value="yes">Да</option><option value="no">Нет, ни один</option>
                     </select>
-                    <small>Простое посещение, учёба или временная работа обычно не означают проживание.</small>
                   </label>
 
                   {eligibilityForm.parentBornOrResidentInBirthCountry === 'no' && <>
@@ -1251,15 +1271,41 @@ export default function HomePage() {
           {/* ==================== ПРОЧИЕ РАЗДЕЛЫ (ФАЗЫ 3-5) ==================== */}
           {section === 'tools' && <section className="page-panel tools-hub-page fade-slide-up">
             <SectionHeader eyebrow="ИНСТРУМЕНТЫ DV" title="Выберите нужную проверку" description="Основные инструменты собраны в одном месте."/>
-            <div className="tools-hub-grid">
-              <button className="tools-hub-card" onClick={() => navigateToSection('eligibility')}><span className="tools-hub-icon tools-hub-green"><Icon name="check" size={24}/></span><strong>Eligibility Checker</strong><p>Оценка страны допуска.</p><span>Открыть проверку <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => navigateToSection('photo')}><span className="tools-hub-icon tools-hub-sand"><Icon name="camera" size={24}/></span><strong>Photo Checker</strong><p>Проверка файла и размеров.</p><span>Проверить фотографию <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => navigateToSection('documents')}><span className="tools-hub-icon tools-hub-blue"><Icon name="folder" size={24}/></span><strong>Проверка документов</strong><p>Список supporting documents.</p><span>Проверить документы <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => navigateToSection('assistant')}><span className="tools-hub-icon tools-hub-lilac"><Icon name="spark" size={24}/></span><strong>AI-помощник DV</strong><p>Ответы с опорой на источники.</p><span>Задать вопрос <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => navigateToSection('news')}><span className="tools-hub-icon tools-hub-blue"><Icon name="news" size={24}/></span><strong>Новости DV</strong><p>Публикации с датами.</p><span>Читать новости <Icon name="arrow" size={15}/></span></button>
-              <button className="tools-hub-card" onClick={() => navigateToSection('preparation')}><span className="tools-hub-icon tools-hub-lilac"><Icon name="clipboard" size={24}/></span><strong>План подготовки</strong><p>Базовые шаги подготовки.</p><span>Открыть мой план <Icon name="arrow" size={15}/></span></button>
+            <div className="native-list-group native-tools-list" aria-label="Инструменты DV">
+              <button type="button" className="native-list-item native-tools-list-item" onClick={() => navigateToSection('eligibility')}>
+                <span className="list-icon"><Icon name="check" size={19}/></span>
+                <span className="list-body"><strong>Eligibility Checker</strong><span>Оценка страны допуска.</span></span>
+                <span className="chevron" aria-hidden="true"><Icon name="arrow" size={15}/></span>
+              </button>
+              <button type="button" className="native-list-item native-tools-list-item" onClick={() => navigateToSection('photo')}>
+                <span className="list-icon"><Icon name="camera" size={19}/></span>
+                <span className="list-body"><strong>Photo Checker</strong><span>Проверка файла и размеров.</span></span>
+                <span className="chevron" aria-hidden="true"><Icon name="arrow" size={15}/></span>
+              </button>
+              <button type="button" className="native-list-item native-tools-list-item" onClick={() => navigateToSection('documents')}>
+                <span className="list-icon"><Icon name="folder" size={19}/></span>
+                <span className="list-body"><strong>Проверка документов</strong><span>Список supporting documents.</span></span>
+                <span className="chevron" aria-hidden="true"><Icon name="arrow" size={15}/></span>
+              </button>
+              <button type="button" className="native-list-item native-tools-list-item" onClick={() => navigateToSection('assistant')}>
+                <span className="list-icon"><Icon name="spark" size={19}/></span>
+                <span className="list-body"><strong>AI-помощник DV</strong><span>Ответы с опорой на источники.</span></span>
+                <span className="chevron" aria-hidden="true"><Icon name="arrow" size={15}/></span>
+              </button>
+              <button type="button" className="native-list-item native-tools-list-item" onClick={() => navigateToSection('news')}>
+                <span className="list-icon"><Icon name="news" size={19}/></span>
+                <span className="list-body"><strong>Новости DV</strong><span>Публикации с датами.</span></span>
+                <span className="chevron" aria-hidden="true"><Icon name="arrow" size={15}/></span>
+              </button>
+              <button type="button" className="native-list-item native-tools-list-item" onClick={() => navigateToSection('preparation')}>
+                <span className="list-icon"><Icon name="clipboard" size={19}/></span>
+                <span className="list-body"><strong>План подготовки</strong><span>Базовые шаги подготовки.</span></span>
+                <span className="chevron" aria-hidden="true"><Icon name="arrow" size={15}/></span>
+              </button>
             </div>
-            <div className="tools-hub-note"><Icon name="shield" size={20}/><p>Проверки носят информационный характер. Сверяйте с официальными инструкциями.</p></div>
+            <div className="native-info-box tools-hub-note">
+              <p>Проверки носят информационный характер. Сверяйте результат с официальными инструкциями.</p>
+            </div>
           </section>}
 
           {section === 'documents' && <section className="page-panel">
