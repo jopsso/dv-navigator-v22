@@ -80,3 +80,40 @@ test('mobile app locks document scrolling and keeps scrolling inside the app con
   expect(scrollState.documentScrollTop).toBe(0);
   await expect(mobileNav).toBeVisible();
 });
+
+
+test('Phase 7 final polish keeps bars separated and validation errors inside the wizard on short dark-mode screens', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/eligibility');
+
+  await expect(page.locator('body')).toHaveClass(/tma-scroll-locked/);
+  const colorScheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  expect(colorScheme).toBe('light');
+
+  await page.locator('.bottom-action-bar').getByRole('button', { name: 'Продолжить' }).click();
+  const inlineError = page.locator('.wizard-step-container .native-inline-error');
+  await expect(inlineError).toBeVisible();
+  const errorPosition = await inlineError.evaluate(element => getComputedStyle(element).position);
+  expect(errorPosition).not.toBe('fixed');
+
+  const bars = await page.evaluate(() => {
+    const action = document.querySelector('.bottom-action-bar');
+    const nav = document.querySelector('.mobile-nav');
+    const actionRect = action.getBoundingClientRect();
+    const navRect = nav.getBoundingClientRect();
+    const content = document.querySelector('.content-wrap');
+    return {
+      actionBottom: actionRect.bottom,
+      navTop: navRect.top,
+      actionZ: Number(getComputedStyle(action).zIndex),
+      navZ: Number(getComputedStyle(nav).zIndex),
+      localMaxScroll: content.scrollHeight - content.clientHeight,
+    };
+  });
+
+  expect(bars.actionBottom).toBeLessThanOrEqual(bars.navTop + 1);
+  expect(bars.navZ).toBeGreaterThan(bars.actionZ);
+  expect(bars.localMaxScroll).toBeGreaterThan(0);
+  await expect(page.locator('.mobile-nav')).toBeVisible();
+});
