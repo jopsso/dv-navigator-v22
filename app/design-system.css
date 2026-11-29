@@ -2208,3 +2208,131 @@ button, a, input, select, textarea {
  .native-profile-page{padding-top:8px}
 }
 @media(prefers-reduced-motion:reduce){.native-guide-card,.native-search-clear{transition:none!important}}
+
+
+/* PHASE 6 — Telegram Mini App scroll containment, native loading and transitions.
+   Scoped to the main app shell; standalone reader, admin and legal routes remain scrollable. */
+html.tma-scroll-locked,
+body.tma-scroll-locked {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+body.tma-scroll-locked {
+  padding-bottom: 0 !important;
+}
+
+.native-app-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  height: var(--dv-app-viewport-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.native-app-shell > .main-area {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.native-app-shell > .main-area > .topbar {
+  flex: 0 0 auto;
+}
+
+.native-app-shell > .main-area > .content-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scroll-behavior: auto;
+}
+
+.native-app-shell > .main-area > .footer {
+  flex: 0 0 auto;
+}
+
+.fade-scale-in {
+  animation: phase6FadeScaleIn .35s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes phase6FadeScaleIn {
+  from { opacity: 0; transform: scale(.985) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.loading-view {
+  display: flex;
+  min-height: 104px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 20px;
+  animation: phase6FadeScaleIn .3s ease both;
+}
+
+.native-spinner {
+  display: inline-block;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  border: 3px solid rgba(0, 88, 221, .15);
+  border-top-color: var(--brand-blue, var(--green-2));
+  border-radius: 50%;
+  animation: phase6Spinner .8s linear infinite;
+}
+
+@keyframes phase6Spinner {
+  to { transform: rotate(360deg); }
+}
+
+.loading-view > span:not(.native-spinner) {
+  color: var(--brand-blue, var(--green-2));
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.native-spinner-inline {
+  width: 15px;
+  height: 15px;
+  margin-right: 8px;
+  border-width: 2px;
+  vertical-align: -3px;
+}
+
+@media (max-width: 700px) {
+  .native-app-shell > .main-area > .content-wrap {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+  .native-app-shell .bottom-action-bar {
+    bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-scale-in,
+  .loading-view {
+    animation: none !important;
+  }
+  .native-spinner {
+    animation-duration: 1.8s;
+  }
+}
