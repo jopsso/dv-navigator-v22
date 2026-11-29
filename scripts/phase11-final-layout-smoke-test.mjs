@@ -8,7 +8,7 @@ const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const checks = [
   ['legacy footer is hidden from the app and reader surfaces', css.includes('.footer,\n.native-footer {\n  display: none !important;')],
   ['reader route receives a native light palette without JS changes', css.includes('.guide-reader-page,\n.guide-reader-state') && css.includes('.guide-reader-article {') && css.includes('background: var(--surface) !important;') && reader.includes('className="guide-reader-page"')],
-  ['reader notice uses a neutral native list treatment', css.includes('.guide-reader-notice {') && css.includes('background: var(--surface) !important;') && css.includes('.guide-reader-notice-toggle strong')),
+  ['reader notice uses a neutral native list treatment', css.includes('.guide-reader-notice {') && css.includes('background: var(--surface) !important;') && css.includes('.guide-reader-notice-toggle strong')],
   ['premium library notice uses native list group markup and styling', page.includes('native-list-group native-library-notice') && css.includes('.native-app-shell .native-library-notice') && css.includes('background: var(--surface) !important;')],
   ['display name editor remains an isolated profile list group', page.includes('native-list-group native-profile-name-group') && css.includes('.native-profile-name-group') && css.includes('.native-profile-name-form .native-input')),
   ['Winner Center cycle is a select with the requested DV years', page.includes('<label>Программный год<select') && page.includes('value="DV-2026"') && page.includes('value="DV-2027"') && page.includes('value="DV-2028"')),
