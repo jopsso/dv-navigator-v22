@@ -27,7 +27,8 @@
     "test:stage10-profile": "node scripts/stage10-profile-smoke-test.mjs",
     "test:mobile-header": "node scripts/mobile-header-smoke-test.mjs",
     "test:stage13-motion": "node scripts/stage13-ios-motion-smoke-test.mjs",
-    "test:stage14-ios27": "node scripts/stage14-ios27-redesign-smoke-test.mjs"
+    "test:stage14-ios27": "node scripts/stage14-ios27-redesign-smoke-test.mjs",
+    "test:stage15-mobile": "node scripts/stage15-ios27-mobile-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
