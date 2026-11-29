@@ -15,7 +15,7 @@ assert.match(home,/currentProgram\?\.last_verified_at/);
 assert.match(home,/currentProgram\?\.official_url/);
 assert.match(home,/bento-status-card/);
 assert.match(home,/bento-featured-tools/);
-assert.equal((home.match(/bento-featured-tool/g)||[]).length,2);
+assert.equal((home.match(/className="bento-item bento-featured-tool"/g)||[]).length,2);
 assert.match(home,/bento-carousel-wrapper/);
 assert.match(home,/bento-carousel-track/);
 assert.match(home,/bento-carousel-card bento-journey/);
