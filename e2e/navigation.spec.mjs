@@ -50,3 +50,27 @@ test('legacy section links resolve to canonical routes', async ({ page }) => {
   await expect(page).toHaveURL(/\/library$/);
   await expect(page.getByRole('heading', { name: 'Библиотека материалов' })).toBeVisible();
 });
+
+
+test('mobile screens stay readable without horizontal overflow on common phone widths', async ({ page }) => {
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+
+    for (const route of ['/', '/tools', '/profile']) {
+      const response = await page.goto(route);
+      expect(response?.ok(), route + ' should render at ' + width + 'px').toBeTruthy();
+
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+      }));
+
+      expect(dimensions.document, route + ' document width at ' + width + 'px')
+        .toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(dimensions.body, route + ' body width at ' + width + 'px')
+        .toBeLessThanOrEqual(dimensions.viewport + 1);
+      await expect(page.locator('.mobile-nav')).toBeVisible();
+    }
+  }
+});
