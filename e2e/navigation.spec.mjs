@@ -50,3 +50,33 @@ test('legacy section links resolve to canonical routes', async ({ page }) => {
   await expect(page).toHaveURL(/\/library$/);
   await expect(page.getByRole('heading', { name: 'Библиотека', exact: true })).toBeVisible();
 });
+
+test('mobile app locks document scrolling and keeps scrolling inside the app content', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const mobileNav = page.locator('.mobile-nav');
+  await mobileNav.getByRole('button', { name: 'Мой план' }).click();
+  await expect(page.locator('body')).toHaveClass(/tma-scroll-locked/);
+
+  const scrollState = await page.evaluate(() => {
+    const content = document.querySelector('.native-app-shell .content-wrap');
+    if (!content) return null;
+    content.scrollTop = Math.max(0, content.scrollHeight - content.clientHeight);
+    return {
+      bodyOverflow: getComputedStyle(document.body).overflow,
+      htmlOverflow: getComputedStyle(document.documentElement).overflow,
+      maxLocalScroll: content.scrollHeight - content.clientHeight,
+      localScrollTop: content.scrollTop,
+      documentScrollTop: window.scrollY,
+    };
+  });
+
+  expect(scrollState).not.toBeNull();
+  expect(scrollState.bodyOverflow).toBe('hidden');
+  expect(scrollState.htmlOverflow).toBe('hidden');
+  expect(scrollState.maxLocalScroll).toBeGreaterThan(0);
+  expect(scrollState.localScrollTop).toBeGreaterThan(0);
+  expect(scrollState.documentScrollTop).toBe(0);
+  await expect(mobileNav).toBeVisible();
+});

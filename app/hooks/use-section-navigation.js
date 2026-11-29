@@ -3,6 +3,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SECTION_IDS, SECTION_LABELS, buildSectionHref, resolveSectionFromUrl } from '../../lib/section-navigation.mjs';
 
+function scrollToActiveContent() {
+  if (typeof document !== 'undefined') {
+    const content = document.querySelector('.native-app-shell .content-wrap');
+    if (content) {
+      content.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+  }
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+
 export function useSectionNavigation() {
   const [section, setSection] = useState('home');
 
@@ -24,7 +36,7 @@ export function useSectionNavigation() {
           nextHref,
         );
       }
-      if (scroll && !replace) window.scrollTo({ top: 0, behavior: 'auto' });
+      if (scroll && !replace) scrollToActiveContent();
     }
 
     setSection(targetSection);
@@ -34,6 +46,7 @@ export function useSectionNavigation() {
     const syncSectionFromUrl = () => {
       const nextSection = resolveSectionFromUrl(window.location.href);
       setSection(nextSection);
+      scrollToActiveContent();
 
       // Normalize legacy ?section=... and #section links to clean app URLs.
       const canonicalHref = buildSectionHref(nextSection, window.location.href);

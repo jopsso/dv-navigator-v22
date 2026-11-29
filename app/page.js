@@ -114,6 +114,23 @@ function productTitle(products, productKey) {
   return products.find(product => product.product_key === productKey)?.title || (productKey === 'winner_plus_30d' ? 'Winner Plus' : 'DV Navigator Premium');
 }
 
+
+function triggerNativeSelectionHaptic() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.();
+  } catch {}
+}
+
+function NativeSpinner({ label }) {
+  return (
+    <div className="loading-view fade-scale-in" role="status" aria-live="polite">
+      <span className="native-spinner" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { section, navigateToSection } = useSectionNavigation();
   const preparationChecklist = useChecklistProgress();
@@ -195,6 +212,53 @@ export default function HomePage() {
   const accessLoading = Boolean(session?.user?.id) && (!adminAccessChecked || premiumLoading);
 
   useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const telegramApp = window.Telegram?.WebApp;
+    const hadHtmlLock = html.classList.contains('tma-scroll-locked');
+    const hadBodyLock = body.classList.contains('tma-scroll-locked');
+    const previousViewportHeight = html.style.getPropertyValue('--dv-app-viewport-height');
+
+    html.classList.add('tma-scroll-locked');
+    body.classList.add('tma-scroll-locked');
+
+    try {
+      telegramApp?.ready?.();
+      telegramApp?.expand?.();
+    } catch {}
+
+    const syncViewportHeight = () => {
+      const visualHeight = Number(window.visualViewport?.height);
+      const telegramHeight = Number(telegramApp?.viewportHeight);
+      const fallbackHeight = Number(window.innerHeight);
+      const height = Number.isFinite(visualHeight) && visualHeight > 0
+        ? visualHeight
+        : Number.isFinite(telegramHeight) && telegramHeight > 0
+          ? telegramHeight
+          : fallbackHeight;
+
+      if (Number.isFinite(height) && height > 0) {
+        html.style.setProperty('--dv-app-viewport-height', Math.round(height) + 'px');
+      }
+    };
+
+    syncViewportHeight();
+    window.addEventListener('resize', syncViewportHeight, { passive: true });
+    window.visualViewport?.addEventListener('resize', syncViewportHeight, { passive: true });
+    try { telegramApp?.onEvent?.('viewportChanged', syncViewportHeight); } catch {}
+
+    return () => {
+      window.removeEventListener('resize', syncViewportHeight);
+      window.visualViewport?.removeEventListener('resize', syncViewportHeight);
+      try { telegramApp?.offEvent?.('viewportChanged', syncViewportHeight); } catch {}
+      if (!hadHtmlLock) html.classList.remove('tma-scroll-locked');
+      if (!hadBodyLock) body.classList.remove('tma-scroll-locked');
+      if (previousViewportHeight) html.style.setProperty('--dv-app-viewport-height', previousViewportHeight);
+      else html.style.removeProperty('--dv-app-viewport-height');
+    };
+  }, []);
+
+  useEffect(() => {
     const timer = window.setInterval(() => setAccessClock(Date.now()), 30000);
     return () => window.clearInterval(timer);
   }, []);
@@ -220,6 +284,7 @@ export default function HomePage() {
   }, []);
 
   function adjustReaderScale(delta) {
+    triggerNativeSelectionHaptic();
     const next = Math.min(1.25, Math.max(0.9, Number((readerScale + delta).toFixed(2))));
     setReaderScale(next);
     try { window.localStorage.setItem('dv-navigator-reader-scale', String(next)); } catch { }
@@ -246,7 +311,6 @@ export default function HomePage() {
 
     async function bootTelegramAuth() {
       const telegramApp = window.Telegram?.WebApp;
-      telegramApp?.ready?.(); telegramApp?.expand?.();
       const initData = telegramApp?.initData || '';
 
       if (!initData) {
@@ -267,6 +331,7 @@ export default function HomePage() {
   }, []);
 
   async function loginWithTelegram() {
+    triggerNativeSelectionHaptic();
     if (!supabase) return setAuthMessage('Supabase не подключён.');
     setLoading(true); setTelegramAuthStatus('authenticating');
     const result = await signInWithTelegram(supabase);
@@ -429,6 +494,7 @@ export default function HomePage() {
   function openPersonalJourney() { openJourney(personalJourney); }
 
   async function buyPremiumProduct(productKey) {
+    triggerNativeSelectionHaptic();
     if (!session?.access_token) { setPremiumMessage('Войдите через Telegram.'); return; }
     if (!premiumTermsAccepted) { setPremiumMessage('Подтвердите условия доступа.'); return; }
     const telegramApp = window.Telegram?.WebApp;
@@ -452,6 +518,7 @@ export default function HomePage() {
   }
 
   async function saveWinnerProfile(event) {
+    triggerNativeSelectionHaptic();
     event.preventDefault();
     if (!hasWinnerPlusAccess) { setWinnerMessage('Нужен Winner Plus.'); navigateToSection('premium'); return; }
     if (!supabase || !session?.user?.id) return;
@@ -465,6 +532,7 @@ export default function HomePage() {
   }
 
   async function toggleWinnerTask(taskKey) {
+    triggerNativeSelectionHaptic();
     if (!hasWinnerPlusAccess) { setWinnerMessage('Нужен Winner Plus.'); navigateToSection('premium'); return; }
     if (!supabase || !session?.user?.id) return;
     try {
@@ -478,6 +546,7 @@ export default function HomePage() {
   }
 
   async function saveProfile(event) {
+    triggerNativeSelectionHaptic();
     event.preventDefault();
     if (!supabase || !session?.user?.id) return;
     setLoading(true);
@@ -486,6 +555,7 @@ export default function HomePage() {
   }
 
   async function toggleTask(taskId) {
+    triggerNativeSelectionHaptic();
     const persist = supabase && session?.user?.id ? async (isChecked) => {
       const query = supabase.from('user_checklist_items');
       const result = isChecked ? await query.upsert({ user_id: session.user.id, cycle: 'current', task_key: taskId, is_done: true, updated_at: new Date().toISOString() }, { onConflict: 'user_id,cycle,task_key' }) : await query.delete().eq('user_id', session.user.id).eq('cycle', 'current').eq('task_key', taskId);
@@ -498,6 +568,7 @@ export default function HomePage() {
   }
 
   async function signOut() {
+    triggerNativeSelectionHaptic();
     if (supabase) await supabase.auth.signOut();
     setTelegramUser(null); setTelegramAuthStatus('signed_out'); setAuthMessage('Вы вышли из аккаунта.');
   }
@@ -670,11 +741,12 @@ export default function HomePage() {
     } catch (error) { setPhotoExportMessage(error?.message || 'Ошибка обработки.'); }
   }
 
-  function togglePhotoSelfCheck(checkId) { setPhotoSelfChecks(current => current.includes(checkId) ? current.filter(item => item !== checkId) : [...current, checkId]); }
-  function resetPhotoCheck() { setPhotoResult(null); setPhotoMeta(null); setPhotoPreviewUrl(''); setPhotoVisualReport(null); setPhotoVisionMessage(''); setPhotoExportUrl(''); setPhotoExportMeta(null); setPhotoExportMessage(''); setPhotoSelfChecks([]); }
+  function togglePhotoSelfCheck(checkId) { triggerNativeSelectionHaptic(); setPhotoSelfChecks(current => current.includes(checkId) ? current.filter(item => item !== checkId) : [...current, checkId]); }
+  function resetPhotoCheck() { triggerNativeSelectionHaptic(); setPhotoResult(null); setPhotoMeta(null); setPhotoPreviewUrl(''); setPhotoVisualReport(null); setPhotoVisionMessage(''); setPhotoExportUrl(''); setPhotoExportMeta(null); setPhotoExportMessage(''); setPhotoSelfChecks([]); }
   function updateEligibilityField(field, value) { setEligibilityForm(current => ({ ...current, [field]: value })); setEligibilityResult(null); setEligibilityError(''); }
 
   async function runEligibilityCheck() {
+    triggerNativeSelectionHaptic();
     if (!eligibilityForm.birthCountry) { setEligibilityError('Выберите страну рождения.'); setEligibilityStep(0); return; }
     if (!eligibilityForm.education) { setEligibilityError('Укажите образование.'); setEligibilityStep(2); return; }
     setEligibilitySaving(true); setEligibilityError('');
@@ -697,7 +769,7 @@ export default function HomePage() {
     setEligibilitySaving(false);
   }
 
-  function resetEligibilityCheck() { setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM }); setEligibilityStep(0); setEligibilityResult(null); setEligibilityError(''); }
+  function resetEligibilityCheck() { triggerNativeSelectionHaptic(); setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM }); setEligibilityStep(0); setEligibilityResult(null); setEligibilityError(''); }
 
   const statusTone = currentProgram?.status === 'visa_issuance_paused' ? 'warning' : currentProgram?.status === 'registration_open' ? 'positive' : 'neutral';
   const photoLandmarks = photoVisualReport?.landmarks;
@@ -731,7 +803,7 @@ export default function HomePage() {
           <button className="profile-chip" onClick={() => navigateToSection('profile')}><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
         </header>
 
-        <div className="content-wrap">
+        <div key={section} className="content-wrap fade-scale-in">
 
           {/* ==================== HOME (PHASE 1) ==================== */}
           {section === 'home' && <div className={"home-dashboard bento-layout " + (personalJourney.type === 'winner' ? 'is-winner' : 'is-preparation')}>
@@ -998,7 +1070,7 @@ export default function HomePage() {
               {!eligibilityResult ? (
                 <>
                   {eligibilityStep > 0 && <button className="btn-secondary" onClick={() => { setEligibilityError(''); setEligibilityStep(s => s - 1); }}>Назад</button>}
-                  {eligibilityStep < 2 ? <button className="btn-primary" onClick={() => { if (eligibilityStep === 0 && !eligibilityForm.birthCountry) { setEligibilityError('Выберите страну рождения'); return; } setEligibilityError(''); setEligibilityStep(s => s + 1); }}>Продолжить</button> : <button className="btn-primary" onClick={runEligibilityCheck} disabled={eligibilitySaving}>{eligibilitySaving ? 'Проверяем...' : 'Проверить соответствие'}</button>}
+                  {eligibilityStep < 2 ? <button className="btn-primary" onClick={() => { if (eligibilityStep === 0 && !eligibilityForm.birthCountry) { setEligibilityError('Выберите страну рождения'); return; } setEligibilityError(''); setEligibilityStep(s => s + 1); }}>Продолжить</button> : <button className="btn-primary" onClick={runEligibilityCheck} disabled={eligibilitySaving}>{eligibilitySaving && <span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{eligibilitySaving ? 'Проверяем...' : 'Проверить соответствие'}</button>}
                 </>
               ) : (
                 <>
@@ -1050,7 +1122,7 @@ export default function HomePage() {
                      </div>
                   </div>
 
-                  {photoBatchBusy && <p style={{ textAlign: 'center', fontWeight: '600', color: 'var(--brand-blue)', marginTop: '20px' }}>Проверяем семейные фотографии… {photoBatchResults.length} из {photoBatchTotal}</p>}
+                  {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />}
                   {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
                   {photoBatchResults.length > 0 && <div style={{ marginTop: '24px' }}>
@@ -1255,17 +1327,17 @@ export default function HomePage() {
           </section>}
 
           {section === 'winner' && <section className="page-panel winner-center-panel">
-            {accessLoading ? <div className="dv-access-loading">Проверяем доступ…</div> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть маршрут." onUpgrade={() => navigateToSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <div className="dv-access-loading">Загружаем материалы…</div> : winnerContentError ? <div className="dv-access-error"><strong>Ошибка</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить</button></div> : <>
+            {accessLoading ? <NativeSpinner label="Проверяем доступ…" /> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть маршрут." onUpgrade={() => navigateToSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <NativeSpinner label="Загружаем материалы…" /> : winnerContentError ? <div className="dv-access-error"><strong>Ошибка</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить</button></div> : <>
             <SectionHeader eyebrow="WINNER CENTER · ЛИЧНЫЙ МАРШРУТ" title="После отбора" description="Персональный маршрут от подтверждения результата до интервью." aside={<span className="winner-secure-label"><Icon name="shield" size={15}/> Личный чек-лист</span>}/>
             <div className="winner-overview-hero"><div className="winner-overview-copy"><span className="section-label">ВАШ ПРОГРЕСС</span><h2>{winnerProgress.completed} из {winnerProgress.total} шагов выполнено</h2><div className="winner-progress-track"><span style={{ width: `${winnerProgress.percent}%` }}/></div></div><div className="winner-progress-ring"><strong>{winnerProgress.percent}%</strong></div></div>
             <div className="winner-tabs native-segmented-control" role="tablist" aria-label="Разделы Winner Center">
-              {winnerSections.map(item => <button type="button" key={item.id} id={`winner-tab-${item.id}`} role="tab" aria-controls={`winner-panel-${item.id}`} aria-selected={winnerTab === item.id} tabIndex={winnerTab === item.id ? 0 : -1} className={winnerTab === item.id ? 'active' : ''} onClick={() => setWinnerTab(item.id)}><span>{item.label}</span></button>)}
+              {winnerSections.map(item => <button type="button" key={item.id} id={`winner-tab-${item.id}`} role="tab" aria-controls={`winner-panel-${item.id}`} aria-selected={winnerTab === item.id} tabIndex={winnerTab === item.id ? 0 : -1} className={winnerTab === item.id ? 'active' : ''} onClick={() => { triggerNativeSelectionHaptic(); setWinnerTab(item.id); }}><span>{item.label}</span></button>)}
             </div>
             {winnerTab === 'overview' && <div className="winner-overview-grid" id="winner-panel-overview" role="tabpanel" aria-labelledby="winner-tab-overview" tabIndex={0}><div className="winner-profile-card"><div className="winner-card-heading"><div><span className="section-label">МОЁ ДЕЛО</span><h2>Настройте маршрут</h2></div></div>
               <form className="winner-profile-form" onSubmit={saveWinnerProfile}>
                 <label>Программный год<input value={winnerProfile.cycle} onChange={event => setWinnerProfile(current => ({ ...current, cycle: event.target.value }))} placeholder="DV-2027" maxLength={7}/></label>
                 <label>Количество заявителей<input type="number" min="1" max="20" value={winnerProfile.applicants_count} onChange={event => setWinnerProfile(current => ({ ...current, applicants_count: event.target.value }))}/></label>
-                <button className="button-primary" type="submit" disabled={winnerSaving || winnerLoading || !session}>{winnerSaving ? 'Сохраняем…' : 'Сохранить маршрут'}</button>
+                <button className="button-primary" type="submit" disabled={winnerSaving || winnerLoading || !session}>{winnerSaving && <span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{winnerSaving ? 'Сохраняем…' : 'Сохранить маршрут'}</button>
               </form>{winnerMessage && <p className="winner-message">{winnerMessage}</p>}
             </div></div>}
             {winnerTab !== 'overview' && <div className="winner-workspace" id={`winner-panel-${winnerTab}`} role="tabpanel" aria-labelledby={`winner-tab-${winnerTab}`} tabIndex={0}><div className="winner-section-heading winner-workspace-heading"><div><span className="section-label">{winnerCurrentGroup.eyebrow}</span><h2>{winnerCurrentGroup.title}</h2><p>{winnerCurrentGroup.description}</p></div></div>
@@ -1278,7 +1350,7 @@ export default function HomePage() {
 
           {section === 'library' && <div className="fullscreen-wizard native-library-page">
             <div className="wizard-header-native"><h2>Библиотека</h2><p>Официальные инструкции и практические руководства</p></div>
-            {accessLoading ? <div className="native-library-state" role="status"><p>Проверяем доступ к библиотеке…</p></div> : !hasPremiumAccess ? (
+            {accessLoading ? <NativeSpinner label="Проверяем доступ к библиотеке…" /> : !hasPremiumAccess ? (
               <div className="native-list-group native-library-locked-panel">
                 <div className="bento-icon"><Icon name="lock" size={28}/></div><h3>Библиотека Premium</h3>
                 <p>Полная база знаний, разбор документов и этапов после отбора. Доступно по подписке Premium или Winner Plus.</p>
@@ -1287,7 +1359,7 @@ export default function HomePage() {
             ) : <>
               {premiumLibraryNotice && <div className="native-info-box privacy native-library-notice"><Icon name="shield" size={22}/><div><strong>{premiumLibraryNotice.title || 'Важное обновление'}</strong><p>{premiumLibraryNotice.text}</p>{premiumLibraryNotice.sourceUrl && <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">Официальный источник ↗</a>}</div></div>}
               <div className="native-search-bar"><Icon name="search" size={20}/><input type="search" aria-label="Поиск по библиотеке" value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Поиск по библиотеке..."/>{normalizedLibrarySearch && <button type="button" className="native-search-clear" aria-label="Очистить поиск" onClick={() => setLibrarySearch('')}>×</button>}</div>
-              {premiumLibraryLoading && <div className="native-library-state" role="status"><p>Загружаем материалы…</p></div>}
+              {premiumLibraryLoading && <NativeSpinner label="Загружаем материалы…" />}
               {premiumLibraryError && <div className="native-info-box warning" role="alert"><Icon name="info" size={22}/><p>{premiumLibraryError}</p></div>}
               {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && (normalizedLibrarySearch ? (
                 librarySearchResults.length > 0 ? <div className="native-guide-list">
@@ -1320,9 +1392,9 @@ export default function HomePage() {
           {section === 'premium' && <div className="fullscreen-wizard native-premium-center">
             <div className="wizard-header-native"><h2>Управление доступом</h2><p>Тарифы, подписки и история платежей</p></div>
             {hasPremiumAccess&&<div className="result-banner success native-subscription-banner"><div className="result-icon"><Icon name="check" size={20}/></div><div className="result-content"><h3>Подписка активна</h3><p>{hasWinnerPlusAccess?'Winner Plus':'DV Premium'}{latestEntitlementExpiry?' · действует до '+new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU'):''}</p></div></div>}
-            {accessLoading&&<div className="native-library-state" role="status"><p>Проверяем ваш доступ…</p></div>}
+            {accessLoading&&<NativeSpinner label="Проверяем ваш доступ…" />}
             {!session&&<div className="native-info-box warning native-premium-login"><Icon name="user" size={22}/><p>Войдите через Telegram, чтобы загрузить доступные тарифы, статус подписки и историю платежей.</p></div>}
-            {premiumLoading&&<div className="native-library-state" role="status"><p>Загружаем тарифы и историю платежей…</p></div>}
+            {premiumLoading&&<NativeSpinner label="Загружаем тарифы и историю платежей…" />}
             {!premiumLoading&&premiumProducts.length>0&&<div className="native-product-list">
               {premiumProducts.map((product,index)=>{
                 const entitled=product.tier==='winner_plus'?hasWinnerPlusAccess:hasPremiumAccess;
@@ -1338,7 +1410,7 @@ export default function HomePage() {
             </div>}
             {!premiumLoading&&premiumProducts.length===0&&session&&<div className="native-guide-empty" role="status"><Icon name="award" size={30}/><strong>Активных тарифов пока нет</strong><p>Информация о доступе обновится после загрузки каталога.</p></div>}
             {session&&premiumProducts.length>0&&!paymentsUiEnabled&&<div className="native-info-box warning native-payments-notice"><Icon name="info" size={22}/><p>Покупки через Telegram Stars сейчас отключены. Цены показаны справочно; оформить новый заказ пока нельзя.</p></div>}
-            <label className="native-checkbox-label native-premium-terms premium-terms-check"><input type="checkbox" checked={premiumTermsAccepted} onChange={event=>setPremiumTermsAccepted(event.target.checked)}/><span><b>Условия использования</b><small>Я ознакомился(ась) с условиями цифрового доступа: <a href="/terms" target="_blank" rel="noreferrer">Условия</a> · <a href="/privacy" target="_blank" rel="noreferrer">Конфиденциальность</a>.</small></span></label>
+            <label className="native-checkbox-label native-premium-terms premium-terms-check"><input type="checkbox" checked={premiumTermsAccepted} onChange={event=>{triggerNativeSelectionHaptic();setPremiumTermsAccepted(event.target.checked)}}/><span><b>Условия использования</b><small>Я ознакомился(ась) с условиями цифрового доступа: <a href="/terms" target="_blank" rel="noreferrer">Условия</a> · <a href="/privacy" target="_blank" rel="noreferrer">Конфиденциальность</a>.</small></span></label>
             {premiumMessage&&<p className="native-premium-message" role="status">{premiumMessage}</p>}
             <div className="native-transactions-section"><div className="native-transactions-heading"><h3>История платежей</h3><span>Последние 10 операций</span></div>
               {premiumOrders.length>0?<div className="native-list-group native-transactions-list">{premiumOrders.map(order=>{
@@ -1425,7 +1497,7 @@ export default function HomePage() {
             <div className="native-list-group">
               {session?<div className="native-list-item profile-identity"><div className="profile-avatar-large">{greeting.slice(0,1).toUpperCase()}</div><div className="profile-info"><strong>{displayName||greeting}</strong><span>{telegramUser?.username?'@'+telegramUser.username:'Аккаунт Telegram подключён'}</span></div></div>:<button type="button" className="native-list-item native-profile-login" onClick={loginWithTelegram} disabled={loading||!supabaseConfigured}><span className="list-icon"><Icon name="user" size={18}/></span><span className="list-body"><strong>Войти через Telegram</strong><span>Синхронизация прогресса и личных данных</span></span><Icon name="arrow" size={16} className="chevron"/></button>}
             </div>
-            {session&&<div className="native-list-group native-profile-name-group"><form className="native-profile-name-form" onSubmit={saveProfile}><label className="native-field" htmlFor="profile-display-name-native"><span>Отображаемое имя</span><input id="profile-display-name-native" className="native-input" value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={80}/></label><button type="submit" className="btn-primary" disabled={loading}>{loading?'Сохраняем…':'Сохранить имя'}</button></form>{authMessage&&<p className="native-profile-message" role="status">{authMessage}</p>}</div>}
+            {session&&<div className="native-list-group native-profile-name-group"><form className="native-profile-name-form" onSubmit={saveProfile}><label className="native-field" htmlFor="profile-display-name-native"><span>Отображаемое имя</span><input id="profile-display-name-native" className="native-input" value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={80}/></label><button type="submit" className="btn-primary" disabled={loading}>{loading&&<span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{loading?'Сохраняем…':'Сохранить имя'}</button></form>{authMessage&&<p className="native-profile-message" role="status">{authMessage}</p>}</div>}
             {!session&&authMessage&&<p className="native-profile-message" role="status">{authMessage}</p>}
             <div className="native-list-group">
               <button type="button" className="native-list-item" onClick={()=>navigateToSection('premium')}><span className="list-icon premium-icon"><Icon name="award" size={18}/></span><span className="list-body"><strong>Уровень доступа</strong><span>{isAdmin?'ADMIN':hasWinnerPlusAccess?'WINNER PLUS':hasPremiumAccess?'PREMIUM':'FREE'}</span>{latestEntitlementExpiry&&<span>Действует до {new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}</span>}</span><Icon name="arrow" size={16} className="chevron"/></button>
