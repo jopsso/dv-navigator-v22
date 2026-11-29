@@ -136,3 +136,58 @@ test('Phase 11 uses only navigation clearance on Home and reserves space for fix
 
   expect(wizardBottomPadding).toBeGreaterThan(homeBottomPadding + 40);
 });
+
+
+test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animations', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/eligibility');
+
+  const inspectFixedActionBar = async () => page.locator('.bottom-action-bar').evaluate(action => {
+    const transformedAncestors = [];
+    for (let node = action.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.transform !== 'none') {
+        transformedAncestors.push({ className: typeof node.className === 'string' ? node.className : node.tagName, transform: style.transform });
+      }
+    }
+    return {
+      position: getComputedStyle(action).position,
+      contentAnimation: getComputedStyle(document.querySelector('.content-wrap')).animationName,
+      wizardAnimation: getComputedStyle(document.querySelector('.fullscreen-wizard')).animationName,
+      transformedAncestors,
+    };
+  });
+
+  await expect(page.locator('.bottom-action-bar')).toBeVisible();
+  let layout = await inspectFixedActionBar();
+  expect(layout.position).toBe('fixed');
+  expect(layout.contentAnimation).toBe('none');
+  expect(layout.wizardAnimation).toBe('none');
+  expect(layout.transformedAncestors).toEqual([]);
+
+  await page.locator('.mobile-nav button').filter({ hasText: 'Инструменты' }).click();
+  await page.getByRole('button', { name: /Photo Checker/ }).click();
+  await expect(page.locator('.bottom-action-bar')).toBeVisible();
+  layout = await inspectFixedActionBar();
+  expect(layout.position).toBe('fixed');
+  expect(layout.contentAnimation).toBe('none');
+  expect(layout.wizardAnimation).toBe('none');
+  expect(layout.transformedAncestors).toEqual([]);
+});
+
+test('Phase 12 Profile reset control stays inside its wrapping row on narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/profile');
+
+  const controls = page.locator('.native-profile-reader-row .reader-setting-controls.compact');
+  const reset = controls.getByRole('button', { name: 'Сбросить' });
+  await expect(reset).toBeVisible();
+  const bounds = await controls.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const button = element.querySelector('.reader-reset').getBoundingClientRect();
+    return { left: box.left, right: box.right, buttonLeft: button.left, buttonRight: button.right, buttonWidth: button.width };
+  });
+  expect(bounds.buttonWidth).toBeGreaterThan(50);
+  expect(bounds.buttonLeft).toBeGreaterThanOrEqual(bounds.left - 1);
+  expect(bounds.buttonRight).toBeLessThanOrEqual(bounds.right + 1);
+});

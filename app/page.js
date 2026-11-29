@@ -804,10 +804,10 @@ export default function HomePage() {
           <button className="profile-chip" onClick={() => navigateToSection('profile')}><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
         </header>
 
-        <div key={section} className={`content-wrap fade-scale-in ${hasFixedActionBar ? 'has-fixed-action-bar' : 'has-mobile-nav-only'}`}>
+        <div key={section} className={`content-wrap ${hasFixedActionBar ? 'has-fixed-action-bar' : 'has-mobile-nav-only'}`}>
 
           {/* ==================== HOME (PHASE 1) ==================== */}
-          {section === 'home' && <div className={"home-dashboard bento-layout " + (personalJourney.type === 'winner' ? 'is-winner' : 'is-preparation')}>
+          {section === 'home' && <div className={"home-dashboard bento-layout fade-slide-up " + (personalJourney.type === 'winner' ? 'is-winner' : 'is-preparation')}>
             <header className="bento-header">
               <h1 className="bento-title">Обзор</h1>
               <p className="bento-subtitle">{session ? `Здравствуйте, ${greeting}` : 'Ваш персональный DV консьерж'}</p>
@@ -875,7 +875,7 @@ export default function HomePage() {
 
             {!eligibilityResult && <div className="native-progress-bar"><span style={{ width: `${((eligibilityStep + 1) / 3) * 100}%` }} /></div>}
 
-            <div className="wizard-step-container">
+            <div className="wizard-step-container fade-slide-up">
               {!eligibilityResult && eligibilityStep === 0 && <>
                 <div className="native-info-box">
                   <Icon name="info" size={24}/>
@@ -1095,7 +1095,7 @@ export default function HomePage() {
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Шаблон композиции и размера головы <Icon name="arrow" size={14}/></a>
             </div>
-            <div className="wizard-step-container">
+            <div className="wizard-step-container fade-slide-up">
               {!photoMeta ? (
                 <>
                   <div className="native-info-box privacy">
@@ -1254,7 +1254,7 @@ export default function HomePage() {
           </div>}
 
           {/* ==================== ПРОЧИЕ РАЗДЕЛЫ (ФАЗЫ 3-5) ==================== */}
-          {section === 'tools' && <section className="page-panel tools-hub-page">
+          {section === 'tools' && <section className="page-panel tools-hub-page fade-slide-up">
             <SectionHeader eyebrow="ИНСТРУМЕНТЫ DV" title="Выберите нужную проверку" description="Основные инструменты собраны в одном месте."/>
             <div className="tools-hub-grid">
               <button className="tools-hub-card" onClick={() => navigateToSection('eligibility')}><span className="tools-hub-icon tools-hub-green"><Icon name="check" size={24}/></span><strong>Eligibility Checker</strong><p>Оценка страны допуска.</p><span>Открыть проверку <Icon name="arrow" size={15}/></span></button>
@@ -1294,7 +1294,7 @@ export default function HomePage() {
 
           {section === 'preparation' && <section className="page-panel">
             <SectionHeader eyebrow="ПЛАН ДЕЙСТВИЙ" title="Подготовка к заявке" description="Отмечайте завершённые шаги." aside={<span className="heading-status"><Icon name="lock" size={15}/> Личный чек-лист</span>}/>
-            <div className="checklist-layout native-preparation-layout">
+            <div className="checklist-layout native-preparation-layout fade-slide-up">
               <div className="checklist-card native-preparation-card">
                 <PersonalJourneyCard journey={preparationJourney} onOpen={() => openJourney(preparationJourney)} className="plan-journey-card"/>
                 <div className="native-checklist-heading">
@@ -1327,7 +1327,7 @@ export default function HomePage() {
             <div className="plan-winner-callout"><span className="plan-winner-mark"><Icon name="award" size={22}/></span><div><strong>Уже получили уведомление об отборе?</strong><p>Откройте отдельный маршрут для DS-260.</p></div><button type="button" className="button-primary" onClick={() => navigateToSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>
           </section>}
 
-          {section === 'winner' && <section className="page-panel winner-center-panel">
+          {section === 'winner' && <section className="page-panel winner-center-panel fade-slide-up">
             {accessLoading ? <NativeSpinner label="Проверяем доступ…" /> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть маршрут." onUpgrade={() => navigateToSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <NativeSpinner label="Загружаем материалы…" /> : winnerContentError ? <div className="dv-access-error"><strong>Ошибка</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить</button></div> : <>
             <SectionHeader eyebrow="WINNER CENTER · ЛИЧНЫЙ МАРШРУТ" title="После отбора" description="Персональный маршрут от подтверждения результата до интервью." aside={<span className="winner-secure-label"><Icon name="shield" size={15}/> Личный чек-лист</span>}/>
             <div className="winner-overview-hero"><div className="winner-overview-copy"><span className="section-label">ВАШ ПРОГРЕСС</span><h2>{winnerProgress.completed} из {winnerProgress.total} шагов выполнено</h2><div className="winner-progress-track"><span style={{ width: `${winnerProgress.percent}%` }}/></div></div><div className="winner-progress-ring"><strong>{winnerProgress.percent}%</strong></div></div>
@@ -1358,7 +1358,17 @@ export default function HomePage() {
                 <button type="button" className="btn-primary" onClick={() => navigateToSection('premium')}>Посмотреть тарифы</button>
               </div>
             ) : <>
-              {premiumLibraryNotice && <div className="native-list-group native-library-notice"><Icon name="shield" size={22}/><div><strong>{premiumLibraryNotice.title || 'Важное обновление'}</strong><p>{premiumLibraryNotice.text}</p>{premiumLibraryNotice.sourceUrl && <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">Официальный источник ↗</a>}</div></div>}
+              {premiumLibraryNotice && <details className="native-list-group native-library-notice details-box fade-slide-up">
+                <summary className="native-library-notice-summary">
+                  <Icon name="shield" size={22}/>
+                  <span className="native-library-notice-title">{premiumLibraryNotice.title || 'Важное обновление'}</span>
+                  <Icon name="arrow" size={16} className="native-library-notice-chevron" />
+                </summary>
+                <div className="native-library-notice-body">
+                  <p>{premiumLibraryNotice.text}</p>
+                  {premiumLibraryNotice.sourceUrl && <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">Официальный источник ↗</a>}
+                </div>
+              </details>}
               <div className="native-search-bar"><Icon name="search" size={20}/><input type="search" aria-label="Поиск по библиотеке" value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Поиск по библиотеке..."/>{normalizedLibrarySearch && <button type="button" className="native-search-clear" aria-label="Очистить поиск" onClick={() => setLibrarySearch('')}>×</button>}</div>
               {premiumLibraryLoading && <NativeSpinner label="Загружаем материалы…" />}
               {premiumLibraryError && <div className="native-info-box warning" role="alert"><Icon name="info" size={22}/><p>{premiumLibraryError}</p></div>}
@@ -1396,7 +1406,7 @@ export default function HomePage() {
             {accessLoading&&<NativeSpinner label="Проверяем ваш доступ…" />}
             {!session&&<div className="native-info-box warning native-premium-login"><Icon name="user" size={22}/><p>Войдите через Telegram, чтобы загрузить доступные тарифы, статус подписки и историю платежей.</p></div>}
             {premiumLoading&&<NativeSpinner label="Загружаем тарифы и историю платежей…" />}
-            {!premiumLoading&&premiumProducts.length>0&&<div className="native-product-list">
+            {!premiumLoading&&premiumProducts.length>0&&<div className="native-product-list fade-slide-up">
               {premiumProducts.map((product,index)=>{
                 const entitled=product.tier==='winner_plus'?hasWinnerPlusAccess:hasPremiumAccess;
                 const label=entitled?'Доступ активен':!session?'Войдите через Telegram':!paymentsUiEnabled?'Покупки временно отключены':premiumBusyKey===product.product_key?'Создаём счёт…':'Купить за Stars';
@@ -1428,7 +1438,7 @@ export default function HomePage() {
               <p>Хронология подтверждённых публикаций</p>
             </div>
 
-            <div className="native-info-box privacy phase4-news-notice" style={{ marginBottom: '24px' }}>
+            <div className="native-info-box privacy phase4-news-notice fade-slide-up" style={{ marginBottom: '24px' }}>
               <Icon name="shield" size={24}/>
               <div>
                 <strong>Проверяйте первоисточник</strong>
@@ -1436,7 +1446,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="native-list-group phase4-official-links" style={{ marginBottom: '24px' }}>
+            <div className="native-list-group phase4-official-links fade-slide-up" style={{ marginBottom: '24px' }}>
               <a className="native-list-item native-source-item" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">
                 <span className="list-icon"><Icon name="globe" size={18}/></span>
                 <span className="list-body"><strong>Entrant Status Check</strong><span>Проверить статус заявки</span></span>
@@ -1458,7 +1468,7 @@ export default function HomePage() {
             </label>
 
             {filteredNews.length ? (
-              <div className="native-news-list">
+              <div className="native-news-list fade-slide-up">
                 {filteredNews.map(item => (
                   <article className="native-news-card" key={item.id}>
                     <div className="news-card-header">
@@ -1493,7 +1503,7 @@ export default function HomePage() {
           </div>}
 
           {/* ==================== PROFILE — PREMIUM CONTROL CENTER ==================== */}
-          {section === 'profile' && <div className="profile-dashboard native-list-layout native-profile-page">
+          {section === 'profile' && <div className="profile-dashboard native-list-layout native-profile-page fade-slide-up">
             <h1 className="native-title">Профиль</h1>
             <div className="native-list-group">
               {session?<div className="native-list-item profile-identity"><div className="profile-avatar-large">{greeting.slice(0,1).toUpperCase()}</div><div className="profile-info"><strong>{displayName||greeting}</strong><span>{telegramUser?.username?'@'+telegramUser.username:'Аккаунт Telegram подключён'}</span></div></div>:<button type="button" className="native-list-item native-profile-login" onClick={loginWithTelegram} disabled={loading||!supabaseConfigured}><span className="list-icon"><Icon name="user" size={18}/></span><span className="list-body"><strong>Войти через Telegram</strong><span>Синхронизация прогресса и личных данных</span></span><Icon name="arrow" size={16} className="chevron"/></button>}
