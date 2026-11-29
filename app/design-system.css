@@ -2336,3 +2336,636 @@ body.tma-scroll-locked {
     animation-duration: 1.8s;
   }
 }
+
+
+/* ==========================================================
+   PHASE 7 — FINAL PREMIUM NATIVE DESIGN SYSTEM
+   Final Gemini palette, mobile shell polish and legacy adapters.
+   Existing Phase 1–6 component styling remains in place above.
+   ========================================================== */
+:root {
+  color-scheme: light;
+  --ink: #000000;
+  --ink-soft: #3A3A3C;
+  --muted: #8E8E93;
+  --muted-2: #AEAEB2;
+  --line: #E5E5EA;
+  --line-strong: #C7C7CC;
+  --accent: #0A1C2E;
+  --accent-soft: #EBF0F5;
+  --brand-blue: #0058DD;
+  --green: var(--accent);
+  --green-2: var(--brand-blue);
+  --green-3: #0040A1;
+  --mint: var(--accent-soft);
+  --mint-2: #F2F2F7;
+  --sand: #F2F2F7;
+  --canvas: #F2F2F7;
+  --bg: #F2F2F7;
+  --surface: #FFFFFF;
+  --border: var(--line);
+  --success: #34C759;
+  --warning: #FF9500;
+  --danger: #FF3B30;
+  --focus-ring: rgba(0, 88, 221, 0.2);
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --shadow: 0 10px 30px rgba(10, 28, 46, 0.08);
+  --shadow-md: var(--shadow);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+html { color-scheme: light; }
+
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+input, textarea { -webkit-user-select: auto; user-select: auto; }
+
+html.tma-scroll-locked,
+body.tma-scroll-locked {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body.tma-scroll-locked {
+  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.native-app-shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  height: var(--dv-app-viewport-height, 100dvh);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+.native-app-shell .sidebar {
+  flex: 0 0 258px;
+  width: 258px;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.native-app-shell > .main-area {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.native-app-shell > .main-area > .topbar {
+  flex: 0 0 auto;
+  min-height: 54px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.native-app-shell > .main-area > .content-wrap {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  padding: 16px 15px calc(160px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scroll-behavior: auto;
+  background: var(--bg);
+}
+
+.native-app-shell .fullscreen-wizard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0;
+  animation: none;
+}
+
+.native-app-shell .wizard-step-container {
+  flex: 1 0 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.native-app-shell .wizard-header-native {
+  flex: 0 0 auto;
+  margin-bottom: 24px;
+}
+.native-app-shell .wizard-header-native h2 { color: var(--ink); }
+.native-app-shell .wizard-header-native p { color: var(--muted); }
+
+/* Mobile navigation and wizard actions occupy separate vertical layers. */
+.native-app-shell .mobile-nav {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.native-app-shell .mobile-nav button {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.1s ease;
+}
+.native-app-shell .mobile-nav button.active { background: transparent; color: var(--accent); }
+.native-app-shell .mobile-nav button:active { transform: scale(0.92); }
+.native-app-shell .mobile-nav button svg { margin-bottom: 4px; stroke-width: 1.8px; }
+.native-app-shell .mobile-nav button small { font-size: 10px; font-weight: 500; line-height: 1.2; }
+
+.native-app-shell .bottom-action-bar {
+  position: fixed;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 95;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0;
+  background: rgba(242, 242, 247, 0.88);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.native-app-shell .bottom-action-bar .btn-primary,
+.native-app-shell .bottom-action-bar .btn-secondary {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.native-app-shell .bottom-action-bar .btn-primary {
+  background: var(--brand-blue);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(0, 88, 221, 0.3);
+}
+.native-app-shell .bottom-action-bar .btn-secondary { background: #E5E5EA; color: var(--ink); }
+.native-app-shell .bottom-action-bar .btn-primary:active,
+.native-app-shell .bottom-action-bar .btn-secondary:active { transform: scale(0.96); }
+.native-app-shell .bottom-action-bar button:disabled {
+  opacity: 0.5;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.native-app-shell .native-inline-error {
+  position: relative;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 59, 48, 0.22);
+  border-radius: 14px;
+  background: rgba(255, 59, 48, 0.08);
+  color: #A51F19;
+  box-shadow: none;
+  text-align: left;
+}
+.native-app-shell .native-inline-error p {
+  margin: 0;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.native-app-shell .native-inline-error svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+/* Legacy PhotoLiveGuide */
+.native-app-shell .photo-live-card {
+  gap: 14px;
+  padding: clamp(15px, 2.5vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.native-app-shell .photo-live-heading h2 { color: var(--ink); font-size: 17px; }
+.native-app-shell .photo-live-heading p,
+.native-app-shell .photo-live-start small,
+.native-app-shell .photo-live-message,
+.native-app-shell .photo-live-disclaimer { color: var(--muted); }
+.native-app-shell .photo-live-device {
+  border-color: var(--line);
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .photo-live-device i {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.14);
+}
+.native-app-shell .photo-live-start { border-color: var(--line-strong); background: var(--bg); }
+.native-app-shell .photo-live-preview-icon {
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .photo-live-start strong { color: var(--ink); }
+.native-app-shell .photo-camera-stage { border-color: var(--line-strong); background: var(--accent); }
+.native-app-shell .photo-live-feedback { border-color: var(--line); background: var(--surface); }
+.native-app-shell .photo-live-feedback strong { color: var(--ink-soft); }
+.native-app-shell .photo-live-feedback small { color: var(--muted); }
+.native-app-shell .photo-live-feedback.is-ready {
+  border-color: rgba(52, 199, 89, 0.28);
+  background: rgba(52, 199, 89, 0.07);
+}
+.native-app-shell .photo-live-feedback.is-ready .photo-live-indicator {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.14);
+}
+.native-app-shell .photo-live-feedback.is-ready strong { color: #176B32; }
+.native-app-shell .photo-live-feedback.is-warning {
+  border-color: rgba(255, 149, 0, 0.28);
+  background: rgba(255, 149, 0, 0.08);
+}
+.native-app-shell .photo-live-feedback.is-warning .photo-live-indicator {
+  background: var(--warning);
+  box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.14);
+}
+.native-app-shell .photo-live-feedback.is-warning strong { color: #8A5000; }
+.native-app-shell .photo-live-actions .button-secondary {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.native-app-shell .photo-live-actions .button-primary,
+.native-app-shell .photo-live-start .button-primary {
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand-blue);
+  color: #FFFFFF;
+}
+.native-app-shell .photo-export-audit { border-color: var(--line); background: var(--surface); }
+.native-app-shell .photo-export-audit-heading strong { color: var(--ink); }
+.native-app-shell .photo-export-audit-heading span {
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .photo-export-audit-list > div {
+  border-color: var(--line);
+  background: var(--bg);
+}
+.native-app-shell .photo-export-audit-list > div.status-warning {
+  border-color: rgba(255, 149, 0, 0.24);
+  background: rgba(255, 149, 0, 0.06);
+}
+.native-app-shell .photo-export-audit-list > div.status-unknown {
+  border-color: var(--line);
+  background: var(--bg);
+}
+.native-app-shell .photo-export-audit-list strong { color: var(--ink-soft); }
+.native-app-shell .photo-export-audit-list small,
+.native-app-shell .photo-export-audit > p { color: var(--muted); }
+.native-app-shell .photo-export-audit-clean {
+  border-color: rgba(52, 199, 89, 0.24);
+  background: rgba(52, 199, 89, 0.07);
+  color: #176B32;
+}
+
+/* Legacy DocumentReadinessChecker */
+.native-app-shell .native-document-wrapper .document-checker-card,
+.native-app-shell .native-document-wrapper .document-checklist-card {
+  gap: 15px;
+  padding: clamp(16px, 2.4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.native-app-shell .native-document-wrapper .document-checker-heading h2,
+.native-app-shell .native-document-wrapper .document-checklist-heading h2 { color: var(--ink); }
+.native-app-shell .native-document-wrapper .document-checker-heading p,
+.native-app-shell .native-document-wrapper .document-checklist-heading p,
+.native-app-shell .native-document-wrapper .document-file-limit { color: var(--muted); }
+.native-app-shell .native-document-wrapper .document-checker-icon {
+  border-color: var(--line);
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .native-document-wrapper .document-file-picker {
+  border-color: rgba(0, 88, 221, 0.32);
+  border-radius: 12px;
+  background: rgba(0, 88, 221, 0.045);
+  color: var(--brand-blue);
+}
+.native-app-shell .native-document-wrapper .document-file-picker:focus-within,
+.native-app-shell .native-document-wrapper .document-checklist-item:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.native-app-shell .native-document-wrapper .document-file-result {
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.native-app-shell .native-document-wrapper .document-file-result strong,
+.native-app-shell .native-document-wrapper .document-checklist-heading > strong { color: var(--brand-blue); }
+.native-app-shell .native-document-wrapper .document-file-result p,
+.native-app-shell .native-document-wrapper .document-file-result small,
+.native-app-shell .native-document-wrapper .document-checklist-item small { color: var(--muted); }
+.native-app-shell .native-document-wrapper .document-file-result.is-warning {
+  border-color: rgba(255, 149, 0, 0.24);
+  background: rgba(255, 149, 0, 0.06);
+}
+.native-app-shell .native-document-wrapper .document-file-result.is-warning strong,
+.native-app-shell .native-document-wrapper .document-local-note { color: #8A5000; }
+.native-app-shell .native-document-wrapper .document-checklist-progress { background: var(--line); }
+.native-app-shell .native-document-wrapper .document-checklist-progress > span { background: var(--brand-blue); }
+.native-app-shell .native-document-wrapper .document-checklist-item {
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.native-app-shell .native-document-wrapper .document-checklist-item strong { color: var(--ink); }
+.native-app-shell .native-document-wrapper .document-checklist-item em {
+  background: var(--bg);
+  color: var(--muted);
+}
+.native-app-shell .native-document-wrapper .document-checklist-item.is-checked {
+  border-color: rgba(52, 199, 89, 0.26);
+  background: rgba(52, 199, 89, 0.045);
+}
+.native-app-shell .native-document-wrapper .document-checklist-item.is-checked .document-checklist-mark {
+  border-color: var(--success);
+  background: var(--success);
+  color: #FFFFFF;
+}
+.native-app-shell .native-document-wrapper .document-checklist-item.is-checked strong { color: var(--muted); }
+.native-app-shell .native-document-wrapper .document-official-links { border-top-color: var(--line); }
+.native-app-shell .native-document-wrapper .document-official-links a { color: var(--brand-blue); }
+.native-app-shell .native-document-wrapper .document-security-note,
+.native-app-shell .native-document-wrapper .dv-assistant-trust,
+.native-app-shell .native-document-wrapper .dv-assistant-privacy {
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.native-app-shell .native-document-wrapper .document-security-note svg,
+.native-app-shell .native-document-wrapper .dv-assistant-trust svg,
+.native-app-shell .native-document-wrapper .dv-assistant-privacy svg { color: var(--brand-blue); }
+.native-app-shell .native-document-wrapper .document-security-note strong { color: var(--ink-soft); }
+
+/* Legacy PersonalJourneyCard */
+.native-app-shell .bento-journey .personal-journey-card {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  color: #FFFFFF;
+}
+.native-app-shell .bento-journey .personal-journey-card .home-focus-overline,
+.native-app-shell .bento-journey .personal-journey-card .home-focus-footnote,
+.native-app-shell .bento-journey .personal-journey-card > p,
+.native-app-shell .bento-journey .personal-journey-card .home-focus-meta { color: rgba(255, 255, 255, 0.78); }
+.native-app-shell .bento-journey .personal-journey-card .home-focus-stage {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.13);
+  color: #FFFFFF;
+}
+.native-app-shell .bento-journey .personal-journey-card .home-focus-icon {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+.native-app-shell .bento-journey .personal-journey-card h2,
+.native-app-shell .bento-journey .personal-journey-card .home-focus-meta strong { color: #FFFFFF; }
+.native-app-shell .bento-journey .personal-journey-card .home-focus-track { background: rgba(255, 255, 255, 0.2); }
+.native-app-shell .bento-journey .personal-journey-card .home-focus-track > span { background: #FFFFFF; }
+.native-app-shell .bento-journey .personal-journey-card .home-focus-button {
+  border-color: #FFFFFF;
+  background: #FFFFFF;
+  color: var(--accent);
+}
+.native-app-shell .plan-journey-card {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.native-app-shell .plan-journey-card .home-focus-overline,
+.native-app-shell .plan-journey-card .home-focus-footnote,
+.native-app-shell .plan-journey-card > p,
+.native-app-shell .plan-journey-card .home-focus-meta { color: var(--muted); }
+.native-app-shell .plan-journey-card .home-focus-stage,
+.native-app-shell .plan-journey-card .home-focus-icon {
+  border-color: var(--line);
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .plan-journey-card h2,
+.native-app-shell .plan-journey-card .home-focus-meta strong { color: var(--ink); }
+.native-app-shell .plan-journey-card .home-focus-track { background: var(--line); }
+.native-app-shell .plan-journey-card .home-focus-track > span { background: var(--brand-blue); }
+.native-app-shell .plan-journey-card .home-focus-button {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  color: #FFFFFF;
+}
+
+/* Assistant legacy subtree */
+.native-app-shell .native-assistant-wrapper .dv-assistant-panel {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-heading h2,
+.native-app-shell .native-assistant-wrapper .dv-assistant-message p { color: var(--ink) !important; }
+.native-app-shell .native-assistant-wrapper .dv-assistant-mark,
+.native-app-shell .native-assistant-wrapper .dv-assistant-source-badge {
+  border: 0 !important;
+  background: var(--accent-soft) !important;
+  color: var(--brand-blue) !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-welcome,
+.native-app-shell .native-assistant-wrapper .dv-assistant-message.is-assistant {
+  border-color: var(--line) !important;
+  background: var(--bg) !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-message.is-user {
+  border: 0 !important;
+  background: var(--brand-blue) !important;
+  color: #FFFFFF !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-message.is-user p { color: #FFFFFF !important; }
+.native-app-shell .native-assistant-wrapper .dv-assistant-form {
+  border: 0 !important;
+  background: transparent !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-form textarea,
+.native-app-shell .native-assistant-wrapper .dv-assistant-form select {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-form textarea:focus,
+.native-app-shell .native-assistant-wrapper .dv-assistant-form select:focus {
+  border-color: var(--brand-blue) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 4px var(--focus-ring) !important;
+}
+.native-app-shell .native-assistant-wrapper .dv-assistant-form-footer .button-primary {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--brand-blue) !important;
+}
+
+/* Keep focus accessible without browser-default focus artifacts. */
+.native-app-shell button:focus:not(:focus-visible),
+.native-app-shell a:focus:not(:focus-visible),
+.native-app-shell input:focus:not(:focus-visible),
+.native-app-shell select:focus:not(:focus-visible),
+.native-app-shell textarea:focus:not(:focus-visible) { outline: none; }
+
+.native-app-shell button:focus-visible,
+.native-app-shell a:focus-visible,
+.native-app-shell input:focus-visible,
+.native-app-shell select:focus-visible,
+.native-app-shell textarea:focus-visible,
+.native-app-shell summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.native-app-shell input,
+.native-app-shell select,
+.native-app-shell textarea { color-scheme: light; }
+
+.native-app-shell input[type="checkbox"] { accent-color: var(--brand-blue); }
+
+@media (min-width: 701px) {
+  .native-app-shell .sidebar { display: block; }
+  .native-app-shell .mobile-nav { display: none; }
+  .native-app-shell > .main-area > .content-wrap { padding: 32px 40px 48px; }
+  .native-app-shell .bottom-action-bar {
+    position: sticky;
+    right: auto;
+    bottom: 20px;
+    left: auto;
+    z-index: 20;
+    margin-top: 40px;
+    padding: 16px 20px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+
+@media (max-width: 700px) {
+  .native-app-shell .sidebar,
+  .native-app-shell .topbar { display: none; }
+  .native-app-shell > .main-area > .content-wrap {
+    padding: 16px 15px calc(164px + env(safe-area-inset-bottom));
+  }
+  .native-app-shell .bottom-action-bar {
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    padding: 10px 12px;
+  }
+  .native-app-shell .bottom-action-bar .btn-primary,
+  .native-app-shell .bottom-action-bar .btn-secondary {
+    min-height: 50px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 360px) {
+  .native-app-shell .mobile-nav button small { font-size: 9px; }
+  .native-app-shell .bottom-action-bar { gap: 8px; padding-right: 9px; padding-left: 9px; }
+}
+
+@media (max-height: 620px) and (max-width: 700px) {
+  .native-app-shell .bottom-action-bar { padding-top: 8px; padding-bottom: 8px; }
+  .native-app-shell .bottom-action-bar .btn-primary,
+  .native-app-shell .bottom-action-bar .btn-secondary { min-height: 44px; }
+  .native-app-shell > .main-area > .content-wrap {
+    padding-bottom: calc(146px + env(safe-area-inset-bottom));
+  }
+  .native-app-shell .wizard-header-native { margin-bottom: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .native-app-shell .fade-scale-in,
+  .native-app-shell .loading-view { animation: none !important; }
+  .native-app-shell .native-spinner { animation-duration: 1.8s; }
+  .native-app-shell .mobile-nav button,
+  .native-app-shell .bottom-action-bar button,
+  .native-app-shell .home-focus-track > span,
+  .native-app-shell .home-focus-button { transition: none !important; }
+}
