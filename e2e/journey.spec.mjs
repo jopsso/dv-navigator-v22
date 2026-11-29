@@ -61,17 +61,20 @@ test('AI assistant keeps Telegram auth and API-backed chat inside the native wra
   await expect(page.locator('.dv-assistant-form textarea')).toHaveAttribute('maxlength', '1800');
 });
 
-test('profile shows the personal DV hub and keeps the guest access boundary', async ({ page }) => {
+test('profile uses native settings groups and preserves account, privacy and quota controls', async ({ page }) => {
   await page.goto('/profile');
-  await expect(page.getByRole('heading', { name: 'Профиль' })).toBeVisible();
-  await expect(page.locator('.profile-hero')).toBeVisible();
-  await expect(page.locator('.profile-summary-grid')).toContainText(/DV-2027|DV-2028/);
-  await expect(page.locator('.profile-next-step')).toBeVisible();
-  await expect(page.locator('.profile-content-grid .profile-login-panel')).toBeVisible();
-  await expect(page.locator('.profile-ai-quota')).toContainText('15 вопросов в сутки');
-  await expect(page.locator('.profile-delete-request')).toContainText('удаление аккаунта');
-  await expect(page.locator('.profile-admin-panel')).toHaveCount(0);
-  await expect(page.locator('.admin-link')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Профиль', exact: true })).toBeVisible();
+  const groupCount = await page.locator('.native-profile-page .native-list-group').count();
+  expect(groupCount).toBeGreaterThan(2);
+  await expect(page.getByRole('button', { name: /Войти через Telegram/ })).toBeVisible();
+  await expect(page.locator('.native-profile-page')).toContainText('Уровень доступа');
+  await expect(page.locator('.native-profile-page')).toContainText('Квота AI-помощника');
+  await expect(page.locator('.native-profile-page')).toContainText('15 вопросов в сутки');
+  await expect(page.locator('.reader-setting-controls')).toBeVisible();
+  await expect(page.locator('.native-profile-page a[href="/privacy"]')).toBeVisible();
+  await expect(page.locator('.native-profile-page a[href="/terms"]')).toBeVisible();
+  await expect(page.locator('.native-profile-page a[href="https://t.me/dvn_support"]')).toContainText('Запрос на удаление аккаунта');
+  await expect(page.locator('.native-profile-admin')).toHaveCount(0);
   await expect(page.locator('a[href="/admin/payments"]')).toHaveCount(0);
 });
 
@@ -90,5 +93,25 @@ test('DV News uses native cards, cycle filter and official State Department link
   } else {
     await expect(page.getByRole('heading', { name: 'Пока нет публикаций' })).toBeVisible();
   }
+});
+
+
+
+test('Premium Center uses native subscription layout and does not expose purchases to guests', async ({ page }) => {
+  await page.goto('/premium');
+  await expect(page.getByRole('heading', { name: 'Управление доступом', exact: true })).toBeVisible();
+  await expect(page.locator('.native-premium-center')).toBeVisible();
+  await expect(page.locator('.native-premium-login')).toBeVisible();
+  await expect(page.locator('.native-product-card')).toHaveCount(0);
+  await expect(page.locator('.native-transactions-empty')).toContainText('История появится после входа через Telegram.');
+  await expect(page.locator('.native-premium-terms input[type="checkbox"]')).toBeVisible();
+});
+
+test('Premium Library keeps access gating and the native guest lock state', async ({ page }) => {
+  await page.goto('/library');
+  await expect(page.getByRole('heading', { name: 'Библиотека', exact: true })).toBeVisible();
+  await expect(page.locator('.native-library-locked-panel')).toBeVisible();
+  await expect(page.locator('.native-library-locked-panel')).toContainText('Premium');
+  await expect(page.locator('.native-search-bar')).toHaveCount(0);
 });
 

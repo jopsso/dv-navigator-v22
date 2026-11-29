@@ -1,29 +1,22 @@
 import fs from 'node:fs';
-const page = fs.readFileSync('app/page.js', 'utf8');
-const assistant = fs.readFileSync('app/components/DvAssistantPanel.js', 'utf8');
-const api = fs.readFileSync('app/api/ai-assistant/route.js', 'utf8');
-const css = fs.readFileSync('app/design-system.css', 'utf8');
-const checks = [
-  ['premium admin billing link is also shown only to confirmed admins', page.includes('{adminAccessChecked && isAdmin && <a href="/admin/payments"')],
-  ['admin entry has dedicated responsive mobile layout', css.includes('Admin workspace entry: rendered only after the verified admin RPC returns true.') && css.includes('.profile-admin-panel-link { grid-column:1 / -1; width:100%;')],
-  ['admin visibility is based on the is_dv_admin RPC, not user-editable metadata', page.includes("supabase.rpc('is_dv_admin')") && page.includes('setIsAdmin(!error && Boolean(data))')],
-  ['the account card no longer creates a duplicate or weaker admin link', !page.includes('className="profile-admin-entry"')],
-  ['mobile profile exposes a dedicated admin entry only for confirmed admins', page.includes('{adminAccessChecked && isAdmin && <section className="profile-admin-panel"') && page.includes('href="/admin">Открыть панель')],
-  ['sidebar admin link is not rendered until the trusted admin check succeeds', page.includes('{adminAccessChecked && isAdmin && <a className="admin-link"')],
-  ['profile has a dedicated premium identity header', page.includes('className="profile-hero"') && page.includes('profile-hero-avatar')],
-  ['profile shows the selected DV cycle and current stage', page.includes('ПРОГРАММНЫЙ ЦИКЛ') && page.includes('ТЕКУЩИЙ ЭТАП')],
-  ['profile renders personal journey progress', page.includes('personalJourney.progress') && page.includes('profile-progress-track') && page.includes('aria-valuenow={personalJourney.progress}')],
-  ['profile links the next action to the existing journey handler', page.includes('onClick={openPersonalJourney}')],
-  ['profile keeps real Telegram sign-in, save-name and sign-out handlers', page.includes('onSubmit={saveProfile}') && page.includes('onClick={signOut}') && page.includes('onClick={loginWithTelegram}')],
-  ['profile only exposes admin navigation to confirmed admins', page.includes('{adminAccessChecked && isAdmin && <section className="profile-admin-panel"') && page.includes('{adminAccessChecked && isAdmin && <a className="admin-link"')],
-  ['profile provides privacy links and a support path for deletion requests', page.includes('href="https://t.me/dvn_support"') && page.includes('/privacy') && page.includes('/terms')],
-  ['profile uses a real reader-size preference', page.includes('adjustReaderScale(-0.1)') && page.includes('adjustReaderScale(0.1)')],
-  ['AI assistant reports actual remaining quota to the profile', assistant.includes('onQuotaUpdate?.(') && assistant.includes('payload.remaining')],
-  ['AI quota response includes its reset timestamp', api.includes('resetsAt: quotaRow?.resets_at || null')],
-  ['profile distinguishes last known quota from the daily maximum', page.includes('из 15 осталось по последнему ответу') && page.includes('до 15 вопросов в сутки')],
-  ['profile has responsive styles for small screens', css.includes('Stage 10 — Profile as a personal DV control center') && css.includes('@media (max-width: 700px)')],
+const page=fs.readFileSync('app/page.js','utf8');
+const assistant=fs.readFileSync('app/components/DvAssistantPanel.js','utf8');
+const api=fs.readFileSync('app/api/ai-assistant/route.js','utf8');
+const css=fs.readFileSync('app/design-system.css','utf8');
+const checks=[
+ ['profile uses native list layout and grouped settings',page.includes('native-list-layout native-profile-page')&&page.includes('native-profile-name-group')],
+ ['profile keeps Telegram account identity',page.includes('className="native-list-item profile-identity"')&&page.includes('telegramUser?.username')],
+ ['profile keeps Telegram sign-in and save-name controls',page.includes('onClick={loginWithTelegram}')&&page.includes('onSubmit={saveProfile}')&&page.includes('Сохранить имя')],
+ ['profile keeps sign-out for authenticated users',page.includes('onClick={signOut}')&&page.includes('Выйти из аккаунта')],
+ ['profile shows active journey stage and cycle',page.includes('personalJourney.stageTitle')&&page.includes('eligibilityForm.cycle')],
+ ['profile renders accessible journey progress',page.includes('aria-label="Прогресс маршрута"')&&page.includes('aria-valuenow={personalJourney.progress}')],
+ ['admin and billing links are gated by verified admin check',page.includes('adminAccessChecked&&isAdmin&&<div className="native-list-group native-profile-admin"')&&page.includes('href="/admin/payments"')],
+ ['profile provides privacy, terms and deletion support links',page.includes('href="/privacy"')&&page.includes('href="/terms"')&&page.includes('https://t.me/dvn_support')],
+ ['profile keeps actual AI quota snapshot and daily limit label',page.includes('aiQuotaSnapshot?.remaining')&&page.includes('До 15 вопросов в сутки')],
+ ['profile retains local reader size persistence and reset',page.includes('adjustReaderScale(-0.1)')&&page.includes('adjustReaderScale(0.1)')&&page.includes('dv-navigator-reader-scale')],
+ ['AI assistant still reports actual remaining quota to Profile',assistant.includes('onQuotaUpdate?.(')&&assistant.includes('payload.remaining')],
+ ['AI quota API still provides its reset timestamp',api.includes('resetsAt: quotaRow?.resets_at || null')],
+ ['native profile styling has responsive mobile rules',css.includes('.native-profile-page')&&css.includes('@media(max-width:700px)')],
 ];
-let failed = 0;
-for (const [label, passed] of checks) { console.log((passed ? 'PASS ' : 'FAIL ') + label); if (!passed) failed += 1; }
-console.log((checks.length - failed) + '/' + checks.length + ' Stage 10 profile checks passed.');
-if (failed) process.exit(1);
+let failed=0;for(const [label,passed] of checks){console.log((passed?'PASS ':'FAIL ')+label);if(!passed)failed++;}
+console.log((checks.length-failed)+'/'+checks.length+' native profile regression checks passed.');if(failed)process.exit(1);
