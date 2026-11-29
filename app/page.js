@@ -1201,10 +1201,23 @@ export default function HomePage() {
             </div>
           </section>}
 
-          {section === 'assistant' && <section className="page-panel">
-            <SectionHeader eyebrow="SOURCE-GROUNDED IMMIGRATION GUIDE" title="AI-помощник DV Navigator" description="Получайте ответы по DV Lottery со ссылками на первоисточники."/>
-            <DvAssistantPanel session={session} cycle={eligibilityForm.cycle || winnerProfile.cycle || 'DV-2027'} onQuotaUpdate={setAiQuotaSnapshot}/>
-          </section>}
+          {section === 'assistant' && <div className="fullscreen-wizard">
+            <div className="wizard-header-native">
+              <h2>AI-помощник</h2>
+              <p>Ответы на базе официальных инструкций DV</p>
+            </div>
+            <div className="native-assistant-wrapper">
+              <DvAssistantPanel
+                session={session}
+                cycle={eligibilityForm.cycle || winnerProfile.cycle || 'DV-2027'}
+                onQuotaUpdate={setAiQuotaSnapshot}
+              />
+            </div>
+            <div className="bottom-action-bar">
+              <button className="btn-secondary" onClick={() => navigateToSection('home')}>На главную</button>
+              <button className="btn-primary" onClick={() => navigateToSection('tools')}>Все инструменты</button>
+            </div>
+          </div>}
 
           {section === 'preparation' && <section className="page-panel">
             <SectionHeader eyebrow="ПЛАН ДЕЙСТВИЙ" title="Подготовка к заявке" description="Отмечайте завершённые шаги." aside={<span className="heading-status"><Icon name="lock" size={15}/> Личный чек-лист</span>}/>
@@ -1293,11 +1306,75 @@ export default function HomePage() {
             {premiumMessage && <p className="premium-inline-message" role="status">{premiumMessage}</p>}
           </section>}
 
-          {section === 'news' && <section className="page-panel">
-            <SectionHeader eyebrow="ЦЕНТР ОФИЦИАЛЬНЫХ ОБНОВЛЕНИЙ" title="Новости программы DV" description="Хронология подтверждённых публикаций."/>
-            <div className="updates-filter-row"><label>История цикла<select value={newsCycleFilter} onChange={event => setNewsCycleFilter(event.target.value)}><option value="all">Все циклы</option>{newsCycles.map(cycle => <option key={cycle} value={cycle}>{cycle}</option>)}</select></label></div>
-            {filteredNews.length ? <div className="news-list">{filteredNews.map(item => <article className="news-card" key={item.id}><div className="news-card-top"><span className="news-category">{item.category}</span>{item.cycle&&<span className="news-cycle-tag">{item.cycle}</span>}</div><h2 className="news-card-title">{item.title}</h2><p className="news-card-deck">{item.summary}</p><div className="news-source-meta"><span>{item.source_name||'Источник не указан'}</span>{item.published_at&&<span>Опубликовано {new Date(item.published_at).toLocaleDateString('ru-RU')}</span>}{item.last_verified_at&&<span>Проверено {new Date(item.last_verified_at).toLocaleDateString('ru-RU')}</span>}{item.source_url&&<a href={item.source_url} target="_blank" rel="noreferrer">Открыть источник <Icon name="arrow" size={12}/></a>}</div><details><summary>Читать подробнее <Icon name="arrow" size={13}/></summary>{renderNewsBody(item.body)}</details></article>)}</div> : <div className="empty-state"><h2>Пока нет опубликованных материалов</h2></div>}
-          </section>}
+          {section === 'news' && <div className="fullscreen-wizard">
+            <div className="wizard-header-native">
+              <h2>Новости DV</h2>
+              <p>Хронология подтверждённых публикаций</p>
+            </div>
+
+            <div className="native-info-box privacy phase4-news-notice" style={{ marginBottom: '24px' }}>
+              <Icon name="shield" size={24}/>
+              <div>
+                <strong>Проверяйте первоисточник</strong>
+                <p>Даты и результаты публикуются Госдепартаментом для каждого этапа и цикла отдельно.</p>
+              </div>
+            </div>
+
+            <div className="native-list-group phase4-official-links" style={{ marginBottom: '24px' }}>
+              <a className="native-list-item native-source-item" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">
+                <span className="list-icon"><Icon name="globe" size={18}/></span>
+                <span className="list-body"><strong>Entrant Status Check</strong><span>Проверить статус заявки</span></span>
+                <Icon name="arrow" size={16} className="chevron"/>
+              </a>
+              <a className="native-list-item native-source-item" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">
+                <span className="list-icon"><Icon name="file" size={18}/></span>
+                <span className="list-body"><strong>Visa Bulletin</strong><span>Очередь выдачи виз</span></span>
+                <Icon name="arrow" size={16} className="chevron"/>
+              </a>
+            </div>
+
+            <label className="native-field phase4-news-filter">
+              <span>Фильтр по циклам</span>
+              <select className="native-select" value={newsCycleFilter} onChange={event => setNewsCycleFilter(event.target.value)}>
+                <option value="all">Все циклы ({news.length})</option>
+                {newsCycles.map(cycle => <option key={cycle} value={cycle}>{cycle}</option>)}
+              </select>
+            </label>
+
+            {filteredNews.length ? (
+              <div className="native-news-list">
+                {filteredNews.map(item => (
+                  <article className="native-news-card" key={item.id}>
+                    <div className="news-card-header">
+                      <span className="news-category-tag">{item.category}{item.cycle ? ' · ' + item.cycle : ''}</span>
+                      <span className="news-date">{item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : ''}</span>
+                    </div>
+                    <h3 className="news-title">{item.title}</h3>
+                    <p className="news-summary">{item.summary}</p>
+                    <details className="news-details-native">
+                      <summary>Читать подробнее <Icon name="arrow" size={14}/></summary>
+                      {renderNewsBody(item.body)}
+                    </details>
+                    <div className="news-verification-footer">
+                      <Icon name={item.last_verified_at ? 'check' : 'clock'} size={14}/>
+                      <span>{item.last_verified_at ? 'Источник проверен · ' + new Date(item.last_verified_at).toLocaleDateString('ru-RU') : 'Дата проверки не указана'}</span>
+                      {item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_name || 'Официальный источник'} ↗</a>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="native-news-empty" role="status">
+                <Icon name="news" size={42}/>
+                <h3>Пока нет публикаций</h3>
+                <p>Новые подтверждённые материалы появятся здесь.</p>
+              </div>
+            )}
+
+            <div className="bottom-action-bar">
+              <button className="btn-secondary" onClick={() => navigateToSection('home')}>На главную</button>
+            </div>
+          </div>}
 
           {/* ==================== PROFILE — PREMIUM CONTROL CENTER ==================== */}
           {section === 'profile' && <section className="page-panel profile-page native-profile-page">
