@@ -194,7 +194,7 @@ select:focus-visible, textarea:focus-visible {
     background: var(--bg);
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
-  .topbar { display: none; }
+  .topbar { height: 58px; }
   .content-wrap { width: calc(100% - 30px); padding-top: 17px; }
   .hero-panel { border-radius: 22px; box-shadow: 0 15px 34px rgba(20, 64, 48, .11); }
   .hero-copy > p { font-size: 13px; line-height: 1.7; }
@@ -1001,6 +1001,3 @@ body {
   .profile-admin-panel-copy > small { font-size:9px; }
   .profile-admin-panel-link { grid-column:1 / -1; width:100%; min-height:42px; }
 }
-
-
-
