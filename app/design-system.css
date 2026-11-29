@@ -3674,3 +3674,21 @@ body.tma-scroll-locked {
     display: none !important;
   }
 }
+
+
+/* Phase 14 completion — no legacy green accents anywhere in the Library UI. */
+.native-app-shell .native-library-page,
+.guide-reader-page,
+.guide-reader-state {
+  --green: var(--brand-blue);
+  --green-2: var(--brand-blue);
+  --green-3: #0040A1;
+  --mint: var(--accent-soft);
+  --mint-2: var(--bg);
+  --success: var(--brand-blue);
+  --success-soft: var(--accent-soft);
+}
+.native-app-shell .native-library-page .guide-icon-wrap.is-read {
+  background: var(--accent-soft) !important;
+  color: var(--brand-blue) !important;
+}
