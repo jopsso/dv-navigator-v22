@@ -834,57 +834,63 @@ export default function HomePage() {
               <p className="bento-subtitle">{session ? `Здравствуйте, ${greeting}` : 'Ваш персональный DV консьерж'}</p>
             </header>
 
-            <div className="bento-grid">
-              <section className="bento-item large bento-journey" aria-label="Персональный маршрут">
-                 <div className="bento-journey-header">
-                   <span className="bento-tag">СЛЕДУЮЩИЙ ШАГ</span><Icon name="arrow" size={16} />
-                 </div>
-                 <h3>{personalJourney.type === 'winner' ? 'Ваш маршрут после отбора' : 'Подготовка к DV'}</h3>
-                 <PersonalJourneyCard journey={personalJourney} onOpen={openPersonalJourney}/>
-              </section>
+            <a className="bento-status-card" href={currentProgram?.official_url || OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">
+              <div className="bento-icon"><Icon name="globe" size={22}/></div>
+              <div className="bento-status-copy">
+                <strong>{currentProgram?.cycle || 'Diversity Visa Program'}</strong>
+                <p>{currentProgram?.status_label || 'Статус не опубликован'}</p>
+                <small>{currentProgram?.last_verified_at ? 'Проверено ' + new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU') : 'Дата последней проверки не указана'}</small>
+              </div>
+              <span className={'status-dot ' + statusTone} aria-hidden="true"/>
+            </a>
 
-              <a className="bento-item large bento-status" href={currentProgram?.official_url || OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">
-                 <div className="bento-status-top">
-                   <div className="bento-icon"><Icon name="globe" size={22}/></div>
-                   <span className={'status-dot ' + statusTone} />
-                 </div>
-                 <h3>{currentProgram?.cycle || 'Diversity Visa Program'}</h3>
-                 <p className="bento-desc">{currentProgram?.status_label || 'Статус не опубликован'}</p>
-                 <small className="bento-freshness">{currentProgram?.last_verified_at ? `Проверено ${new Date(currentProgram.last_verified_at).toLocaleDateString('ru-RU')}` : 'Дата последней проверки не указана'}</small>
-              </a>
+            <section className="bento-featured-tools" aria-label="Основные инструменты">
+              <div role="button" tabIndex={0} className="bento-item bento-featured-tool" onClick={() => navigateToSection('eligibility')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('eligibility'); } }}>
+                <div className="bento-icon"><Icon name="check" size={23}/></div>
+                <div className="bento-featured-copy"><strong>Допуск</strong><p>Предварительная оценка страны и квалификации</p></div>
+                <Icon name="arrow" size={17}/>
+              </div>
+              <div role="button" tabIndex={0} className="bento-item bento-featured-tool" onClick={() => navigateToSection('photo')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('photo'); } }}>
+                <div className="bento-icon"><Icon name="camera" size={23}/></div>
+                <div className="bento-featured-copy"><strong>Фотография</strong><p>Техническая проверка и анализ композиции</p></div>
+                <Icon name="arrow" size={17}/>
+              </div>
+            </section>
 
-              <div role="button" tabIndex={0} className="bento-item" onClick={() => navigateToSection('eligibility')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('eligibility'); } }}>
-                 <div className="bento-icon"><Icon name="check" size={20}/></div>
-                 <strong>Допуск</strong><p className="bento-desc">Анализ страны</p>
+            <section className="bento-carousel-section" aria-label="Дополнительные разделы">
+              <div className="bento-carousel-heading"><h2>Другие инструменты</h2><span>ЛИСТАЙТЕ</span></div>
+              <div className="bento-carousel-wrapper" tabIndex={0} aria-label="Горизонтальная карусель инструментов">
+                <div className="bento-carousel-track">
+                  <div role="button" tabIndex={0} className="bento-item bento-carousel-card" onClick={() => navigateToSection('documents')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('documents'); } }}>
+                    <div className="bento-icon"><Icon name="folder" size={21}/></div>
+                    <strong>Документы</strong><p className="bento-desc">Список supporting documents и проверка готовности</p>
+                  </div>
+                  <div role="button" tabIndex={0} className="bento-item bento-carousel-card" onClick={() => navigateToSection('assistant')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('assistant'); } }}>
+                    <div className="bento-icon"><Icon name="spark" size={21}/></div>
+                    <strong>Помощник</strong><p className="bento-desc">Ответы на базе официальных инструкций DV</p>
+                  </div>
+                  <div role="button" tabIndex={0} className="bento-item bento-carousel-card bento-news" onClick={() => navigateToSection('news')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('news'); } }}>
+                    <div className="bento-news-header"><strong>Последние обновления</strong><Icon name="arrow" size={16}/></div>
+                    {filteredNews.length ? (
+                      <div className="bento-news-list">
+                        {filteredNews.slice(0, 3).map(item => (
+                          <div key={item.id} className="bento-news-row">
+                            <span className="news-cat">{item.category}{item.cycle ? ' · ' + item.cycle : ''}</span>
+                            <span className="news-title">{item.title}</span>
+                            <small className="bento-news-meta">{item.source_name || 'Источник не указан'}{item.last_verified_at ? ' · проверено ' + new Date(item.last_verified_at).toLocaleDateString('ru-RU') : item.published_at ? ' · опубликовано ' + new Date(item.published_at).toLocaleDateString('ru-RU') : ''}</small>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <p className="bento-desc">Новые публикации появятся здесь.</p>}
+                  </div>
+                  <section className="bento-item bento-carousel-card bento-journey" aria-label="Персональный план">
+                    <div className="bento-journey-header"><span className="bento-tag">ПЛАН</span><Icon name="arrow" size={16}/></div>
+                    <h3>{personalJourney.type === 'winner' ? 'Ваш маршрут после отбора' : 'Подготовка к DV'}</h3>
+                    <PersonalJourneyCard journey={personalJourney} onOpen={openPersonalJourney}/>
+                  </section>
+                </div>
               </div>
-              <div role="button" tabIndex={0} className="bento-item" onClick={() => navigateToSection('photo')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('photo'); } }}>
-                 <div className="bento-icon"><Icon name="camera" size={20}/></div>
-                 <strong>Фотография</strong><p className="bento-desc">Проверка файла</p>
-              </div>
-              <div role="button" tabIndex={0} className="bento-item" onClick={() => navigateToSection('assistant')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('assistant'); } }}>
-                 <div className="bento-icon"><Icon name="spark" size={20}/></div>
-                 <strong>Помощник</strong><p className="bento-desc">Умный AI-чат</p>
-              </div>
-              <div role="button" tabIndex={0} className="bento-item" onClick={() => navigateToSection('library')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('library'); } }}>
-                 <div className="bento-icon"><Icon name="book" size={20}/></div>
-                 <strong>Библиотека</strong><p className="bento-desc">База знаний</p>
-              </div>
-              
-              <div role="button" tabIndex={0} className="bento-item large bento-news" onClick={() => navigateToSection('news')} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigateToSection('news'); } }}>
-                 <div className="bento-news-header"><strong>Последние обновления</strong><Icon name="arrow" size={16} /></div>
-                 {filteredNews.length ? (
-                   <div className="bento-news-list">
-                      {filteredNews.slice(0, 3).map(item => (
-                         <div key={item.id} className="bento-news-row">
-                           <span className="news-cat">{item.category} {item.cycle ? `· ${item.cycle}` : ''}</span>
-                           <span className="news-title">{item.title}</span><small className="bento-news-meta">{item.source_name || 'Источник не указан'}{item.last_verified_at ? ` · проверено ${new Date(item.last_verified_at).toLocaleDateString('ru-RU')}` : item.published_at ? ` · опубликовано ${new Date(item.published_at).toLocaleDateString('ru-RU')}` : ''}</small>
-                         </div>
-                      ))}
-                   </div>
-                 ) : <p className="bento-desc">Новые публикации появятся здесь.</p>}
-              </div>
-            </div>
-          </div>}
+            </section>
 
 
           {/* ==================== ELIGIBILITY (PHASE 2) ==================== */}
@@ -896,7 +902,7 @@ export default function HomePage() {
 
             {!eligibilityResult && <div className="native-progress-bar"><span style={{ width: `${((eligibilityStep + 1) / 3) * 100}%` }} /></div>}
 
-            <div className="wizard-step-container fade-slide-up">
+            <div key={eligibilityResult ? "result" : "step-" + eligibilityStep} className="wizard-step-container fade-slide-up">
               {!eligibilityResult && eligibilityStep === 0 && <>
                 <div className="native-info-box">
                   <Icon name="info" size={24}/>
@@ -1115,7 +1121,7 @@ export default function HomePage() {
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Шаблон композиции и размера головы <Icon name="arrow" size={14}/></a>
             </div>
-            <div className="wizard-step-container fade-slide-up">
+            <div key={photoMeta ? "photo-review" : "photo-upload"} className="wizard-step-container fade-slide-up">
               {!photoMeta ? (
                 <>
                   <label className="photo-dropzone">
