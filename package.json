@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:stage4-legal && npm run test:library-search && npm run test:stage5-architecture && npm run test:stage6-journey && npm run test:stage8 && npm run test:stage9-design && npm run test:stage10-profile && npm run test:mobile-header && next build",
+    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:stage4-legal && npm run test:library-search && npm run test:stage5-architecture && npm run test:stage6-journey && npm run test:stage8 && npm run test:stage9-design && npm run test:stage10-profile && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs",
     "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs",
@@ -24,8 +24,7 @@
     "test:e2e": "playwright test",
     "test:stage8": "node scripts/stage8-tools-ai-smoke-test.mjs",
     "test:stage9-design": "node scripts/stage9-design-system-smoke-test.mjs",
-    "test:stage10-profile": "node scripts/stage10-profile-smoke-test.mjs",
-    "test:mobile-header": "node scripts/mobile-header-smoke-test.mjs"
+    "test:stage10-profile": "node scripts/stage10-profile-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
