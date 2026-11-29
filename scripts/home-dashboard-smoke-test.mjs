@@ -1,31 +1,27 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const page = readFileSync(resolve(root, 'app/page.js'), 'utf8');
-const journeyCard = readFileSync(resolve(root, 'app/components/PersonalJourneyCard.js'), 'utf8');
-const css = readFileSync(resolve(root, 'app/globals.css'), 'utf8');
-
-const homeStart = page.indexOf("{section === 'home' && <div className={");
-const homeEnd = page.indexOf("{section === 'tools' &&", homeStart);
-assert.ok(homeStart >= 0 && homeEnd > homeStart, 'Homepage route block must exist.');
-const home = page.slice(homeStart, homeEnd);
-
-assert.match(home, /<PersonalJourneyCard journey=\{personalJourney\}/, 'Dashboard must render the reusable next-step card.');
-assert.match(journeyCard, /home-focus-card/, 'Reusable journey card must preserve the established dashboard styles.');
-assert.match(home, /personalJourney\.type === 'winner'/, 'Dashboard copy must distinguish the post-selection route.');
-assert.match(home, /onOpen=\{openPersonalJourney\}/, 'The next-step action must open the resolved journey destination.');
-assert.match(journeyCard, /onClick=\{onOpen\}/, 'The reusable journey card must invoke its navigation callback.');
-assert.match(journeyCard, /role="progressbar"/, 'Journey progress must expose accessible progress semantics.');
-assert.match(home, /OFFICIAL_DV_INSTRUCTIONS/, 'Official instructions must remain directly reachable.');
-assert.match(home, /currentProgram\?\.cycle/, 'The authoritative program-status panel must remain visible.');
-assert.match(home, /filteredNews\.slice\(0, 3\)/, 'The latest-news preview must remain available.');
-assert.doesNotMatch(home, /progress-panel|home-next-step/, 'Duplicate dashboard progress panels must not return.');
-
-assert.match(css, /\.home-dashboard \.home-hero-focused/, 'Focused hero styles must exist.');
-assert.match(css, /\.home-focus-card/, 'Next-step card styles must exist.');
-assert.match(css, /@media \(max-width:700px\)[\s\S]*?\.home-focus-card/, 'The next-step card must have mobile-specific styles.');
-
-console.log('All 12 homepage dashboard smoke checks passed.');
+import {readFileSync} from 'node:fs';
+const page=readFileSync('app/page.js','utf8');
+const card=readFileSync('app/components/PersonalJourneyCard.js','utf8');
+const css=readFileSync('app/design-system.css','utf8');
+const start=page.indexOf("{section === 'home' && <div className={");
+const end=page.indexOf("{section === 'tools' &&",start);
+assert.ok(start>=0&&end>start,'Home page block exists');
+const home=page.slice(start,end);
+assert.match(home,/home-dashboard bento-layout/);
+assert.match(home,/<PersonalJourneyCard journey=\{personalJourney\} onOpen=\{openPersonalJourney\}/);
+assert.match(home,/personalJourney\.type === 'winner'/);
+assert.match(home,/currentProgram\?\.cycle/);
+assert.match(home,/currentProgram\?\.last_verified_at/);
+assert.match(home,/currentProgram\?\.official_url/);
+for(const target of ['eligibility','photo','assistant','library'])assert.ok(home.includes("navigateToSection('"+target+"')"),target);
+assert.match(home,/filteredNews\.slice\(0, 3\)/);
+assert.match(home,/item\.source_name/);
+assert.match(home,/item\.last_verified_at/);
+assert.match(home,/role="button" tabIndex=\{0\}/);
+assert.match(home,/onKeyDown=\{event =>/);
+assert.match(card,/role="progressbar"/);
+assert.match(card,/onClick=\{onOpen\}/);
+assert.match(css,/\.bento-grid\s*\{/);
+assert.match(css,/\.bento-item\[role="button"\]/);
+assert.match(css,/\.bento-layout\s*\{/);
+console.log('Premium Native Bento dashboard smoke tests passed.');
