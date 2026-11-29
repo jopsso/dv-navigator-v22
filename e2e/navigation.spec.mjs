@@ -12,7 +12,7 @@ test('desktop navigation updates clean URLs and follows browser history', async 
 
   await sideNav.getByRole('button', { name: 'Библиотека' }).click();
   await expect(page).toHaveURL(/\/library(?:\?.*)?$/);
-  await expect(page.getByRole('heading', { name: 'Библиотека материалов' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Библиотека', exact: true })).toBeVisible();
 
   await page.goBack();
   await expect(page).toHaveURL(/\/tools(?:\?.*)?$/);
@@ -48,5 +48,5 @@ test('privacy, terms and payment support pages render', async ({ page }) => {
 test('legacy section links resolve to canonical routes', async ({ page }) => {
   await page.goto('/?section=library');
   await expect(page).toHaveURL(/\/library$/);
-  await expect(page.getByRole('heading', { name: 'Библиотека материалов' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Библиотека', exact: true })).toBeVisible();
 });
