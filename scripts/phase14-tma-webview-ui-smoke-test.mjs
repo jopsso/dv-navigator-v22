@@ -55,7 +55,9 @@ const checks = [
     css.includes('[class*="quote"]') &&
     css.includes('[class*="frame"]') &&
     css.includes('background: rgba(0, 88, 221, 0.15) !important;') &&
-    css.includes('color: var(--ink) !important;')],
+    css.includes('color: var(--ink) !important;') &&
+    css.includes('.native-app-shell .native-library-page .guide-icon-wrap.is-read') &&
+    css.includes('--success: var(--brand-blue);')],
   ['Preparation reminder retains the neutral blue calendar icon treatment',
     css.includes('.native-preparation-reminder .list-icon') &&
     css.includes('background: var(--accent-soft);') &&
