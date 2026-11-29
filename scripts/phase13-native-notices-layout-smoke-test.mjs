@@ -30,7 +30,7 @@ const checks = [
   ['Mobile wizard content reserves 90px plus the safe area above its fixed actions',
     css.includes('padding-bottom: calc(90px + env(safe-area-inset-bottom));')],
   ['Fixed wizard action bar has a solid surface and an explicit stacking level',
-    css.includes('.native-app-shell .bottom-action-bar {\n    z-index: 120;') &&
+    css.includes('.native-app-shell .bottom-action-bar {\n    z-index: 99;') &&
     css.includes('background: var(--bg);') &&
     css.includes('backdrop-filter: none;')],
   ['Premium Library keeps the Phase 12 semantic disclosure accordion',
