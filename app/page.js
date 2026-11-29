@@ -1338,7 +1338,7 @@ export default function HomePage() {
             </div>}
             {!premiumLoading&&premiumProducts.length===0&&session&&<div className="native-guide-empty" role="status"><Icon name="award" size={30}/><strong>Активных тарифов пока нет</strong><p>Информация о доступе обновится после загрузки каталога.</p></div>}
             {session&&premiumProducts.length>0&&!paymentsUiEnabled&&<div className="native-info-box warning native-payments-notice"><Icon name="info" size={22}/><p>Покупки через Telegram Stars сейчас отключены. Цены показаны справочно; оформить новый заказ пока нельзя.</p></div>}
-            <label className="native-checkbox-label native-premium-terms"><input type="checkbox" checked={premiumTermsAccepted} onChange={event=>setPremiumTermsAccepted(event.target.checked)}/><span><b>Условия использования</b><small>Я ознакомился(ась) с условиями цифрового доступа.</small></span></label>
+            <label className="native-checkbox-label native-premium-terms premium-terms-check"><input type="checkbox" checked={premiumTermsAccepted} onChange={event=>setPremiumTermsAccepted(event.target.checked)}/><span><b>Условия использования</b><small>Я ознакомился(ась) с условиями цифрового доступа: <a href="/terms" target="_blank" rel="noreferrer">Условия</a> · <a href="/privacy" target="_blank" rel="noreferrer">Конфиденциальность</a>.</small></span></label>
             {premiumMessage&&<p className="native-premium-message" role="status">{premiumMessage}</p>}
             <div className="native-transactions-section"><div className="native-transactions-heading"><h3>История платежей</h3><span>Последние 10 операций</span></div>
               {premiumOrders.length>0?<div className="native-list-group native-transactions-list">{premiumOrders.map(order=>{
