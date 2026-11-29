@@ -52,11 +52,13 @@ test('document checker validates file signatures locally and exposes the persona
   await expect(page.getByText(/не проверяет подлинность документа/)).toBeVisible();
 });
 
-test('AI assistant explains its authentication boundary for guests', async ({ page }) => {
+test('AI assistant keeps Telegram auth and API-backed chat inside the native wrapper', async ({ page }) => {
   await page.goto('/assistant');
-  await expect(page.getByRole('heading', { name: 'AI-помощник DV Navigator' })).toBeVisible();
-  await expect(page.getByText(/Войдите через Telegram/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI-помощник', exact: true })).toBeVisible();
+  await expect(page.locator('.native-assistant-wrapper .dv-assistant-panel')).toBeVisible();
+  await expect(page.locator('.dv-assistant-login')).toContainText(/Войдите через Telegram/);
   await expect(page.getByRole('button', { name: 'Задать вопрос' })).toBeDisabled();
+  await expect(page.locator('.dv-assistant-form textarea')).toHaveAttribute('maxlength', '1800');
 });
 
 test('profile shows the personal DV hub and keeps the guest access boundary', async ({ page }) => {
@@ -72,3 +74,21 @@ test('profile shows the personal DV hub and keeps the guest access boundary', as
   await expect(page.locator('.admin-link')).toHaveCount(0);
   await expect(page.locator('a[href="/admin/payments"]')).toHaveCount(0);
 });
+
+test('DV News uses native cards, cycle filter and official State Department links', async ({ page }) => {
+  await page.goto('/news');
+  await expect(page.getByRole('heading', { name: 'Новости DV', exact: true })).toBeVisible();
+  await expect(page.locator('select.native-select')).toBeVisible();
+  await expect(page.locator('.phase4-official-links .native-source-item')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: /Entrant Status Check/ })).toHaveAttribute('href', 'https://dvprogram.state.gov/');
+  await expect(page.getByRole('link', { name: /Visa Bulletin/ })).toHaveAttribute('href', 'https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html');
+  const cards = page.locator('.native-news-card');
+  if (await cards.count()) {
+    await expect(cards.first()).toBeVisible();
+    await expect(cards.first().locator('.news-category-tag')).toBeVisible();
+    await expect(cards.first().locator('.news-verification-footer')).toBeVisible();
+  } else {
+    await expect(page.getByRole('heading', { name: 'Пока нет публикаций' })).toBeVisible();
+  }
+});
+
