@@ -21,7 +21,7 @@ const checks = [
   ['native spinner replaces protected access and loading text', page.includes('function NativeSpinner({ label })') && page.includes('<NativeSpinner label="Проверяем доступ…" />') && page.includes('<NativeSpinner label="Загружаем материалы…" />')],
   ['Library and Premium loading states use native spinner', page.includes('<NativeSpinner label="Проверяем доступ к библиотеке…" />') && page.includes('<NativeSpinner label="Загружаем тарифы и историю платежей…" />')],
   ['save and check actions show inline spinners', page.includes('native-spinner native-spinner-inline')],
-  ['section content animates when navigation changes', page.includes('key={section} className={`content-wrap fade-scale-in ${hasFixedActionBar ?') && page.includes('has-fixed-action-bar') && page.includes('has-mobile-nav-only') && css.includes('@keyframes phase6FadeScaleIn')],
+  ['section content animates inside the wizard without transforming fixed-bar ancestors', page.includes('key={section} className={`content-wrap ${hasFixedActionBar ?') && page.includes('className="wizard-step-container fade-slide-up"') && css.includes('.native-app-shell .fullscreen-wizard {') && css.includes('animation: none !important;') && css.includes('.native-app-shell .fade-slide-up')],
   ['reduced motion preference is respected', css.includes('@media (prefers-reduced-motion: reduce)') && css.includes('animation-duration: 1.8s;')],
   ['Phase 6 smoke checks are part of every production build', packageJson.scripts.build.includes('npm run test:phase6-native') && packageJson.scripts['test:phase6-native'] === 'node scripts/phase6-native-smoke-test.mjs'],
 ];
