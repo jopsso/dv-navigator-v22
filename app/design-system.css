@@ -1600,3 +1600,7 @@ button, a, input, select, textarea {
  .native-footer{flex-direction:column;align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.bento-item,.bottom-action-bar button,.native-progress-bar span{transition:none!important}.fullscreen-wizard{animation:none!important}}
+
+
+/* Admin billing shortcut in the verified workspace */
+.profile-admin-billing-link { display:inline-flex; align-items:center; gap:7px; margin:0 0 14px; color:var(--brand-blue); font-size:12px; font-weight:750; }
