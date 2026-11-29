@@ -1346,7 +1346,7 @@ export default function HomePage() {
           <div className="topbar-context"><span className="topbar-context-label">DV NAVIGATOR</span><span className="topbar-context-divider">/</span><span>{SECTION_LABELS[section] || 'DV Navigator'}</span></div>
           <div className="topbar-spacer"/>
           <div className="topbar-status"><span className={`status-dot ${supabaseConfigured ? 'online' : ''}`}/>{supabaseConfigured ? 'Синхронизация включена' : 'Предварительный просмотр'}</div>
-          <div className="reader-quick-controls" aria-label="Размер текста"><button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить текст">A−</button><button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить текст">A+</button></div>
+          
           <button className="profile-chip" onClick={() => navigateToSection('profile')} aria-label="Открыть профиль"><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
         </header>
 
