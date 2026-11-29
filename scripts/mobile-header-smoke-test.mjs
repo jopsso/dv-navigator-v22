@@ -9,7 +9,7 @@ const checks = [
   ['the added contextual mobile banner and its content are removed', !page.includes('mobileHeader') && !page.includes('topbar-mobile-') && !css.includes('topbar-mobile-')],
   ['the topbar is completely hidden on mobile screens', /@media \(max-width: 700px\)[\s\S]*?\.topbar \{ display: none; \}/.test(css)],
   ['desktop topbar remains intact', page.includes('className="topbar"') && page.includes('className="topbar-context"') && page.includes('className="topbar-status"')],
-  ['section page headings remain visible in the normal content area', page.includes('content-wrap fade-scale-in ${hasFixedActionBar ?') && page.includes('has-fixed-action-bar') && page.includes('has-mobile-nav-only') && !page.includes('mobile-contextual-content') && !css.includes('mobile-contextual-content')],
+  ['section page headings remain visible in the normal content area', page.includes('content-wrap ${hasFixedActionBar ?') && !page.includes('content-wrap fade-scale-in') && page.includes('has-fixed-action-bar') && page.includes('has-mobile-nav-only') && !page.includes('mobile-contextual-content') && !css.includes('mobile-contextual-content')],
   ['native library search is not suppressed by mobile-header styles', page.includes('className="native-search-bar"') && !css.includes('.mobile-contextual-content .native-search-bar')],
   ['news cycle filter remains in the native news section content', page.includes('className="native-field phase4-news-filter"') && page.includes('className="native-select"') && !css.includes('.mobile-contextual-content .phase4-news-filter')],
   ['mobile bottom navigation still provides access to Profile', page.includes("id: 'profile', label: 'Профиль'") && page.includes('className="mobile-nav"')],
