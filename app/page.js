@@ -1064,6 +1064,7 @@ export default function HomePage() {
                   ))}
                 </div>}
               </>}
+              {eligibilityError && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{eligibilityError}</p></div>}
             </div>
 
             <div className="bottom-action-bar">
@@ -1078,7 +1079,6 @@ export default function HomePage() {
                   <button className="btn-primary" onClick={resetEligibilityCheck}>Новая проверка</button>                </>
               )}
             </div>
-            {eligibilityError && <p style={{ position: 'fixed', bottom: '130px', width: '100%', textAlign: 'center', color: 'var(--danger)', fontWeight: '600', padding: '0 20px', zIndex: 100 }}>{eligibilityError}</p>}
           </div>}
 
 
@@ -1233,7 +1233,7 @@ export default function HomePage() {
                        <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном.</p>
                      </div>
                   </>}
-                  {photoExportMessage && !photoExportUrl && <p style={{ padding: '0 20px', color: 'var(--danger)', textAlign: 'center', fontWeight: '600' }}>{photoExportMessage}</p>}
+                  {photoExportMessage && !photoExportUrl && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{photoExportMessage}</p></div>}
                 </>
               )}
             </div>
