@@ -254,7 +254,8 @@ export default function HomePage() {
 
       if (textEntryFocused) keyboardFocusActive = true;
       if (!viewportReduced) keyboardFocusActive = false;
-      shell?.toggleAttribute('data-keyboard-open', keyboardFocusActive && viewportReduced);
+      if (keyboardFocusActive && viewportReduced) shell?.setAttribute('data-keyboard-open', 'true');
+      else shell?.removeAttribute('data-keyboard-open');
     };
 
     syncViewportHeight();
