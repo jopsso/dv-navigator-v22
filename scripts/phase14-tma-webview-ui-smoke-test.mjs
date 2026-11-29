@@ -40,8 +40,8 @@ const checks = [
     page.includes('window.visualViewport?.height') &&
     page.includes('document.addEventListener(\'focusin\', syncViewportHeight, true)') &&
     page.includes('document.addEventListener(\'focusout\', syncViewportHeight, true)') &&
-    page.includes('setAttribute(\'data-keyboard-open\', \'true\') &&
-    page.includes(\'removeAttribute(\'data-keyboard-open\')\')') &&
+    page.includes("setAttribute('data-keyboard-open', 'true')") &&
+    page.includes("removeAttribute('data-keyboard-open')") &&
     page.includes('document.removeEventListener(\'focusin\', syncViewportHeight, true)')],
   ['Mobile bottom actions hide while the virtual keyboard is open',
     css.includes('.native-app-shell[data-keyboard-open="true"] .bottom-action-bar') &&
