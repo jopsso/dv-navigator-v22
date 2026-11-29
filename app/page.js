@@ -893,9 +893,9 @@ export default function HomePage() {
             </section>
 
 
-          {          </div>}
+          </div>}
 
-          /* ==================== ELIGIBILITY (PHASE 2) ==================== */}
+          {/* ==================== ELIGIBILITY (PHASE 2) ==================== */}
           {section === 'eligibility' && <div className="fullscreen-wizard">
             <div className="wizard-header-native">
               <h2>{eligibilityResult ? 'Результат проверки' : 'Допуск к DV'}</h2>
