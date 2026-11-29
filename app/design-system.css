@@ -2243,6 +2243,8 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   --ios27-indigo: #5856d6;
   --ios27-cyan: #32ade6;
   --ios27-success: #087ec4;
+  --ios27-green: var(--ios27-accent-deep);
+  --ios27-green-soft: var(--ios27-accent-soft);
   --ios27-warning: #b87919;
   --ios27-danger: #d64545;
   --ios27-radius-card: 25px;
