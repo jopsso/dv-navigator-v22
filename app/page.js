@@ -776,6 +776,7 @@ export default function HomePage() {
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
   const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(section) ? 'tools' : section === 'winner' ? 'preparation' : section === 'premium' ? 'library' : section;
   const latestEntitlementExpiry = premiumEntitlements.filter(item => item.expires_at && new Date(item.expires_at).getTime() > accessClock).sort((a, b) => new Date(b.expires_at) - new Date(a.expires_at))[0]?.expires_at;
+  const hasFixedActionBar = ['eligibility', 'photo', 'assistant', 'library', 'premium', 'news'].includes(section);
 
   return (
     <div className="app-shell native-app-shell" style={{ '--reader-scale': readerScale }}>
@@ -803,7 +804,7 @@ export default function HomePage() {
           <button className="profile-chip" onClick={() => navigateToSection('profile')}><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
         </header>
 
-        <div key={section} className="content-wrap fade-scale-in">
+        <div key={section} className={`content-wrap fade-scale-in ${hasFixedActionBar ? 'has-fixed-action-bar' : 'has-mobile-nav-only'}`}>
 
           {/* ==================== HOME (PHASE 1) ==================== */}
           {section === 'home' && <div className={"home-dashboard bento-layout " + (personalJourney.type === 'winner' ? 'is-winner' : 'is-preparation')}>
@@ -1335,8 +1336,8 @@ export default function HomePage() {
             </div>
             {winnerTab === 'overview' && <div className="winner-overview-grid" id="winner-panel-overview" role="tabpanel" aria-labelledby="winner-tab-overview" tabIndex={0}><div className="winner-profile-card"><div className="winner-card-heading"><div><span className="section-label">МОЁ ДЕЛО</span><h2>Настройте маршрут</h2></div></div>
               <form className="winner-profile-form" onSubmit={saveWinnerProfile}>
-                <label>Программный год<input value={winnerProfile.cycle} onChange={event => setWinnerProfile(current => ({ ...current, cycle: event.target.value }))} placeholder="DV-2027" maxLength={7}/></label>
-                <label>Количество заявителей<input type="number" min="1" max="20" value={winnerProfile.applicants_count} onChange={event => setWinnerProfile(current => ({ ...current, applicants_count: event.target.value }))}/></label>
+                <label>Программный год<select value={winnerProfile.cycle} onChange={event => setWinnerProfile(current => ({ ...current, cycle: event.target.value }))}>{!['DV-2026', 'DV-2027', 'DV-2028'].includes(winnerProfile.cycle) && <option value={winnerProfile.cycle}>{winnerProfile.cycle}</option>}<option value="DV-2026">DV-2026</option><option value="DV-2027">DV-2027</option><option value="DV-2028">DV-2028</option></select></label>
+                <label>Количество заявителей<select value={winnerProfile.applicants_count} onChange={event => setWinnerProfile(current => ({ ...current, applicants_count: event.target.value }))}>{Array.from({ length: 20 }, (_, index) => index + 1).map(count => <option key={count} value={count}>{count}</option>)}</select></label>
                 <button className="button-primary" type="submit" disabled={winnerSaving || winnerLoading || !session}>{winnerSaving && <span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{winnerSaving ? 'Сохраняем…' : 'Сохранить маршрут'}</button>
               </form>{winnerMessage && <p className="winner-message">{winnerMessage}</p>}
             </div></div>}
@@ -1357,7 +1358,7 @@ export default function HomePage() {
                 <button type="button" className="btn-primary" onClick={() => navigateToSection('premium')}>Посмотреть тарифы</button>
               </div>
             ) : <>
-              {premiumLibraryNotice && <div className="native-info-box privacy native-library-notice"><Icon name="shield" size={22}/><div><strong>{premiumLibraryNotice.title || 'Важное обновление'}</strong><p>{premiumLibraryNotice.text}</p>{premiumLibraryNotice.sourceUrl && <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">Официальный источник ↗</a>}</div></div>}
+              {premiumLibraryNotice && <div className="native-list-group native-library-notice"><Icon name="shield" size={22}/><div><strong>{premiumLibraryNotice.title || 'Важное обновление'}</strong><p>{premiumLibraryNotice.text}</p>{premiumLibraryNotice.sourceUrl && <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">Официальный источник ↗</a>}</div></div>}
               <div className="native-search-bar"><Icon name="search" size={20}/><input type="search" aria-label="Поиск по библиотеке" value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Поиск по библиотеке..."/>{normalizedLibrarySearch && <button type="button" className="native-search-clear" aria-label="Очистить поиск" onClick={() => setLibrarySearch('')}>×</button>}</div>
               {premiumLibraryLoading && <NativeSpinner label="Загружаем материалы…" />}
               {premiumLibraryError && <div className="native-info-box warning" role="alert"><Icon name="info" size={22}/><p>{premiumLibraryError}</p></div>}
@@ -1497,7 +1498,7 @@ export default function HomePage() {
             <div className="native-list-group">
               {session?<div className="native-list-item profile-identity"><div className="profile-avatar-large">{greeting.slice(0,1).toUpperCase()}</div><div className="profile-info"><strong>{displayName||greeting}</strong><span>{telegramUser?.username?'@'+telegramUser.username:'Аккаунт Telegram подключён'}</span></div></div>:<button type="button" className="native-list-item native-profile-login" onClick={loginWithTelegram} disabled={loading||!supabaseConfigured}><span className="list-icon"><Icon name="user" size={18}/></span><span className="list-body"><strong>Войти через Telegram</strong><span>Синхронизация прогресса и личных данных</span></span><Icon name="arrow" size={16} className="chevron"/></button>}
             </div>
-            {session&&<div className="native-list-group native-profile-name-group"><form className="native-profile-name-form" onSubmit={saveProfile}><label className="native-field" htmlFor="profile-display-name-native"><span>Отображаемое имя</span><input id="profile-display-name-native" className="native-input" value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={80}/></label><button type="submit" className="btn-primary" disabled={loading}>{loading&&<span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{loading?'Сохраняем…':'Сохранить имя'}</button></form>{authMessage&&<p className="native-profile-message" role="status">{authMessage}</p>}</div>}
+            {session&&<div className="native-list-group native-profile-name-group" aria-label="Настройки отображаемого имени"><form className="native-profile-name-form" onSubmit={saveProfile}><label className="native-field" htmlFor="profile-display-name-native"><span>Отображаемое имя</span><input id="profile-display-name-native" className="native-input" value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={80}/></label><button type="submit" className="btn-primary" disabled={loading}>{loading&&<span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{loading?'Сохраняем…':'Сохранить имя'}</button></form>{authMessage&&<p className="native-profile-message" role="status">{authMessage}</p>}</div>}
             {!session&&authMessage&&<p className="native-profile-message" role="status">{authMessage}</p>}
             <div className="native-list-group">
               <button type="button" className="native-list-item" onClick={()=>navigateToSection('premium')}><span className="list-icon premium-icon"><Icon name="award" size={18}/></span><span className="list-body"><strong>Уровень доступа</strong><span>{isAdmin?'ADMIN':hasWinnerPlusAccess?'WINNER PLUS':hasPremiumAccess?'PREMIUM':'FREE'}</span>{latestEntitlementExpiry&&<span>Действует до {new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}</span>}</span><Icon name="arrow" size={16} className="chevron"/></button>

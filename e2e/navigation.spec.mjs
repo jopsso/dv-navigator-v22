@@ -117,3 +117,22 @@ test('Phase 7 final polish keeps bars separated and validation errors inside the
   expect(bars.localMaxScroll).toBeGreaterThan(0);
   await expect(page.locator('.mobile-nav')).toBeVisible();
 });
+
+
+test('Phase 11 uses only navigation clearance on Home and reserves space for fixed wizard actions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const homeContent = page.locator('.native-app-shell .content-wrap');
+  await expect(homeContent).toHaveClass(/has-mobile-nav-only/);
+  await expect(page.locator('.native-footer')).toBeHidden();
+  const homeBottomPadding = await homeContent.evaluate(element => parseFloat(getComputedStyle(element).paddingBottom));
+
+  await page.goto('/eligibility');
+  const wizardContent = page.locator('.native-app-shell .content-wrap');
+  await expect(wizardContent).toHaveClass(/has-fixed-action-bar/);
+  await expect(page.locator('.bottom-action-bar')).toBeVisible();
+  const wizardBottomPadding = await wizardContent.evaluate(element => parseFloat(getComputedStyle(element).paddingBottom));
+
+  expect(wizardBottomPadding).toBeGreaterThan(homeBottomPadding + 40);
+});
