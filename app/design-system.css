@@ -2225,3 +2225,611 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .winner-quick-links
   ) { border-radius: 22px; }
 }
+
+
+/* Stage 15 — iOS 27 mobile readability and cool Liquid Glass palette.
+   Visual-only layer: replaces the former green-heavy accent system and
+   normalizes typography, card geometry and touch targets for small screens. */
+:root {
+  --ios27-canvas: #f2f4f8;
+  --ios27-ink: #171b24;
+  --ios27-muted: #687386;
+  --ios27-line: rgba(116, 135, 160, .22);
+  --ios27-glass: rgba(255, 255, 255, .72);
+  --ios27-glass-strong: rgba(255, 255, 255, .92);
+  --ios27-accent: #0a84ff;
+  --ios27-accent-deep: #0868c9;
+  --ios27-accent-soft: #eaf3ff;
+  --ios27-indigo: #5856d6;
+  --ios27-cyan: #32ade6;
+  --ios27-success: #087ec4;
+  --ios27-warning: #b87919;
+  --ios27-danger: #d64545;
+  --ios27-radius-card: 25px;
+  --ios27-radius-inner: 18px;
+  --ios27-shadow:
+    0 1px 2px rgba(31, 45, 66, .035),
+    0 10px 28px rgba(31, 54, 82, .065),
+    0 24px 56px rgba(39, 68, 104, .045),
+    inset 0 1px 0 rgba(255,255,255,.98);
+  --ios27-shadow-raised:
+    0 3px 8px rgba(31, 45, 66, .045),
+    0 17px 38px rgba(31, 54, 82, .105),
+    0 34px 76px rgba(39, 68, 104, .06),
+    inset 0 1px 0 rgba(255,255,255,.99);
+  --ios27-spring: cubic-bezier(.2,.82,.2,1);
+
+  /* Compatibility tokens for the older component styles. */
+  --ink: #171b24;
+  --ink-soft: #364153;
+  --muted: #687386;
+  --muted-2: #929cac;
+  --line: rgba(116,135,160,.22);
+  --line-strong: rgba(116,135,160,.34);
+  --green: #0868c9;
+  --green-2: #0a84ff;
+  --green-3: #32ade6;
+  --mint: #eaf3ff;
+  --mint-2: #f3f8ff;
+  --sand: #f4f1eb;
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --success: #087ec4;
+  --focus-ring: rgba(10,132,255,.25);
+}
+
+html {
+  background: var(--ios27-canvas);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background:
+    radial-gradient(760px 480px at 96% -8%, rgba(184,216,255,.42), transparent 68%),
+    radial-gradient(620px 430px at -12% 46%, rgba(226,231,250,.52), transparent 72%),
+    linear-gradient(180deg, #f8faff 0%, var(--ios27-canvas) 100%);
+  color: var(--ios27-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.62;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  letter-spacing: -.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.app-shell { color: var(--ios27-ink); }
+.app-shell :is(h1,h2,h3,h4,strong,b,button,input,select,textarea) {
+  font-family: inherit;
+}
+.app-shell :is(p,li,dd,dt,label,small) {
+  overflow-wrap: anywhere;
+}
+.app-shell a { color: var(--ios27-accent-deep); }
+.app-shell a:hover { color: var(--ios27-accent); }
+.app-shell :is(button,input,select,textarea) { font-family: inherit; }
+.app-shell :is(button,a,input,select,textarea,[role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+.app-shell :is(button,a,[role="button"],input,select,textarea):focus-visible {
+  outline: 3px solid rgba(10,132,255,.32);
+  outline-offset: 3px;
+}
+
+/* Cool neutral app canvas and native-feeling glass chrome. */
+.app-shell .sidebar {
+  background: rgba(248,250,255,.78);
+  border-right-color: rgba(255,255,255,.94);
+  box-shadow: 8px 0 34px rgba(43,65,99,.045), inset -1px 0 0 rgba(188,204,226,.34);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+}
+.app-shell .brand-mark {
+  background: linear-gradient(145deg, #279cff 0%, #075fc2 58%, #4142b7 100%);
+  box-shadow: 0 8px 20px rgba(10,112,213,.24), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.app-shell .brand-mark span { color: #dff3ff; }
+.app-shell .nav-item { color: #667286; }
+.app-shell .nav-item:hover { background: rgba(10,132,255,.075); color: var(--ios27-accent-deep); }
+.app-shell .nav-item.active {
+  border-color: rgba(255,255,255,.96);
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(222,239,255,.88));
+  color: var(--ios27-accent-deep);
+  box-shadow: 0 3px 14px rgba(10,91,170,.09), inset 0 1px 0 #fff;
+}
+.app-shell .nav-item.active svg,
+.app-shell .nav-active-indicator { color: var(--ios27-accent); }
+.app-shell .nav-active-indicator {
+  background: linear-gradient(180deg, #52bdff, #0868c9);
+  box-shadow: 0 0 0 3px rgba(10,132,255,.1);
+}
+.app-shell .sidebar-note {
+  border-color: rgba(255,255,255,.96);
+  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(235,243,255,.86));
+  box-shadow: 0 8px 24px rgba(41,66,103,.06), inset 0 1px 0 #fff;
+}
+.app-shell .topbar {
+  background: rgba(250,252,255,.76);
+  border-color: rgba(255,255,255,.94);
+  box-shadow: 0 8px 26px rgba(38,59,91,.055), inset 0 1px 0 #fff;
+  backdrop-filter: saturate(190%) blur(34px);
+  -webkit-backdrop-filter: saturate(190%) blur(34px);
+}
+.app-shell .topbar-context { color: #46556a; }
+.app-shell .topbar-context-label,
+.app-shell .sidebar-label { color: #8995a7; }
+.app-shell .profile-chip {
+  border-color: rgba(255,255,255,.98);
+  background: rgba(255,255,255,.84);
+  box-shadow: 0 3px 12px rgba(38,59,91,.06), inset 0 1px 0 #fff;
+}
+.app-shell .content-wrap { min-width: 0; }
+.app-shell .footer { border-color: rgba(184,198,218,.55); color: #7c8798; }
+
+/* One shared accent language for links, icons, controls and progress. */
+.app-shell :is(
+  .cycle-icon, .tool-icon, .tools-hub-icon, .panel-icon, .form-step,
+  .photo-upload-icon, .document-checker-icon, .empty-state-icon,
+  .home-focus-icon, .dv-assistant-mark
+) {
+  border-color: rgba(255,255,255,.98);
+  background: linear-gradient(145deg, #f4f9ff, #dfedff);
+  color: var(--ios27-accent-deep);
+  box-shadow: 0 5px 15px rgba(31,103,174,.09), inset 0 1px 0 #fff;
+}
+.app-shell :is(.tool-card-link,.updates-official-links a,.document-official-links a,.dv-assistant-sources a) {
+  color: var(--ios27-accent-deep);
+}
+.app-shell :is(.tool-card > strong,.tools-hub-card > strong,.form-card-heading strong,.panel-head h2) {
+  color: #1c2a3c;
+}
+.app-shell :is(.tool-card > p,.tools-hub-card > p,.page-heading p,.section-title-row p) {
+  color: #68778b;
+}
+.app-shell :is(.section-label,.section-counter,.eyebrow,.topbar-context-label) {
+  color: #8290a4;
+}
+.app-shell :is(.status-badge.positive,.news-verification.is-verified,.profile-connection-pill.is-connected,.telegram-state.linked,.photo-result-pass,.photo-batch-status.is-pass,.result-success) {
+  border-color: rgba(137,190,231,.68);
+  background: linear-gradient(180deg, #eff8ff, #e1f1ff);
+  color: #075f9f;
+}
+.app-shell :is(.status-badge.warning,.news-verification:not(.is-verified),.photo-result-fail,.photo-batch-status.is-review) {
+  border-color: rgba(228,190,127,.72);
+  background: linear-gradient(180deg, #fffaf1, #f9eed9);
+  color: #8a5b12;
+}
+.app-shell :is(.progress-track,.library-progress-track,.guide-checklist-track,.profile-progress-track,.winner-progress-track) {
+  background: #e7edf6;
+  border-color: rgba(255,255,255,.96);
+  box-shadow: inset 0 1px 2px rgba(35,60,96,.055);
+}
+.app-shell :is(.progress-fill,.library-progress-track > span,.guide-checklist-track > span,.profile-progress-track > span,.winner-progress-track > span) {
+  background: linear-gradient(90deg, #0878e8, #42b8f4 58%, #6f7cf5);
+  box-shadow: 0 1px 3px rgba(10,100,190,.16), inset 0 1px 0 rgba(255,255,255,.36);
+}
+.app-shell input,
+.app-shell select,
+.app-shell textarea { accent-color: var(--ios27-accent); }
+.app-shell :is(.form-card,.profile-form,.winner-profile-form,.admin-form,.dv-assistant-form) label {
+  color: #44536a;
+}
+.app-shell .main-area .content-wrap :is(
+  .form-card,.profile-form,.winner-profile-form,.admin-form,.dv-assistant-form
+) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+  border-color: rgba(156,176,204,.58);
+  background: rgba(248,251,255,.94);
+  color: #182437;
+}
+.app-shell .main-area .content-wrap :is(
+  .form-card,.profile-form,.winner-profile-form,.admin-form,.dv-assistant-form
+) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea):focus {
+  border-color: rgba(10,132,255,.72) !important;
+  box-shadow: 0 0 0 4px rgba(10,132,255,.12), 0 4px 12px rgba(20,93,160,.06) !important;
+}
+.app-shell :is(.button-primary,.primary-button,.primary-link,.home-focus-button) {
+  border-color: rgba(255,255,255,.84);
+  background: linear-gradient(180deg, #279cff, #0872dc 62%, #075fbe);
+  color: #fff;
+  box-shadow: 0 7px 18px rgba(10,108,205,.2), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.app-shell :is(.button-primary,.primary-button,.primary-link,.home-focus-button):hover {
+  background: linear-gradient(180deg, #43aaff, #0a78e4 62%, #0867c9);
+}
+.app-shell :is(.button-ghost,.secondary-button,.button-secondary) {
+  border-color: rgba(155,176,204,.52);
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(237,244,253,.94));
+  color: #34516e;
+  box-shadow: 0 3px 10px rgba(35,60,96,.05), inset 0 1px 0 #fff;
+}
+
+/* Rebalance the highest-emphasis panels into navy, blue and indigo. */
+.app-shell .main-area .content-wrap .hero-panel,
+.app-shell .main-area .content-wrap .premium-hero,
+.app-shell .main-area .content-wrap .winner-overview-hero {
+  border-color: rgba(255,255,255,.28);
+  background:
+    radial-gradient(390px 260px at 88% 8%, rgba(94,184,255,.34), transparent 72%),
+    radial-gradient(360px 250px at 5% 100%, rgba(95,91,219,.30), transparent 76%),
+    linear-gradient(125deg, #102844 0%, #124f88 54%, #315fbd 100%);
+  box-shadow: 0 22px 54px rgba(13,54,96,.2), 0 42px 86px rgba(25,61,128,.1), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.app-shell .hero-copy h1 em { color: #bce8ff; }
+.app-shell .hero-kicker { color: #c4e6ff; }
+.app-shell .hero-trust { color: rgba(235,246,255,.82); }
+.app-shell .hero-panel .button-primary {
+  border-color: rgba(255,255,255,.95);
+  background: linear-gradient(180deg,#fff,#e8f4ff);
+  color: #075fbe;
+}
+.app-shell .hero-panel .button-ghost {
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.13);
+  color: #fff;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+}
+.app-shell .journey-card {
+  border-color: rgba(255,255,255,.88);
+  background: linear-gradient(150deg,rgba(255,255,255,.97),rgba(232,242,255,.9));
+  color: #263b55;
+}
+.app-shell .journey-card :is(h2,strong) { color: #1b3655; }
+.app-shell .tool-card-featured {
+  border-color: rgba(144,194,241,.72);
+  background:
+    radial-gradient(220px 170px at 96% 0%,rgba(174,218,255,.54),transparent 80%),
+    linear-gradient(135deg,rgba(250,253,255,.99),rgba(229,242,255,.93));
+}
+.app-shell .main-area .content-wrap :is(
+  .cycle-card,.panel-card,.form-card,.upload-card,.checklist-card,
+  .profile-card,.side-info-card,.eligibility-wizard-card,.eligibility-aside-card,
+  .eligibility-history-card,.news-card,.document-checker-card,.document-checklist-card,
+  .winner-overview-card,.winner-next-card,.winner-sources-card,.tool-card,.tools-hub-card,
+  .photo-ai-card,.photo-batch-card,.photo-self-review-card,.photo-guide-panel,
+  .photo-spec-panel,.photo-warning-panel,.photo-live-card,.updates-official-panel,
+  .updates-panel,.dv-assistant-panel,.premium-product-card,.premium-history-card,
+  .premium-hero,.profile-next-step,.profile-progress-card,.profile-subscription-card,
+  .reader-settings-card,.telegram-connection-card,.library-guide-card,
+  .library-locked-panel,.library-current-notice,.winner-profile-card,
+  .winner-privacy-card,.winner-center-panel,.plan-journey-card,.journey-card,
+  .result-panel,.result-success,.result-warning,.eligibility-result-banner,
+  .photo-check-results,.photo-export-result,.winner-overview-checklist,
+  .premium-empty-history,.privacy-page-card,.terms-page-card,.telegram-login-panel,
+  .home-focus-card,.home-next-step,.winner-quick-links,.photo-result-banner
+) {
+  border-color: rgba(255,255,255,.96);
+  background-color: rgba(250,252,255,.9);
+  box-shadow: var(--ios27-shadow);
+}
+.app-shell .main-area .content-wrap :is(
+  .check-row,.guide-checklist-item,.document-checklist-item,.winner-task,
+  .photo-check-row,.eligibility-history-row,.news-row,.premium-order-row,
+  .photo-batch-item,.library-search-result,.dv-editorial-card,
+  .dv-source-monitor-source,.dv-source-monitor-event,.dv-report-importer-item,
+  .dv-editorial-source-row,.checklist-overview
+) {
+  border-color: rgba(169,187,211,.42);
+  background: linear-gradient(145deg,rgba(255,255,255,.94),rgba(241,247,255,.82));
+}
+.app-shell .empty-state {
+  border-color: rgba(146,176,212,.58);
+  background: linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,246,255,.84));
+}
+
+/* Consistent text hierarchy: no tiny body copy or cramped labels. */
+.app-shell .page-heading h1 {
+  color: #151f2d;
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 760;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.app-shell .page-heading p {
+  max-width: 66ch;
+  color: #68778b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.app-shell .section-title-row h2 {
+  color: #1c2c41;
+  font-size: clamp(20px,2vw,25px);
+  line-height: 1.22;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.app-shell .section-title-row p { font-size: 13px; line-height: 1.55; }
+.app-shell .form-card-heading strong,
+.app-shell .panel-head h2,
+.app-shell .profile-section-heading h2,
+.app-shell .winner-section-heading h2 { color: #1d3048; font-size: 17px; line-height: 1.3; }
+.app-shell :is(.tool-card > p,.tools-hub-card > p,.home-focus-card > p,.home-next-step p) {
+  font-size: 13px;
+  line-height: 1.62;
+}
+.app-shell :is(.status-badge,.heading-status,.news-verification,.profile-connection-pill,.telegram-state,.premium-payment-badge,.state-badge,.premium-order-status,.photo-batch-status) {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.app-shell :is(.check-row,.guide-checklist-item,.document-checklist-item,.winner-task) {
+  line-height: 1.52;
+}
+.app-shell :is(.news-body,.news-body-section p,.news-body-paragraph,.dv-assistant-message p) {
+  color: #3f4d61;
+  font-size: 14px;
+  line-height: 1.72;
+}
+.app-shell :is(.news-source-inline-link,.document-official-links a,.updates-official-links a) {
+  color: var(--ios27-accent-deep);
+}
+
+/* Mobile layout: proper reading width, coherent card sizing and safe-area use. */
+@media (max-width: 700px) {
+  html, body { min-width: 320px; }
+  body {
+    background:
+      radial-gradient(430px 300px at 96% -110px,rgba(180,216,255,.48),transparent 82%),
+      linear-gradient(180deg,#f8faff 0%,#eef2f8 100%);
+    font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    font-size: 15px;
+    line-height: 1.62;
+    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+  .app-shell .topbar {
+    top: max(6px,env(safe-area-inset-top));
+    min-height: 58px;
+    height: auto;
+    margin: 7px 9px 0;
+    padding: 8px 12px;
+    border-radius: 20px;
+  }
+  .app-shell .content-wrap {
+    width: calc(100% - 24px);
+    max-width: 100%;
+    padding: 18px 0 48px;
+  }
+  .app-shell .page-heading {
+    align-items: flex-start;
+    gap: 8px;
+    margin: 6px 0 22px;
+  }
+  .app-shell .page-heading h1 {
+    max-width: 100%;
+    font-size: clamp(28px,8vw,35px);
+    line-height: 1.12;
+    letter-spacing: -.045em;
+  }
+  .app-shell .page-heading p {
+    max-width: 60ch;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .app-shell .section-title-row {
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .app-shell .section-title-row h2 {
+    font-size: clamp(19px,5.3vw,22px);
+    line-height: 1.25;
+  }
+  .app-shell .section-title-row p { font-size: 12.5px; }
+  .app-shell .content-section { margin-top: 27px; }
+  .app-shell .home-tools-section { margin-top: 32px; }
+  .app-shell .main-area .content-wrap :is(
+    .cycle-card,.panel-card,.form-card,.upload-card,.checklist-card,
+    .profile-card,.side-info-card,.eligibility-wizard-card,.eligibility-aside-card,
+    .eligibility-history-card,.news-card,.document-checker-card,.document-checklist-card,
+    .winner-overview-card,.winner-next-card,.winner-sources-card,.tool-card,
+    .tools-hub-card,.photo-ai-card,.photo-batch-card,.photo-self-review-card,
+    .photo-guide-panel,.photo-spec-panel,.photo-warning-panel,.dv-assistant-panel,
+    .premium-product-card,.premium-history-card,.profile-next-step,.profile-progress-card,
+    .library-guide-card,.journey-card,.result-panel,.result-success,.result-warning,
+    .eligibility-result-banner,.photo-check-results,.photo-export-result,
+    .winner-overview-checklist,.privacy-page-card,.terms-page-card,.telegram-login-panel,
+    .home-focus-card,.home-next-step,.winner-quick-links
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    border-radius: 23px;
+  }
+  .app-shell .main-area .content-wrap :is(
+    .cycle-card,.panel-card,.form-card,.upload-card,.checklist-card,.profile-card,
+    .side-info-card,.eligibility-wizard-card,.eligibility-aside-card,
+    .eligibility-history-card,.news-card,.document-checker-card,.document-checklist-card,
+    .winner-overview-card,.winner-next-card,.winner-sources-card,.photo-ai-card,
+    .photo-batch-card,.photo-self-review-card,.photo-guide-panel,.photo-spec-panel,
+    .photo-warning-panel,.dv-assistant-panel,.premium-product-card,.premium-history-card,
+    .profile-next-step,.profile-progress-card,.library-guide-card,.journey-card
+  ) { padding: 18px 16px; }
+  .app-shell .hero-panel,
+  .app-shell .main-area .content-wrap .hero-panel {
+    grid-template-columns: minmax(0,1fr);
+    gap: 18px;
+    padding: 23px 18px 18px;
+    border-radius: 26px;
+  }
+  .app-shell .hero-copy h1 {
+    max-width: 100%;
+    margin-top: 11px;
+    font-size: clamp(28px,8.3vw,36px);
+    line-height: 1.12;
+    letter-spacing: -.045em;
+  }
+  .app-shell .hero-copy > p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .app-shell .home-dashboard .home-hero-focused {
+    grid-template-columns: minmax(0,1fr);
+    gap: 16px;
+    min-height: 0;
+    padding: 22px 17px 17px;
+  }
+  .app-shell .home-dashboard .home-hero-focused .hero-copy h1 {
+    font-size: clamp(28px,8.3vw,36px);
+  }
+  .app-shell .home-focus-card {
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+    padding: 16px;
+    border-radius: 20px;
+    gap: 12px;
+  }
+  .app-shell .home-focus-card h2 { font-size: 19px; line-height: 1.3; }
+  .app-shell .home-focus-card > p { font-size: 13px; line-height: 1.6; }
+  .app-shell .tool-grid,
+  .app-shell .tools-hub-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+  .app-shell .main-area .content-wrap .tool-card,
+  .app-shell .main-area .content-wrap .tools-hub-card {
+    display: flex;
+    min-height: 164px;
+    height: 100%;
+    padding: 16px 14px;
+    border-radius: 21px;
+    gap: 10px;
+  }
+  .app-shell .tool-card > strong,
+  .app-shell .tools-hub-card > strong {
+    font-size: 14px;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .tool-card > p,
+  .app-shell .tools-hub-card > p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .app-shell .tool-icon,
+  .app-shell .tools-hub-icon {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 15px;
+  }
+  .app-shell .main-area .content-wrap :is(
+    .form-card,.profile-form,.winner-profile-form,.admin-form,.dv-assistant-form
+  ) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .app-shell :is(.button-primary,.button-ghost,.primary-button,.primary-link,.secondary-button,.button-secondary,.upload-button,.photo-select-button,.premium-buy-button,.library-read-button,.guide-continue-button,.guide-reader-primary,.home-focus-button) {
+    min-height: 48px;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .app-shell .main-area .content-wrap :is(.check-row,.guide-checklist-item,.document-checklist-item,.winner-task) {
+    min-height: 54px;
+    padding: 13px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+  .app-shell :is(.news-body,.news-body-section p,.news-body-paragraph,.dv-assistant-message p) {
+    font-size: 14px;
+    line-height: 1.72;
+  }
+  .app-shell :is(.status-badge,.heading-status,.news-verification,.profile-connection-pill,.telegram-state,.premium-payment-badge,.state-badge,.premium-order-status,.photo-batch-status) {
+    min-height: 27px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+  .app-shell .mobile-nav {
+    inset: auto 9px calc(7px + env(safe-area-inset-bottom)) 9px;
+    min-height: 72px;
+    padding: 7px 6px;
+    border: 1px solid rgba(255,255,255,.96);
+    border-radius: 25px;
+    background: rgba(248,251,255,.8);
+    box-shadow: 0 13px 38px rgba(35,60,96,.15), inset 0 1px 0 rgba(255,255,255,.99);
+    backdrop-filter: saturate(200%) blur(34px);
+    -webkit-backdrop-filter: saturate(200%) blur(34px);
+  }
+  .app-shell .mobile-nav button {
+    min-width: 0;
+    min-height: 52px;
+    border-radius: 18px;
+    color: #66758a;
+  }
+  .app-shell .mobile-nav button.active {
+    border: 1px solid rgba(255,255,255,.98);
+    background: linear-gradient(150deg,rgba(255,255,255,.98),rgba(222,239,255,.92));
+    color: var(--ios27-accent-deep);
+    box-shadow: 0 3px 10px rgba(25,98,170,.09), inset 0 1px 0 #fff;
+  }
+  .app-shell .mobile-nav button svg { width: 21px; height: 21px; }
+  .app-shell .mobile-nav button small {
+    font-size: 10px !important;
+    line-height: 1.25;
+    font-weight: 650;
+  }
+  .app-shell .footer { padding: 16px 15px calc(16px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .app-shell .content-wrap { width: calc(100% - 22px); }
+  .app-shell .tool-grid,
+  .app-shell .tools-hub-grid { grid-template-columns: minmax(0,1fr); }
+  .app-shell .main-area .content-wrap .tool-card,
+  .app-shell .main-area .content-wrap .tools-hub-card {
+    min-height: 0;
+    padding: 16px;
+  }
+  .app-shell .main-area .content-wrap :is(
+    .cycle-card,.panel-card,.form-card,.upload-card,.checklist-card,
+    .profile-card,.side-info-card,.news-card,.document-checker-card,
+    .document-checklist-card,.winner-overview-card,.tool-card,
+    .tools-hub-card,.photo-ai-card,.photo-batch-card,.dv-assistant-panel,
+    .premium-product-card,.premium-history-card,.library-guide-card
+  ) { padding: 16px 14px; }
+  .app-shell .page-heading h1 { font-size: 28px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell .sidebar,
+  .app-shell .topbar,
+  .app-shell .mobile-nav,
+  .app-shell .main-area .content-wrap :is(
+    .cycle-card,.panel-card,.form-card,.upload-card,.checklist-card,
+    .profile-card,.side-info-card,.news-card,.document-checker-card,
+    .document-checklist-card,.tool-card,.tools-hub-card,.dv-assistant-panel,
+    .premium-product-card,.premium-history-card,.library-guide-card
+  ) {
+    background: rgba(255,255,255,.98);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-shell :is(.tool-card,.tools-hub-card,.panel-card,.form-card,.mobile-nav,.topbar) {
+    border: 1px solid CanvasText;
+    forced-color-adjust: auto;
+  }
+}
