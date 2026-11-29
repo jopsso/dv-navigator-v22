@@ -15,7 +15,7 @@ const checks = [
   ['assistant retains official-source provenance badge', assistant.includes('dv-assistant-source-badge') && assistant.includes('ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ')],
   ['assistant source links and freshness labels remain', assistant.includes('dv-assistant-sources') && assistant.includes('sourceFreshness(source)')],
   ['assistant per-account daily quota display remains', assistant.includes('До 15 вопросов в сутки') && assistant.includes('message.remaining')],
-  ['privacy and no-storage notice remains visible', assistant.includes('Текст вопроса не сохраняется DV Navigator')],
+  ['legacy AI privacy banner is removed while the neutral trust notice remains', !assistant.includes('dv-assistant-privacy') && !assistant.includes('Текст вопроса не сохраняется DV Navigator') && assistant.includes('dv-assistant-trust')],
   ['Telegram haptics are optional and safely guarded', navigation.includes('HapticFeedback?.selectionChanged?.()') && navigation.includes('try {')],
   ['five main destinations remain in place', (page.match(/\{ id: '(?:home|tools|preparation|library|profile)'/g) || []).length === 5],
   ['eligibility wizard keeps three steps', page.includes('ШАГ \\u0024{eligibilityStep + 1} ИЗ 3') || page.includes('ШАГ ${eligibilityStep + 1} ИЗ 3') || page.includes('Шаг ${eligibilityStep + 1} из 3')],

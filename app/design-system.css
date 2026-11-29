@@ -1954,14 +1954,6 @@ button, a, input, select, textarea {
 }
 
 
-/* STAGE 12 — Phase 4 Native AI Assistant and DV News */
-.native-info-box.privacy {
-  background:#F3F7F3;
-  border-color:rgba(30,80,54,.12);
-  color:#1E5036;
-}
-.native-info-box.privacy > svg { color:#2E704D; }
-
 /* DV News — native editorial cards and iOS-style official links */
 .native-news-list { display:flex; flex-direction:column; gap:16px; }
 .native-news-card {
@@ -2193,7 +2185,6 @@ button, a, input, select, textarea {
 .native-profile-reader-row:active{background:var(--surface)}
 .native-profile-reader-row .reader-setting-controls{margin-top:8px}
 .native-profile-admin{margin-top:0}
-.native-profile-privacy{margin:18px 0}
 .native-profile-disclaimer{margin:8px 12px 20px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
 @media(max-width:700px){
  .native-guide-card{gap:12px;padding:14px;border-radius:16px}
@@ -3463,32 +3454,95 @@ body.tma-scroll-locked {
   text-decoration: none;
 }
 
-/* Let the Profile reader controls wrap naturally on narrow phones. */
+/* Profile reader controls use one predictable four-column row. */
 .native-app-shell .native-profile-reader-row .reader-setting-controls.compact {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px minmax(72px, auto);
   width: 100%;
   min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
   gap: 8px;
   margin-top: 8px;
-  white-space: normal;
+  align-items: center;
   overflow: visible;
 }
 .native-app-shell .native-profile-reader-row .reader-setting-controls.compact > button:not(.reader-reset) {
-  flex: 0 0 28px;
+  width: 36px;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  justify-self: stretch;
+}
+.native-app-shell .native-profile-reader-row .reader-setting-controls.compact > span {
+  min-width: 0;
+  overflow: visible;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .native-app-shell .native-profile-reader-row .reader-setting-controls.compact .reader-reset {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: 68px;
-  height: 28px;
-  margin-left: auto;
-  padding: 0 8px;
+  grid-column: 4;
+  width: 100%;
+  min-width: 72px;
+  height: 36px;
+  margin: 0;
+  padding: 0 6px;
   border: 0;
   background: transparent;
   color: var(--brand-blue);
   font-size: 13px;
   white-space: nowrap;
+}
+
+
+/* PHASE 13 — compact native reminder and unobstructed fixed wizard actions. */
+.native-app-shell .native-preparation-reminder {
+  align-self: start;
+  margin: 0;
+}
+.native-app-shell .native-preparation-reminder .native-list-item {
+  align-items: flex-start;
+  cursor: default;
+}
+.native-app-shell .native-preparation-reminder .native-list-item:active {
+  background: var(--surface);
+}
+.native-app-shell .native-preparation-reminder .list-icon {
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .native-preparation-reminder .list-body {
+  gap: 5px;
+}
+.native-app-shell .native-preparation-reminder-kicker {
+  margin: 0;
+  white-space: normal;
+}
+.native-app-shell .native-preparation-reminder-copy {
+  overflow: visible;
+  color: var(--muted);
+  line-height: 1.45;
+  white-space: normal;
+}
+.native-app-shell .native-preparation-reminder-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--brand-blue);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+@media (max-width: 700px) {
+  .native-app-shell .wizard-step-container {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .native-app-shell .bottom-action-bar {
+    z-index: 99;
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 -6px 18px rgba(10, 28, 46, 0.06);
+  }
 }

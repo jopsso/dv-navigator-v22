@@ -1098,11 +1098,6 @@ export default function HomePage() {
             <div className="wizard-step-container fade-slide-up">
               {!photoMeta ? (
                 <>
-                  <div className="native-info-box privacy">
-                    <Icon name="lock" size={24}/>
-                    <p>Само изображение анализируется локально в браузере и не отправляется на сервер DV Navigator. Для работы инструмента браузер загружает библиотеки и модели с внешних CDN; они получают код и ресурсы модели, а не выбранное фото.</p>
-                  </div>
-
                   <label className="photo-dropzone">
                     <div className="photo-dropzone-icon"><Icon name="camera" size={28}/></div>
                     <strong>Загрузить фотографию</strong>
@@ -1317,12 +1312,17 @@ export default function HomePage() {
                   ? <div className="native-info-box warning native-sync-box"><Icon name="info" size={18}/><p>Без входа отметки действуют только в этой сессии. Откройте Mini App через Telegram, чтобы синхронизировать прогресс с облачным профилем.</p></div>
                   : <div className="native-info-box native-sync-box"><Icon name="cloud" size={18}/><p>Отметки автоматически сохраняются в облачном профиле после каждого изменения.</p></div>}
               </div>
-              <aside className="side-info-card native-preparation-aside">
-                <span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span>
-                <h3>Не отправляйте анкету наспех</h3>
-                <p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p>
-                <a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a>
-              </aside>
+              <div className="native-list-group native-preparation-reminder" aria-label="Важно помнить">
+                <div className="native-list-item native-preparation-reminder-item">
+                  <span className="list-icon"><Icon name="calendar" size={18}/></span>
+                  <span className="list-body">
+                    <span className="section-label native-preparation-reminder-kicker">ВАЖНО ПОМНИТЬ</span>
+                    <strong>Не отправляйте анкету наспех</strong>
+                    <span className="native-preparation-reminder-copy">Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</span>
+                    <a className="native-preparation-reminder-link" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a>
+                  </span>
+                </div>
+              </div>
             </div>
             <div className="plan-winner-callout"><span className="plan-winner-mark"><Icon name="award" size={22}/></span><div><strong>Уже получили уведомление об отборе?</strong><p>Откройте отдельный маршрут для DS-260.</p></div><button type="button" className="button-primary" onClick={() => navigateToSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>
           </section>}
@@ -1438,14 +1438,6 @@ export default function HomePage() {
               <p>Хронология подтверждённых публикаций</p>
             </div>
 
-            <div className="native-info-box privacy phase4-news-notice fade-slide-up" style={{ marginBottom: '24px' }}>
-              <Icon name="shield" size={24}/>
-              <div>
-                <strong>Проверяйте первоисточник</strong>
-                <p>Даты и результаты публикуются Госдепартаментом для каждого этапа и цикла отдельно.</p>
-              </div>
-            </div>
-
             <div className="native-list-group phase4-official-links fade-slide-up" style={{ marginBottom: '24px' }}>
               <a className="native-list-item native-source-item" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">
                 <span className="list-icon"><Icon name="globe" size={18}/></span>
@@ -1519,7 +1511,6 @@ export default function HomePage() {
               <div className="native-list-item native-profile-reader-row"><span className="list-icon"><Icon name="book" size={18}/></span><span className="list-body"><strong>Размер текста в библиотеке</strong><span>Настройка сохраняется на этом устройстве</span><span className="reader-setting-controls compact"><button type="button" onClick={()=>adjustReaderScale(-0.1)} disabled={readerScale<=0.9} aria-label="Уменьшить размер текста">A−</button><span>{Math.round(readerScale*100)}%</span><button type="button" onClick={()=>adjustReaderScale(0.1)} disabled={readerScale>=1.25} aria-label="Увеличить размер текста">A+</button><button type="button" className="reader-reset" onClick={()=>{setReaderScale(1);try{window.localStorage.setItem('dv-navigator-reader-scale','1')}catch{}}}>Сбросить</button></span></span></div>
             </div>
             {adminAccessChecked&&isAdmin&&<div className="native-list-group native-profile-admin"><a className="native-list-item" href="/admin"><span className="list-icon"><Icon name="settings" size={18}/></span><span className="list-body"><strong>Администрирование</strong><span>Редакция, программа DV и управление доступом</span></span><Icon name="arrow" size={16} className="chevron"/></a><a className="native-list-item" href="/admin/payments"><span className="list-icon premium-icon"><Icon name="file" size={18}/></span><span className="list-body"><strong>Управление платежами</strong><span>Административная панель заказов</span></span><Icon name="arrow" size={16} className="chevron"/></a></div>}
-            <div className="native-info-box privacy native-profile-privacy"><Icon name="shield" size={22}/><p>Не отправляйте в AI-помощник паспортные данные, confirmation number, номера дел или сканы документов.</p></div>
             <div className="native-list-group"><a className="native-list-item" href="/privacy" target="_blank" rel="noreferrer"><span className="list-icon"><Icon name="shield" size={18}/></span><span className="list-body"><strong>Политика конфиденциальности</strong><span>Как обрабатываются данные</span></span><Icon name="arrow" size={16} className="chevron"/></a><a className="native-list-item" href="/terms" target="_blank" rel="noreferrer"><span className="list-icon"><Icon name="file" size={18}/></span><span className="list-body"><strong>Условия использования</strong><span>Правила работы с сервисом</span></span><Icon name="arrow" size={16} className="chevron"/></a><a className="native-list-item" href="https://t.me/dvn_support" target="_blank" rel="noreferrer"><span className="list-icon"><Icon name="user" size={18}/></span><span className="list-body"><strong>Запрос на удаление аккаунта</strong><span>Обратитесь в поддержку для ручной обработки</span></span><Icon name="arrow" size={16} className="chevron"/></a></div>
             {session&&<div className="native-list-group"><button type="button" className="native-list-item destructive" onClick={signOut}><strong>Выйти из аккаунта</strong></button></div>}
             <p className="native-profile-disclaimer">DV Navigator — независимый информационный сервис, не являющийся государственным ресурсом.</p>

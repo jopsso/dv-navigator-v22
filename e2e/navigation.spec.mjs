@@ -152,6 +152,9 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
     }
     return {
       position: getComputedStyle(action).position,
+      backgroundColor: getComputedStyle(action).backgroundColor,
+      zIndex: getComputedStyle(action).zIndex,
+      wizardPaddingBottom: parseFloat(getComputedStyle(document.querySelector('.wizard-step-container')).paddingBottom),
       contentAnimation: getComputedStyle(document.querySelector('.content-wrap')).animationName,
       wizardAnimation: getComputedStyle(document.querySelector('.fullscreen-wizard')).animationName,
       transformedAncestors,
@@ -161,6 +164,9 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   await expect(page.locator('.bottom-action-bar')).toBeVisible();
   let layout = await inspectFixedActionBar();
   expect(layout.position).toBe('fixed');
+  expect(layout.backgroundColor).toBe('rgb(242, 242, 247)');
+  expect(layout.zIndex).toBe('99');
+  expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
@@ -170,24 +176,54 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   await expect(page.locator('.bottom-action-bar')).toBeVisible();
   layout = await inspectFixedActionBar();
   expect(layout.position).toBe('fixed');
+  expect(layout.backgroundColor).toBe('rgb(242, 242, 247)');
+  expect(layout.zIndex).toBe('99');
+  expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
 });
 
-test('Phase 12 Profile reset control stays inside its wrapping row on narrow phones', async ({ page }) => {
+test('Phase 13 Profile reset control stays in its four-column grid on narrow phones', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/profile');
 
   const controls = page.locator('.native-profile-reader-row .reader-setting-controls.compact');
   const reset = controls.getByRole('button', { name: 'Сбросить' });
   await expect(reset).toBeVisible();
-  const bounds = await controls.evaluate(element => {
+  const layout = await controls.evaluate(element => {
     const box = element.getBoundingClientRect();
-    const button = element.querySelector('.reader-reset').getBoundingClientRect();
-    return { left: box.left, right: box.right, buttonLeft: button.left, buttonRight: button.right, buttonWidth: button.width };
+    const style = getComputedStyle(element);
+    const resetBox = element.querySelector('.reader-reset').getBoundingClientRect();
+    const buttons = [...element.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+    return {
+      left: box.left,
+      right: box.right,
+      resetLeft: resetBox.left,
+      resetRight: resetBox.right,
+      resetWidth: resetBox.width,
+      columns: style.gridTemplateColumns.split(' ').length,
+      oneRow: Math.max(...buttons.map(button => button.top)) - Math.min(...buttons.map(button => button.top)) < 1,
+    };
   });
-  expect(bounds.buttonWidth).toBeGreaterThan(50);
-  expect(bounds.buttonLeft).toBeGreaterThanOrEqual(bounds.left - 1);
-  expect(bounds.buttonRight).toBeLessThanOrEqual(bounds.right + 1);
+  expect(layout.columns).toBe(4);
+  expect(layout.oneRow).toBe(true);
+  expect(layout.resetWidth).toBeGreaterThan(60);
+  expect(layout.resetLeft).toBeGreaterThanOrEqual(layout.left - 1);
+  expect(layout.resetRight).toBeLessThanOrEqual(layout.right + 1);
+});
+
+test('Phase 13 Preparation reminder uses the neutral native calendar icon', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await page.locator('.mobile-nav button').filter({ hasText: 'Мой план' }).click();
+
+  const icon = page.locator('.native-preparation-reminder .list-icon');
+  await expect(icon).toBeVisible();
+  const colors = await icon.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, color: style.color };
+  });
+  expect(colors.background).toBe('rgb(235, 240, 245)');
+  expect(colors.color).toBe('rgb(0, 88, 221)');
 });

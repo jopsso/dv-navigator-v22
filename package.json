@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:phase2-native && npm run test:phase3-native && npm run test:phase4-native && npm run test:phase5-native && npm run test:stage4-legal && npm run test:library-search && npm run test:stage5-architecture && npm run test:stage6-journey && npm run test:stage8 && npm run test:stage9-design && npm run test:stage10-profile && npm run test:mobile-header && npm run test:phase6-native && npm run test:phase7-final && npm run test:phase11-final && npm run test:phase12-final && next build",
+    "build": "npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:stage1-access && npm run test:navigation && npm run test:home-dashboard && npm run test:phase2-native && npm run test:phase3-native && npm run test:phase4-native && npm run test:phase5-native && npm run test:stage4-legal && npm run test:library-search && npm run test:stage5-architecture && npm run test:stage6-journey && npm run test:stage8 && npm run test:stage9-design && npm run test:stage10-profile && npm run test:mobile-header && npm run test:phase6-native && npm run test:phase7-final && npm run test:phase11-final && npm run test:phase12-final && npm run test:phase13-final && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs",
     "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs",
@@ -33,7 +33,8 @@
     "test:phase6-native": "node scripts/phase6-native-smoke-test.mjs",
     "test:phase7-final": "node scripts/phase7-final-native-smoke-test.mjs",
     "test:phase11-final": "node scripts/phase11-final-layout-smoke-test.mjs",
-    "test:phase12-final": "node scripts/phase12-fixed-bars-smoke-test.mjs"
+    "test:phase12-final": "node scripts/phase12-fixed-bars-smoke-test.mjs",
+    "test:phase13-final": "node scripts/phase13-native-notices-layout-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
