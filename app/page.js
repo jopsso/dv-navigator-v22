@@ -1369,11 +1369,11 @@ export default function HomePage() {
                   {premiumLibraryNotice.sourceUrl && <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">Официальный источник ↗</a>}
                 </div>
               </details>}
-              <div className="native-search-bar fade-slide-up"><Icon name="search" size={20}/><input type="search" aria-label="Поиск по библиотеке" value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Поиск по библиотеке..."/>{normalizedLibrarySearch && <button type="button" className="native-search-clear" aria-label="Очистить поиск" onClick={() => setLibrarySearch('')}>×</button>}</div>
+              <div className="native-search-bar"><Icon name="search" size={20}/><input type="search" aria-label="Поиск по библиотеке" value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Поиск по библиотеке..."/>{normalizedLibrarySearch && <button type="button" className="native-search-clear" aria-label="Очистить поиск" onClick={() => setLibrarySearch('')}>×</button>}</div>
               {premiumLibraryLoading && <NativeSpinner label="Загружаем материалы…" />}
               {premiumLibraryError && <div className="native-info-box warning" role="alert"><Icon name="info" size={22}/><p>{premiumLibraryError}</p></div>}
               {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && (normalizedLibrarySearch ? (
-                librarySearchResults.length > 0 ? <div className="native-guide-list fade-slide-up">
+                librarySearchResults.length > 0 ? <div className="native-guide-list">
                   {librarySearchResults.map(result => {
                     const matchedGuide=premiumLibraryGuides.find(guide=>guide.id===result.guideId);
                     const isRead=libraryReadIds.includes(result.guideId);
@@ -1385,7 +1385,7 @@ export default function HomePage() {
                     </a>;
                   })}
                 </div> : <div className="native-guide-empty" role="status"><Icon name="search" size={30}/><strong>Ничего не найдено</strong><p>Попробуйте другое слово или формулировку. Поиск учитывает тематические синонимы.</p></div>
-              ) : <div className="native-guide-list fade-slide-up">
+              ) : <div className="native-guide-list">
                 {premiumLibraryGuides.map(guide=>{
                   const isRead=libraryReadIds.includes(guide.id),readingProgress=libraryPositions[guide.id]?.progress;
                   return <a className="native-guide-card" key={guide.id} href={'/library/'+encodeURIComponent(guide.id)}>
@@ -1516,7 +1516,7 @@ export default function HomePage() {
             </div>
             <div className="native-list-group">
               <button type="button" className="native-list-item" onClick={()=>navigateToSection('assistant')}><span className="list-icon"><Icon name="spark" size={18}/></span><span className="list-body"><strong>Квота AI-помощника</strong><span>{session&&Number.isFinite(aiQuotaSnapshot?.remaining)?aiQuotaSnapshot.remaining+' вопросов осталось по последнему ответу':'До 15 вопросов в сутки'}</span></span><Icon name="arrow" size={16} className="chevron"/></button>
-              <div className="native-list-item native-profile-reader-row"><span className="list-icon"><Icon name="book" size={18}/></span><span className="list-body"><strong>Размер текста в библиотеке</strong><span>Настройка сохраняется на этом устройстве</span><span className="reader-setting-controls compact native-reader-size-controls"><button type="button" onClick={()=>adjustReaderScale(-0.1)} disabled={readerScale<=0.9} aria-label="Уменьшить размер текста">A−</button><span>{Math.round(readerScale*100)}%</span><button type="button" onClick={()=>adjustReaderScale(0.1)} disabled={readerScale>=1.25} aria-label="Увеличить размер текста">A+</button><button type="button" className="reader-reset" onClick={()=>{setReaderScale(1);try{window.localStorage.setItem('dv-navigator-reader-scale','1')}catch{}}}>Сбросить</button></span></span></div>
+              <div className="native-list-item native-profile-reader-row"><span className="list-icon"><Icon name="book" size={18}/></span><span className="list-body"><strong>Размер текста в библиотеке</strong><span>Настройка сохраняется на этом устройстве</span><span className="reader-setting-controls compact"><button type="button" onClick={()=>adjustReaderScale(-0.1)} disabled={readerScale<=0.9} aria-label="Уменьшить размер текста">A−</button><span>{Math.round(readerScale*100)}%</span><button type="button" onClick={()=>adjustReaderScale(0.1)} disabled={readerScale>=1.25} aria-label="Увеличить размер текста">A+</button><button type="button" className="reader-reset" onClick={()=>{setReaderScale(1);try{window.localStorage.setItem('dv-navigator-reader-scale','1')}catch{}}}>Сбросить</button></span></span></div>
             </div>
             {adminAccessChecked&&isAdmin&&<div className="native-list-group native-profile-admin"><a className="native-list-item" href="/admin"><span className="list-icon"><Icon name="settings" size={18}/></span><span className="list-body"><strong>Администрирование</strong><span>Редакция, программа DV и управление доступом</span></span><Icon name="arrow" size={16} className="chevron"/></a><a className="native-list-item" href="/admin/payments"><span className="list-icon premium-icon"><Icon name="file" size={18}/></span><span className="list-body"><strong>Управление платежами</strong><span>Административная панель заказов</span></span><Icon name="arrow" size={16} className="chevron"/></a></div>}
             <div className="native-info-box privacy native-profile-privacy"><Icon name="shield" size={22}/><p>Не отправляйте в AI-помощник паспортные данные, confirmation number, номера дел или сканы документов.</p></div>
