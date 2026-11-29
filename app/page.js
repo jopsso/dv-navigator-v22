@@ -1279,7 +1279,7 @@ export default function HomePage() {
               <h2>AI-помощник</h2>
               <p>Ответы на базе официальных инструкций DV</p>
             </div>
-            <div className="native-assistant-wrapper fade-slide-up">
+            <div className="native-assistant-wrapper">
               <DvAssistantPanel
                 session={session}
                 cycle={eligibilityForm.cycle || winnerProfile.cycle || 'DV-2027'}
