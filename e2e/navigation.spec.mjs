@@ -179,7 +179,7 @@ test('Phase 12 Profile reset control stays inside its wrapping row on narrow pho
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/profile');
 
-  const controls = page.locator('.native-profile-reader-row .native-reader-size-controls');
+  const controls = page.locator('.native-profile-reader-row .reader-setting-controls.compact');
   const reset = controls.getByRole('button', { name: 'Сбросить' });
   await expect(reset).toBeVisible();
   const bounds = await controls.evaluate(element => {
