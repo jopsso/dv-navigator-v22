@@ -1308,100 +1308,6 @@ export default function HomePage() {
     .filter(item => item.expires_at && new Date(item.expires_at).getTime() > accessClock)
     .sort((a, b) => new Date(b.expires_at) - new Date(a.expires_at))[0]?.expires_at;
 
-  const selectedCycle = personalJourney.type === 'winner'
-    ? winnerProfile.cycle || 'DV-2027'
-    : eligibilityForm.cycle || 'DV-2027';
-  const mobileHeader = (() => {
-    switch (section) {
-      case 'home':
-        return {
-          eyebrow: selectedCycle + ' · ЛИЧНЫЙ МАРШРУТ',
-          title: 'Ваш маршрут DV',
-          description: 'Следующий шаг: ' + personalJourney.stageTitle,
-          progress: personalJourney.progress,
-        };
-      case 'tools':
-        return {
-          eyebrow: 'DV NAVIGATOR',
-          title: 'Инструменты DV',
-          description: 'Проверка участия, фото, документов и AI-помощник',
-        };
-      case 'preparation':
-        return {
-          eyebrow: 'ЛИЧНЫЙ ПЛАН · ' + selectedCycle,
-          title: 'Мой план',
-          description: preparationJourney.completed + ' из ' + preparationJourney.total + ' шагов выполнено',
-          progress: preparationJourney.progress,
-        };
-      case 'eligibility':
-        return {
-          eyebrow: 'ПРЕДВАРИТЕЛЬНАЯ ОЦЕНКА · ' + (eligibilityForm.cycle || 'DV-2027'),
-          title: 'Проверка участия',
-          description: 'Страна допуска, образование и квалификация',
-        };
-      case 'photo':
-        return {
-          eyebrow: 'PHOTO CHECKER',
-          title: 'Проверка фото',
-          description: 'Анализ выполняется на устройстве · без загрузки снимка',
-        };
-      case 'documents':
-        return {
-          eyebrow: 'DOCUMENT READINESS · ' + selectedCycle,
-          title: 'Проверка документов',
-          description: 'Форматы файлов и личный список документов',
-        };
-      case 'assistant':
-        return {
-          eyebrow: 'DV NAVIGATOR AI',
-          title: 'AI-помощник',
-          description: session && Number.isFinite(aiQuotaSnapshot?.remaining)
-            ? 'Осталось ' + aiQuotaSnapshot.remaining + ' из 15 вопросов сегодня'
-            : 'Ответы со ссылками на официальные источники',
-        };
-      case 'winner':
-        return {
-          eyebrow: 'WINNER CENTER · ' + selectedCycle,
-          title: 'После отбора',
-          description: winnerProgress.completed + ' из ' + winnerProgress.total + ' шагов текущего маршрута',
-          progress: winnerProgress.percent,
-        };
-      case 'library':
-        return {
-          eyebrow: 'DV NAVIGATOR LIBRARY',
-          title: 'Библиотека материалов',
-          description: hasPremiumAccess
-            ? 'Поиск по руководствам и главам'
-            : 'Руководства по документам, DS-260 и интервью',
-        };
-      case 'premium':
-        return {
-          eyebrow: 'ЛИЧНЫЙ ДОСТУП',
-          title: 'Тарифы и доступ',
-          description: 'Возможности аккаунта и срок действующего доступа',
-        };
-      case 'news':
-        return {
-          eyebrow: 'ЦЕНТР ОФИЦИАЛЬНЫХ ОБНОВЛЕНИЙ',
-          title: 'Новости DV',
-          description: (newsCycleFilter === 'all' ? 'Все программные циклы' : newsCycleFilter)
-            + ' · Материалов: ' + filteredNews.length,
-        };
-      case 'profile':
-        return {
-          eyebrow: 'ЛИЧНЫЙ КАБИНЕТ',
-          title: 'Профиль',
-          description: session ? 'Telegram подключён · настройки и доступ' : 'Настройки, личный маршрут и вход',
-        };
-      default:
-        return {
-          eyebrow: 'DV NAVIGATOR',
-          title: SECTION_LABELS[section] || 'DV Navigator',
-          description: 'Ваш персональный помощник по Diversity Visa',
-        };
-    }
-  })();
-
   return (
     <div className="app-shell" style={{ '--reader-scale': readerScale }}>
       <aside className="sidebar">
@@ -1440,29 +1346,10 @@ export default function HomePage() {
           <div className="topbar-context"><span className="topbar-context-label">DV NAVIGATOR</span><span className="topbar-context-divider">/</span><span>{SECTION_LABELS[section] || 'DV Navigator'}</span></div>
           <div className="topbar-spacer"/>
           <div className="topbar-status"><span className={`status-dot ${supabaseConfigured ? 'online' : ''}`}/>{supabaseConfigured ? 'Синхронизация включена' : 'Предварительный просмотр'}</div>
-          <div className="topbar-mobile-heading" aria-live="polite">
-            <span className="topbar-mobile-eyebrow">{mobileHeader.eyebrow}</span>
-            <div className="topbar-mobile-title" role="heading" aria-level={1}>{mobileHeader.title}</div>
-            <span className="topbar-mobile-description">{mobileHeader.description}</span>
-            {Number.isFinite(mobileHeader.progress) && <div className="topbar-mobile-progress" role="progressbar" aria-label="Прогресс маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={mobileHeader.progress}><span style={{ width: mobileHeader.progress + '%' }}/></div>}
-            {section === 'news' && <div className="topbar-mobile-control topbar-mobile-filter">
-              <label className="visually-hidden" htmlFor="mobile-news-cycle-filter">Фильтр новостей по циклу</label>
-              <select id="mobile-news-cycle-filter" value={newsCycleFilter} onChange={event => setNewsCycleFilter(event.target.value)}>
-                <option value="all">Все циклы</option>
-                {newsCycles.map(cycle => <option key={cycle} value={cycle}>{cycle}</option>)}
-              </select>
-            </div>}
-            {section === 'library' && hasPremiumAccess && <div className="topbar-mobile-control topbar-mobile-search">
-              <Icon name="search" size={16}/>
-              <label className="visually-hidden" htmlFor="mobile-library-search">Поиск по библиотеке</label>
-              <input id="mobile-library-search" type="search" value={librarySearch} onChange={event => setLibrarySearch(event.target.value)} placeholder="Найти руководство или тему" autoComplete="off"/>
-              {librarySearch && <button type="button" onClick={() => setLibrarySearch('')} aria-label="Очистить поиск">×</button>}
-            </div>}
-          </div>
           <button className="profile-chip" onClick={() => navigateToSection('profile')} aria-label="Открыть профиль"><span className="avatar">{greeting.slice(0, 1).toUpperCase()}</span><span>{session ? greeting : 'Мой профиль'}</span><span className="profile-chevron">⌄</span></button>
         </header>
 
-        <div className={`content-wrap ${section !== 'home' ? 'mobile-contextual-content' : ''}`}>
+        <div className="content-wrap">
           {section === 'home' && <div className={"home-dashboard " + (personalJourney.type === 'winner' ? 'is-winner' : 'is-preparation')}>
             <section className="hero-panel home-hero-focused">
               <div className="hero-copy">
