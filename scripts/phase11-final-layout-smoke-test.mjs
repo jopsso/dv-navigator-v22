@@ -14,6 +14,7 @@ const checks = [
   ['Winner Center cycle is a select with the requested DV years', page.includes('<label>Программный год<select') && page.includes('value="DV-2026"') && page.includes('value="DV-2027"') && page.includes('value="DV-2028"')],
   ['Winner Center applicant count is a select with values 1–20', page.includes('<label>Количество заявителей<select') && page.includes('Array.from({ length: 20 }')],
   ['content bottom spacing is selected per section', page.includes('hasFixedActionBar') && page.includes('has-fixed-action-bar') && page.includes('has-mobile-nav-only') && css.includes('content-wrap.has-fixed-action-bar') && css.includes('content-wrap.has-mobile-nav-only')],
+  ['fixed wizard action bar clears the full mobile tab bar height', css.includes('bottom: calc(66px + env(safe-area-inset-bottom));')],
   ['the new regression suite runs as part of production builds', packageJson.scripts.build.includes('npm run test:phase11-final') && packageJson.scripts['test:phase11-final'] === 'node scripts/phase11-final-layout-smoke-test.mjs'],
 ];
 
