@@ -71,8 +71,8 @@ test('profile uses native settings groups and preserves account, privacy and quo
   await expect(page.locator('.native-profile-page')).toContainText('Квота AI-помощника');
   await expect(page.locator('.native-profile-page')).toContainText('15 вопросов в сутки');
   await expect(page.locator('.reader-setting-controls')).toBeVisible();
-  await expect(page.locator('a[href="/privacy"]')).toBeVisible();
-  await expect(page.locator('a[href="/terms"]')).toBeVisible();
+  await expect(page.locator('.native-profile-page a[href="/privacy"]')).toBeVisible();
+  await expect(page.locator('.native-profile-page a[href="/terms"]')).toBeVisible();
   await expect(page.locator('a[href="https://t.me/dvn_support"]')).toContainText('Запрос на удаление аккаунта');
   await expect(page.locator('.native-profile-admin')).toHaveCount(0);
   await expect(page.locator('a[href="/admin/payments"]')).toHaveCount(0);
