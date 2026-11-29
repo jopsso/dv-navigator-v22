@@ -32,7 +32,7 @@ const checks=[
  ['AI Assistant React logic remains unchanged',assistant.includes("fetch('/api/ai-assistant'")&&assistant.includes('setMessages(current =>')&&assistant.includes('onQuotaUpdate?.(')],
  ['E2E covers native profile, Premium and Library guest access',e2e.includes('native-profile-page')&&e2e.includes('native-premium-center')&&e2e.includes('native-library-locked-panel')],
  ['Phase 5 CSS selectors and responsive rules are present', ['.native-search-bar','.native-guide-card','.native-product-card','.transaction-list-item','.native-profile-page'].every(v=>css.includes(v))&&css.includes('@media(max-width:700px)')],
- ['Production build includes the Phase 5 regression smoke gate',pkg.scripts.build.includes('npm run test:phase5-native')&&pkg.scripts['test:phase5-native']==='node scripts/phase5-premium-native-smoke-test.mjs')],
+ ['Production build includes the Phase 5 regression smoke gate',pkg.scripts.build.includes('npm run test:phase5-native')&&pkg.scripts['test:phase5-native']==='node scripts/phase5-premium-native-smoke-test.mjs'],
 ];
 for(const [name,passed] of checks){assert.equal(passed,true,name);console.log('PASS '+name);}
 let depth=0;for(const ch of css){if(ch==='{')depth++;else if(ch==='}')depth--;assert.ok(depth>=0,'CSS braces scanned');}
