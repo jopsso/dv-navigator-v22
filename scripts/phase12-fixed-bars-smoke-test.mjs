@@ -16,7 +16,7 @@ const checks = [
   ['the disclosure has closed/open styles and an animated chevron', css.includes('.native-library-notice.details-box[open]') && css.includes('.native-library-notice-chevron') && css.includes('transform: rotate(90deg)')],
   ['Profile reset button keeps the stable native reader controls row', page.includes('className="reader-setting-controls compact"') && page.includes('className="reader-reset"') && css.includes('.native-profile-reader-row .reader-setting-controls.compact')],
   ['reset control occupies the fourth fixed grid column', css.includes('grid-template-columns: 36px minmax(0, 1fr) 36px minmax(72px, auto);') && css.includes('grid-column: 4;') && css.includes('min-width: 72px;')],
-  ['Chromium tests cover both fixed-bar workflows and narrow Profile layout', e2e.includes('Phase 12 fixed wizard bars stay viewport-fixed') && e2e.includes('Phase 12 Profile reset control stays inside')],
+  ['Chromium tests cover both fixed-bar workflows and narrow Profile layout', e2e.includes('Phase 12 fixed wizard bars stay viewport-fixed') && e2e.includes('Phase 13 Profile reset control stays in its four-column grid')],
   ['legacy animation regression tests now assert the inner-container approach', phase6Smoke.includes('wizard-step-container fade-slide-up') && mobileHeaderSmoke.includes("!page.includes('content-wrap fade-scale-in')")],
   ['the Phase 12 smoke suite runs during production builds', packageJson.scripts.build.includes('npm run test:phase12-final') && packageJson.scripts['test:phase12-final'] === 'node scripts/phase12-fixed-bars-smoke-test.mjs'],
 ];
