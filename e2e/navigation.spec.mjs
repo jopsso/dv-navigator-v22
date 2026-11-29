@@ -227,3 +227,24 @@ test('Phase 13 Preparation reminder uses the neutral native calendar icon', asyn
   expect(colors.background).toBe('rgb(235, 240, 245)');
   expect(colors.color).toBe('rgb(0, 88, 221)');
 });
+
+
+test('Phase 14 Tools use native grouped rows and wizard actions yield to the mobile keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/tools');
+
+  await expect(page.locator('.native-tools-list')).toBeVisible();
+  await expect(page.locator('.native-tools-list-item')).toHaveCount(6);
+  const note = page.locator('.tools-hub-note');
+  await expect(note).toBeVisible();
+  await expect(note.locator('svg')).toHaveCount(0);
+
+  await page.goto('/eligibility');
+  const shell = page.locator('.native-app-shell');
+  const actionBar = page.locator('.bottom-action-bar');
+  await expect(actionBar).toBeVisible();
+  await shell.evaluate(element => element.setAttribute('data-keyboard-open', 'true'));
+  await expect(actionBar).toBeHidden();
+  await shell.evaluate(element => element.removeAttribute('data-keyboard-open'));
+  await expect(actionBar).toBeVisible();
+});
