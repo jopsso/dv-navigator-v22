@@ -3464,7 +3464,7 @@ body.tma-scroll-locked {
 }
 
 /* Let the Profile reader controls wrap naturally on narrow phones. */
-.native-app-shell .native-profile-reader-row .native-reader-size-controls {
+.native-app-shell .native-profile-reader-row .reader-setting-controls.compact {
   display: flex;
   width: 100%;
   min-width: 0;
@@ -3476,10 +3476,10 @@ body.tma-scroll-locked {
   white-space: normal;
   overflow: visible;
 }
-.native-app-shell .native-profile-reader-row .native-reader-size-controls > button:not(.reader-reset) {
+.native-app-shell .native-profile-reader-row .reader-setting-controls.compact > button:not(.reader-reset) {
   flex: 0 0 28px;
 }
-.native-app-shell .native-profile-reader-row .native-reader-size-controls .reader-reset {
+.native-app-shell .native-profile-reader-row .reader-setting-controls.compact .reader-reset {
   flex: 0 0 auto;
   width: auto;
   min-width: 68px;
