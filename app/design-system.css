@@ -3363,3 +3363,11 @@ body.tma-scroll-locked {
   .guide-reader-article { margin-top: 12px; padding: 21px 16px; border-radius: 17px; }
   .guide-reader-article > h1 { font-size: 27px; }
 }
+
+
+/* Keep the fixed wizard action bar fully above the 65px native tab bar. */
+@media (max-width: 700px) {
+  .native-app-shell .bottom-action-bar {
+    bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+}
