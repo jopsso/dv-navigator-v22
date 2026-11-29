@@ -20,6 +20,8 @@ test('preparation plan updates journey progress after a local checklist action',
   await firstTask.click();
   await expect(firstTask.locator('input')).toBeChecked();
   await expect(progress).toHaveAttribute('aria-valuenow', '17');
+  await expect(page.locator('.native-checklist-group')).toBeVisible();
+  await expect(page.locator('.native-info-box.native-sync-box')).toContainText(/Без входа отметки действуют только в этой сессии/);
   await expect(page.getByText(/Откройте Mini App через Telegram/)).toBeVisible();
 });
 
@@ -27,12 +29,17 @@ test('Winner Center keeps its access boundary for a guest', async ({ page }) => 
   await page.goto('/winner');
   await expect(page.getByRole('heading', { name: 'Winner Center доступен по тарифу Winner Plus' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Посмотреть тарифы' })).toBeVisible();
+  await expect(page.locator('.winner-tabs')).toHaveCount(0, 'Winner Plus tabs must not render for guests');
+  await expect(page.getByRole('tablist')).toHaveCount(0);
 });
 
 
 test('document checker validates file signatures locally and exposes the personal checklist', async ({ page }) => {
   await page.goto('/documents');
   await expect(page.getByRole('heading', { name: 'Проверка и подготовка документов' })).toBeVisible();
+  await expect(page.locator('.native-document-wrapper')).toBeVisible();
+  await expect(page.locator('.native-document-wrapper .document-checker-card')).toBeVisible();
+  await expect(page.locator('.native-document-wrapper .document-checklist-card')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Личный список подготовки' })).toBeVisible();
 
   const fileInput = page.locator('.document-file-picker input[type="file"]');

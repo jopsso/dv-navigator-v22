@@ -1196,7 +1196,9 @@ export default function HomePage() {
 
           {section === 'documents' && <section className="page-panel">
             <SectionHeader eyebrow="DOCUMENT READINESS" title="Проверка и подготовка документов" description="Ведите личный список документов." aside={<button type="button" className="library-plan-link" onClick={() => navigateToSection('assistant')}>Спросить AI-помощника <Icon name="arrow" size={14}/></button>}/>
-            <DocumentReadinessChecker cycle={winnerProfile.cycle || eligibilityForm.cycle || 'DV-2027'} userId={session?.user?.id || ''}/>
+            <div className="native-document-wrapper">
+              <DocumentReadinessChecker cycle={winnerProfile.cycle || eligibilityForm.cycle || 'DV-2027'} userId={session?.user?.id || ''}/>
+            </div>
           </section>}
 
           {section === 'assistant' && <section className="page-panel">
@@ -1206,7 +1208,36 @@ export default function HomePage() {
 
           {section === 'preparation' && <section className="page-panel">
             <SectionHeader eyebrow="ПЛАН ДЕЙСТВИЙ" title="Подготовка к заявке" description="Отмечайте завершённые шаги." aside={<span className="heading-status"><Icon name="lock" size={15}/> Личный чек-лист</span>}/>
-            <div className="checklist-layout"><div className="checklist-card"><PersonalJourneyCard journey={preparationJourney} onOpen={() => openJourney(preparationJourney)} className="plan-journey-card"/>{tasks.map((task, index) => <label className={`check-row ${checkedTasks.includes(task.id) ? 'checked' : ''}`} key={task.id}><input type="checkbox" checked={checkedTasks.includes(task.id)} onChange={() => toggleTask(task.id)} disabled={savingTaskIds.includes(task.id)}/><span className="check-custom"><Icon name="check" size={14}/></span><span className="check-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className="task-tag">{task.tag}</span></label>)}{journeyMessage && <p className="journey-save-message" role="status">{journeyMessage}</p>}{!session && <div className="form-hint"><Icon name="info" size={17}/><p>Без входа отметки действуют только в этой сессии. Откройте Mini App через Telegram, чтобы синхронизировать прогресс с облачным профилем.</p></div>}</div><aside className="side-info-card"><span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span><h3>Не отправляйте анкету наспех</h3><p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p><a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a></aside></div>
+            <div className="checklist-layout native-preparation-layout">
+              <div className="checklist-card native-preparation-card">
+                <PersonalJourneyCard journey={preparationJourney} onOpen={() => openJourney(preparationJourney)} className="plan-journey-card"/>
+                <div className="native-checklist-heading">
+                  <div><span className="section-label">ПЛАН ПОДГОТОВКИ</span><h2>Основные шаги</h2><p>Отмечайте каждый пункт по мере выполнения.</p></div>
+                  <strong>{checkedTasks.length}/{tasks.length}</strong>
+                </div>
+                <div className="native-checklist-progress" role="progressbar" aria-label="Прогресс подготовки" aria-valuenow={Math.round((checkedTasks.length / tasks.length) * 100)} aria-valuemin={0} aria-valuemax={100}>
+                  <span style={{ width: (checkedTasks.length / tasks.length * 100) + '%' }}/>
+                </div>
+                <div className="native-checklist-group" aria-label="Этапы подготовки">
+                  {tasks.map(task => <label className={`check-row native-check-row ${checkedTasks.includes(task.id) ? 'checked' : ''}`} key={task.id}>
+                    <input type="checkbox" checked={checkedTasks.includes(task.id)} onChange={() => toggleTask(task.id)} disabled={savingTaskIds.includes(task.id)}/>
+                    <span className="native-checkmark" aria-hidden="true"><Icon name="check" size={14}/></span>
+                    <span className="check-copy native-check-copy"><strong>{task.title}</strong><small>{task.detail}</small></span>
+                    <span className="task-tag native-task-tag">{task.tag}</span>
+                  </label>)}
+                </div>
+                {journeyMessage && <div className={`native-info-box ${journeyMessage.startsWith('Ошибка:') ? 'warning' : 'success'} native-sync-feedback`} role="status"><Icon name={journeyMessage.startsWith('Ошибка:') ? 'info' : 'check'} size={17}/><p>{journeyMessage}</p></div>}
+                {!session
+                  ? <div className="native-info-box warning native-sync-box"><Icon name="info" size={18}/><p>Без входа отметки действуют только в этой сессии. Откройте Mini App через Telegram, чтобы синхронизировать прогресс с облачным профилем.</p></div>
+                  : <div className="native-info-box native-sync-box"><Icon name="cloud" size={18}/><p>Отметки автоматически сохраняются в облачном профиле после каждого изменения.</p></div>}
+              </div>
+              <aside className="side-info-card native-preparation-aside">
+                <span className="side-info-icon"><Icon name="calendar" size={21}/></span><span className="section-label">ВАЖНО ПОМНИТЬ</span>
+                <h3>Не отправляйте анкету наспех</h3>
+                <p>Перед подачей проверьте spelling имён, состав семьи, фотографии и соответствие данных документам.</p>
+                <a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer">Официальный портал подачи <Icon name="arrow" size={14}/></a>
+              </aside>
+            </div>
             <div className="plan-winner-callout"><span className="plan-winner-mark"><Icon name="award" size={22}/></span><div><strong>Уже получили уведомление об отборе?</strong><p>Откройте отдельный маршрут для DS-260.</p></div><button type="button" className="button-primary" onClick={() => navigateToSection('winner')}>Открыть Winner Center <Icon name="arrow" size={15}/></button></div>
           </section>}
 
@@ -1214,15 +1245,17 @@ export default function HomePage() {
             {accessLoading ? <div className="dv-access-loading">Проверяем доступ…</div> : !hasWinnerPlusAccess ? <AccessGate tierLabel="WINNER PLUS" title="Winner Center доступен по тарифу Winner Plus" description="Оформите Winner Plus, чтобы открыть маршрут." onUpgrade={() => navigateToSection('premium')}/> : winnerContentLoading || !winnerContent && !winnerContentError ? <div className="dv-access-loading">Загружаем материалы…</div> : winnerContentError ? <div className="dv-access-error"><strong>Ошибка</strong><p>{winnerContentError}</p><button type="button" className="button-primary" onClick={() => setWinnerContentRetry(value => value + 1)}>Повторить</button></div> : <>
             <SectionHeader eyebrow="WINNER CENTER · ЛИЧНЫЙ МАРШРУТ" title="После отбора" description="Персональный маршрут от подтверждения результата до интервью." aside={<span className="winner-secure-label"><Icon name="shield" size={15}/> Личный чек-лист</span>}/>
             <div className="winner-overview-hero"><div className="winner-overview-copy"><span className="section-label">ВАШ ПРОГРЕСС</span><h2>{winnerProgress.completed} из {winnerProgress.total} шагов выполнено</h2><div className="winner-progress-track"><span style={{ width: `${winnerProgress.percent}%` }}/></div></div><div className="winner-progress-ring"><strong>{winnerProgress.percent}%</strong></div></div>
-            <div className="winner-tabs" role="tablist">{winnerSections.map(item => <button type="button" key={item.id} role="tab" aria-selected={winnerTab === item.id} className={winnerTab === item.id ? 'active' : ''} onClick={() => setWinnerTab(item.id)}><span>{item.label}</span></button>)}</div>
-            {winnerTab === 'overview' && <div className="winner-overview-grid"><div className="winner-profile-card"><div className="winner-card-heading"><div><span className="section-label">МОЁ ДЕЛО</span><h2>Настройте маршрут</h2></div></div>
+            <div className="winner-tabs native-segmented-control" role="tablist" aria-label="Разделы Winner Center">
+              {winnerSections.map(item => <button type="button" key={item.id} id={`winner-tab-${item.id}`} role="tab" aria-controls={`winner-panel-${item.id}`} aria-selected={winnerTab === item.id} tabIndex={winnerTab === item.id ? 0 : -1} className={winnerTab === item.id ? 'active' : ''} onClick={() => setWinnerTab(item.id)}><span>{item.label}</span></button>)}
+            </div>
+            {winnerTab === 'overview' && <div className="winner-overview-grid" id="winner-panel-overview" role="tabpanel" aria-labelledby="winner-tab-overview" tabIndex={0}><div className="winner-profile-card"><div className="winner-card-heading"><div><span className="section-label">МОЁ ДЕЛО</span><h2>Настройте маршрут</h2></div></div>
               <form className="winner-profile-form" onSubmit={saveWinnerProfile}>
                 <label>Программный год<input value={winnerProfile.cycle} onChange={event => setWinnerProfile(current => ({ ...current, cycle: event.target.value }))} placeholder="DV-2027" maxLength={7}/></label>
                 <label>Количество заявителей<input type="number" min="1" max="20" value={winnerProfile.applicants_count} onChange={event => setWinnerProfile(current => ({ ...current, applicants_count: event.target.value }))}/></label>
                 <button className="button-primary" type="submit" disabled={winnerSaving || winnerLoading || !session}>{winnerSaving ? 'Сохраняем…' : 'Сохранить маршрут'}</button>
               </form>{winnerMessage && <p className="winner-message">{winnerMessage}</p>}
             </div></div>}
-            {winnerTab !== 'overview' && <div className="winner-workspace"><div className="winner-section-heading winner-workspace-heading"><div><span className="section-label">{winnerCurrentGroup.eyebrow}</span><h2>{winnerCurrentGroup.title}</h2><p>{winnerCurrentGroup.description}</p></div></div>
+            {winnerTab !== 'overview' && <div className="winner-workspace" id={`winner-panel-${winnerTab}`} role="tabpanel" aria-labelledby={`winner-tab-${winnerTab}`} tabIndex={0}><div className="winner-section-heading winner-workspace-heading"><div><span className="section-label">{winnerCurrentGroup.eyebrow}</span><h2>{winnerCurrentGroup.title}</h2><p>{winnerCurrentGroup.description}</p></div></div>
               <div className="winner-task-list">{(winnerCurrentGroup.items || []).map(task => <label className={`winner-task ${winnerChecklist.includes(task.id) ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={winnerChecklist.includes(task.id)} onChange={() => toggleWinnerTask(task.id)} disabled={!session || winnerSavingTaskIds.includes(task.id)}/><span className="winner-task-check"><Icon name="check" size={14}/></span><span className="winner-task-copy"><strong>{task.title}</strong><small>{task.detail}</small></span></label>)}</div>
               {winnerMessage && <p className="winner-message">{winnerMessage}</p>}
               <div className="winner-workspace-footer"><button type="button" className="button-ghost-light" onClick={() => setWinnerTab('overview')}>← К обзору</button></div>
