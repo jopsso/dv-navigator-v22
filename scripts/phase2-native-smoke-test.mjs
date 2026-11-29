@@ -14,7 +14,7 @@ const checks=[
 ['manual photo checks persist after export',p.includes('photo-manual-review')],
 ['profile editing and auth', ['onSubmit={saveProfile}','onClick={loginWithTelegram}','onClick={signOut}'].every(x=>p.includes(x))],
 ['profile journey and progress',p.includes('personalJourney.progress')&&p.includes('onClick={openPersonalJourney}')],
-['server-verified admin link',p.includes('adminAccessChecked && isAdmin')&&p.includes('profile-admin-panel')],
+['server-verified admin link remains gated in the native profile group',p.includes('adminAccessChecked&&isAdmin')&&p.includes('native-profile-admin')],
 ['AI quota and reader controls',p.includes('aiQuotaSnapshot')&&p.includes('adjustReaderScale(-0.1)')&&p.includes('adjustReaderScale(0.1)')],
 ['privacy and account deletion support',p.includes('/privacy')&&p.includes('/terms')&&p.includes('https://t.me/dvn_support')],
 ['legal and payment-support footer',p.includes('native-footer')&&p.includes('/paysupport')],
