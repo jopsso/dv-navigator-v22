@@ -3708,3 +3708,431 @@ body.tma-scroll-locked {
   background: var(--accent-soft) !important;
   color: var(--brand-blue) !important;
 }
+
+
+/* PHASE 16 — Premium native dashboard, adaptive labels and wizard motion.
+   All overrides are scoped to the native shell; earlier responsive and safe-area
+   architecture remains intact. */
+.native-app-shell {
+  --ink: #000000;
+  --ink-soft: #3A3A3C;
+  --muted: #8E8E93;
+  --muted-2: #AEAEB2;
+  --line: #E5E5EA;
+  --line-strong: #C7C7CC;
+  --accent: #0A1C2E;
+  --accent-soft: #EBF0F5;
+  --brand-blue: #0058DD;
+  --green: var(--brand-blue);
+  --green-2: var(--brand-blue);
+  --green-3: #0040A1;
+  --mint: var(--accent-soft);
+  --mint-2: #F2F2F7;
+  --sand: #F2F2F7;
+  --bg: #F2F2F7;
+  --surface: #FFFFFF;
+  --border: var(--line);
+  --success: #34C759;
+  --warning: #FF9500;
+  --danger: #FF3B30;
+  --focus-ring: rgba(0, 88, 221, 0.2);
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --shadow: 0 10px 30px rgba(10, 28, 46, 0.08);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.04);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* Adaptive labels — the icon occupies the center when a tab is inactive. */
+.native-app-shell .mobile-nav button {
+  position: relative;
+  min-height: 66px;
+  padding: 6px 4px 8px;
+  overflow: hidden;
+}
+.native-app-shell .mobile-nav button svg {
+  flex: 0 0 auto;
+  margin: 0;
+  transform: translateY(5px);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), stroke-width 0.25s ease, color 0.25s ease;
+}
+.native-app-shell .mobile-nav button.active svg {
+  transform: translateY(-4px);
+}
+.native-app-shell .mobile-nav button small {
+  position: absolute;
+  right: 2px;
+  bottom: 7px;
+  left: 2px;
+  display: block;
+  overflow: hidden;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(7px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), font-weight 0.2s ease;
+}
+.native-app-shell .mobile-nav button.active small {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  font-weight: 700;
+}
+
+/* Dashboard — clear status strip, two featured tools and a real scroll track. */
+.native-app-shell .bento-layout {
+  padding: 0 0 20px;
+  overflow: visible;
+}
+.native-app-shell .bento-header { margin: 0 0 18px; }
+.native-app-shell .bento-title {
+  color: var(--ink);
+  font-size: clamp(28px, 7vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.native-app-shell .bento-subtitle { color: var(--muted); font-size: 14px; }
+.native-app-shell .bento-status-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 18px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.native-app-shell .bento-status-card .bento-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .bento-status-copy { flex: 1 1 auto; min-width: 0; }
+.native-app-shell .bento-status-copy strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.native-app-shell .bento-status-copy p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.native-app-shell .bento-status-copy small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.native-app-shell .bento-status-card > .status-dot { flex: 0 0 9px; margin-left: auto; }
+.native-app-shell .bento-featured-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+}
+.native-app-shell .bento-featured-tool {
+  display: flex;
+  min-width: 0;
+  min-height: 112px;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.native-app-shell .bento-featured-tool:active { transform: scale(0.985); }
+.native-app-shell .bento-featured-tool:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.native-app-shell .bento-featured-tool .bento-icon {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  margin: 0;
+  border-radius: 17px;
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+}
+.native-app-shell .bento-featured-copy { flex: 1 1 auto; min-width: 0; }
+.native-app-shell .bento-featured-copy strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.native-app-shell .bento-featured-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.native-app-shell .bento-featured-tool > svg { flex: 0 0 auto; margin-left: auto; color: var(--muted-2); }
+.native-app-shell .bento-carousel-section { min-width: 0; }
+.native-app-shell .bento-carousel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.native-app-shell .bento-carousel-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.native-app-shell .bento-carousel-heading span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+}
+.native-app-shell .bento-carousel-wrapper {
+  width: calc(100% + 30px);
+  margin: 0 -15px;
+  padding: 3px 15px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.native-app-shell .bento-carousel-wrapper::-webkit-scrollbar { display: none; }
+.native-app-shell .bento-carousel-track {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  align-items: stretch;
+  gap: 12px;
+}
+.native-app-shell .bento-carousel-card {
+  display: flex;
+  flex: 0 0 min(78vw, 278px);
+  width: min(78vw, 278px);
+  min-width: 218px;
+  min-height: 170px;
+  flex-direction: column;
+  margin: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  scroll-snap-align: start;
+}
+.native-app-shell .bento-carousel-card .bento-icon { margin: 0 0 13px; }
+.native-app-shell .bento-carousel-card > strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.native-app-shell .bento-carousel-card .bento-desc {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.native-app-shell .bento-carousel-card[role="button"] { cursor: pointer; }
+.native-app-shell .bento-carousel-card[role="button"]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.native-app-shell .bento-carousel-card.bento-news {
+  display: flex;
+  min-height: 170px;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+}
+.native-app-shell .bento-carousel-card .bento-news-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+.native-app-shell .bento-carousel-card .bento-news-header strong { font-size: 14px; line-height: 1.3; }
+.native-app-shell .bento-carousel-card .bento-news-row {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.native-app-shell .bento-carousel-card .bento-news-row:first-child { padding-top: 0; border-top: 0; }
+.native-app-shell .bento-carousel-card .bento-news-row .news-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.native-app-shell .bento-carousel-card .bento-news-row .news-cat,
+.native-app-shell .bento-carousel-card .bento-news-row .bento-news-meta {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.3;
+}
+.native-app-shell .bento-carousel-card.bento-journey {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-float);
+}
+.native-app-shell .bento-carousel-card.bento-journey h3 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.native-app-shell .bento-carousel-card.bento-journey .personal-journey-card {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 14px;
+}
+@media (min-width: 701px) {
+  .native-app-shell .bento-featured-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .native-app-shell .bento-carousel-wrapper {
+    width: 100%;
+    margin: 0;
+    padding-right: 2px;
+    padding-left: 2px;
+  }
+}
+
+/* Apple-like segmented controls and soft, rounded native form surfaces. */
+.native-app-shell .winner-tabs.native-segmented-control {
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(118, 118, 128, 0.08);
+  border-radius: 15px;
+  background: rgba(118, 118, 128, 0.12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.055);
+  scrollbar-width: none;
+}
+.native-app-shell .winner-tabs.native-segmented-control button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.native-app-shell .winner-tabs.native-segmented-control button.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.035);
+}
+.native-app-shell .native-field .native-select,
+.native-app-shell .native-field .native-input,
+.native-app-shell .winner-profile-form input,
+.native-app-shell .winner-profile-form select,
+.native-app-shell .winner-profile-form textarea {
+  min-height: 52px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background-color: var(--surface);
+  box-shadow: 0 5px 16px rgba(10, 28, 46, 0.045);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.native-app-shell .native-field .native-select:focus,
+.native-app-shell .native-field .native-input:focus,
+.native-app-shell .winner-profile-form input:focus,
+.native-app-shell .winner-profile-form select:focus,
+.native-app-shell .winner-profile-form textarea:focus {
+  border-color: var(--brand-blue);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--focus-ring), 0 5px 16px rgba(10, 28, 46, 0.045);
+}
+
+/* Photo Checker upload surface — solid premium card instead of dashed outline. */
+.native-app-shell .photo-dropzone {
+  min-height: 228px;
+  padding: 34px 22px;
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  background: linear-gradient(145deg, #ffffff 0%, #f9fbff 100%);
+  box-shadow: 0 12px 30px rgba(10, 28, 46, 0.075);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.native-app-shell .photo-dropzone:hover {
+  border-color: rgba(0, 88, 221, 0.28);
+  box-shadow: 0 16px 36px rgba(10, 28, 46, 0.1);
+}
+.native-app-shell .photo-dropzone:active { transform: scale(0.985); }
+.native-app-shell .photo-dropzone-icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 17px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.native-app-shell .photo-dropzone strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 750;
+}
+.native-app-shell .photo-dropzone p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Slide-and-scale transition for each wizard step; keyed wrappers remount
+   only when a step changes, not when their data is edited. */
+@keyframes dvWizardPushIn {
+  from { opacity: 0.15; transform: translateX(22px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.native-app-shell .fullscreen-wizard .wizard-step-container.fade-slide-up {
+  animation: dvWizardPushIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-app-shell .mobile-nav button svg,
+  .native-app-shell .mobile-nav button small,
+  .native-app-shell .bento-featured-tool,
+  .native-app-shell .winner-tabs.native-segmented-control button,
+  .native-app-shell .photo-dropzone,
+  .native-app-shell .fullscreen-wizard .wizard-step-container.fade-slide-up {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

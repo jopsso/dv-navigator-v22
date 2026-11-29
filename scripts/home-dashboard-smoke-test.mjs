@@ -13,7 +13,15 @@ assert.match(home,/personalJourney\.type === 'winner'/);
 assert.match(home,/currentProgram\?\.cycle/);
 assert.match(home,/currentProgram\?\.last_verified_at/);
 assert.match(home,/currentProgram\?\.official_url/);
-for(const target of ['eligibility','photo','assistant','library'])assert.ok(home.includes("navigateToSection('"+target+"')"),target);
+assert.match(home,/bento-status-card/);
+assert.match(home,/bento-featured-tools/);
+assert.equal((home.match(/className="bento-item bento-featured-tool"/g)||[]).length,2);
+assert.match(home,/bento-carousel-wrapper/);
+assert.match(home,/bento-carousel-track/);
+assert.match(home,/bento-carousel-card bento-journey/);
+assert.match(css,/\.native-app-shell \.bento-carousel-wrapper/);
+
+for(const target of ['eligibility','photo','documents','assistant','news'])assert.ok(home.includes("navigateToSection('"+target+"')"),target);
 assert.match(home,/filteredNews\.slice\(0, 3\)/);
 assert.match(home,/item\.source_name/);
 assert.match(home,/item\.last_verified_at/);
