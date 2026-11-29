@@ -18,7 +18,7 @@ const checks = [
   ['privacy and no-storage notice remains visible', assistant.includes('Текст вопроса не сохраняется DV Navigator')],
   ['Telegram haptics are optional and safely guarded', navigation.includes('HapticFeedback?.selectionChanged?.()') && navigation.includes('try {')],
   ['five main destinations remain in place', (page.match(/\{ id: '(?:home|tools|preparation|library|profile)'/g) || []).length === 5],
-  ['eligibility wizard keeps three steps', page.includes('ШАГ \u0024{eligibilityStep + 1} ИЗ 3') || page.includes('ШАГ ${eligibilityStep + 1} ИЗ 3')],
+  ['eligibility wizard keeps three steps', page.includes('ШАГ \\u0024{eligibilityStep + 1} ИЗ 3') || page.includes('ШАГ ${eligibilityStep + 1} ИЗ 3') || page.includes('Шаг ${eligibilityStep + 1} из 3')],
   ['document checker remains wired to the tools hub', page.includes("navigateToSection('documents')")],
   ['news centre remains a first-class tools destination', page.includes("navigateToSection('news')")],
   ['new design regression test runs in production build', pkg.scripts.build.includes('npm run test:stage9-design')],
