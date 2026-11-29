@@ -1269,7 +1269,7 @@ export default function HomePage() {
 
           {section === 'documents' && <section className="page-panel">
             <SectionHeader eyebrow="DOCUMENT READINESS" title="Проверка и подготовка документов" description="Ведите личный список документов." aside={<button type="button" className="library-plan-link" onClick={() => navigateToSection('assistant')}>Спросить AI-помощника <Icon name="arrow" size={14}/></button>}/>
-            <div className="native-document-wrapper fade-slide-up">
+            <div className="native-document-wrapper">
               <DocumentReadinessChecker cycle={winnerProfile.cycle || eligibilityForm.cycle || 'DV-2027'} userId={session?.user?.id || ''}/>
             </div>
           </section>}
