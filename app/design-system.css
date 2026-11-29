@@ -3539,7 +3539,7 @@ body.tma-scroll-locked {
     padding-bottom: calc(90px + env(safe-area-inset-bottom));
   }
   .native-app-shell .bottom-action-bar {
-    z-index: 120;
+    z-index: 99;
     background: var(--bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
