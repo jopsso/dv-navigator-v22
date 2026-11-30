@@ -279,5 +279,9 @@ test('Premium Library keeps access gating and the native guest lock state', asyn
   await expect(page.locator('.native-library-locked-panel')).toBeVisible();
   await expect(page.locator('.native-library-locked-panel')).toContainText('Premium');
   await expect(page.locator('.native-search-bar')).toHaveCount(0);
+  await expect(page.locator('.native-library-page .wizard-header-native')).toHaveCount(1);
+  await expect(page.locator('.native-library-page .bottom-action-bar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'На главную', exact: true })).toHaveCount(0);
+  await expect(page.locator('.native-app-shell > .main-area > .content-wrap')).toHaveClass(/has-mobile-nav-only/);
 });
 
