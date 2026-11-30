@@ -123,6 +123,7 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.topbar')).toHaveCount(0);
+  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' })).toBeVisible();
   await rows.filter({ hasText: 'Photo Checker' }).click();
   await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
   await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }))
