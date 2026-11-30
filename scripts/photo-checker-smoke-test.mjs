@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { getFacePoseMetrics } from '../lib/dv-smart-photo-validator.mjs';
 import {
   analyzePhotoPixels,
   evaluatePhotoEyeGlare,
@@ -98,6 +99,26 @@ assert.ok(detectedGlare.largestHighlightCluster >= 5);
 
 assert.equal(evaluatePhotoEyeGlare({ pixelData: neutralEyePixels, pixelWidth: 100, pixelHeight: 100 }).available, false);
 
+const identityPose = getFacePoseMetrics({
+  rows: 4,
+  columns: 4,
+  data: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+});
+assert.equal(identityPose.available, true);
+assert.ok(Math.abs(identityPose.yawDegrees) < 0.01);
+assert.ok(Math.abs(identityPose.pitchDegrees) < 0.01);
+assert.ok(Math.abs(identityPose.rollDegrees) < 0.01);
+const yawRadians = 18 * Math.PI / 180;
+const yawCos = Math.cos(yawRadians);
+const yawSin = Math.sin(yawRadians);
+const turnedPose = getFacePoseMetrics({
+  rows: 4,
+  columns: 4,
+  data: [yawCos, 0, -yawSin, 0, 0, 1, 0, 0, yawSin, 0, yawCos, 0, 0, 0, 0, 1],
+});
+assert.equal(turnedPose.available, true);
+assert.ok(Math.abs(Math.abs(turnedPose.yawDegrees) - 18) < 0.1);
+
 const clean = evaluatePhotoVisual({
   faceDetectionAvailable: true,
   faceCount: 1,
@@ -107,11 +128,30 @@ const clean = evaluatePhotoVisual({
 });
 assert.equal(clean.visualStatus, 'review');
 assert.equal(clean.warningCount, 0);
-assert.equal(clean.unknownCount, 4, 'hairline, glare, accessories and full-face visibility need manual review');
-for (const id of ['eye-line', 'centering', 'frontal', 'eyes', 'expression']) {
+assert.equal(clean.unknownCount, 5, 'hairline, 3D pose, glare, accessories and full-face visibility need manual review');
+for (const id of ['eye-line', 'centering', 'eyes', 'expression']) {
   assert.equal(clean.checks.find(item => item.id === id).status, 'pass');
 }
+assert.equal(clean.checks.find(item => item.id === 'frontal').status, 'unknown', '2D landmarks alone do not prove a frontal pose');
 assert.equal(clean.checks.find(item => item.id === 'head-size').status, 'unknown');
+const cleanWith3dPose = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  facePose: identityPose,
+});
+assert.equal(cleanWith3dPose.checks.find(item => item.id === 'frontal').status, 'pass');
+const turnedVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  facePose: turnedPose,
+});
+assert.equal(turnedVisual.checks.find(item => item.id === 'frontal').status, 'warning');
 assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
 assert.equal(clean.checks.find(item => item.id === 'accessories').status, 'unknown', 'accessory absence is never inferred');
 assert.equal(clean.checks.find(item => item.id === 'face-visibility').status, 'unknown', 'full face visibility requires manual review');
@@ -120,7 +160,7 @@ assert.equal(clean.checks.find(item => item.id === 'eye-glare').status, 'unknown
 const cleanInsights = buildPhotoAnalysisInsights(clean);
 assert.equal(cleanInsights.priority, 'manual', 'uncertain hairline requires a manual check');
 assert.equal(cleanInsights.assessedCount, clean.checks.length - clean.unknownCount);
-assert.equal(cleanInsights.unknownCount, 4);
+assert.equal(cleanInsights.unknownCount, 5);
 assert.ok(cleanInsights.actions.some(item => item.id === 'head-size'));
 assert.equal(cleanInsights.actions[0].id, 'face-visibility', 'full-face visibility is surfaced as a priority manual check');
 assert.equal(cleanInsights.actions[1].id, 'accessories', 'accessory requirements are surfaced next');
@@ -332,7 +372,7 @@ const exportAudit = buildPhotoExportAudit({
 });
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'unknown hairline stays a manual review item');
-assert.equal(exportAudit.unknownCount, 4, 'hairline, glare, accessories and face visibility remain manual checks');
+assert.equal(exportAudit.unknownCount, 5, 'hairline, pose fallback, glare, accessories and face visibility remain manual checks');
 assert.ok(exportAudit.checks.some(item => item.id === 'file-dimensions' && item.status === 'pass'));
 assert.equal(canDownloadPhotoExport({ audit: exportAudit, compressionRatio: 10 }), true,
   'unknown manual-review items remain visible without being auto-classified as failures');
