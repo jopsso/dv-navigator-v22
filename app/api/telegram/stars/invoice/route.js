@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { callTelegram, createSupabaseAdmin, readBearerToken } from '../../../../../lib/telegram-stars-server';
+import { getPurchaseConflictTiers } from '../../../../../lib/access-control.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,13 +50,16 @@ export async function POST(request) {
     .maybeSingle();
   if (productError || !product) return fail('Этот тариф сейчас недоступен.', 404);
 
-  const tiersToCheck = product.tier === 'premium' ? ['premium', 'winner_plus'] : ['winner_plus'];
+  const tiersToCheck = getPurchaseConflictTiers(product.tier);
+  if (!tiersToCheck.length) return fail('Неизвестный уровень доступа продукта.', 409);
+  const now = new Date().toISOString();
   const { data: existingEntitlements, error: entitlementError } = await admin
     .from('dv_user_entitlements')
-    .select('tier,expires_at')
+    .select('tier,starts_at,expires_at')
     .eq('user_id', user.id)
     .in('tier', tiersToCheck)
-    .gt('expires_at', new Date().toISOString());
+    .lte('starts_at', now)
+    .gt('expires_at', now);
   if (entitlementError) return fail('Не удалось проверить действующий доступ. Попробуйте позже.', 500);
   if (existingEntitlements?.length) return fail('Этот уровень доступа уже активен. Повторную покупку можно сделать после окончания срока.', 409);
 
