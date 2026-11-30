@@ -32,7 +32,7 @@ export default function NativeShell({ children }) {
   const router = useRouter();
   const { session, displayName, telegramUser } = useGlobal();
 
-  const currentRoute = pathname === '/' ? '' : pathname.replace(/^\//, '');
+  const currentRoute = pathname.split('/')[1] || '';
   const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(currentRoute)
     ? 'tools'
     : currentRoute === 'winner'

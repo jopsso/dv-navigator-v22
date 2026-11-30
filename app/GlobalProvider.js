@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { deriveDvAccess } from '../lib/access-control.mjs';
@@ -22,7 +22,9 @@ export function GlobalProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
   const [accessClock, setAccessClock] = useState(Date.now());
+  const [accessLoading, setAccessLoading] = useState(false);
   const [aiQuotaSnapshot, setAiQuotaSnapshot] = useState(null);
+  const accessRequestRef = useRef(0);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -152,48 +154,64 @@ export function GlobalProvider({ children }) {
     };
   }, []);
 
+  const refreshAccessData = useCallback(async () => {
+    const requestId = ++accessRequestRef.current;
+    const userId = session?.user?.id;
+
+    if (!supabase || !userId) {
+      setIsAdmin(false);
+      setPremiumEntitlements([]);
+      setDisplayName('');
+      setAccessLoading(false);
+      return { ok: false };
+    }
+
+    setAccessLoading(true);
+    try {
+      const [adminResult, profileResult, entitlementResult] = await Promise.all([
+        supabase.rpc('is_dv_admin'),
+        supabase.from('user_profiles')
+          .select('display_name')
+          .eq('id', userId)
+          .maybeSingle(),
+        supabase.from('dv_user_entitlements')
+          .select('tier,starts_at,expires_at')
+          .eq('user_id', userId)
+          .gt('expires_at', new Date().toISOString()),
+      ]);
+
+      if (requestId !== accessRequestRef.current) return { ok: false, stale: true };
+
+      setIsAdmin(!adminResult.error && adminResult.data === true);
+      setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
+      setPremiumEntitlements(!entitlementResult.error ? entitlementResult.data || [] : []);
+      return { ok: !adminResult.error && !entitlementResult.error };
+    } catch {
+      if (requestId === accessRequestRef.current) {
+        setIsAdmin(false);
+        setPremiumEntitlements([]);
+      }
+      return { ok: false };
+    } finally {
+      if (requestId === accessRequestRef.current) setAccessLoading(false);
+    }
+  }, [session?.user?.id]);
+
   useEffect(() => {
     setIsAdmin(false);
     setPremiumEntitlements([]);
     setDisplayName('');
 
-    if (!supabase || !session?.user?.id) return undefined;
+    if (!supabase || !session?.user?.id) {
+      setAccessLoading(false);
+      return undefined;
+    }
 
-    let active = true;
-    const userId = session.user.id;
-
-    supabase.rpc('is_dv_admin')
-      .then(({ data, error }) => {
-        if (active) setIsAdmin(!error && Boolean(data));
-      })
-      .catch(() => {
-        if (active) setIsAdmin(false);
-      });
-
-    supabase.from('user_profiles')
-      .select('display_name')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (active) setDisplayName(data?.display_name || '');
-      })
-      .catch(() => {});
-
-    supabase.from('dv_user_entitlements')
-      .select('tier,starts_at,expires_at')
-      .eq('user_id', userId)
-      .gt('expires_at', new Date().toISOString())
-      .then(({ data }) => {
-        if (active) setPremiumEntitlements(data || []);
-      })
-      .catch(() => {
-        if (active) setPremiumEntitlements([]);
-      });
-
+    refreshAccessData();
     return () => {
-      active = false;
+      accessRequestRef.current += 1;
     };
-  }, [session?.user?.id]);
+  }, [session?.user?.id, refreshAccessData]);
 
   const derivedAccess = deriveDvAccess(premiumEntitlements, isAdmin, accessClock);
 
@@ -206,6 +224,8 @@ export function GlobalProvider({ children }) {
       isAdmin,
       premiumEntitlements,
       accessClock,
+      accessLoading,
+      refreshAccessData,
       hasPremiumAccess: derivedAccess.premium,
       hasWinnerPlusAccess: derivedAccess.winnerPlus,
       aiQuotaSnapshot,
