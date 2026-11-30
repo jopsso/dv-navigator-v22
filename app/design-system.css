@@ -4368,3 +4368,78 @@ body.tma-scroll-locked {
   overflow-wrap: break-word;
   word-break: normal;
 }
+
+/* Winner Center — bind the intended native styles to the actual App Router markup. */
+.native-app-shell .winner-center-panel .winner-progress-track > span {
+  background: var(--brand-blue);
+}
+
+.native-app-shell .winner-center-panel .winner-profile-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.native-app-shell .winner-center-panel .winner-profile-form .native-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+}
+
+.native-app-shell .winner-center-panel .winner-profile-form .native-field > span {
+  display: block;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.native-app-shell .winner-center-panel .winner-profile-form :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+}
+
+.native-app-shell .winner-center-panel .winner-workspace-heading {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.native-app-shell .winner-center-panel .winner-workspace-heading > :is(.section-label, h2, p) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.native-app-shell .winner-center-panel .winner-workspace-heading > .section-label {
+  margin: 0 0 6px;
+  color: var(--brand-blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.native-app-shell .winner-center-panel .winner-workspace-heading > h2 {
+  margin: 5px 0 8px;
+  color: var(--ink);
+  font-size: clamp(20px, 5vw, 24px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.native-app-shell .winner-center-panel .winner-workspace-heading > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}

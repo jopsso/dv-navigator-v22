@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { useChecklistProgress } from '../hooks/use-checklist-progress';
 import { getWinnerProgress } from '../../lib/winner-progress.mjs';
 import { Icon } from '../components/AppUi';
+import { COUNTRIES } from '../../lib/countries.mjs';
 
 const DEFAULT_WINNER_PROFILE = {
   cycle: 'DV-2027',
@@ -180,6 +181,8 @@ export default function WinnerPage() {
   const winnerCurrentGroup = winnerTaskGroups[winnerTab]
     || winnerTaskGroups.overview
     || { eyebrow: '', title: '', description: '', notice: '', sources: [], items: [] };
+  const interviewCountryValue = String(winnerProfile.interview_country || '');
+  const hasListedInterviewCountry = COUNTRIES.some((country) => country.label === interviewCountryValue);
 
   async function saveWinnerProfile(event) {
     event.preventDefault();
@@ -266,7 +269,7 @@ export default function WinnerPage() {
   const nextSection = winnerSections[Math.min(currentSectionIndex + 1, Math.max(0, winnerSections.length - 1))];
 
   return (
-    <div className="fullscreen-wizard">
+    <div className="fullscreen-wizard winner-center-panel">
       <div className="wizard-header-native">
         <h2>Winner Center</h2>
         <p>Персональный маршрут после отбора</p>
@@ -306,7 +309,7 @@ export default function WinnerPage() {
               <div className="winner-progress-ring"><strong>{winnerProgress.percent}%</strong></div>
             </div>
 
-            <div className="native-segmented-control" role="tablist" aria-label="Разделы Winner Center">
+            <div className="winner-tabs native-segmented-control" role="tablist" aria-label="Разделы Winner Center">
               {winnerSections.map((item) => (
                 <button
                   type="button"
@@ -328,7 +331,7 @@ export default function WinnerPage() {
               <>
                 <h3 style={{ fontSize: '20px', margin: '24px 0 16px 16px', color: 'var(--ink)' }}>Настройте маршрут</h3>
                 <div className="native-list-group" style={{ padding: '20px' }}>
-                  <form onSubmit={saveWinnerProfile}>
+                  <form className="winner-profile-form" onSubmit={saveWinnerProfile}>
                     <label className="native-field">
                       <span>Программный год</span>
                       <select className="native-select" value={winnerProfile.cycle} onChange={(event) => setWinnerProfile((current) => ({ ...current, cycle: event.target.value }))}>
@@ -346,7 +349,21 @@ export default function WinnerPage() {
                     </label>
                     <label className="native-field">
                       <span>Страна интервью</span>
-                      <input className="native-input" value={winnerProfile.interview_country} onChange={(event) => setWinnerProfile((current) => ({ ...current, interview_country: event.target.value }))} maxLength={100} placeholder="Poland" />
+                      <select
+                        className="native-select"
+                        value={winnerProfile.interview_country}
+                        onChange={(event) => setWinnerProfile((current) => ({ ...current, interview_country: event.target.value }))}
+                      >
+                        <option value="">Выберите страну</option>
+                        {interviewCountryValue && !hasListedInterviewCountry && (
+                          <option value={interviewCountryValue}>Сохранённое значение: {interviewCountryValue}</option>
+                        )}
+                        {COUNTRIES.map((country) => (
+                          <option key={country.code} value={country.label}>
+                            {country.label}{country.territory ? ' (территория)' : ''}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                     <label className="native-field">
                       <span>Город интервью</span>
@@ -373,7 +390,7 @@ export default function WinnerPage() {
               <>
                 <div className="winner-section-heading winner-workspace-heading" style={{ margin: '24px 0 16px' }}>
                   <span className="section-label">{winnerCurrentGroup.eyebrow}</span>
-                  <h3>{winnerCurrentGroup.title}</h3>
+                  <h2>{winnerCurrentGroup.title}</h2>
                   <p>{winnerCurrentGroup.description}</p>
                 </div>
                 {winnerCurrentGroup.notice && <div className="native-info-box warning"><Icon name="info" size={22} /><p>{winnerCurrentGroup.notice}</p></div>}
