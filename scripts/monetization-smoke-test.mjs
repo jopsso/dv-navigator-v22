@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { deriveDvAccess, getPurchaseConflictTiers } from '../lib/access-control.mjs';
+import { hasPhotoPassAccess, hasPremiumAccess, hasWinnerPlusAccess } from '../lib/premium.mjs';
+
+const read = path => readFileSync(resolve(path), 'utf8');
+const now = Date.parse('2026-11-30T12:00:00.000Z');
+const photoPass = [{ tier: 'photo_pass', starts_at: '2026-11-29T00:00:00.000Z', expires_at: '2026-12-06T00:00:00.000Z' }];
+const premium = [{ tier: 'premium', starts_at: '2026-11-29T00:00:00.000Z', expires_at: '2026-12-29T00:00:00.000Z' }];
+const winner = [{ tier: 'winner_plus', starts_at: '2026-11-29T00:00:00.000Z', expires_at: '2026-12-29T00:00:00.000Z' }];
+
+assert.deepEqual(deriveDvAccess(photoPass, false, now), { isAdmin: false, photoPass: true, premium: false, winnerPlus: false });
+assert.deepEqual(deriveDvAccess(premium, false, now), { isAdmin: false, photoPass: true, premium: true, winnerPlus: false });
+assert.deepEqual(deriveDvAccess(winner, false, now), { isAdmin: false, photoPass: true, premium: true, winnerPlus: true });
+assert.deepEqual(deriveDvAccess([], true, now), { isAdmin: true, photoPass: true, premium: true, winnerPlus: true });
+assert.equal(hasPhotoPassAccess(photoPass, now), true);
+assert.equal(hasPremiumAccess(photoPass, now), false);
+assert.equal(hasPhotoPassAccess(premium, now), true);
+assert.equal(hasPhotoPassAccess(winner, now), true);
+assert.deepEqual(getPurchaseConflictTiers('photo_pass'), ['photo_pass', 'premium', 'winner_plus']);
+assert.deepEqual(getPurchaseConflictTiers('premium'), ['premium', 'winner_plus']);
+assert.deepEqual(getPurchaseConflictTiers('winner_plus'), ['winner_plus']);
+
+const premiumSetup = read('supabase/PREMIUM_STARS.sql');
+const migration = read('supabase/migrations/20261130162206_three_tier_monetization_and_ai_quota.sql');
+const accessSql = read('supabase/ACCESS_CONTROL.sql');
+const refundSql = read('supabase/REFUND_CENTER.sql');
+const photoPage = read('app/photo/page.js');
+const aiRoute = read('app/api/ai-assistant/route.js');
+const assistantPanel = read('app/components/DvAssistantPanel.js');
+const quickPurchase = read('app/components/QuickPurchasePanel.js');
+const invoiceRoute = read('app/api/telegram/stars/invoice/route.js');
+const webhookRoute = read('app/api/telegram/stars/webhook/route.js');
+const eligibilityPage = read('app/eligibility/page.js');
+const premiumPage = read('app/premium/page.js');
+const globalProvider = read('app/GlobalProvider.js');
+
+for (const key of ['photo_pass_7d', 'premium_30d', 'winner_plus_30d']) {
+  assert.ok(premiumSetup.includes(key), 'bootstrap catalog includes ' + key);
+  assert.ok(migration.includes(key), 'migration catalog includes ' + key);
+}
+assert.match(premiumSetup, /'photo_pass', 129, 7/);
+assert.match(premiumSetup, /'premium', 399, 30/);
+assert.match(premiumSetup, /'winner_plus', 1199, 30/);
+assert.match(migration, /'photo_pass',\s*129,\s*7/);
+assert.match(migration, /'premium',\s*399,\s*30/);
+assert.match(migration, /'winner_plus',\s*1199,\s*30/);
+assert.match(migration, /alter table public\.dv_payment_orders/);
+assert.match(migration, /alter table public\.dv_user_entitlements/);
+assert.match(migration, /alter table public\.dv_admin_subscription_actions/);
+assert.match(migration, /revoke all on function public\.complete_dv_stars_order/);
+assert.match(migration, /grant execute on function public\.complete_dv_stars_order.*to service_role/s);
+assert.match(migration, /revoke all on function private\.consume_dv_ai_assistant_quota/);
+assert.match(migration, /grant execute on function private\.consume_dv_ai_assistant_quota.*to service_role/s);
+assert.match(migration, /p_daily_limit integer default 2/);
+assert.match(migration, /set expires_at = v_new_expiry/);
+assert.match(accessSql, /p_required_tier = 'photo_pass'/);
+assert.match(refundSql, /tier in \('photo_pass', 'premium', 'winner_plus'\)/);
+
+assert.match(photoPage, /technicalIssues:\s*technical\.checks\.filter/);
+assert.match(photoPage, /item\.technicalIssues\?\.map/);
+assert.match(photoPage, /if \(!hasPremiumAccess\) return/);
+assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
+assert.match(photoPage, /Диагноз бесплатный/);
+assert.match(photoPage, /photo_pass_7d/);
+assert.match(photoPage, /photo-batch-card/);
+assert.match(photoPage, /hasPremiumAccess \?/);
+assert.match(photoPage, /photoVisualReport\.checks\.map/);
+assert.match(photoPage, /photoAnalysisInsights/);
+
+assert.match(aiRoute, /const dailyLimit = access\.premium \? 20 : 2/);
+assert.match(aiRoute, /p_daily_limit: dailyLimit/);
+assert.match(aiRoute, /upgradeRequired: !access\.premium/);
+assert.match(aiRoute, /accessTier/);
+assert.match(aiRoute, /deriveDvAccess/);
+assert.doesNotMatch(aiRoute, /const DAILY_LIMIT = 15/);
+assert.match(assistantPanel, /2 бесплатных вопроса в сутки/);
+assert.match(assistantPanel, /До 20 вопросов в сутки/);
+assert.match(assistantPanel, /quotaBlocked/);
+assert.match(assistantPanel, /premium_30d/);
+assert.match(assistantPanel, /Осталось сегодня: \{message\.remaining\} из \{message\.dailyLimit/);
+
+assert.match(quickPurchase, /buyPremiumProduct\(productKey\)/);
+assert.match(quickPurchase, /telegramApp\.openInvoice/);
+assert.match(quickPurchase, /termsAccepted: true/);
+assert.match(quickPurchase, /\/terms/);
+assert.match(quickPurchase, /\/privacy/);
+assert.match(quickPurchase, /NEXT_PUBLIC_TELEGRAM_STARS_ENABLED/);
+assert.match(invoiceRoute, /getPurchaseConflictTiers/);
+assert.match(webhookRoute, /getPurchaseConflictTiers/);
+assert.match(globalProvider, /hasPhotoPassAccess: derivedAccess\.photoPass/);
+assert.match(premiumPage, /hasPhotoPassAccess/);
+assert.match(eligibilityPage, /eligibility-spouse-tip/);
+assert.match(eligibilityPage, /handleNav\('photo'\)/);
+
+console.log('All three-tier monetization, access, photo funnel, AI quota and contextual checkout tests passed.');

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { callTelegram, createSupabaseAdmin, safeEqual } from '../../../../../lib/telegram-stars-server';
+import { getPurchaseConflictTiers } from '../../../../../lib/access-control.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,12 +31,14 @@ async function processPreCheckout(admin, query) {
   if (!reason && order.status !== 'pending') reason = 'Этот заказ уже обработан или больше не активен.';
   if (!reason && Number(query.total_amount) !== Number(order.amount_stars)) reason = 'Сумма счёта не совпадает. Создайте новый заказ.';
   if (!reason) {
-    const tiersToCheck = order.tier === 'premium' ? ['premium', 'winner_plus'] : ['winner_plus'];
+    const tiersToCheck = getPurchaseConflictTiers(order.tier);
+    const now = new Date().toISOString();
     const { data: current, error } = await admin.from('dv_user_entitlements')
-      .select('tier,expires_at')
+      .select('tier,starts_at,expires_at')
       .eq('user_id', order.user_id)
       .in('tier', tiersToCheck)
-      .gt('expires_at', new Date().toISOString());
+      .lte('starts_at', now)
+      .gt('expires_at', now);
     if (error || current?.length) reason = 'Этот уровень доступа уже активен или не удалось проверить его статус.';
   }
 

@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Icon } from './AppUi';
+import { useGlobal } from '../GlobalProvider';
+import QuickPurchasePanel from './QuickPurchasePanel';
 
 function sourceFreshness(source) {
   const date = source.lastVerifiedAt
@@ -21,12 +23,18 @@ const STARTER_QUESTIONS = [
 ];
 
 export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUpdate }) {
+  const { hasPremiumAccess } = useGlobal();
+  const dailyLimit = hasPremiumAccess ? 20 : 2;
+  const [quotaBlocked, setQuotaBlocked] = useState(false);
+  const [quotaResetAt, setQuotaResetAt] = useState(null);
   const [question, setQuestion] = useState('');
   const [selectedCycle, setSelectedCycle] = useState(cycle);
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const remainingLabel = 'До 15 вопросов в сутки на аккаунт. После ответа покажем, сколько осталось.';
+  const remainingLabel = hasPremiumAccess
+    ? 'До 20 вопросов в сутки по активному платному доступу.'
+    : '2 бесплатных вопроса в сутки. Для 20 вопросов в день откройте Premium.';
 
   async function submitQuestion(event) {
     event.preventDefault();
@@ -52,15 +60,37 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload?.ok) {
-        if (response.status === 429) onQuotaUpdate?.({ remaining: 0, resetsAt: payload?.resetsAt || null, checkedAt: new Date().toISOString() });
+        if (response.status === 429) {
+          const upgradeRequired = Boolean(payload?.upgradeRequired) && !hasPremiumAccess;
+          setQuotaBlocked(upgradeRequired);
+          setQuotaResetAt(payload?.resetsAt || null);
+          onQuotaUpdate?.({
+            remaining: 0,
+            dailyLimit: Number(payload?.dailyLimit) || dailyLimit,
+            accessTier: payload?.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
+            upgradeRequired,
+            resetsAt: payload?.resetsAt || null,
+            checkedAt: new Date().toISOString(),
+          });
+        }
         throw new Error(payload?.error || 'Помощник временно недоступен. Повторите попытку позже.');
       }
-      if (typeof payload.remaining === 'number') onQuotaUpdate?.({ remaining: payload.remaining, resetsAt: payload.resetsAt || null, checkedAt: new Date().toISOString() });
+      setQuotaBlocked(false);
+      setQuotaResetAt(payload?.resetsAt || null);
+      if (typeof payload.remaining === 'number') onQuotaUpdate?.({
+        remaining: payload.remaining,
+        dailyLimit: Number(payload.dailyLimit) || dailyLimit,
+        accessTier: payload.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
+        upgradeRequired: false,
+        resetsAt: payload.resetsAt || null,
+        checkedAt: new Date().toISOString(),
+      });
       setMessages(current => [...current.slice(0, -1), {
         role: 'assistant',
         text: payload.answer,
         sources: payload.sources || [],
         remaining: payload.remaining,
+        dailyLimit: Number(payload.dailyLimit) || dailyLimit,
       }]);
     } catch (requestError) {
       setMessages(current => current.slice(0, -1));
@@ -85,15 +115,32 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
           <span className="dv-assistant-message-role">{message.role === 'user' ? 'ВАШ ВОПРОС' : 'DV NAVIGATOR AI'}</span>
           <p>{message.text}</p>
           {message.sources?.length > 0 && <div className="dv-assistant-sources"><strong>Источники ответа</strong>{message.sources.map(source => <a href={source.url} target="_blank" rel="noreferrer" key={source.citation}><span>[{source.citation}]</span><span>{source.title}<small>{sourceFreshness(source)}</small></span><Icon name="arrow" size={13}/></a>)}</div>}
-          {typeof message.remaining === 'number' && <small className="dv-assistant-remaining">Осталось сегодня: {message.remaining} из 15 вопросов</small>}
+          {typeof message.remaining === 'number' && <small className="dv-assistant-remaining">Осталось сегодня: {message.remaining} из {message.dailyLimit || dailyLimit} вопросов</small>}
         </article>)}
       </div>
-      <form className="dv-assistant-form" onSubmit={submitQuestion}>
-        <label>Программный цикл<select value={selectedCycle} onChange={event => setSelectedCycle(event.target.value)} disabled={busy}><option>DV-2026</option><option>DV-2027</option><option>DV-2028</option></select></label>
-        <label>Ваш вопрос<textarea value={question} onChange={event => setQuestion(event.target.value)} maxLength={1800} rows={3} placeholder="Например: какие документы подготовить к интервью?" disabled={!session?.access_token || busy}/></label>
-        <div className="dv-assistant-form-footer"><small>{remainingLabel}</small><button type="submit" className="button-primary" disabled={!session?.access_token || busy || !question.trim()}>{busy ? 'Готовим ответ…' : 'Задать вопрос'} <Icon name="arrow" size={15}/></button></div>
-        {error && <p className="dv-assistant-error" role="alert">{error}</p>}
-      </form>
+      {quotaBlocked && !hasPremiumAccess && (
+        <div className="dv-assistant-quota-wall">
+          <div className="dv-assistant-quota-wall-copy">
+            <strong>Бесплатные вопросы на сегодня закончились</strong>
+            <p>В бесплатном доступе доступны 2 вопроса в сутки. Premium открывает 20 вопросов каждый день.</p>
+            {quotaResetAt && <small>Лимит обновится {new Date(quotaResetAt).toLocaleString('ru-RU')} (UTC).</small>}
+          </div>
+          <QuickPurchasePanel
+            title="Продолжить с Premium"
+            description="20 вопросов AI-помощнику в сутки, семейная проверка фото и полная Библиотека руководств."
+            products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
+          />
+        </div>
+      )}
+      {(!quotaBlocked || hasPremiumAccess) && (
+        <form className="dv-assistant-form" onSubmit={submitQuestion}>
+          <label>Программный цикл<select value={selectedCycle} onChange={event => setSelectedCycle(event.target.value)} disabled={busy}><option>DV-2026</option><option>DV-2027</option><option>DV-2028</option></select></label>
+          <label>Ваш вопрос<textarea value={question} onChange={event => setQuestion(event.target.value)} maxLength={1800} rows={3} placeholder="Например: какие документы подготовить к интервью?" disabled={!session?.access_token || busy}/></label>
+          <div className="dv-assistant-form-footer"><small>{remainingLabel}</small><button type="submit" className="button-primary" disabled={!session?.access_token || busy || !question.trim()}>{busy ? 'Готовим ответ…' : 'Задать вопрос'} <Icon name="arrow" size={15}/></button></div>
+          {error && <p className="dv-assistant-error" role="alert">{error}</p>}
+        </form>
+      )}
+      {error && quotaBlocked && <p className="dv-assistant-error" role="alert">{error}</p>}
     </section>
   );
 }

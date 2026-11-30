@@ -22,6 +22,7 @@ export function GlobalProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
   const [accessClock, setAccessClock] = useState(Date.now());
+  const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
   const [aiQuotaSnapshot, setAiQuotaSnapshot] = useState(null);
   const accessRequestRef = useRef(0);
@@ -213,6 +214,10 @@ export function GlobalProvider({ children }) {
     };
   }, [session?.user?.id, refreshAccessData]);
 
+  useEffect(() => {
+    setPremiumTermsAccepted(false);
+  }, [session?.user?.id]);
+
   const derivedAccess = deriveDvAccess(premiumEntitlements, isAdmin, accessClock);
 
   return (
@@ -226,6 +231,9 @@ export function GlobalProvider({ children }) {
       accessClock,
       accessLoading,
       refreshAccessData,
+      premiumTermsAccepted,
+      setPremiumTermsAccepted,
+      hasPhotoPassAccess: derivedAccess.photoPass,
       hasPremiumAccess: derivedAccess.premium,
       hasWinnerPlusAccess: derivedAccess.winnerPlus,
       aiQuotaSnapshot,

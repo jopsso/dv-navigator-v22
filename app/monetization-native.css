@@ -1,0 +1,135 @@
+/* DV Navigator monetization — native iOS visual language
+   Matches the current Apple-style app shell: system blue, grouped surfaces,
+   soft system backgrounds, rounded settings cards and restrained typography. */
+.native-app-shell .quick-purchase-panel {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid rgba(60, 60, 67, .10);
+  border-radius: 22px;
+  background: var(--surface, #fff);
+  box-shadow: 0 5px 20px rgba(20, 35, 55, .045);
+  color: var(--ink, #1c1c1e);
+}
+.native-app-shell .quick-purchase-heading { display:flex; align-items:flex-start; gap:12px; }
+.native-app-shell .quick-purchase-mark {
+  display:grid; width:42px; height:42px; flex:0 0 42px; place-items:center;
+  border:0; border-radius:14px; background:rgba(0,122,255,.10); color:#007AFF;
+}
+.native-app-shell .quick-purchase-eyebrow {
+  color:#007AFF; font-size:10px; font-weight:750; letter-spacing:.055em;
+}
+.native-app-shell .quick-purchase-heading h3 {
+  margin:4px 0 5px; color:var(--ink,#1c1c1e); font-size:18px;
+  font-weight:750; line-height:1.25; letter-spacing:-.025em;
+}
+.native-app-shell .quick-purchase-heading p {
+  margin:0; color:var(--muted,#737780); font-size:13px; line-height:1.5;
+}
+.native-app-shell .quick-purchase-products {
+  display:grid; gap:0; overflow:hidden; border:1px solid rgba(60,60,67,.10);
+  border-radius:17px; background:#fff;
+}
+.native-app-shell .quick-purchase-product {
+  display:flex; align-items:center; justify-content:space-between; gap:13px;
+  min-width:0; padding:15px; border:0; border-bottom:1px solid rgba(60,60,67,.09);
+  border-radius:0; background:#fff;
+}
+.native-app-shell .quick-purchase-product:last-child { border-bottom:0; }
+.native-app-shell .quick-purchase-product.is-featured { background:#f5f9ff; }
+.native-app-shell .quick-purchase-product-copy { display:grid; gap:4px; min-width:0; }
+.native-app-shell .quick-purchase-product-copy strong {
+  color:var(--ink,#1c1c1e); font-size:14px; font-weight:700; line-height:1.35;
+}
+.native-app-shell .quick-purchase-product-copy small {
+  color:var(--muted,#737780); font-size:12px; line-height:1.45;
+}
+.native-app-shell .quick-purchase-button {
+  min-height:42px; flex:0 0 auto; border:0; border-radius:12px; padding:0 14px;
+  background:#007AFF; color:#fff; font-size:13px; font-weight:700;
+  cursor:pointer; transition:background .16s ease, transform .16s ease;
+}
+.native-app-shell .quick-purchase-button:hover { background:#0068D9; }
+.native-app-shell .quick-purchase-button:active { transform:scale(.98); }
+.native-app-shell .quick-purchase-button:disabled { cursor:not-allowed; opacity:.42; }
+.native-app-shell .quick-purchase-terms {
+  display:flex; align-items:flex-start; gap:9px; color:var(--muted,#737780);
+  font-size:11px; line-height:1.5;
+}
+.native-app-shell .quick-purchase-terms input {
+  width:17px; height:17px; flex:0 0 17px; margin:1px 0 0; accent-color:#007AFF;
+}
+.native-app-shell .quick-purchase-terms a { color:#007AFF; font-weight:650; text-decoration:none; }
+.native-app-shell .quick-purchase-note,
+.native-app-shell .quick-purchase-message {
+  margin:0; color:var(--muted,#737780); font-size:11px; line-height:1.5;
+}
+.native-app-shell .quick-purchase-message { color:#007AFF; }
+.native-app-shell .photo-batch-card {
+  display:grid; gap:12px; margin:20px 0; padding:16px;
+  border:1px solid rgba(60,60,67,.10); border-radius:20px;
+  background:var(--surface,#fff); box-shadow:0 4px 18px rgba(20,35,55,.04);
+}
+.native-app-shell .photo-batch-card-heading { display:flex; align-items:center; gap:11px; }
+.native-app-shell .photo-batch-card-heading .list-icon {
+  display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center;
+  border:0; border-radius:13px; background:rgba(0,122,255,.10); color:#007AFF;
+}
+.native-app-shell .photo-batch-card-heading strong {
+  display:block; color:var(--ink,#1c1c1e); font-size:14px; font-weight:700;
+}
+.native-app-shell .photo-batch-card-heading small {
+  display:block; margin-top:3px; color:var(--muted,#737780); font-size:11px; line-height:1.4;
+}
+.native-app-shell .eligibility-spouse-tip {
+  display:grid; gap:11px; margin:14px 0 3px; padding:16px;
+  border:1px solid rgba(0,122,255,.15); border-radius:18px; background:#f5f9ff;
+}
+.native-app-shell .eligibility-spouse-tip p {
+  margin:0; color:#525b66; font-size:13px; line-height:1.55;
+}
+.native-app-shell .eligibility-spouse-tip button {
+  justify-self:start; min-height:42px; border:0; border-radius:12px;
+  padding:0 15px; background:#007AFF; color:#fff; font-size:13px; font-weight:700;
+}
+.native-app-shell .dv-assistant-quota-wall {
+  display:grid; gap:14px; margin-top:18px; padding:16px;
+  border:1px solid rgba(0,122,255,.15); border-radius:19px; background:#f5f9ff;
+}
+.native-app-shell .dv-assistant-quota-wall-copy strong {
+  color:var(--ink,#1c1c1e); font-size:15px; line-height:1.4;
+}
+.native-app-shell .dv-assistant-quota-wall-copy p {
+  margin:5px 0 0; color:var(--muted,#737780); font-size:13px; line-height:1.55;
+}
+.native-app-shell .dv-assistant-quota-wall-copy small {
+  display:block; margin-top:7px; color:var(--muted,#737780); font-size:11px;
+}
+/* Subscription catalogue now follows the same iOS blue accent as the app shell. */
+.native-app-shell .native-premium-center {
+  --brand-blue:#007AFF; --accent:#007AFF; --accent-soft:rgba(0,122,255,.09);
+  --line:rgba(60,60,67,.12); --line-strong:rgba(0,122,255,.28);
+  --surface:#fff; --bg:#F2F2F7; --success:#248A3D;
+}
+.native-app-shell .native-premium-center .wizard-header-native h2 { color:var(--ink,#1c1c1e); }
+.native-app-shell .native-premium-center .native-product-card {
+  border-color:rgba(60,60,67,.11); background:#fff;
+  box-shadow:0 5px 18px rgba(20,35,55,.045);
+}
+.native-app-shell .native-premium-center .native-product-card.featured {
+  border-color:rgba(0,122,255,.38); background:#f5f9ff;
+  box-shadow:0 8px 24px rgba(0,122,255,.09);
+}
+.native-app-shell .native-premium-center .native-product-duration { color:#007AFF; }
+.native-app-shell .native-premium-center .native-product-action { background:#007AFF; color:#fff; }
+.native-app-shell .native-premium-center .native-product-action:hover { background:#0068D9; }
+.native-app-shell .native-premium-center .native-product-price strong { color:#007AFF; }
+.native-app-shell .native-premium-center .native-feature-list li svg { color:#248A3D; }
+.native-app-shell .native-premium-center .native-premium-terms a { color:#007AFF; }
+@media (max-width:520px) {
+  .native-app-shell .quick-purchase-panel { padding:15px; border-radius:19px; }
+  .native-app-shell .quick-purchase-product { align-items:stretch; flex-direction:column; padding:14px; }
+  .native-app-shell .quick-purchase-button { width:100%; }
+  .native-app-shell .eligibility-spouse-tip button { width:100%; }
+}

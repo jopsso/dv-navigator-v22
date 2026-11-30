@@ -17,13 +17,16 @@ function NativeSpinner({ text }) {
 
 function productTitle(products, productKey) {
   return products.find((product) => product.product_key === productKey)?.title
-    || (productKey === 'winner_plus_30d' ? 'Winner Plus' : 'DV Navigator Premium');
+    || (productKey === 'winner_plus_30d' ? 'Winner Plus' : productKey === 'photo_pass_7d' ? '1 Готовое DV-фото' : 'DV Navigator Premium');
 }
 
 export default function PremiumPage() {
   const router = useRouter();
   const {
     session,
+    premiumTermsAccepted,
+    setPremiumTermsAccepted,
+    hasPhotoPassAccess,
     hasPremiumAccess,
     hasWinnerPlusAccess,
     premiumEntitlements,
@@ -36,7 +39,6 @@ export default function PremiumPage() {
   const [premiumLoading, setPremiumLoading] = useState(false);
   const [premiumBusyKey, setPremiumBusyKey] = useState('');
   const [premiumMessage, setPremiumMessage] = useState('');
-  const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
   const premiumRequestRef = useRef(0);
 
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
@@ -179,13 +181,13 @@ export default function PremiumPage() {
       </div>
 
       <div className="wizard-step-container fade-slide-up">
-        {hasPremiumAccess && (
+        {hasPhotoPassAccess && (
           <div className="result-banner success native-subscription-banner" style={{ padding: '16px', marginBottom: '24px' }}>
             <div className="result-icon"><Icon name="check" size={20} /></div>
             <div className="result-content">
               <h3>Подписка активна</h3>
               <p>
-                {hasWinnerPlusAccess ? 'Winner Plus' : 'DV Premium'}
+                {hasWinnerPlusAccess ? 'Winner Plus' : hasPremiumAccess ? 'DV Premium' : 'Photo Pass'}
                 {latestEntitlementExpiry ? ' · действует до ' + new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU') : ''}
               </p>
             </div>
@@ -204,7 +206,13 @@ export default function PremiumPage() {
         {session && !premiumLoading && premiumProducts.length > 0 && (
           <div className="native-product-list fade-slide-up">
             {premiumProducts.map((product, index) => {
-              const entitled = product.tier === 'winner_plus' ? hasWinnerPlusAccess : hasPremiumAccess;
+              const entitled = product.tier === 'winner_plus'
+                ? hasWinnerPlusAccess
+                : product.tier === 'premium'
+                  ? hasPremiumAccess
+                  : product.tier === 'photo_pass'
+                    ? hasPhotoPassAccess
+                    : false;
               const label = entitled
                 ? 'Доступ активен'
                 : !paymentsUiEnabled
@@ -221,7 +229,7 @@ export default function PremiumPage() {
                       <p className="native-product-duration">{product.duration_days} дней доступа</p>
                     </div>
                     <span className={'list-icon' + (product.tier === 'winner_plus' ? ' premium-icon' : '')}>
-                      <Icon name={product.tier === 'winner_plus' ? 'award' : 'spark'} size={21} />
+                      <Icon name={product.tier === 'winner_plus' ? 'award' : product.tier === 'photo_pass' ? 'camera' : 'spark'} size={21} />
                     </span>
                   </div>
                   <p className="native-product-desc">{product.description}</p>

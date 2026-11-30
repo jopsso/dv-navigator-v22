@@ -6,7 +6,7 @@ create table if not exists public.dv_admin_subscription_actions (
   id uuid primary key default gen_random_uuid(),
   actor_user_id uuid not null references auth.users(id) on delete restrict,
   target_user_id uuid not null references auth.users(id) on delete cascade,
-  tier text not null check (tier in ('premium', 'winner_plus')),
+  tier text not null check (tier in ('photo_pass', 'premium', 'winner_plus')),
   action text not null check (action in ('extend', 'revoke', 'refund')),
   days_added integer not null default 0 check (days_added between 0 and 365),
   reason text not null check (length(trim(reason)) between 5 and 500),
@@ -15,6 +15,10 @@ create table if not exists public.dv_admin_subscription_actions (
   new_expires_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+alter table public.dv_admin_subscription_actions drop constraint if exists dv_admin_subscription_actions_tier_check;
+alter table public.dv_admin_subscription_actions
+  add constraint dv_admin_subscription_actions_tier_check check (tier in ('photo_pass', 'premium', 'winner_plus'));
 
 create index if not exists dv_admin_subscription_actions_created_idx
   on public.dv_admin_subscription_actions(created_at desc);
@@ -54,7 +58,7 @@ begin
   end if;
 
   if p_target_user_id is null then raise exception 'Target user is required'; end if;
-  if p_tier not in ('premium', 'winner_plus') then raise exception 'Invalid entitlement tier'; end if;
+  if p_tier is null or p_tier not in ('photo_pass', 'premium', 'winner_plus') then raise exception 'Invalid entitlement tier'; end if;
   if p_action not in ('extend', 'revoke') then raise exception 'Invalid entitlement action'; end if;
   if p_reason is null or length(trim(p_reason)) < 5 or length(trim(p_reason)) > 500 then
     raise exception 'A reason between 5 and 500 characters is required';
