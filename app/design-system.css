@@ -5421,3 +5421,11 @@ body.tma-scroll-locked {
     transition: none !important;
   }
 }
+
+
+@media (max-width: 360px) {
+  .native-app-shell .native-profile-page .native-profile-reader-row {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+}
