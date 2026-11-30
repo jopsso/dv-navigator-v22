@@ -205,7 +205,7 @@ export default function PhotoPage() {
           size: file.size,
           technicalStatus: 'fail',
           technicalPassed: 0,
-          technicalTotal: 3,
+          technicalTotal: 4,
           technicalIssues: ['Ошибка чтения.'],
           visualStatus: 'unknown',
           visualPassed: 0,
