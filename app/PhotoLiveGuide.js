@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPhotoVideoDetector } from '../lib/photo-vision.mjs';
 import { getPhotoLiveGuidance } from '../lib/photo-checker.mjs';
 import { getFacePoseMetrics } from '../lib/dv-smart-photo-validator.mjs';
-import { getPhotoLiveFaceOutline, getPhotoLiveQualityGuidance, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
+import { getPhotoLiveEyeLinePosition, getPhotoLiveFaceOutline, getPhotoLiveQualityGuidance, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
 
 function sampleLiveFrame(video, canvas, landmarks) {
   if (!video?.videoWidth || !video?.videoHeight || !canvas) return null;
@@ -55,6 +55,7 @@ export default function PhotoLiveGuide({ onCapture }) {
   const [message, setMessage] = useState('');
   const [guidance, setGuidance] = useState({ status:'waiting', message:'Расположите лицо внутри овала', detail:'В кадре должен находиться один человек.' });
   const [faceOutline, setFaceOutline] = useState('');
+  const [eyeLinePosition, setEyeLinePosition] = useState(null);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
@@ -73,6 +74,7 @@ export default function PhotoLiveGuide({ onCapture }) {
     stableAnchorRef.current = null;
     liveFrameRef.current = null;
     setFaceOutline('');
+    setEyeLinePosition(null);
     setGuidance({ status:'waiting', message:'Расположите лицо внутри овала', detail:'В кадре должен находиться один человек.' });
     setActive(false);
     setBusy(false);
@@ -150,7 +152,9 @@ export default function PhotoLiveGuide({ onCapture }) {
             const result = detectorRef.current.detect(video, timestamp);
             const faces = Array.isArray(result.faceLandmarks) ? result.faceLandmarks : [];
             const landmarks = faces.length===1 ? faces[0] : null;
-            setFaceOutline(landmarks ? getPhotoLiveFaceOutline(landmarks, video.videoWidth/Math.max(1,video.videoHeight)) : '');
+            const previewAspect = video.videoWidth/Math.max(1,video.videoHeight);
+            setFaceOutline(landmarks ? getPhotoLiveFaceOutline(landmarks, previewAspect) : '');
+            setEyeLinePosition(landmarks ? getPhotoLiveEyeLinePosition(landmarks, previewAspect) : null);
             if (timestamp-lastFrameSample >= 850) {
               lastFrameSample = timestamp;
               liveFrameRef.current = sampleLiveFrame(video, brightnessCanvasRef.current, landmarks);
@@ -266,7 +270,8 @@ export default function PhotoLiveGuide({ onCapture }) {
         <div className="photo-camera-stage">
           <video ref={videoRef} autoPlay muted playsInline aria-label="Предпросмотр камеры"/>
           <div className="photo-camera-oval" aria-hidden="true"/>
-          <div className="photo-camera-eye-guide" aria-hidden="true"><span>УРОВЕНЬ ГЛАЗ</span></div>
+          <div className="photo-camera-eye-zone" aria-hidden="true"/>
+          {eyeLinePosition !== null && <div className="photo-camera-eye-guide" style={{ top: `${eyeLinePosition}%` }} aria-hidden="true"><span>ЛИНИЯ ГЛАЗ</span></div>}
           {faceOutline && <svg className="photo-camera-outline" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><polyline points={faceOutline}/></svg>}
           <span className="photo-camera-frame-label">ДЕРЖИТЕ ЛИЦО ВНУТРИ ОВАЛА</span>
         </div>
