@@ -90,7 +90,7 @@ assert.match(premium, /Покупки через Telegram Stars сейчас о�
 assert.match(provider, /accessLoading/);
 assert.match(provider, /refreshAccessData/);
 assert.match(provider, /deriveDvAccess\(premiumEntitlements, isAdmin, accessClock\)/);
-assert.match(shell, /pathname\.split\('\\/'\)\[1\]/);
+assert.ok(shell.includes("const currentRoute = pathname.split('/')[1] || '';"));
 for (const route of ['profile', 'winner', 'library', 'premium']) {
   assert.ok(shell.includes(route), 'Native shell should know /' + route);
 }
