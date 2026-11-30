@@ -157,7 +157,9 @@ assert.match(prompt, /\[Источник 1\]/);
 const route = read('app/api/ai-assistant/route.js');
 const documentComponent = read('app/components/DocumentReadinessChecker.js');
 const assistantComponent = read('app/components/DvAssistantPanel.js');
-const page = read('app/page.js');
+const toolsPage = read('app/tools/page.js');
+const documentsPage = read('app/documents/page.js');
+const assistantPage = read('app/assistant/page.js');
 const quotaMigration = read('supabase/migrations/20261128000000_stage8_dv_ai_assistant_quota.sql');
 const newsGrantMigration = read('supabase/migrations/20261128172102_grant_ai_assistant_published_news_read.sql');
 const nextConfig = read('next.config.mjs');
@@ -185,12 +187,18 @@ assert.match(assistantComponent, /Осталось сегодня:/);
 assert.match(assistantComponent, /session\?\.access_token/);
 assert.match(assistantComponent, /dv-assistant-trust/);
 assert.doesNotMatch(assistantComponent, /dv-assistant-privacy|Не отправляйте номера дела, confirmation number/);
-assert.match(page, /<DocumentReadinessChecker/);
-assert.match(page, /<DvAssistantPanel/);
-assert.match(page, /id: 'documents'/);
-assert.match(nextConfig, /'documents'/);
-assert.match(nextConfig, /'assistant'/);
-assert.match(nextConfig, /beforeFiles/);
+assert.match(documentsPage, /<DocumentReadinessChecker/);
+assert.match(documentsPage, /userId=\{session\?\.user\?\.id \|\| ''\}/);
+assert.match(assistantPage, /<DvAssistantPanel/);
+assert.match(assistantPage, /session=\{session\}/);
+assert.match(assistantPage, /onQuotaUpdate=\{setAiQuotaSnapshot\}/);
+assert.match(toolsPage, /id: 'documents'/);
+assert.match(toolsPage, /id: 'assistant'/);
+const legacyRoutes = nextConfig.split('const legacySectionRoutes = [')[1]?.split('];')[0] || '';
+for (const routeName of ['tools', 'documents', 'assistant', 'preparation', 'news']) {
+  assert.doesNotMatch(legacyRoutes, new RegExp(`['\\\"]${routeName}['\\\"]`));
+}
+assert.doesNotMatch(nextConfig, /beforeFiles|legacySectionRoutes/); // all App Router sections now own their routes
 assert.match(quotaMigration, /create schema if not exists private/);
 assert.match(quotaMigration, /enable row level security/i);
 assert.match(quotaMigration, /revoke all on function private\.consume_dv_ai_assistant_quota/);
