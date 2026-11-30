@@ -4,11 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from './GlobalProvider';
 import { supabase } from '../lib/supabase';
-import PersonalJourneyCard from './components/PersonalJourneyCard';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
 import { Icon } from './components/AppUi';
-
-const OFFICIAL_DV_INSTRUCTIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html';
 
 const tasks = [
   { id: 'eligibility', title: 'Проверить предварительное соответствие', detail: 'Страна допуска, образование и условия выбранного цикла', tag: 'Старт' },
@@ -31,11 +28,6 @@ export default function HomePage() {
   const [winnerChecklist, setWinnerChecklist] = useState([]);
   const [winnerContent, setWinnerContent] = useState(null);
   const [greetingTime, setGreetingTime] = useState('Доброе утро');
-
-  const greeting = displayName?.trim()
-    || session?.user?.user_metadata?.name
-    || telegramUser?.first_name
-    || 'друг';
 
   const currentProgram = programs[0] || null;
 
@@ -70,13 +62,6 @@ export default function HomePage() {
   const handleNav = (id) => {
     triggerHaptic();
     router.push(`/${id}`);
-  };
-
-  const handleCarouselKeyDown = (event, id) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      handleNav(id);
-    }
   };
 
   useEffect(() => {
@@ -240,7 +225,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="bento-layout home-dashboard">
+    <div className="apple-home home-dashboard">
       <header className="apple-home-header fade-slide-up">
         <div className="apple-home-heading">
           <span className="apple-home-eyebrow">DV NAVIGATOR</span>
