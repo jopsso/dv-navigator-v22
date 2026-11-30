@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { triggerHaptic } from '../GlobalProvider';
+import { useGlobal, triggerHaptic } from '../GlobalProvider';
+import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
   analyzePhotoPixels,
   buildPhotoAnalysisInsights,
@@ -39,6 +40,7 @@ function NativeSpinner({ label }) {
 
 export default function PhotoPage() {
   const router = useRouter();
+  const { hasPhotoPassAccess, hasPremiumAccess } = useGlobal();
 
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
@@ -130,6 +132,7 @@ export default function PhotoPage() {
   }
 
   async function inspectPhotoBatch(files) {
+    if (!hasPremiumAccess) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
     const limitedFiles = selectedFiles.slice(0, 8);
@@ -174,6 +177,7 @@ export default function PhotoPage() {
   }
 
   async function downloadDvPhoto() {
+    if (!hasPhotoPassAccess) { setPhotoDownloadMessage('Экспорт доступен в тарифе Photo Pass или выше.'); return; }
     const blob = photoExportBlob;
     if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return; }
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
@@ -190,6 +194,7 @@ export default function PhotoPage() {
   }
 
   async function exportDvPhoto() {
+    if (!hasPhotoPassAccess) { setPhotoExportMessage('Формирование файла доступно в тарифе Photo Pass или выше.'); return; }
     setPhotoExportMessage(''); setPhotoExportUrl(''); setPhotoExportMeta(null);
     if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) { setPhotoExportMessage('Нужно распознать одно лицо.'); return; }
     if (photoMeta.width < 600 || photoMeta.height < 600) { setPhotoExportMessage('Исходник меньше 600 px.'); return; }
@@ -269,17 +274,32 @@ export default function PhotoPage() {
                     <input type="file" accept=".jpg,.jpeg,image/jpeg" onChange={e => inspectPhoto(e.target.files?.[0])}/>
                   </label>
                   
-                  <div className="native-list-group">
-                     <label className="native-list-item">
-                        <div className="list-icon"><Icon name="user" size={18}/></div>
-                        <div className="list-body"><strong>Семейный режим</strong><span>Проверить до 8 фотографий одновременно</span></div>
+                  <section className="photo-batch-card" aria-label="Семейная проверка фото">
+                    <div className="photo-batch-card-heading">
+                      <span className="list-icon"><Icon name="users" size={19}/></span>
+                      <span><strong>Семейный режим</strong><small>До 8 фотографий одновременно · одна локальная проверка на каждого</small></span>
+                    </div>
+                    {hasPremiumAccess ? (
+                      <label className="native-list-item">
+                        <div className="list-icon"><Icon name="upload" size={18}/></div>
+                        <div className="list-body"><strong>Выбрать фотографии семьи</strong><span>JPEG · до 8 файлов · анализ выполняется на устройстве</span></div>
+                        <Icon name="arrow" size={16} className="chevron"/>
                         <input type="file" accept=".jpg,.jpeg,image/jpeg" multiple style={{ display: 'none' }} onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
-                     </label>
-                     <div className="native-list-item" onClick={() => window.open('https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html', '_blank')}>
-                        <div className="list-icon"><Icon name="book" size={18}/></div>
-                        <div className="list-body"><strong>Официальные требования</strong><span>Шаблон композиции Госдепартамента</span></div>
-                        <Icon name="arrow" size={16} className="chevron" />
-                     </div>
+                      </label>
+                    ) : (
+                      <QuickPurchasePanel
+                        title="Проверка всей семьи"
+                        description="Пакетная проверка до 8 фотографий доступна в тарифе «Семейный и полный доступ»."
+                        products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть за 399 ⭐', featured: true }]}
+                      />
+                    )}
+                  </section>
+                  <div className="native-list-group">
+                    <a className="native-list-item" href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">
+                      <div className="list-icon"><Icon name="book" size={18}/></div>
+                      <div className="list-body"><strong>Официальные требования</strong><span>Шаблон композиции Госдепартамента</span></div>
+                      <Icon name="arrow" size={16} className="chevron" />
+                    </a>
                   </div>
 
                   {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />}
@@ -297,7 +317,7 @@ export default function PhotoPage() {
                           <span>Техника: <b>{item.technicalPassed}/{item.technicalTotal}</b></span><span>AI: <b>{item.visualPassed} ok</b></span>
                         </div>
                         <p style={{ fontSize: '13px', color: 'var(--muted)', margin: '0 0 8px' }}>{item.note}</p>
-                        {item.technicalIssues.map((detail, idx) => <p style={{ margin: '2px 0', fontSize: '12px', color: 'var(--danger)' }} key={'tech-' + idx}>Техника: {detail}</p>)}
+                        {item.technicalIssues?.map((detail, idx) => <p style={{ margin: '2px 0', fontSize: '12px', color: 'var(--danger)' }} key={'tech-' + idx}>Техника: {detail}</p>)}
                         {item.checks.map(check => <p className={`batch-check-line status-${check.status}`} key={check.id}><b>{check.status === 'pass' ? 'Без замечаний' : check.status === 'warning' ? 'Предупреждение' : 'Нужна ручная проверка'}</b> · {check.label}: {check.detail}</p>)}
                       </div>
                     ))}
@@ -360,6 +380,17 @@ export default function PhotoPage() {
                     </div>
                   </>}
 
+                  {!hasPhotoPassAccess && (
+                    <QuickPurchasePanel
+                      title="Диагноз бесплатный — готовый файл по доступу"
+                      description="Техническая и визуальная проверка остаётся бесплатной. Экспорт 600×600 px, повторный аудит JPEG и скачивание открываются с Photo Pass."
+                      products={[
+                        { productKey: 'photo_pass_7d', title: '1 Готовое DV-фото', description: 'Одно фото · 7 дней доступа', price: 129, buttonLabel: 'Сформировать 1 фото · 129 ⭐' },
+                        { productKey: 'premium_30d', title: 'Семейный и полный доступ', description: 'Экспорт без лимита · семья · AI · Библиотека', price: 399, buttonLabel: 'Семейный доступ · 399 ⭐', featured: true },
+                      ]}
+                    />
+                  )}
+
                   <div className="photo-manual-review" style={{ marginTop: '32px' }}>
                     <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Ручная сверка (9 пунктов)</h3>
                     <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Требования, которые алгоритм подтвердить не может (давность, цвет фона, одежду, отсутствие ретуши).</p>
@@ -402,9 +433,11 @@ export default function PhotoPage() {
               {photoMeta ? (
                 <>
                   <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
-                  <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
-                     {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
-                  </button>
+                  {hasPhotoPassAccess && (
+                    <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
+                      {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
+                    </button>
+                  )}
                 </>
               ) : (
                 <button className="btn-secondary" onClick={() => handleNav('')}>Вернуться на главную</button>
