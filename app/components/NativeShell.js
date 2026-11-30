@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { Icon } from './AppUi';
 
@@ -33,6 +34,13 @@ export default function NativeShell({ children }) {
   const { session, displayName, telegramUser } = useGlobal();
 
   const currentRoute = pathname.split('/')[1] || '';
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const requested = new URLSearchParams(window.location.search).get('section');
+    const supported = new Set(['tools', 'preparation', 'library', 'profile', 'eligibility', 'photo', 'documents', 'assistant', 'winner', 'premium', 'news']);
+    if (requested && supported.has(requested)) router.replace('/' + requested);
+  }, [pathname, router]);
   const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(currentRoute)
     ? 'tools'
     : currentRoute === 'winner'
@@ -80,6 +88,7 @@ export default function NativeShell({ children }) {
               type="button"
               key={item.id}
               className={`native-list-item ${activeNavId === item.id ? 'active' : ''}`}
+              aria-current={activeNavId === item.id ? 'page' : undefined}
               style={{
                 border: 'none',
                 borderRadius: '12px',
@@ -124,7 +133,10 @@ export default function NativeShell({ children }) {
           </button>
         </header>
 
-        <div className="content-wrap" key={pathname}>
+        <div
+          className={'content-wrap ' + (['eligibility', 'photo', 'documents', 'assistant', 'preparation', 'news', 'winner', 'library', 'premium'].includes(currentRoute) ? 'has-fixed-action-bar' : 'has-mobile-nav-only')}
+          key={pathname}
+        >
           {children}
         </div>
       </main>
@@ -135,6 +147,7 @@ export default function NativeShell({ children }) {
             type="button"
             key={item.id}
             className={activeNavId === item.id ? 'active' : ''}
+            aria-current={activeNavId === item.id ? 'page' : undefined}
             onClick={() => handleNav(item.id)}
           >
             <Icon name={item.icon} size={19} />
