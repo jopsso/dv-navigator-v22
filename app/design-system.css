@@ -5824,7 +5824,7 @@ body.tma-scroll-locked {
 .native-app-shell .dv-assistant-cycle-control select { min-height:34px !important; padding:0 26px 0 9px; border-radius:9px !important; font-size:11px; }
 .native-app-shell .dv-assistant-question textarea { min-height:82px; padding:11px; border-radius:11px !important; background:#fff !important; font-size:13px; line-height:1.5; resize:vertical; }
 .native-app-shell .dv-assistant-composer .dv-assistant-form-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.native-app-shell .dv-assistant-privacy-note { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:9px; line-height:1.4; }
+.native-app-shell .dv-assistant-caution-note { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:9px; line-height:1.4; }
 .native-app-shell .dv-assistant-composer .button-primary { min-height:42px; padding:0 13px; white-space:nowrap; }
 .native-app-shell .dv-assistant-panel--modern .dv-assistant-error { margin:0; color:var(--danger); font-size:11px; line-height:1.5; }
 @media (max-width:700px) {
