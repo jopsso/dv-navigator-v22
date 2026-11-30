@@ -185,175 +185,227 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="profile-dashboard native-list-layout native-profile-page fade-slide-up" style={{ '--reader-scale': readerScale }}>
-      <h1 className="native-title">Профиль</h1>
-
-      <div className="native-list-group">
-        {session ? (
-          <div className="native-list-item profile-identity">
-            <div className="profile-avatar-large">{greeting.slice(0, 1).toUpperCase()}</div>
-            <div className="profile-info">
-              <strong>{displayName || greeting}</strong>
-              <span>{telegramUser?.username ? '@' + telegramUser.username : 'Аккаунт Telegram подключён'}</span>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="native-list-item native-profile-login"
-            onClick={loginWithTelegram}
-            disabled={loading || !supabaseConfigured}
-          >
-            <span className="list-icon"><Icon name="user" size={18} /></span>
-            <span className="list-body">
-              <strong>Войти через Telegram</strong>
-              <span>Синхронизация прогресса и личных данных</span>
-            </span>
-            <Icon name="arrow" size={16} className="chevron" />
-          </button>
-        )}
+    <div className="native-profile-page" style={{ '--reader-scale': readerScale }}>
+      <div className="wizard-header-native fade-slide-up">
+        <h2>Мой профиль</h2>
       </div>
 
-      {session && (
-        <div className="native-list-group native-profile-name-group" aria-label="Настройки отображаемого имени">
-          <form className="native-profile-name-form" onSubmit={saveProfile}>
-            <label className="native-field" htmlFor="profile-display-name-native">
-              <span>Отображаемое имя</span>
-              <input
-                id="profile-display-name-native"
-                className="native-input"
-                value={displayName}
-                onChange={(event) => setDisplayName(event.target.value.slice(0, 80))}
-                placeholder="Как к вам обращаться"
-                maxLength={80}
-              />
-            </label>
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? <NativeSpinner text="Сохраняем…" /> : 'Сохранить имя'}
-            </button>
-          </form>
-          {authMessage && <p className="native-profile-message" role="status">{authMessage}</p>}
-        </div>
-      )}
-
-      {!session && authMessage && (
-        <p className="native-profile-message" role="status">{authMessage}</p>
-      )}
-
-      <div className="native-list-group">
-        <button type="button" className="native-list-item" onClick={() => handleNav('premium')}>
-          <span className="list-icon premium-icon"><Icon name="award" size={18} /></span>
-          <span className="list-body">
-            <strong>Уровень доступа</strong>
-            <span>{accessLoading ? 'Проверяем доступ…' : isAdmin ? 'ADMIN' : hasWinnerPlusAccess ? 'WINNER PLUS' : hasPremiumAccess ? 'PREMIUM' : 'FREE'}</span>
-            {latestEntitlementExpiry && <span>Действует до {new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}</span>}
-          </span>
-          <Icon name="arrow" size={16} className="chevron" />
-        </button>
-        <button type="button" className="native-list-item native-profile-journey" onClick={() => handleNav('preparation')}>
-          <span className="list-icon"><Icon name="clipboard" size={18} /></span>
-          <span className="list-body">
-            <strong>{personalJourney.title || 'Персональный маршрут'}</strong>
-            <span>{personalJourney.stageTitle || 'Подготовка'} · {personalJourney.completed} из {personalJourney.total} шагов</span>
-            <span
-              className="native-profile-progress"
-              role="progressbar"
-              aria-label="Прогресс маршрута"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={personalJourney.progress}
-            >
-              <span style={{ width: String(personalJourney.progress) + '%' }} />
-            </span>
-          </span>
-          <Icon name="arrow" size={16} className="chevron" />
-        </button>
-      </div>
-
-      <div className="native-list-group">
-        <button type="button" className="native-list-item" onClick={() => handleNav('assistant')}>
-          <span className="list-icon"><Icon name="spark" size={18} /></span>
-          <span className="list-body">
-            <strong>Квота AI-помощника</strong>
-            <span>{session && Number.isFinite(aiQuotaSnapshot?.remaining) ? aiQuotaSnapshot.remaining + ' вопросов осталось по последнему ответу' : 'До 15 вопросов в сутки'}</span>
-          </span>
-          <Icon name="arrow" size={16} className="chevron" />
-        </button>
-        <div className="native-list-item native-profile-reader-row">
-          <span className="list-icon"><Icon name="book" size={18} /></span>
-          <span className="list-body">
-            <strong>Размер текста в библиотеке</strong>
-            <span>Настройка сохраняется на этом устройстве</span>
-            <span className="reader-setting-controls compact">
-              <button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить размер текста">A−</button>
-              <span>{Math.round(readerScale * 100)}%</span>
-              <button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить размер текста">A+</button>
+      <div className="native-profile-content wizard-step-container fade-slide-up" style={{ animationDelay: '0.05s' }}>
+        <section className="native-profile-section" aria-label="Аккаунт">
+          <div className="native-profile-section-label">АККАУНТ</div>
+          <div className="native-list-group native-profile-identity-group">
+            {session ? (
+              <div className="native-list-item profile-identity">
+                <div className="profile-avatar-large">
+                  {greeting.slice(0, 1).toUpperCase()}
+                </div>
+                <div className="profile-info">
+                  <strong>{displayName || greeting}</strong>
+                  <span>{telegramUser?.username ? '@' + telegramUser.username : 'Аккаунт Telegram подключён'}</span>
+                </div>
+              </div>
+            ) : (
               <button
                 type="button"
-                className="reader-reset"
-                onClick={() => {
-                  triggerHaptic();
-                  setReaderScale(1);
-                  try { window.localStorage.setItem('dv-navigator-reader-scale', '1'); } catch {}
-                }}
+                className="native-list-item native-profile-login"
+                onClick={loginWithTelegram}
+                disabled={loading || !supabaseConfigured}
               >
-                Сбросить
+                <span className="list-icon native-profile-icon native-profile-icon-blue">
+                  <Icon name="user" size={19} />
+                </span>
+                <span className="list-body">
+                  <strong>{loading ? 'Подключаем аккаунт…' : 'Войти через Telegram'}</strong>
+                  <span>Синхронизация прогресса и личных данных</span>
+                </span>
+                <Icon name="arrow" size={16} className="chevron" />
               </button>
-            </span>
-          </span>
-        </div>
+            )}
+          </div>
+          {!session && authMessage && (
+            <p className="native-profile-message" role="status">{authMessage}</p>
+          )}
+        </section>
+
+        {session && (
+          <section className="native-profile-section" aria-label="Личные данные">
+            <div className="native-profile-section-label">ЛИЧНЫЕ ДАННЫЕ</div>
+            <div className="native-list-group native-profile-name-group">
+              <form className="native-profile-name-form" onSubmit={saveProfile}>
+                <label className="native-field" htmlFor="profile-display-name-native">
+                  <span>Отображаемое имя</span>
+                  <input
+                    id="profile-display-name-native"
+                    className="native-input"
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value.slice(0, 80))}
+                    placeholder="Как к вам обращаться"
+                    maxLength={80}
+                  />
+                </label>
+                <button type="submit" className="btn-primary" disabled={loading}>
+                  {loading ? <NativeSpinner text="Сохраняем…" /> : 'Сохранить имя'}
+                </button>
+              </form>
+              {authMessage && <p className="native-profile-message" role="status">{authMessage}</p>}
+            </div>
+          </section>
+        )}
+
+        {session && (
+          <section className="native-profile-section" aria-label="Персональный маршрут">
+            <div className="native-profile-section-label">МОЙ МАРШРУТ</div>
+            <div className="native-list-group">
+              <button type="button" className="native-list-item native-profile-journey" onClick={() => handleNav('preparation')}>
+                <span className="list-icon native-profile-icon native-profile-icon-blue">
+                  <Icon name="clipboard" size={19} />
+                </span>
+                <span className="list-body">
+                  <strong>{personalJourney.title || 'Персональный маршрут'}</strong>
+                  <span>{personalJourney.stageTitle || 'Подготовка'} · {personalJourney.completed} из {personalJourney.total} шагов</span>
+                  <span
+                    className="native-profile-progress"
+                    role="progressbar"
+                    aria-label="Прогресс маршрута"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={personalJourney.progress}
+                  >
+                    <span style={{ width: String(personalJourney.progress) + '%' }} />
+                  </span>
+                </span>
+                <Icon name="arrow" size={16} className="chevron" />
+              </button>
+            </div>
+          </section>
+        )}
+
+        <section className="native-profile-section" aria-label="Подписки и лимиты">
+          <div className="native-profile-section-label">ПОДПИСКИ И ЛИМИТЫ</div>
+          <div className="native-list-group">
+            <button type="button" className="native-list-item" onClick={() => handleNav('premium')}>
+              <span className="list-icon native-profile-icon native-profile-icon-gold">
+                <Icon name="award" size={19} />
+              </span>
+              <span className="list-body">
+                <strong>Уровень доступа</strong>
+                <span>{accessLoading ? 'Проверяем доступ…' : isAdmin ? 'ADMIN' : hasWinnerPlusAccess ? 'WINNER PLUS' : hasPremiumAccess ? 'PREMIUM' : 'FREE'}</span>
+                {latestEntitlementExpiry && <span>Действует до {new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}</span>}
+              </span>
+              <Icon name="arrow" size={16} className="chevron" />
+            </button>
+            <button type="button" className="native-list-item" onClick={() => handleNav('assistant')}>
+              <span className="list-icon native-profile-icon native-profile-icon-blue">
+                <Icon name="spark" size={19} />
+              </span>
+              <span className="list-body">
+                <strong>Квота AI-помощника</strong>
+                <span>{session && Number.isFinite(aiQuotaSnapshot?.remaining) ? aiQuotaSnapshot.remaining + ' вопросов осталось по последнему ответу' : 'До 15 вопросов в сутки'}</span>
+              </span>
+              <Icon name="arrow" size={16} className="chevron" />
+            </button>
+          </div>
+        </section>
+
+        <section className="native-profile-section" aria-label="Настройки приложения">
+          <div className="native-profile-section-label">НАСТРОЙКИ ПРИЛОЖЕНИЯ</div>
+          <div className="native-list-group">
+            <div className="native-list-item native-profile-reader-row">
+              <span className="list-icon native-profile-icon native-profile-icon-blue">
+                <Icon name="book" size={19} />
+              </span>
+              <span className="list-body">
+                <strong>Размер текста в библиотеке</strong>
+                <span>Настройка сохраняется на этом устройстве</span>
+                <span className="reader-setting-controls compact">
+                  <button type="button" onClick={() => adjustReaderScale(-0.1)} disabled={readerScale <= 0.9} aria-label="Уменьшить размер текста">A−</button>
+                  <span>{Math.round(readerScale * 100)}%</span>
+                  <button type="button" onClick={() => adjustReaderScale(0.1)} disabled={readerScale >= 1.25} aria-label="Увеличить размер текста">A+</button>
+                  <button
+                    type="button"
+                    className="reader-reset"
+                    onClick={() => {
+                      triggerHaptic();
+                      setReaderScale(1);
+                      try { window.localStorage.setItem('dv-navigator-reader-scale', '1'); } catch {}
+                    }}
+                  >
+                    Сбросить
+                  </button>
+                </span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {!accessLoading && isAdmin && (
+          <section className="native-profile-section" aria-label="Администрирование">
+            <div className="native-profile-section-label">АДМИНИСТРИРОВАНИЕ</div>
+            <div className="native-list-group native-profile-admin">
+              <a className="native-list-item" href="/admin">
+                <span className="list-icon native-profile-icon native-profile-icon-blue"><Icon name="settings" size={19} /></span>
+                <span className="list-body">
+                  <strong>Администрирование</strong>
+                  <span>Редакция, программа DV и управление доступом</span>
+                </span>
+                <Icon name="arrow" size={16} className="chevron" />
+              </a>
+              <a className="native-list-item" href="/admin/payments">
+                <span className="list-icon native-profile-icon native-profile-icon-gold"><Icon name="file" size={19} /></span>
+                <span className="list-body">
+                  <strong>Управление платежами</strong>
+                  <span>Административная панель заказов</span>
+                </span>
+                <Icon name="arrow" size={16} className="chevron" />
+              </a>
+            </div>
+          </section>
+        )}
+
+        <section className="native-profile-section" aria-label="Поддержка и информация">
+          <div className="native-profile-section-label">ПОДДЕРЖКА И ИНФОРМАЦИЯ</div>
+          <div className="native-list-group">
+            <a className="native-list-item" href="/privacy" target="_blank" rel="noreferrer">
+              <span className="list-icon native-profile-icon native-profile-icon-neutral"><Icon name="shield" size={19} /></span>
+              <span className="list-body">
+                <strong>Политика конфиденциальности</strong>
+                <span>Как обрабатываются данные</span>
+              </span>
+              <Icon name="arrow" size={16} className="chevron" />
+            </a>
+            <a className="native-list-item" href="/terms" target="_blank" rel="noreferrer">
+              <span className="list-icon native-profile-icon native-profile-icon-neutral"><Icon name="file" size={19} /></span>
+              <span className="list-body">
+                <strong>Условия использования</strong>
+                <span>Правила работы с сервисом</span>
+              </span>
+              <Icon name="arrow" size={16} className="chevron" />
+            </a>
+            <a className="native-list-item" href="https://t.me/dvn_support" target="_blank" rel="noreferrer">
+              <span className="list-icon native-profile-icon native-profile-icon-neutral"><Icon name="user" size={19} /></span>
+              <span className="list-body">
+                <strong>Запрос на удаление аккаунта</strong>
+                <span>Обратитесь в поддержку для ручной обработки</span>
+              </span>
+              <Icon name="arrow" size={16} className="chevron" />
+            </a>
+          </div>
+        </section>
+
+        {session && (
+          <section className="native-profile-section" aria-label="Выход из аккаунта">
+            <div className="native-list-group native-profile-signout-group">
+              <button type="button" className="native-list-item native-profile-signout" onClick={signOut} disabled={loading}>
+                <strong>Выйти из аккаунта</strong>
+              </button>
+            </div>
+          </section>
+        )}
+
+        <p className="native-profile-disclaimer">
+          DV Navigator — независимый информационный сервис, не являющийся государственным ресурсом.
+        </p>
       </div>
-
-      {!accessLoading && isAdmin && (
-        <div className="native-list-group native-profile-admin">
-          <a className="native-list-item" href="/admin">
-            <span className="list-icon"><Icon name="settings" size={18} /></span>
-            <span className="list-body">
-              <strong>Администрирование</strong>
-              <span>Редакция, программа DV и управление доступом</span>
-            </span>
-            <Icon name="arrow" size={16} className="chevron" />
-          </a>
-          <a className="native-list-item" href="/admin/payments">
-            <span className="list-icon premium-icon"><Icon name="file" size={18} /></span>
-            <span className="list-body">
-              <strong>Управление платежами</strong>
-              <span>Административная панель заказов</span>
-            </span>
-            <Icon name="arrow" size={16} className="chevron" />
-          </a>
-        </div>
-      )}
-
-      <div className="native-list-group">
-        <a className="native-list-item" href="/privacy" target="_blank" rel="noreferrer">
-          <span className="list-icon"><Icon name="shield" size={18} /></span>
-          <span className="list-body"><strong>Политика конфиденциальности</strong><span>Как обрабатываются данные</span></span>
-          <Icon name="arrow" size={16} className="chevron" />
-        </a>
-        <a className="native-list-item" href="/terms" target="_blank" rel="noreferrer">
-          <span className="list-icon"><Icon name="file" size={18} /></span>
-          <span className="list-body"><strong>Условия использования</strong><span>Правила работы с сервисом</span></span>
-          <Icon name="arrow" size={16} className="chevron" />
-        </a>
-        <a className="native-list-item" href="https://t.me/dvn_support" target="_blank" rel="noreferrer">
-          <span className="list-icon"><Icon name="user" size={18} /></span>
-          <span className="list-body"><strong>Запрос на удаление аккаунта</strong><span>Обратитесь в поддержку для ручной обработки</span></span>
-          <Icon name="arrow" size={16} className="chevron" />
-        </a>
-      </div>
-
-      {session && (
-        <div className="native-list-group">
-          <button type="button" className="native-list-item destructive" onClick={signOut} disabled={loading}>
-            <strong>Выйти из аккаунта</strong>
-          </button>
-        </div>
-      )}
-
-      <p className="native-profile-disclaimer">
-        DV Navigator — независимый информационный сервис, не являющийся государственным ресурсом.
-      </p>
     </div>
   );
 }
