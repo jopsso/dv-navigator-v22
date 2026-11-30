@@ -194,7 +194,7 @@ assert.match(assistantPage, /session=\{session\}/);
 assert.match(assistantPage, /onQuotaUpdate=\{setAiQuotaSnapshot\}/);
 assert.match(toolsPage, /handleNav\('documents'\)/);
 assert.match(toolsPage, /handleNav\('assistant'\)/);
-const legacyRoutes = nextConfig.match(/const legacySectionRoutes = \\[([\s\S]*?)\\];/)?.[1] || '';
+const legacyRoutes = nextConfig.split('const legacySectionRoutes = [')[1]?.split('];')[0] || '';
 for (const routeName of ['tools', 'documents', 'assistant', 'preparation', 'news']) {
   assert.doesNotMatch(legacyRoutes, new RegExp(`['\\\"]${routeName}['\\\"]`));
 }
