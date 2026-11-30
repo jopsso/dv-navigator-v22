@@ -152,13 +152,14 @@ export default function PreparationPage() {
                 onChange={() => toggleTask(task.id)}
                 disabled={savingTaskIds.includes(task.id)}
               />
-              <span>
-                <b>{task.title}</b>
-                <small>{task.detail}</small>
-                <span style={{ fontSize: '10px', color: 'var(--brand-blue)', fontWeight: 700, marginTop: '6px', textTransform: 'uppercase' }}>
-                  {task.tag}
-                </span>
+              <span className="native-checkmark" aria-hidden="true">
+                {checkedTasks.includes(task.id) ? <Icon name="check" size={13} /> : null}
               </span>
+              <span className="native-check-copy">
+                <strong>{task.title}</strong>
+                <small>{task.detail}</small>
+              </span>
+              <span className="native-task-tag">{task.tag}</span>
             </label>
           ))}
         </div>
