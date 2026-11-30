@@ -253,7 +253,7 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await expect(actionBar).toBeVisible();
 });
 
-test('Preparation matches the Home Apple hero card and keeps readable accessible Reminders checkboxes', async ({ page }) => {
+test('Preparation removes the redundant home action, matches the Home Apple hero card, and keeps readable accessible Reminders checkboxes', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
 
