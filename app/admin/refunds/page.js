@@ -9,7 +9,7 @@ import './refunds.css';
 const number = value => new Intl.NumberFormat('ru-RU').format(Number(value || 0));
 const dateTime = value => value ? new Date(value).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 const date = value => value ? new Date(value).toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' }) : '—';
-const tierLabel = tier => tier === 'winner_plus' ? 'Winner Plus' : 'Premium';
+const tierLabel = tier => tier === 'winner_plus' ? 'Winner Plus' : tier === 'photo_pass' ? 'Photo Pass' : 'Premium';
 const isActive = item => Boolean(item?.expires_at && new Date(item.expires_at).getTime() > Date.now());
 const statusLabel = status => status === 'paid' ? 'Оплачен' : status === 'refunded' ? 'Возвращён' : status;
 
@@ -116,7 +116,7 @@ export default function RefundCenterPage() {
     setDialog({
       kind: 'extend',
       item: { user_id: customerItem.user_id, tier, customer: customerItem.customer },
-      days: '30',
+      days: tier === 'photo_pass' ? '7' : '30',
       reason: 'Ручная выдача доступа администратором',
     });
   }
@@ -219,6 +219,7 @@ export default function RefundCenterPage() {
         {tab === 'customers' && <div className="rc-list">
           {filteredCustomers.length ? filteredCustomers.map(item => {
             const current = item.entitlements || [];
+            const photoPass = current.find(entry => entry.tier === 'photo_pass');
             const premium = current.find(entry => entry.tier === 'premium');
             const winner = current.find(entry => entry.tier === 'winner_plus');
             return <article className="rc-user-card rc-customer-card" key={item.user_id}>
@@ -228,13 +229,15 @@ export default function RefundCenterPage() {
                   <strong>{customerLabel(item.customer)}</strong>
                   <small>Telegram ID: {item.customer?.telegram_id || '—'} · User ID: {item.user_id.slice(0, 8)}…</small>
                   <div className="rc-user-meta">
+                    {photoPass && <span className={`rc-state ${isActive(photoPass) ? 'active' : 'expired'}`}>Photo Pass: {isActive(photoPass) ? `до ${date(photoPass.expires_at)}` : 'не активен'}</span>}
                     {premium && <span className={`rc-state ${isActive(premium) ? 'active' : 'expired'}`}>Premium: {isActive(premium) ? `до ${date(premium.expires_at)}` : 'не активен'}</span>}
                     {winner && <span className={`rc-tier winner`}>Winner Plus: {isActive(winner) ? `до ${date(winner.expires_at)}` : 'не активен'}</span>}
-                    {!premium && !winner && <span className="rc-state expired">Нет платного доступа</span>}
+                    {!photoPass && !premium && !winner && <span className="rc-state expired">Нет платного доступа</span>}
                   </div>
                 </div>
               </div>
               <div className="rc-user-actions rc-customer-grants">
+                <button type="button" className="rc-secondary" onClick={() => openCustomerGrantDialog(item, 'photo_pass')}>+7 дней Photo Pass</button>
                 <button type="button" className="rc-primary" onClick={() => openCustomerGrantDialog(item, 'premium')}>+30 дней Premium</button>
                 <button type="button" className="rc-secondary" onClick={() => openCustomerGrantDialog(item, 'winner_plus')}>+30 дней Winner Plus</button>
               </div>
