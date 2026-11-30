@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
@@ -38,7 +37,6 @@ function NativeSpinner({ label }) {
 }
 
 export default function PhotoPage() {
-  const router = useRouter();
   const { hasPhotoPassAccess, hasPremiumAccess } = useGlobal();
 
   const [photoResult, setPhotoResult] = useState(null);
@@ -67,11 +65,6 @@ export default function PhotoPage() {
     if (!photoExportUrl) return undefined;
     return () => URL.revokeObjectURL(photoExportUrl);
   }, [photoExportUrl]);
-
-  function handleNav(id) {
-    triggerHaptic();
-    router.push(`/${id}`);
-  }
 
   async function inspectPhoto(file) {
     setPhotoResult(null); setPhotoMeta(null); setPhotoVisualReport(null); setPhotoVisionMessage('');
@@ -303,8 +296,8 @@ export default function PhotoPage() {
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
 
   return (
-<div className="fullscreen-wizard">
-            <div className="wizard-header-native">
+<div className="fullscreen-wizard service-workspace service-workspace--photo">
+            <div className="wizard-header-native service-page-heading">
               <h2>DV Smart Photo Validator</h2>
               <p>Локальный AI-анализ лица, позы, волос, фона и качества фото</p>
             </div>
@@ -502,18 +495,14 @@ export default function PhotoPage() {
             </div>
 
             <div className="bottom-action-bar">
-              {photoMeta ? (
-                <>
-                  <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
-                  {hasPhotoPassAccess && (
-                    <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
-                      {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
-                    </button>
-                  )}
-                </>
-              ) : (
-                <button className="btn-secondary" onClick={() => handleNav('')}>Вернуться на главную</button>
-              )}
+              {photoMeta && <>
+                <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
+                {hasPhotoPassAccess && (
+                  <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
+                    {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
+                  </button>
+                )}
+              </>}
             </div>
           </div>
   );

@@ -22,7 +22,7 @@ const serviceItems = [
   {
     id: 'documents',
     title: 'Документы',
-    description: 'Чек-лист supporting documents',
+    description: 'Проверка загранпаспорта: срок действия и данные',
     icon: 'folder',
     tone: 'documents',
   },

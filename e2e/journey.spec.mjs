@@ -200,24 +200,23 @@ test('Winner Center keeps its access boundary for a guest', async ({ page }) => 
 });
 
 
-test('document checker validates file signatures locally and exposes the personal checklist', async ({ page }) => {
+test('passport readiness checker validates file signatures locally and exposes the personal checklist', async ({ page }) => {
   await page.goto('/documents');
-  await expect(page.getByRole('heading', { name: 'Проверка и подготовка документов' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Проверка загранпаспорта' })).toBeVisible();
   await expect(page.locator('.native-document-wrapper')).toBeVisible();
-  await expect(page.locator('.native-document-wrapper .document-checker-card')).toBeVisible();
-  await expect(page.locator('.native-document-wrapper .document-checklist-card')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Личный список подготовки' })).toBeVisible();
+  await expect(page.locator('.passport-checker-card.passport-file-card')).toBeVisible();
+  await expect(page.locator('.passport-checklist-card')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Сверка данных паспорта' })).toBeVisible();
 
-  const fileInput = page.locator('.document-file-picker input[type="file"]');
+  const fileInput = page.locator('.passport-file-picker input[type="file"]');
   await fileInput.setInputFiles({
     name: 'sample.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from('%PDF-1.7\nLocal test only'),
   });
   await expect(page.getByText('PDF · базовая проверка пройдена')).toBeVisible();
-  await expect(page.getByText(/не проверяет подлинность документа/)).toBeVisible();
+  await expect(page.getByText(/не подтверждает подлинность документа/)).toBeVisible();
 });
-
 test('AI assistant keeps Telegram auth and API-backed chat inside the native wrapper', async ({ page }) => {
   await page.goto('/assistant');
   await expect(page.getByRole('heading', { name: 'AI-помощник', exact: true })).toBeVisible();

@@ -284,8 +284,8 @@ export default function ProfilePage() {
           <div className="native-profile-section-label">ПОДПИСКИ И ЛИМИТЫ</div>
           <div className="native-list-group">
             <button type="button" className="native-list-item" onClick={() => handleNav('premium')}>
-              <span className="list-icon native-profile-icon native-profile-icon-gold">
-                <Icon name="award" size={19} />
+              <span className="list-icon native-profile-icon native-profile-icon-blue">
+                <Icon name="shield" size={19} />
               </span>
               <span className="list-body">
                 <strong>Уровень доступа</strong>

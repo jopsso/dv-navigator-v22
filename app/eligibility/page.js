@@ -85,7 +85,7 @@ async function runEligibilityCheck() {
     setEligibilitySaving(false);
   }
 
-function resetEligibilityCheck() { triggerNativeSelectionHaptic(); setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM }); setEligibilityStep(0); setEligibilityResult(null); setEligibilityError(''); }
+function resetEligibilityCheck() { triggerHaptic(); setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM }); setEligibilityStep(0); setEligibilityResult(null); setEligibilityError(''); }
 
   function handleNav(id) {
     triggerHaptic();
@@ -93,15 +93,15 @@ function resetEligibilityCheck() { triggerNativeSelectionHaptic(); setEligibilit
   }
 
   return (
-<div className="fullscreen-wizard">
-            <div className="wizard-header-native">
+<div className="fullscreen-wizard service-workspace service-workspace--eligibility">
+            <div className="wizard-header-native service-page-heading">
               <h2>{eligibilityResult ? 'Результат проверки' : 'Допуск к DV'}</h2>
               <p>{eligibilityResult ? 'Персональная оценка шансов на участие' : `Шаг ${eligibilityStep + 1} из 3 · оценка страны рождения и квалификации`}</p>
             </div>
 
-            {!eligibilityResult && <div className="native-progress-bar"><span style={{ width: `${((eligibilityStep + 1) / 3) * 100}%` }} /></div>}
+            {!eligibilityResult && <div className="native-progress-bar service-progress"><span style={{ width: `${((eligibilityStep + 1) / 3) * 100}%` }} /></div>}
 
-            <div key={eligibilityResult ? "result" : "step-" + eligibilityStep} className="wizard-step-container fade-slide-up">
+            <div key={eligibilityResult ? "result" : "step-" + eligibilityStep} className="wizard-step-container fade-slide-up service-step-panel">
               {!eligibilityResult && eligibilityStep === 0 && <>
                 <div className="native-info-box">
                   <Icon name="info" size={24}/>

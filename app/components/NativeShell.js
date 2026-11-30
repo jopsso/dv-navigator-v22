@@ -99,7 +99,7 @@ export default function NativeShell({ children }) {
 
       <main className="main-area">
         <div
-          className={'content-wrap ' + (['eligibility', 'photo', 'documents', 'assistant', 'news', 'winner', 'premium'].includes(currentRoute) ? 'has-fixed-action-bar' : 'has-mobile-nav-only')}
+          className={'content-wrap ' + (['eligibility', 'photo', 'winner', 'premium'].includes(currentRoute) ? 'has-fixed-action-bar' : 'has-mobile-nav-only')}
           key={pathname}
         >
           {children}
