@@ -6149,3 +6149,10 @@ body.tma-scroll-locked {
   border:1px solid rgba(130,145,160,.22) !important;
   background:rgba(255,255,255,.88) !important;
 }
+
+
+/* Keep the fixed AI composer anchored to the Mini App viewport, not a transformed wrapper. */
+.native-app-shell .service-workspace--assistant .native-assistant-wrapper--edge-to-edge {
+  animation: none !important;
+  transform: none !important;
+}
