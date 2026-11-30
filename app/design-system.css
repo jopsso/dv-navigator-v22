@@ -5597,3 +5597,36 @@ body.tma-scroll-locked {
 .dv-assistant-quota-wall-copy strong { color: #164b38; font-size: 14px; line-height: 1.4; }
 .dv-assistant-quota-wall-copy p { margin: 5px 0 0; color: #66786d; font-size: 12px; line-height: 1.6; }
 .dv-assistant-quota-wall-copy small { display: block; margin-top: 7px; color: #8a795b; font-size: 10px; }
+
+
+/* Quiet Premium palette for the subscription catalogue */
+.native-app-shell .native-premium-center {
+  --brand-blue: #174b3a;
+  --accent: #174b3a;
+  --accent-soft: rgba(23, 75, 58, .08);
+  --line: #dfe8e2;
+  --line-strong: #cbd9d0;
+  --surface: #ffffff;
+  --bg: #edf2ef;
+  --success: #26734b;
+}
+.native-app-shell .native-premium-center .wizard-header-native h2 { color: #164b38; }
+.native-app-shell .native-premium-center .native-product-card {
+  border-color: #e1e9e3;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(22, 75, 56, .045);
+}
+.native-app-shell .native-premium-center .native-product-card.featured {
+  border-color: #c8a96e;
+  background: linear-gradient(145deg, #ffffff 0%, #fcf8f0 100%);
+  box-shadow: 0 12px 30px rgba(200, 169, 110, .16);
+}
+.native-app-shell .native-premium-center .native-product-duration { color: #987b4d; }
+.native-app-shell .native-premium-center .native-product-action {
+  background: #174b3a;
+  color: #ffffff;
+}
+.native-app-shell .native-premium-center .native-product-action:hover { background: #164b38; }
+.native-app-shell .native-premium-center .native-product-price strong { color: #164b38; }
+.native-app-shell .native-premium-center .native-feature-list li svg { color: #26734b; }
+.native-app-shell .native-premium-center .native-premium-terms a { color: #174b3a; }
