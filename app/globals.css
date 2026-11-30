@@ -2992,3 +2992,87 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dv-assistant-starters { display:grid; }
   .dv-assistant-starters button { width:100%; }
 }
+
+
+/* Live Camera: face contour and eye-line alignment overlays */
+.photo-camera-oval { z-index:1; }
+.photo-camera-eye-guide {
+  position:absolute;
+  z-index:2;
+  left:24%;
+  right:24%;
+  top:38%;
+  height:0;
+  border-top:1px dashed rgba(255,255,255,.72);
+  pointer-events:none;
+}
+.photo-camera-eye-guide span {
+  position:absolute;
+  right:0;
+  top:-18px;
+  padding:2px 5px;
+  border-radius:4px;
+  background:rgba(20,31,23,.55);
+  color:rgba(255,255,255,.92);
+  font-size:7px;
+  font-weight:850;
+  letter-spacing:.06em;
+}
+.photo-camera-outline {
+  position:absolute;
+  z-index:3;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+}
+.photo-camera-outline polyline {
+  fill:none;
+  stroke:rgba(171,226,180,.96);
+  stroke-width:4;
+  stroke-dasharray:10 8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.photo-camera-frame-label { z-index:4; }
+
+
+/* Camera eye-line target zone (DV eye-line window: 56–69% from bottom). */
+.photo-camera-eye-zone {
+  position:absolute;
+  z-index:2;
+  left:20%;
+  right:20%;
+  top:31%;
+  height:13%;
+  border-top:1px dashed rgba(255,255,255,.34);
+  border-bottom:1px dashed rgba(255,255,255,.34);
+  background:rgba(112,167,119,.13);
+  pointer-events:none;
+}
+.photo-camera-eye-guide {
+  position:absolute;
+  z-index:3;
+  left:18%;
+  right:18%;
+  height:0;
+  border-top:2px solid rgba(235,210,151,.98);
+  box-shadow:0 0 8px rgba(0,0,0,.32);
+  pointer-events:none;
+}
+.photo-camera-eye-guide span {
+  position:absolute;
+  right:0;
+  top:-18px;
+  padding:2px 5px;
+  border-radius:4px;
+  background:rgba(20,31,23,.72);
+  color:#fff;
+  font-size:7px;
+  font-weight:850;
+  letter-spacing:.06em;
+}
+.photo-camera-outline { z-index:4; }
+.photo-camera-frame-label { z-index:5; }
