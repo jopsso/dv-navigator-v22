@@ -4136,3 +4136,175 @@ body.tma-scroll-locked {
     transform: none !important;
   }
 }
+
+
+/* PHASE 17 — Native spacing, carousel gutters, profile identity and tool icons.
+   Keep Phase 16's status/news/PersonalJourneyCard markup and real scroll track intact. */
+@media (max-width: 700px) {
+  .native-app-shell .bento-carousel-section {
+    min-width: 0;
+    margin-top: 2px;
+    overflow: visible;
+  }
+  .native-app-shell .bento-carousel-wrapper {
+    box-sizing: border-box;
+    width: calc(100% + 30px);
+    margin: 0 -15px;
+    padding: 4px 20px 19px;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .native-app-shell .bento-carousel-track {
+    gap: 14px;
+    padding-inline-end: 1px;
+  }
+  .native-app-shell .bento-carousel-card {
+    box-sizing: border-box;
+    flex: 0 0 min(76vw, 280px);
+    width: min(76vw, 280px);
+    min-width: 0;
+    scroll-margin-inline: 20px;
+  }
+  .native-app-shell .bento-featured-tools {
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .native-app-shell .bento-featured-tool {
+    min-height: 116px;
+    padding: 20px;
+  }
+}
+
+/* Native list rows — clearer separation between the icon, title and description. */
+.native-app-shell .native-list-group {
+  margin-bottom: 24px;
+  border-radius: 20px;
+}
+.native-app-shell .native-list-item {
+  min-width: 0;
+  min-height: 64px;
+  align-items: center;
+  padding: 16px 20px;
+}
+.native-app-shell .native-list-item > .list-icon,
+.native-app-shell .native-tools-list-item > .list-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  margin-right: 16px;
+  border-radius: 11px;
+}
+.native-app-shell .native-list-item .list-icon svg,
+.native-app-shell .native-tools-list-item .list-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px;
+}
+.native-app-shell .native-list-item .list-body {
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 4px;
+}
+.native-app-shell .native-list-item .list-body strong {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.28;
+}
+.native-app-shell .native-list-item .list-body span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.native-app-shell .native-list-item > svg.chevron,
+.native-app-shell .native-list-item > .chevron svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px;
+  margin-left: 12px;
+  color: var(--muted-2);
+}
+
+/* Profile identity — iOS-like avatar sizing and a constrained text column. */
+.native-app-shell .profile-identity {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+}
+.native-app-shell .profile-avatar-large {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  margin-right: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.native-app-shell .profile-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.native-app-shell .profile-info strong {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.native-app-shell .profile-info span {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Preparation checklist — increase row breathing room without changing task logic. */
+.native-app-shell .native-preparation-card .native-checklist-heading {
+  margin-top: 28px;
+  margin-bottom: 16px;
+}
+.native-app-shell .native-preparation-card .native-check-row {
+  min-height: 74px;
+  gap: 14px;
+  padding: 16px 18px;
+}
+.native-app-shell .native-preparation-card .native-check-copy {
+  min-width: 0;
+}
+.native-app-shell .native-preparation-card .native-check-copy strong {
+  line-height: 1.35;
+}
+.native-app-shell .native-preparation-card .native-check-copy small {
+  line-height: 1.45;
+  white-space: normal;
+}
+.native-app-shell .native-preparation-reminder .native-list-item {
+  align-items: flex-start;
+}
+.native-app-shell .native-preparation-reminder .list-icon {
+  margin-top: 1px;
+}
+
+@media (max-width: 520px) {
+  .native-app-shell .native-preparation-card .native-check-row {
+    gap: 12px;
+    padding: 15px 14px;
+  }
+  .native-app-shell .native-list-item {
+    padding: 15px 16px;
+  }
+  .native-app-shell .profile-identity {
+    padding: 18px 16px;
+  }
+}

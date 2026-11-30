@@ -32,4 +32,19 @@ assert.match(card,/onClick=\{onOpen\}/);
 assert.match(css,/\.bento-grid\s*\{/);
 assert.match(css,/\.bento-item\[role="button"\]/);
 assert.match(css,/\.bento-layout\s*\{/);
+
+assert.equal((home.match(/className="bento-item bento-carousel-card/g)||[]).length,4);
+assert.match(page,/className="profile-identity"/);
+assert.match(page,/className="profile-avatar-large"/);
+assert.match(page,/className="native-check-row/);
+assert.match(page,/className="native-tools-list-item/);
+assert.match(css,/PHASE 17 — Native spacing/);
+assert.match(css,/\.native-app-shell \.bento-carousel-wrapper\s*\{[^}]*padding:\s*4px 20px 19px/s);
+assert.match(css,/scroll-padding-inline:\s*20px/);
+assert.match(css,/\.native-app-shell \.native-list-item\s*\{[^}]*padding:\s*16px 20px/s);
+assert.match(css,/\.native-app-shell \.native-list-item \.list-icon svg\s*\{[^}]*width:\s*20px/s);
+assert.match(css,/\.native-app-shell \.profile-avatar-large\s*\{[^}]*width:\s*60px/s);
+assert.match(css,/\.native-app-shell \.profile-info\s*\{[^}]*min-width:\s*0/s);
+assert.match(css,/\.native-app-shell \.native-preparation-card \.native-check-row\s*\{[^}]*padding:\s*16px 18px/s);
+
 console.log('Premium Native Bento dashboard smoke tests passed.');
