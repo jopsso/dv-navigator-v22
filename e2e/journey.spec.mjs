@@ -9,46 +9,62 @@ test('home next-step action opens the relevant preparation task', async ({ page 
   await expect(page).toHaveURL(/\/(eligibility|preparation)$/);
 });
 
-test('mobile home tools use a full-width horizontal carousel track', async ({ page }) => {
+test('mobile home uses a three-column Apple app grid and a floating glass dock', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const section = page.locator('.bento-carousel-section');
-  const header = section.locator('.bento-carousel-header');
-  const wrapper = section.locator('.bento-carousel-wrapper');
-  const track = wrapper.locator('.bento-carousel-track');
-  const cards = track.locator('.bento-carousel-card');
+  await expect(page.locator('.apple-home-header')).toBeVisible();
+  await expect(page.locator('.topbar')).toBeHidden();
+  await expect(page.locator('.hero-card.personal-journey-card')).toBeVisible();
 
-  await expect(section).toBeVisible();
-  await expect(header.getByRole('heading', { name: 'Другие инструменты' })).toBeVisible();
-  await expect(cards).toHaveCount(4);
-  const layout = await wrapper.evaluate(element => {
-    const trackElement = element.querySelector('.bento-carousel-track');
-    const card = trackElement?.querySelector('.bento-carousel-card');
-    const headerElement = element.parentElement.querySelector('.bento-carousel-header');
-    const sectionElement = element.parentElement;
-    const wrapperRect = element.getBoundingClientRect();
-    const headerRect = headerElement.getBoundingClientRect();
-    const sectionRect = sectionElement.getBoundingClientRect();
+  const apps = page.locator('.ios-app-grid .ios-app-item');
+  await expect(apps).toHaveCount(6);
+  const grid = await page.locator('.ios-app-grid').evaluate(element => ({
+    columns: getComputedStyle(element).gridTemplateColumns.split(' ').length,
+    width: element.getBoundingClientRect().width,
+    icons: [...element.querySelectorAll('.ios-app-icon')].map(icon => {
+      const rect = icon.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    }),
+  }));
+  expect(grid.columns).toBe(3);
+  expect(grid.width).toBeGreaterThan(300);
+  expect(grid.icons).toHaveLength(6);
+  for (const icon of grid.icons) {
+    expect(icon.width).toBeGreaterThanOrEqual(56);
+    expect(icon.height).toBeGreaterThanOrEqual(56);
+  }
+
+  const dock = page.locator('.mobile-nav');
+  await expect(dock).toBeVisible();
+  const dockLayout = await dock.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const active = element.querySelector('button.active');
     return {
-      clientWidth: element.clientWidth,
-      scrollWidth: element.scrollWidth,
-      trackDisplay: getComputedStyle(trackElement).display,
-      scrollSnapType: getComputedStyle(element).scrollSnapType,
-      cardWidth: card?.getBoundingClientRect().width || 0,
-      headerLeft: headerRect.left,
-      sectionLeft: sectionRect.left,
-      wrapperLeft: wrapperRect.left,
-      gridColumn: getComputedStyle(sectionElement).gridColumn,
+      position: style.position,
+      bottom: window.innerHeight - rect.bottom,
+      left: rect.left,
+      right: window.innerWidth - rect.right,
+      blur: style.backdropFilter,
+      activeLabelOpacity: getComputedStyle(active.querySelector('small')).opacity,
+      inactiveLabelOpacity: getComputedStyle(element.querySelector('button:not(.active) small')).opacity,
+      activeAriaCurrent: active.getAttribute('aria-current'),
     };
   });
+  expect(dockLayout.position).toBe('fixed');
+  expect(dockLayout.bottom).toBeGreaterThanOrEqual(8);
+  expect(dockLayout.bottom).toBeLessThanOrEqual(30);
+  expect(dockLayout.left).toBeGreaterThanOrEqual(10);
+  expect(dockLayout.right).toBeGreaterThanOrEqual(10);
+  expect(dockLayout.blur).toContain('blur');
+  expect(dockLayout.activeLabelOpacity).toBe('1');
+  expect(dockLayout.inactiveLabelOpacity).toBe('0');
+  expect(dockLayout.activeAriaCurrent).toBe('page');
 
-  expect(layout.trackDisplay).toBe('flex');
-  expect(layout.scrollSnapType).toContain('x');
-  expect(layout.scrollWidth).toBeGreaterThan(layout.clientWidth + 100);
-  expect(layout.cardWidth).toBeGreaterThan(200);
-  expect(Math.abs(layout.headerLeft - layout.sectionLeft)).toBeLessThan(3);
-  expect(layout.gridColumn).toContain('-1');
+  await apps.filter({ hasText: 'Фото' }).click();
+  await expect(page).toHaveURL(/\\/photo(?:\\?.*)?$/);
+  await expect(dock.getByRole('button', { name: 'Инструменты' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('mobile preparation checklist gives task text a real grid column', async ({ page }) => {
