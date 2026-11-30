@@ -72,8 +72,10 @@ const checks = [
     css.includes('background: transparent;') &&
     css.includes('min-height: 58px;')],
   ['Profile keeps its tab-dock-only route layout',
-    !shell.includes("'news', 'winner', 'profile', 'premium'") &&
-    shell.includes("'library', 'premium'].includes(currentRoute)")],
+    (() => {
+      const routes = shell.match(/className=\\{'content-wrap ' \\+ \\(\\[([^\\]]+)\\]\\.includes\\(currentRoute\\)/);
+      return Boolean(routes && !routes[1].includes("'profile'") && routes[1].includes("'premium'"));
+    })()],
   ['The Profile UI regression suite runs before the production build',
     packageJson.scripts.build.includes('npm run test:profile-ui') &&
     packageJson.scripts['test:profile-ui'] === 'node scripts/profile-page-smoke-test.mjs'],
