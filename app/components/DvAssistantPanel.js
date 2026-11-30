@@ -35,7 +35,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
   const endOfThreadRef = useRef(null);
 
   const remainingLabel = hasPremiumAccess
-    ? 'Premium · до 20 вопросов в сутки'
+    ? 'До 20 вопросов в сутки'
     : '2 бесплатных вопроса в сутки';
 
   async function submitQuestion(event, preparedQuestion) {
