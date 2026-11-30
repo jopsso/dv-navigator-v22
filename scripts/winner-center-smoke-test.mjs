@@ -33,7 +33,7 @@ assert.match(winnerPage, /import \{ COUNTRIES \} from '\.\.\/\.\.\/lib\/countrie
 assert.match(winnerPage, /COUNTRIES\.map\(\(country\)/, 'country dropdown is populated from the shared dictionary');
 assert.match(winnerPage, /!hasListedInterviewCountry &&/, 'legacy free-text country values remain selectable instead of disappearing');
 assert.match(winnerPage, /<h2>\{winnerCurrentGroup\.title\}<\/h2>/, 'workspace heading uses the matching heading rule');
-assert.match(designSystem, /\.winner-center-panel \.winner-progress-track > span \{[^}]*background: var\(--success\)/s, 'legacy progress selector still exists as a known source');
+assert.match(designSystem, /\.winner-center-panel \.winner-progress-track > span \{[^}]*background:\s*var\(--success\)/s, 'legacy progress selector still exists as a known source');
 assert.match(designSystem, /\.native-app-shell \.winner-center-panel \.winner-progress-track > span \{\s*background: var\(--brand-blue\);/s, 'Winner progress bar overrides legacy green with product blue');
 assert.match(designSystem, /\.winner-center-panel \.winner-profile-form \{[^}]*grid-template-columns: minmax\(0, 1fr\)/s, 'Winner profile form is a single-column grid');
 assert.match(designSystem, /\.winner-center-panel \.winner-workspace-heading > :is\(\.section-label, h2, p\)/, 'workspace heading lines have explicit full-width block layout');
