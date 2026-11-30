@@ -1,6 +1,6 @@
 import { Icon } from './AppUi';
 
-export default function PersonalJourneyCard({ journey, onOpen, className = '' }) {
+export default function PersonalJourneyCard({ journey, onOpen, className = '', showIcon = true }) {
   if (!journey) return null;
 
   const progress = Math.min(100, Math.max(0, Number(journey.progress) || 0));
@@ -13,7 +13,9 @@ export default function PersonalJourneyCard({ journey, onOpen, className = '' })
           <span className="home-focus-overline">ВАШ СЛЕДУЮЩИЙ ШАГ</span>
           <span className="home-focus-stage">{journey.stageLabel}</span>
         </div>
-        <span className="home-focus-icon"><Icon name={journey.icon} size={24}/></span>
+        {showIcon ? (
+          <span className="home-focus-icon"><Icon name={journey.icon} size={24}/></span>
+        ) : null}
       </div>
       <h2>{journey.title}</h2>
       <p>{journey.description}</p>
