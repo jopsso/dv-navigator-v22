@@ -43,13 +43,14 @@ assert.match(eligibility, /Окончательное решение прини�
 
 assert.match(photo, /^'use client';/);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-checker\.mjs'/);
-assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-vision\.mjs'/);
+assert.match(photo, /from '\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs'/);
+assert.doesNotMatch(photo, /from '\.\.\/\.\.\/lib\/photo-vision\.mjs'/);
 assert.match(photo, /from '\.\.\/PhotoLiveGuide'/);
+assert.match(photo, /DV Smart Photo Validator/);
+assert.match(photo, /analyzeDvSmartPhoto/);
 assert.match(photo, /inspectPhotoBatch/);
 assert.match(photo, /slice\(0, 8\)/);
-assert.match(photo, /detectPhotoFace/);
-assert.match(photo, /analyzePhotoSegmentation/);
-assert.match(photo, /analyzePhotoPixels/);
+assert.doesNotMatch(photo, /detectPhotoFace|analyzePhotoSegmentation|analyzePhotoPixels/);
 assert.match(photo, /getPhotoCropPlan/);
 assert.match(photo, /buildPhotoExportAudit/);
 assert.match(photo, /photo-manual-review/);
