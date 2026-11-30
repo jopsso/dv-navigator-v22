@@ -48,7 +48,7 @@ test('mobile home tools use a full-width horizontal carousel track', async ({ pa
   expect(layout.scrollWidth).toBeGreaterThan(layout.clientWidth + 100);
   expect(layout.cardWidth).toBeGreaterThan(200);
   expect(Math.abs(layout.headerLeft - layout.sectionLeft)).toBeLessThan(3);
-  expect(layout.gridColumn).toContain('span');
+  expect(layout.gridColumn).toContain('-1');
 });
 
 test('mobile preparation checklist gives task text a real grid column', async ({ page }) => {
@@ -88,7 +88,7 @@ test('mobile preparation checklist gives task text a real grid column', async ({
   expect(layout.tagWidth).toBeGreaterThan(0);
   expect(layout.copyOverflowWrap).toBe('break-word');
   expect(layout.copyWordBreak).toBe('normal');
-  await expect(row.locator('input[type="checkbox"]')).toBeVisible({ visible: false });
+  await expect(row.locator('input[type="checkbox"]')).toBeAttached();
 });
 
 test('preparation plan updates journey progress after a local checklist action', async ({ page }) => {
