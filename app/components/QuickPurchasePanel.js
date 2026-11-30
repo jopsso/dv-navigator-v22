@@ -10,8 +10,7 @@ export default function QuickPurchasePanel({
   products = [],
   onPaid,
 }) {
-  const { session, refreshAccessData } = useGlobal();
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const { session, refreshAccessData, premiumTermsAccepted, setPremiumTermsAccepted } = useGlobal();
   const [busyKey, setBusyKey] = useState('');
   const [message, setMessage] = useState('');
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
@@ -22,7 +21,7 @@ export default function QuickPurchasePanel({
       setMessage('Откройте Mini App через Telegram и войдите в аккаунт.');
       return;
     }
-    if (!termsAccepted) {
+    if (!premiumTermsAccepted) {
       setMessage('Подтвердите согласие с условиями и политикой конфиденциальности.');
       return;
     }
@@ -98,7 +97,7 @@ export default function QuickPurchasePanel({
               type="button"
               className="quick-purchase-button"
               onClick={() => buyPremiumProduct(product.productKey)}
-              disabled={!session?.access_token || !paymentsUiEnabled || !termsAccepted || Boolean(busyKey)}
+              disabled={!session?.access_token || !paymentsUiEnabled || !premiumTermsAccepted || Boolean(busyKey)}
             >
               {busyKey === product.productKey ? 'Создаём счёт…' : product.buttonLabel || (product.price + ' ⭐')}
             </button>
@@ -106,20 +105,24 @@ export default function QuickPurchasePanel({
         ))}
       </div>
 
-      <label className="quick-purchase-terms">
-        <input
-          type="checkbox"
-          checked={termsAccepted}
-          onChange={(event) => {
-            triggerHaptic();
-            setTermsAccepted(event.target.checked);
-            if (event.target.checked) setMessage('');
-          }}
-        />
-        <span>
-          Подтверждаю, что ознакомился(ась) с <a href="/terms" target="_blank" rel="noreferrer">условиями</a> и <a href="/privacy" target="_blank" rel="noreferrer">политикой конфиденциальности</a>.
-        </span>
-      </label>
+      {!premiumTermsAccepted ? (
+        <label className="quick-purchase-terms">
+          <input
+            type="checkbox"
+            checked={premiumTermsAccepted}
+            onChange={(event) => {
+              triggerHaptic();
+              setPremiumTermsAccepted?.(event.target.checked);
+              if (event.target.checked) setMessage('');
+            }}
+          />
+          <span>
+            Подтверждаю, что ознакомился(ась) с <a href="/terms" target="_blank" rel="noreferrer">условиями</a> и <a href="/privacy" target="_blank" rel="noreferrer">политикой конфиденциальности</a>.
+          </span>
+        </label>
+      ) : (
+        <p className="quick-purchase-note">Согласие с условиями и политикой конфиденциальности подтверждено для текущего аккаунта.</p>
+      )}
 
       {!session?.access_token && <p className="quick-purchase-note">Для покупки откройте приложение через Telegram.</p>}
       {session?.access_token && !paymentsUiEnabled && <p className="quick-purchase-note">Оплата Telegram Stars временно отключена.</p>}
