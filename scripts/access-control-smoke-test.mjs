@@ -33,7 +33,7 @@ const checks = [
   ['Premium holder can upgrade to Winner Plus', () => assert.deepEqual(getPurchaseConflictTiers('winner_plus'), ['winner_plus'])],
   ['Winner Center tables retain entitlement-based RLS', () => { assert.match(migration, /dv_winner_profiles/); assert.match(migration, /dv_winner_checklist_items/); assert.match(migration, /dv_has_current_access\('winner_plus'\)/); assert.match(migration, /p_required_tier = 'photo_pass'/); }],
   ['Winner Center static content is not imported into the client app', () => { assert.doesNotMatch(appSource, /from ['"]..\/lib\/winner-center\.mjs['"]/); assert.match(winnerRoute, /WINNER_TASK_GROUPS/); }],
-  ['Premium library endpoint verifies entitlement on the server', () => { assert.match(premiumRoute, /admin\.auth\.getUser/); assert.match(premiumRoute, /deriveDvAccess/); assert.match(premiumRoute, /status: 403/); }],
+  ['Premium library endpoint verifies entitlement on the server', () => { assert.match(premiumRoute, /userClient\.auth\.getUser/); assert.match(premiumRoute, /deriveDvAccess/); assert.match(premiumRoute, /status: 403/); }],
 ];
 
 for (const [name, run] of checks) {
