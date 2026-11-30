@@ -209,7 +209,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="bento-layout">
+    <div className="bento-layout home-dashboard">
       <header className="bento-header">
         <h1 className="bento-title">Обзор</h1>
         <p className="bento-subtitle">
