@@ -4690,7 +4690,7 @@ body.tma-scroll-locked {
   position: relative;
   z-index: 1;
 }
-.native-app-shell .tools-service-icon {
+.native-app-shell .tools-service-item > .tools-service-icon {
   display: grid;
   width: 42px;
   height: 42px;
@@ -4736,7 +4736,7 @@ body.tma-scroll-locked {
     min-height: 72px;
     padding: 14px 14px;
   }
-  .native-app-shell .tools-service-icon {
+  .native-app-shell .tools-service-item > .tools-service-icon {
     width: 40px;
     height: 40px;
     flex-basis: 40px;
