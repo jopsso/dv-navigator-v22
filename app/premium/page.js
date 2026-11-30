@@ -17,13 +17,14 @@ function NativeSpinner({ text }) {
 
 function productTitle(products, productKey) {
   return products.find((product) => product.product_key === productKey)?.title
-    || (productKey === 'winner_plus_30d' ? 'Winner Plus' : 'DV Navigator Premium');
+    || (productKey === 'winner_plus_30d' ? 'Winner Plus' : productKey === 'photo_pass_7d' ? '1 Готовое DV-фото' : 'DV Navigator Premium');
 }
 
 export default function PremiumPage() {
   const router = useRouter();
   const {
     session,
+    hasPhotoPassAccess,
     hasPremiumAccess,
     hasWinnerPlusAccess,
     premiumEntitlements,
@@ -204,7 +205,13 @@ export default function PremiumPage() {
         {session && !premiumLoading && premiumProducts.length > 0 && (
           <div className="native-product-list fade-slide-up">
             {premiumProducts.map((product, index) => {
-              const entitled = product.tier === 'winner_plus' ? hasWinnerPlusAccess : hasPremiumAccess;
+              const entitled = product.tier === 'winner_plus'
+                ? hasWinnerPlusAccess
+                : product.tier === 'premium'
+                  ? hasPremiumAccess
+                  : product.tier === 'photo_pass'
+                    ? hasPhotoPassAccess
+                    : false;
               const label = entitled
                 ? 'Доступ активен'
                 : !paymentsUiEnabled
@@ -221,7 +228,7 @@ export default function PremiumPage() {
                       <p className="native-product-duration">{product.duration_days} дней доступа</p>
                     </div>
                     <span className={'list-icon' + (product.tier === 'winner_plus' ? ' premium-icon' : '')}>
-                      <Icon name={product.tier === 'winner_plus' ? 'award' : 'spark'} size={21} />
+                      <Icon name={product.tier === 'winner_plus' ? 'award' : product.tier === 'photo_pass' ? 'camera' : 'spark'} size={21} />
                     </span>
                   </div>
                   <p className="native-product-desc">{product.description}</p>
