@@ -38,4 +38,4 @@ assert.match(designSystem, /\.native-app-shell \.winner-center-panel \.winner-pr
 assert.match(designSystem, /\.winner-center-panel \.winner-profile-form \{[^}]*grid-template-columns: minmax\(0, 1fr\)/s, 'Winner profile form is a single-column grid');
 assert.match(designSystem, /\.winner-center-panel \.winner-workspace-heading > :is\(\.section-label, h2, p\)/, 'workspace heading lines have explicit full-width block layout');
 
-console.log(`All 13 Winner Center tests passed (${WINNER_ALL_TASKS.length} tasks across ${WINNER_SECTIONS.length} sections).`);
+console.log(`Winner Center checks passed (${WINNER_ALL_TASKS.length} tasks, ${WINNER_SECTIONS.length} sections, ${COUNTRIES.length} country/area options).`);
