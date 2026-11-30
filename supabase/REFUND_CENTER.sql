@@ -16,6 +16,10 @@ create table if not exists public.dv_admin_subscription_actions (
   created_at timestamptz not null default now()
 );
 
+alter table public.dv_admin_subscription_actions drop constraint if exists dv_admin_subscription_actions_tier_check;
+alter table public.dv_admin_subscription_actions
+  add constraint dv_admin_subscription_actions_tier_check check (tier in ('photo_pass', 'premium', 'winner_plus'));
+
 create index if not exists dv_admin_subscription_actions_created_idx
   on public.dv_admin_subscription_actions(created_at desc);
 create index if not exists dv_admin_subscription_actions_target_idx
