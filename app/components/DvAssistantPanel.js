@@ -167,7 +167,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
         </label>
         <div className="dv-assistant-form-footer">
           <span className="dv-assistant-caution-note"><Icon name="lock" size={13}/> Не отправляйте номера паспортов и другие секретные данные.</span>
-          <button type="submit" className="button-primary" disabled={!session?.access_token || busy || !question.trim()}>{busy ? 'Готовим ответ…' : 'Отправить вопрос'} <Icon name="arrow" size={15}/></button>
+          <button type="submit" className="button-primary" disabled={!session?.access_token || busy || !question.trim()}>{busy ? 'Готовим ответ…' : 'Задать вопрос'} <Icon name="arrow" size={15}/></button>
         </div>
         {error && <p className="dv-assistant-error" role="alert">{error}</p>}
       </form>}
