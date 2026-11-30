@@ -5,16 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
-  analyzePhotoPixels,
   buildPhotoAnalysisInsights,
   buildPhotoExportAudit,
   canDownloadPhotoExport,
   evaluatePhotoMetadata,
-  evaluatePhotoVisual,
   getPhotoCropPlan,
   PHOTO_MAX_BYTES,
 } from '../../lib/photo-checker.mjs';
-import { analyzePhotoSegmentation, detectPhotoFace } from '../../lib/photo-vision.mjs';
+import { analyzeDvSmartPhoto } from '../../lib/dv-smart-photo-validator.mjs';
 import PhotoLiveGuide from '../PhotoLiveGuide';
 import { Icon } from '../components/AppUi';
 
@@ -106,27 +104,28 @@ export default function PhotoPage() {
         else { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
       }
 
-      const evaluation = evaluatePhotoMetadata({ jpegSignature: jpegSignature && nameLooksJpeg, sizeBytes: file.size, width: dimensions.width, height: dimensions.height, readable: dimensions.readable });
+      const evaluation = evaluatePhotoMetadata({
+        jpegSignature: jpegSignature && nameLooksJpeg,
+        sizeBytes: file.size,
+        width: dimensions.width,
+        height: dimensions.height,
+        readable: dimensions.readable,
+      });
       setPhotoMeta({ name: file.name, size: file.size, type: file.type || 'не определён', width: dimensions.width, height: dimensions.height, readable: dimensions.readable });
-      setPhotoResult(evaluation);
 
       if (loadedImage) {
-        let pixelMetrics = null; let faceDetection = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
-        try {
-          faceDetection = await detectPhotoFace(loadedImage);
-          if (faceDetection.faceCount === 1) setPhotoVisionMessage('Найдено одно лицо.');
-          else if (faceDetection.faceCount > 1) setPhotoVisionMessage('Обнаружено несколько лиц.');
-          else setPhotoVisionMessage('Лицо не распознано.');
-        } catch { setPhotoVisionMessage('AI-модель не загрузилась.'); }
-
-        try { pixelMetrics = analyzePhotoPixels(loadedImage, faceDetection.landmarks); } catch (e) { setPhotoVisionMessage(c => (c ? c + ' ' : '') + 'Ошибка анализа света: ' + (e?.message || 'ошибка') + '.'); }
-
-        let segmentation = { available: false };
-        try {
-          segmentation = await analyzePhotoSegmentation(loadedImage, faceDetection.landmarks);
-          if (segmentation.available) setPhotoVisionMessage(c => c + ' Проверены контур волос и фон.');
-        } catch {}
-        setPhotoVisualReport(evaluatePhotoVisual({ faceDetectionAvailable: faceDetection.available, faceCount: faceDetection.faceCount, landmarks: faceDetection.landmarks, blendshapes: faceDetection.blendshapes, pixelMetrics, segmentation }));
+        const analysis = await analyzeDvSmartPhoto({
+          image: loadedImage,
+          fileName: file.name || '',
+          fileSizeBytes: file.size,
+          jpegSignature: jpegSignature && nameLooksJpeg,
+        });
+        setPhotoResult(analysis.technicalReport);
+        setPhotoVisualReport(analysis.visualReport);
+        setPhotoVisionMessage(analysis.message);
+      } else {
+        setPhotoResult(evaluation);
+        setPhotoVisionMessage('Не удалось открыть изображение для AI-анализа. Проверьте формат файла или выберите другой снимок.');
       }
     } catch (error) {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -140,44 +139,89 @@ export default function PhotoPage() {
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
     const limitedFiles = selectedFiles.slice(0, 8);
-    setPhotoBatchResults([]); setPhotoBatchTotal(limitedFiles.length);
-    setPhotoBatchMessage(selectedFiles.length > limitedFiles.length ? 'Выбраны первые 8 файлов.' : 'Проверяем файлы локально.');
+    setPhotoBatchResults([]);
+    setPhotoBatchTotal(limitedFiles.length);
+    setPhotoBatchMessage(selectedFiles.length > limitedFiles.length ? 'Выбраны первые 8 файлов.' : 'Проверяем фото локально на устройстве.');
     setPhotoBatchBusy(true);
-    let faceModelAvailable = true; let segmentationModelAvailable = true; const results = [];
+    const results = [];
 
     for (let index = 0; index < limitedFiles.length; index += 1) {
-      const file = limitedFiles[index]; let objectUrl = '';
+      const file = limitedFiles[index];
+      let objectUrl = '';
       try {
         const signature = new Uint8Array(await file.slice(0, 3).arrayBuffer());
         const hasJpegSignature = signature.length === 3 && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
         const hasJpegName = /\.(jpe?g)$/i.test(file.name || '');
-        let image = null; let width = null; let height = null;
+        let image = null;
         if (hasJpegSignature && hasJpegName && file.size <= 25 * 1024 * 1024) {
           objectUrl = URL.createObjectURL(file);
-          const loaded = await new Promise(resolve => { const candidate = new Image(); candidate.onload = () => resolve(candidate); candidate.onerror = () => resolve(null); candidate.src = objectUrl; });
-          image = loaded; width = loaded?.naturalWidth || null; height = loaded?.naturalHeight || null;
+          image = await new Promise(resolve => {
+            const candidate = new Image();
+            candidate.onload = () => resolve(candidate);
+            candidate.onerror = () => resolve(null);
+            candidate.src = objectUrl;
+          });
         }
 
-        const technical = evaluatePhotoMetadata({ jpegSignature: hasJpegSignature && hasJpegName, sizeBytes: file.size, width, height, readable: Boolean(image) });
-        let visual = null; let pixelMetrics = null; let vision = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
-        if (image) {
-          if (faceModelAvailable) { try { vision = await detectPhotoFace(image); } catch { faceModelAvailable = false; } }
-          try { pixelMetrics = analyzePhotoPixels(image, vision.landmarks); } catch {}
-          let segmentation = { available: false };
-          if (segmentationModelAvailable) { try { segmentation = await analyzePhotoSegmentation(image, vision.landmarks); } catch { segmentationModelAvailable = false; } }
-          visual = evaluatePhotoVisual({ faceDetectionAvailable: vision.available, faceCount: vision.faceCount, landmarks: vision.landmarks, blendshapes: vision.blendshapes, pixelMetrics, segmentation });
-        }
+        const analysis = image ? await analyzeDvSmartPhoto({
+          image,
+          fileName: file.name || '',
+          fileSizeBytes: file.size,
+          jpegSignature: hasJpegSignature && hasJpegName,
+        }) : null;
+        const technical = analysis?.technicalReport || evaluatePhotoMetadata({
+          jpegSignature: hasJpegSignature && hasJpegName,
+          sizeBytes: file.size,
+          width: image?.naturalWidth || null,
+          height: image?.naturalHeight || null,
+          readable: Boolean(image),
+        });
+        const visual = analysis?.visualReport || null;
+        const vision = analysis?.faceDetection || { available: false, faceCount: 0 };
+
         results.push({
-          id: file.name + '-' + index, name: file.name || ('Фото ' + (index + 1)), size: file.size, width, height, technicalStatus: technical.technicalStatus, technicalPassed: technical.passedCount, technicalTotal: technical.checks.length,
-          visualStatus: visual?.visualStatus || 'unknown', visualPassed: visual?.passedCount || 0, visualWarnings: visual?.warningCount || 0, visualUnknown: visual?.unknownCount || 0, checks: visual?.checks || [],
-          note: image ? (vision.available ? (vision.faceCount === 1 ? 'Одно лицо.' : vision.faceCount > 1 ? 'Несколько лиц.' : 'Лицо не распознано.') : 'AI недоступен.') : 'Не прочитан как JPEG.', technicalIssues: technical.checks.filter(c => !c.passed).map(c => c.detail),
+          id: file.name + '-' + index,
+          name: file.name || ('Фото ' + (index + 1)),
+          size: file.size,
+          width: image?.naturalWidth || null,
+          height: image?.naturalHeight || null,
+          technicalStatus: technical.technicalStatus,
+          technicalPassed: technical.passedCount,
+          technicalTotal: technical.checks.length,
+          visualStatus: visual?.visualStatus || 'unknown',
+          visualPassed: visual?.passedCount || 0,
+          visualWarnings: visual?.warningCount || 0,
+          visualUnknown: visual?.unknownCount || 0,
+          checks: visual?.checks || [],
+          note: image
+            ? (vision.available ? (vision.faceCount === 1 ? 'Одно лицо.' : vision.faceCount > 1 ? 'Несколько лиц.' : 'Лицо не распознано.') : 'Модель лица недоступна.')
+            : 'Файл не удалось прочитать как JPEG.',
+          technicalIssues: technical.checks.filter(item => !item.passed).map(item => item.detail),
         });
       } catch {
-        results.push({ id: file.name + '-' + index, name: file.name || ('Фото ' + (index + 1)), size: file.size, technicalStatus: 'fail', technicalPassed: 0, technicalTotal: 3, technicalIssues: ['Ошибка чтения.'], visualStatus: 'unknown', visualPassed: 0, visualWarnings: 0, visualUnknown: 0, checks: [], note: 'Ошибка браузера.' });
-      } finally { if (objectUrl) URL.revokeObjectURL(objectUrl); }
+        results.push({
+          id: file.name + '-' + index,
+          name: file.name || ('Фото ' + (index + 1)),
+          size: file.size,
+          technicalStatus: 'fail',
+          technicalPassed: 0,
+          technicalTotal: 4,
+          technicalIssues: ['Ошибка чтения.'],
+          visualStatus: 'unknown',
+          visualPassed: 0,
+          visualWarnings: 0,
+          visualUnknown: 0,
+          checks: [],
+          note: 'Ошибка браузера при чтении файла.',
+        });
+      } finally {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
       setPhotoBatchResults([...results]);
     }
-    setPhotoBatchBusy(false); setPhotoBatchMessage('Проверка завершена: ' + results.length + ' фото.');
+
+    setPhotoBatchBusy(false);
+    setPhotoBatchMessage('Проверка завершена: ' + results.length + ' фото.');
   }
 
   async function downloadDvPhoto() {
@@ -231,16 +275,18 @@ export default function PhotoPage() {
       let exportedImage;
       try { exportedImage = await new Promise((resolve, reject) => { const loaded = new Image(); loaded.onload = () => resolve(loaded); loaded.onerror = () => reject(new Error('Ошибка аудита.')); loaded.src = auditUrl; }); } finally { URL.revokeObjectURL(auditUrl); }
 
-      let outputVision = { available: false, faceCount: 0, landmarks: null, blendshapes: [] };
-      try { outputVision = await detectPhotoFace(exportedImage); } catch {}
-      let outputPixelMetrics = null;
-      try { outputPixelMetrics = analyzePhotoPixels(exportedImage, outputVision.landmarks); } catch {}
-      let outputSegmentation = { available: false };
-      try { outputSegmentation = await analyzePhotoSegmentation(exportedImage, outputVision.landmarks); } catch {}
-      
-      const outputVisualReport = evaluatePhotoVisual({ faceDetectionAvailable: outputVision.available, faceCount: outputVision.faceCount, landmarks: outputVision.landmarks, blendshapes: outputVision.blendshapes, pixelMetrics: outputPixelMetrics, segmentation: outputSegmentation });
+      const outputAnalysis = await analyzeDvSmartPhoto({
+        image: exportedImage,
+        fileName: 'dv-photo-600x600.jpg',
+        fileSizeBytes: outputBlob.size,
+        jpegSignature: true,
+      });
       const compressionRatio = (600 * 600 * 3) / outputBlob.size;
-      const audit = buildPhotoExportAudit({ technicalReport, visualReport: outputVisualReport, compressionRatio });
+      const audit = buildPhotoExportAudit({
+        technicalReport: outputAnalysis.technicalReport,
+        visualReport: outputAnalysis.visualReport,
+        compressionRatio,
+      });
       const downloadAllowed = canDownloadPhotoExport({ audit, compressionRatio });
 
       setPhotoExportBlob(downloadAllowed ? outputBlob : null); setPhotoDownloadMessage(''); setPhotoExportUrl(URL.createObjectURL(outputBlob));
@@ -259,8 +305,8 @@ export default function PhotoPage() {
   return (
 <div className="fullscreen-wizard">
             <div className="wizard-header-native">
-              <h2>Photo Checker</h2>
-              <p>Техническая и визуальная оценка фото</p>
+              <h2>DV Smart Photo Validator</h2>
+              <p>Локальный AI-анализ лица, позы, волос, фона и качества фото</p>
             </div>
             
             <PhotoLiveGuide onCapture={inspectPhoto}/>
@@ -384,11 +430,17 @@ export default function PhotoPage() {
                   </>}
 
                   {photoVisualReport && <>
-                    <h3 style={{ fontSize: '20px', margin: '32px 0 12px 16px', color: 'var(--ink)' }}>AI Анализ композиции</h3>
+                    <h3 style={{ fontSize: '20px', margin: '32px 0 12px 16px', color: 'var(--ink)' }}>DV Smart — анализ композиции</h3>
                     <div className={`result-banner ${photoVisualReport.visualStatus === 'pass' ? 'success' : 'warning'}`}>
                       <div className="result-icon"><Icon name={photoVisualReport.visualStatus === 'pass' ? 'check' : 'info'} size={24}/></div>
                       <div className="result-content"><h3>{photoVisualReport.visualStatus === 'pass' ? 'Композиция в норме' : 'Требуется внимание'}</h3><p>{photoVisionMessage || 'Проверьте предупреждения ниже'}</p></div>
                     </div>
+                    {photoVisualReport.measurements && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: '8px', margin: '14px 0' }}>
+                      {Number.isFinite(photoVisualReport.measurements.headHeightPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Голова с волосами</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 50–69%</small></div>}
+                      {Number.isFinite(photoVisualReport.measurements.eyeLinePct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Линия глаз</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.eyeLinePct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 56–69%</small></div>}
+                      {Number.isFinite(photoVisualReport.measurements.centerOffsetPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Смещение центра</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.centerOffsetPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>по горизонтали</small></div>}
+                      {photoVisualReport.measurements.facePose && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>3D-поза головы</small><strong style={{ display: 'block', fontSize: '15px' }}>Y {Math.abs(photoVisualReport.measurements.facePose.yawDegrees).toFixed(1)}° · P {Math.abs(photoVisualReport.measurements.facePose.pitchDegrees).toFixed(1)}°</strong><small style={{ color: 'var(--muted)' }}>наклон {Math.abs(photoVisualReport.measurements.facePose.rollDegrees).toFixed(1)}°</small></div>}
+                    </div>}
                     {photoAnalysisInsights && <div className="native-info-box" style={{ flexDirection: 'column' }}><strong style={{ fontSize: '15px' }}>{photoAnalysisInsights.headline}</strong><p>{photoAnalysisInsights.summary}</p></div>}
 
                     <div className="native-list-group">
@@ -413,7 +465,7 @@ export default function PhotoPage() {
 
                   <div className="photo-manual-review" style={{ marginTop: '32px' }}>
                     <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Ручная сверка (9 пунктов)</h3>
-                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Требования, которые алгоритм подтвердить не может (давность, цвет фона, одежду, отсутствие ретуши).</p>
+                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Ручная сверка обязательна для даты съёмки, отсутствия ретуши, повседневной одежды и религиозных исключений. AI не может надёжно доказать эти обстоятельства по пикселям.</p>
                     {PHOTO_SELF_CHECKS.map(item => (
                       <label className="native-checkbox-label" key={item.id}>
                         <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
