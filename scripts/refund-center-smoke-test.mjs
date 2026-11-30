@@ -13,6 +13,7 @@ const run = (name, fn) => { fn(); process.stdout.write(`PASS ${name}\n`); };
 run('valid UUID is accepted', () => assert.equal(UUID_RE.test(validUser), true));
 run('malformed UUID is rejected', () => assert.equal(UUID_RE.test('not-a-uuid'), false));
 run('Premium extension accepts 30 days', () => assert.equal(validateEntitlementAction({ userId: validUser, tier: 'premium', action: 'extend', days: 30, reason: 'Support compensation' }).ok, true));
+run('Photo Pass extension accepts 7 days', () => assert.equal(validateEntitlementAction({ userId: validUser, tier: 'photo_pass', action: 'extend', days: 7, reason: 'Photo Pass support grant' }).ok, true));
 run('Winner Plus extension accepts 365 days', () => assert.equal(validateEntitlementAction({ userId: validUser, tier: 'winner_plus', action: 'extend', days: 365, reason: 'Annual goodwill grant' }).ok, true));
 run('extension rejects zero days', () => assert.equal(validateEntitlementAction({ userId: validUser, tier: 'premium', action: 'extend', days: 0, reason: 'Support issue' }).ok, false));
 run('extension rejects more than 365 days', () => assert.equal(validateEntitlementAction({ userId: validUser, tier: 'premium', action: 'extend', days: 366, reason: 'Support issue' }).ok, false));
