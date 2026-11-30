@@ -229,7 +229,11 @@ test('AI assistant keeps Telegram auth and API-backed chat inside the native wra
 
 test('profile uses native settings groups and preserves account, privacy and quota controls', async ({ page }) => {
   await page.goto('/profile');
-  await expect(page.getByRole('heading', { name: 'Профиль', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Мой профиль', exact: true })).toBeVisible();
+  await expect(page.locator('.native-profile-page .wizard-header-native')).toHaveCount(1);
+  await expect(page.locator('.native-profile-page .native-profile-section-label')).toContainText('ПОДПИСКИ И ЛИМИТЫ');
+  await expect(page.locator('.native-profile-page .native-profile-signout')).toHaveCount(0);
+  await expect(page.locator('.native-profile-page .native-profile-admin')).toHaveCount(0);
   const groupCount = await page.locator('.native-profile-page .native-list-group').count();
   expect(groupCount).toBeGreaterThan(2);
   await expect(page.getByRole('button', { name: /Войти через Telegram/ })).toBeVisible();
