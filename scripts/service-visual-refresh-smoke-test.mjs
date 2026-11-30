@@ -24,7 +24,7 @@ assert.match(eligibility, /service-workspace--eligibility/);
 assert.match(eligibility, /service-step-panel/);
 assert.doesNotMatch(eligibility, /triggerNativeSelectionHaptic/);
 assert.match(photo, /service-workspace--photo/);
-assert.match(photo, /photoMeta && <div className="bottom-action-bar">/);
+assert.match(photo, /<div className="bottom-action-bar">[\\s\\S]*photoMeta &&/);
 assert.doesNotMatch(photo, /Вернуться на главную/);
 assert.match(live, /photo-live-card--modern/);
 assert.match(documents, /PassportReadinessChecker/);
