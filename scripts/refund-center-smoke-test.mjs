@@ -33,4 +33,4 @@ run('pending order cannot be refunded', () => assert.equal(canRefundStarsOrder({
 run('expired entitlements are not active', () => assert.equal(entitlementState('2025-01-01T00:00:00.000Z', Date.parse('2026-01-01T00:00:00.000Z')), 'expired'));
 run('future entitlements are active', () => assert.equal(entitlementState('2027-01-01T00:00:00.000Z', Date.parse('2026-01-01T00:00:00.000Z')), 'active'));
 
-console.log('All 15 Refund Center smoke tests passed.');
+console.log('All 16 Refund Center smoke tests passed.');
