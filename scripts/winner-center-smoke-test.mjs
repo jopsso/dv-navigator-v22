@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { COUNTRIES } from '../lib/countries.mjs';
 import { WINNER_SECTIONS, WINNER_TASK_GROUPS, WINNER_ALL_TASKS, WINNER_STAGE_OPTIONS, getWinnerProgress } from '../lib/winner-center.mjs';
 
 assert.equal(WINNER_SECTIONS.length, 6, 'six Winner Center sections exist');
@@ -17,4 +19,23 @@ const partial = getWinnerProgress(['winner_verify_esc', 'ds260_principal']);
 assert.equal(partial.completed, 2);
 assert.ok(partial.percent > 0 && partial.percent < 100);
 assert.ok(!WINNER_ALL_TASKS.some(item => /upload your passport|enter your case number|enter your confirmation number/i.test(item.title)));
+
+const winnerPage = readFileSync(new URL('../app/winner/page.js', import.meta.url), 'utf8');
+const designSystem = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+const countryCodes = COUNTRIES.map((country) => country.code);
+assert.ok(COUNTRIES.length >= 200, 'country selector uses the shared country/area dictionary');
+assert.equal(new Set(countryCodes).size, countryCodes.length, 'country dictionary ISO codes are unique');
+assert.ok(COUNTRIES.every((country) => country.code && country.label), 'country options have stable keys and labels');
+assert.match(winnerPage, /className="fullscreen-wizard winner-center-panel"/, 'Winner page activates its scoped design system');
+assert.match(winnerPage, /className="winner-tabs native-segmented-control"/, 'Winner tabs use their scoped segmented-control styles');
+assert.match(winnerPage, /className="winner-profile-form"/, 'profile form uses its grid layout contract');
+assert.match(winnerPage, /import \{ COUNTRIES \} from '\.\.\/\.\.\/lib\/countries\.mjs'/, 'country dictionary import is wired');
+assert.match(winnerPage, /COUNTRIES\.map\(\(country\)/, 'country dropdown is populated from the shared dictionary');
+assert.match(winnerPage, /!hasListedInterviewCountry &&/, 'legacy free-text country values remain selectable instead of disappearing');
+assert.match(winnerPage, /<h2>\{winnerCurrentGroup\.title\}<\/h2>/, 'workspace heading uses the matching heading rule');
+assert.match(designSystem, /\.winner-center-panel \.winner-progress-track > span \{[^}]*background: var\(--success\)/s, 'legacy progress selector still exists as a known source');
+assert.match(designSystem, /\.native-app-shell \.winner-center-panel \.winner-progress-track > span \{\s*background: var\(--brand-blue\);/s, 'Winner progress bar overrides legacy green with product blue');
+assert.match(designSystem, /\.winner-center-panel \.winner-profile-form \{[^}]*grid-template-columns: minmax\(0, 1fr\)/s, 'Winner profile form is a single-column grid');
+assert.match(designSystem, /\.winner-center-panel \.winner-workspace-heading > :is\(\.section-label, h2, p\)/, 'workspace heading lines have explicit full-width block layout');
+
 console.log(`All 13 Winner Center tests passed (${WINNER_ALL_TASKS.length} tasks across ${WINNER_SECTIONS.length} sections).`);
