@@ -226,6 +226,7 @@ export function GlobalProvider({ children }) {
       accessClock,
       accessLoading,
       refreshAccessData,
+      hasPhotoPassAccess: derivedAccess.photoPass,
       hasPremiumAccess: derivedAccess.premium,
       hasWinnerPlusAccess: derivedAccess.winnerPlus,
       aiQuotaSnapshot,
