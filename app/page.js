@@ -241,140 +241,55 @@ export default function HomePage() {
 
   return (
     <div className="bento-layout home-dashboard">
-      <header className="bento-header">
-        <h1 className="bento-title">Обзор</h1>
-        <p className="bento-subtitle">
-          {session ? `Здравствуйте, ${greeting}` : 'Ваш персональный DV консьерж'}
-        </p>
+      <header className="apple-home-header fade-slide-up">
+        <div className="apple-home-heading">
+          <span className="apple-home-eyebrow">DV NAVIGATOR</span>
+          <h1 className="apple-home-title">{greetingTime}{userName ? <>,<br />{userName}</> : ''}</h1>
+          <p className="apple-home-subtitle">Ваш персональный DV Navigator</p>
+        </div>
+        <button type="button" className="apple-avatar-btn" aria-label="Открыть профиль" onClick={() => handleNav('profile')}>
+          {userName ? userName.slice(0, 1).toUpperCase() : <Icon name="user" size={20} />}
+        </button>
       </header>
 
-      <div className="bento-grid">
-        <div className="bento-item large bento-journey" onClick={openPersonalJourney}>
-          <div className="bento-journey-header">
-            <span className="bento-tag">СЛЕДУЮЩИЙ ШАГ</span>
-            <Icon name="arrow" size={16} />
-          </div>
-          <h3>{personalJourney.type === 'winner' ? 'Ваш маршрут после отбора' : 'Подготовка к DV'}</h3>
-          <PersonalJourneyCard journey={personalJourney} onOpen={openPersonalJourney} />
-        </div>
+      <button type="button" className="hero-card fade-slide-up" style={{ animationDelay: '0.05s' }} onClick={openPersonalJourney} aria-label="Открыть персональный маршрут подготовки">
+        <span className="hero-tag">{personalJourney.type === 'winner' ? 'МАРШРУТ WINNER CENTER' : 'ВАШ МАРШРУТ'}</span>
+        <span className="hero-card-copy">
+          <strong>{personalJourney.type === 'winner' ? 'Ваш маршрут после отбора' : 'Подготовка к DV'}</strong>
+          <span>{personalJourney.description || 'Следующий шаг на пути к участию в Diversity Visa Program.'}</span>
+        </span>
+        <span className="hero-card-progress">
+          <span className="hero-card-progress-meta"><span>{personalJourney.completed} из {personalJourney.total} шагов</span><strong>{personalJourney.progress}%</strong></span>
+          <span className="hero-card-progress-track"><span style={{ width: personalJourney.progress + '%' }} /></span>
+        </span>
+        <span className="hero-card-action">Продолжить <Icon name="arrow" size={17} /></span>
+        <span className="hero-card-art" aria-hidden="true"><Icon name="globe" size={132} /></span>
+      </button>
 
-        <div
-          className="bento-item large bento-status"
-          onClick={() => window.open(currentProgram?.official_url || OFFICIAL_DV_INSTRUCTIONS, '_blank')}
-        >
-          <div className="bento-status-top">
-            <div className="bento-icon" style={{ background: '#EBF4FF', color: 'var(--brand-blue)' }}>
-              <Icon name="globe" size={22} />
-            </div>
-            <span className={'status-dot ' + statusTone} />
-          </div>
-          <h3 style={{ fontSize: '18px', fontWeight: 600 }}>
-            {currentProgram?.cycle || 'Diversity Visa Program'}
-          </h3>
-          <p className="bento-desc">{currentProgram?.status_label || 'Статус не опубликован'}</p>
-          <small style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '8px' }}>
-            Дата последней проверки не указана
-          </small>
+      <section className="apple-app-section" aria-labelledby="apple-apps-title">
+        <div className="apple-section-heading"><h2 id="apple-apps-title">Инструменты</h2><span>Быстрый доступ</span></div>
+        <div className="ios-app-grid">
+          <button type="button" className="ios-app-item" onClick={() => handleNav('eligibility')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #34C759, #249A45)' }}><Icon name="check" size={30} /></span><span className="ios-app-label">Допуск</span></button>
+          <button type="button" className="ios-app-item" onClick={() => handleNav('photo')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #BF5AF2, #6655D9)' }}><Icon name="camera" size={29} /></span><span className="ios-app-label">Фото</span></button>
+          <button type="button" className="ios-app-item" onClick={() => handleNav('assistant')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #0A84FF, #0058DD)' }}><Icon name="spark" size={30} /></span><span className="ios-app-label">AI-помощник</span></button>
+          <button type="button" className="ios-app-item" onClick={() => handleNav('documents')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #FF9F0A, #E66A18)' }}><Icon name="folder" size={29} /></span><span className="ios-app-label">Документы</span></button>
+          <button type="button" className="ios-app-item" onClick={() => handleNav('library')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #30D158, #218C50)' }}><Icon name="book" size={29} /></span><span className="ios-app-label">Библиотека</span></button>
+          <button type="button" className="ios-app-item" onClick={() => handleNav('news')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #FF375F, #D71945)' }}><Icon name="news" size={29} /></span><span className="ios-app-label">Новости</span></button>
         </div>
+      </section>
 
-        <div
-          className="bento-item large"
-          style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '16px', padding: '20px' }}
-          onClick={() => handleNav('eligibility')}
-        >
-          <div className="bento-icon" style={{ margin: 0, flex: '0 0 44px', background: '#F0F9F4', color: 'var(--success)' }}>
-            <Icon name="check" size={20} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <strong style={{ fontSize: '18px' }}>Допуск</strong>
-            <p className="bento-desc">Предварительная оценка страны и квалификации</p>
-          </div>
-          <Icon name="arrow" size={16} style={{ color: 'var(--muted)' }} />
-        </div>
-
-        <div
-          className="bento-item large"
-          style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '16px', padding: '20px' }}
-          onClick={() => handleNav('photo')}
-        >
-          <div className="bento-icon" style={{ margin: 0, flex: '0 0 44px', background: '#F5F0FF', color: '#8A2BE2' }}>
-            <Icon name="camera" size={20} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <strong style={{ fontSize: '18px' }}>Фотография</strong>
-            <p className="bento-desc">Техническая проверка и анализ композиции</p>
-          </div>
-          <Icon name="arrow" size={16} style={{ color: 'var(--muted)' }} />
-        </div>
-
-        <section className="bento-carousel-section" aria-labelledby="bento-carousel-title">
-          <div className="bento-carousel-header">
-            <h3 id="bento-carousel-title">Другие инструменты</h3>
-            <span>листайте</span>
-          </div>
-          <div
-            className="bento-carousel-wrapper"
-            role="region"
-            aria-label="Другие инструменты"
-            tabIndex={0}
-          >
-            <div className="bento-carousel-track">
-              <div
-                className="bento-item bento-carousel-card"
-                role="button"
-                tabIndex={0}
-                onClick={() => handleNav('documents')}
-                onKeyDown={(event) => handleCarouselKeyDown(event, 'documents')}
-              >
-                <div className="bento-icon" style={{ background: '#F0F4F8' }}>
-                  <Icon name="folder" size={20} />
-                </div>
-                <strong>Документы</strong>
-                <p className="bento-desc">Список supporting documents</p>
-              </div>
-              <div
-                className="bento-item bento-carousel-card"
-                role="button"
-                tabIndex={0}
-                onClick={() => handleNav('assistant')}
-                onKeyDown={(event) => handleCarouselKeyDown(event, 'assistant')}
-              >
-                <div className="bento-icon">
-                  <Icon name="spark" size={20} />
-                </div>
-                <strong>Помощник</strong>
-                <p className="bento-desc">Умный AI-чат</p>
-              </div>
-              <div
-                className="bento-item bento-carousel-card"
-                role="button"
-                tabIndex={0}
-                onClick={() => handleNav('preparation')}
-                onKeyDown={(event) => handleCarouselKeyDown(event, 'preparation')}
-              >
-                <div className="bento-icon" style={{ background: '#FFF5E5', color: '#FF9500' }}>
-                  <Icon name="clipboard" size={20} />
-                </div>
-                <strong>План</strong>
-                <p className="bento-desc">Базовые шаги</p>
-              </div>
-              <div
-                className="bento-item bento-carousel-card"
-                role="button"
-                tabIndex={0}
-                onClick={() => handleNav('library')}
-                onKeyDown={(event) => handleCarouselKeyDown(event, 'library')}
-              >
-                <div className="bento-icon" style={{ background: '#F0F9F4', color: 'var(--success)' }}>
-                  <Icon name="book" size={20} />
-                </div>
-                <strong>Библиотека</strong>
-                <p className="bento-desc">База знаний</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+      <section className="apple-home-info" aria-label="Актуальная информация программы DV">
+        <button type="button" className="apple-info-row" onClick={() => handleNav('news')}>
+          <span className={'apple-info-dot ' + statusTone} />
+          <span className="apple-info-copy"><strong>{currentProgram?.cycle || 'Diversity Visa Program'}</strong><small>{currentProgram?.status_label || 'Статус программы пока не опубликован'}</small></span>
+          <Icon name="arrow" size={16} />
+        </button>
+        {news[0] ? <button type="button" className="apple-info-row apple-news-row" onClick={() => handleNav('news')}>
+          <span className="apple-news-mark"><Icon name="news" size={17} /></span>
+          <span className="apple-info-copy"><strong>Последнее обновление</strong><small>{news[0].title}</small></span>
+          <Icon name="arrow" size={16} />
+        </button> : null}
+      </section>
     </div>
   );
 }
