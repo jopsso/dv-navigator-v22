@@ -75,7 +75,7 @@ const checks = [
     (() => {
       const routeList = shell.split("className={'content-wrap ' + (")[1]?.split('].includes(currentRoute)')[0] || '';
       return Boolean(routeList && !routeList.includes("'profile'") && routeList.includes("'premium'"));
-    })()]
+    })()],
   ['The Profile UI regression suite runs before the production build',
     packageJson.scripts.build.includes('npm run test:profile-ui') &&
     packageJson.scripts['test:profile-ui'] === 'node scripts/profile-page-smoke-test.mjs'],
