@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import { Icon } from '../components/AppUi';
 
@@ -79,7 +77,6 @@ function renderNewsBody(body) {
 }
 
 export default function NewsPage() {
-  const router = useRouter();
   const [news, setNews] = useState([]);
   const [newsCycleFilter, setNewsCycleFilter] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -121,23 +118,18 @@ export default function NewsPage() {
     [news, newsCycleFilter],
   );
 
-  const handleNav = (id) => {
-    triggerHaptic();
-    router.push(`/${id}`);
-  };
-
   const openExternal = (url) => {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="fullscreen-wizard">
-      <div className="wizard-header-native">
+    <div className="fullscreen-wizard service-workspace service-workspace--news">
+      <div className="wizard-header-native service-page-heading">
         <h2>Новости DV</h2>
         <p>Хронология подтверждённых публикаций</p>
       </div>
 
-      <div className="wizard-step-container fade-slide-up">
+      <div className="wizard-step-container fade-slide-up service-step-panel">
         <div className="native-list-group phase4-official-links" style={{ marginBottom: '24px' }}>
           <a className="native-list-item native-source-item" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer noopener">
             <span className="list-icon"><Icon name="globe" size={18} /></span>
@@ -208,9 +200,6 @@ export default function NewsPage() {
         )}
       </div>
 
-      <div className="bottom-action-bar">
-        <button type="button" className="btn-secondary" onClick={() => handleNav('')}>На главную</button>
-      </div>
     </div>
   );
 }
