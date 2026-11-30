@@ -5849,3 +5849,8 @@ body.tma-scroll-locked {
   .native-app-shell .dv-assistant-panel--modern *,
   .native-app-shell .photo-live-card--modern * { transition:none !important; }
 }
+
+/* Preserve fixed action-bar clearance in the multi-step eligibility wizard. */
+.native-app-shell .service-workspace--eligibility .service-step-panel {
+  padding-bottom: max(100px, calc(90px + env(safe-area-inset-bottom)));
+}
