@@ -5582,3 +5582,18 @@ body.tma-scroll-locked {
   .quick-purchase-product { align-items: stretch; flex-direction: column; }
   .quick-purchase-button { width: 100%; }
 }
+
+
+/* Quiet Premium — AI quota limit surface */
+.dv-assistant-quota-wall {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid rgba(200, 169, 110, .38);
+  border-radius: 19px;
+  background: linear-gradient(145deg, #fff 0%, #fbf8f0 100%);
+}
+.dv-assistant-quota-wall-copy strong { color: #164b38; font-size: 14px; line-height: 1.4; }
+.dv-assistant-quota-wall-copy p { margin: 5px 0 0; color: #66786d; font-size: 12px; line-height: 1.6; }
+.dv-assistant-quota-wall-copy small { display: block; margin-top: 7px; color: #8a795b; font-size: 10px; }
