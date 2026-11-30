@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getPhotoLiveQualityGuidance, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
+import { getPhotoLiveQualityGuidance, getPhotoLiveFaceOutline, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
 
 const good = getPhotoLiveQualityGuidance({
   faceWidthRatio: 0.32,
@@ -66,5 +66,15 @@ assert.ok(measured.backgroundSpread === 0);
 
 assert.equal(measurePhotoLiveFrame({ pixelData: null, width, height }), null);
 assert.equal(measurePhotoLiveFrame({ pixelData: flat, width: 2, height: 2 }), null);
+
+
+const outlineLandmarks = Array.from({ length: 478 }, () => ({ x: 0.25, y: 0.4, z: 0 }));
+const squareOutline = getPhotoLiveFaceOutline(outlineLandmarks, 1);
+assert.ok(squareOutline.includes('750,400'), 'front camera contour is mirrored in square preview');
+const landscapeOutline = getPhotoLiveFaceOutline(outlineLandmarks, 1.5);
+assert.ok(landscapeOutline.includes('875,400'), 'landscape object-fit crop is mapped correctly');
+const portraitOutline = getPhotoLiveFaceOutline(outlineLandmarks, 0.75);
+assert.ok(portraitOutline.includes('750,367'), 'portrait object-fit crop is mapped correctly');
+assert.equal(getPhotoLiveFaceOutline(null, 1), '', 'missing landmarks do not render an outline');
 
 console.log('All Live Camera quality tests passed.');
