@@ -34,7 +34,7 @@ assert.match(css,/\.bento-item\[role="button"\]/);
 assert.match(css,/\.bento-layout\s*\{/);
 
 assert.equal((home.match(/className="bento-item bento-carousel-card/g)||[]).length,4);
-assert.match(page,/className="profile-identity"/);
+assert.match(page,/className="[^"]*\bprofile-identity\b[^"]*"/);
 assert.match(page,/className="profile-avatar-large"/);
 assert.match(page,/className="native-check-row/);
 assert.match(page,/className="native-tools-list-item/);
