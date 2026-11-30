@@ -5,6 +5,7 @@ const read = (path) => readFileSync(path, 'utf8');
 const page = read('app/page.js');
 const shell = read('app/components/NativeShell.js');
 const css = read('app/design-system.css');
+const journeyCard = read('app/components/PersonalJourneyCard.js');
 const pkg = JSON.parse(read('package.json'));
 
 assert.match(page, /const \[greetingTime, setGreetingTime\] = useState/);
@@ -17,6 +18,11 @@ assert.match(page, /window\.setInterval\(updateGreeting, 60000\)/);
 assert.match(page, /visibilitychange/);
 assert.match(page, /userName/);
 assert.match(page, /className="apple-home-header/);
+assert.doesNotMatch(page, /apple-home-eyebrow|DV NAVIGATOR|DV Navigator/);
+assert.match(page, /Ваш помощник по подготовке к DV/);
+assert.match(page, /showIcon=\{false\}/);
+assert.match(journeyCard, /showIcon = true/);
+assert.match(journeyCard, /showIcon \? \([\s\S]*home-focus-icon[\s\S]*\) : null/);
 assert.match(page, /className="hero-card/);
 assert.match(page, /const personalJourney = winnerJourney \|\| preparationJourney/);
 assert.match(page, /<PersonalJourneyCard[\s\S]*journey=\{personalJourney\}/);
@@ -48,6 +54,11 @@ for (const icon of ['home', 'check', 'clipboard', 'book', 'user']) {
 assert.match(shell, /router\.replace\('\/' \+ requested\)/, 'Legacy section query redirects must remain');
 
 assert.match(css, /\.apple-home \.hero-card/);
+assert.match(css, /\.apple-home-title\s*\{[^}]*font-size:\s*clamp\(29px, 7\.2vw, 38px\)/s);
+assert.match(css, /\.apple-home \.hero-card h2\s*\{[^}]*font-size:\s*clamp\(23px, 4\.8vw, 29px\)/s);
+assert.match(css, /\.apple-home \.hero-card > p\s*\{[^}]*font-size:\s*15px/s);
+assert.match(css, /\.apple-home \.hero-card \.home-focus-button\s*\{[^}]*font-size:\s*14px/s);
+assert.match(css, /\.apple-home \.hero-card \.home-focus-footnote\s*\{[^}]*font-size:\s*11px/s);
 assert.match(css, /\.ios-app-grid\s*\{[^}]*repeat\(3, minmax\(0, 1fr\)\)/s);
 assert.match(css, /\.native-app-shell \.mobile-nav\s*\{[^}]*position: fixed/s);
 assert.match(css, /backdrop-filter: saturate\(190%\) blur\(28px\)/);
