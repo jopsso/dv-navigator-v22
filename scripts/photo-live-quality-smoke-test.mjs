@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getPhotoLiveQualityGuidance, getPhotoLiveFaceOutline, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
+import { getPhotoLiveQualityGuidance, getPhotoLiveEyeLinePosition, getPhotoLiveFaceOutline, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
 
 const good = getPhotoLiveQualityGuidance({
   faceWidthRatio: 0.32,
@@ -77,6 +77,16 @@ assert.ok(measured.backgroundSpread === 0);
 assert.equal(measurePhotoLiveFrame({ pixelData: null, width, height }), null);
 assert.equal(measurePhotoLiveFrame({ pixelData: flat, width: 2, height: 2 }), null);
 
+
+
+assert.equal(getPhotoLiveEyeLinePosition(landmarks, 1), 42,
+  'square preview tracks the detected eye line');
+assert.equal(getPhotoLiveEyeLinePosition(landmarks, 1.5), 42,
+  'landscape crop does not change vertical eye position');
+assert.equal(getPhotoLiveEyeLinePosition(landmarks, 0.75), 39.3,
+  'portrait crop maps vertical eye position into visible preview');
+assert.equal(getPhotoLiveEyeLinePosition(null, 1), null,
+  'missing eye landmarks do not render a misleading guide');
 
 const outlineLandmarks = Array.from({ length: 478 }, () => ({ x: 0.25, y: 0.4, z: 0 }));
 const squareOutline = getPhotoLiveFaceOutline(outlineLandmarks, 1);
