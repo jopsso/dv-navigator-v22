@@ -9,6 +9,88 @@ test('home next-step action opens the relevant preparation task', async ({ page 
   await expect(page).toHaveURL(/\/(eligibility|preparation)$/);
 });
 
+test('mobile home tools use a full-width horizontal carousel track', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const section = page.locator('.bento-carousel-section');
+  const header = section.locator('.bento-carousel-header');
+  const wrapper = section.locator('.bento-carousel-wrapper');
+  const track = wrapper.locator('.bento-carousel-track');
+  const cards = track.locator('.bento-carousel-card');
+
+  await expect(section).toBeVisible();
+  await expect(header.getByRole('heading', { name: 'Другие инструменты' })).toBeVisible();
+  await expect(cards).toHaveCount(4);
+  const layout = await wrapper.evaluate(element => {
+    const trackElement = element.querySelector('.bento-carousel-track');
+    const card = trackElement?.querySelector('.bento-carousel-card');
+    const headerElement = element.parentElement.querySelector('.bento-carousel-header');
+    const sectionElement = element.parentElement;
+    const wrapperRect = element.getBoundingClientRect();
+    const headerRect = headerElement.getBoundingClientRect();
+    const sectionRect = sectionElement.getBoundingClientRect();
+    return {
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      trackDisplay: getComputedStyle(trackElement).display,
+      scrollSnapType: getComputedStyle(element).scrollSnapType,
+      cardWidth: card?.getBoundingClientRect().width || 0,
+      headerLeft: headerRect.left,
+      sectionLeft: sectionRect.left,
+      wrapperLeft: wrapperRect.left,
+      gridColumn: getComputedStyle(sectionElement).gridColumn,
+    };
+  });
+
+  expect(layout.trackDisplay).toBe('flex');
+  expect(layout.scrollSnapType).toContain('x');
+  expect(layout.scrollWidth).toBeGreaterThan(layout.clientWidth + 100);
+  expect(layout.cardWidth).toBeGreaterThan(200);
+  expect(Math.abs(layout.headerLeft - layout.sectionLeft)).toBeLessThan(3);
+  expect(layout.gridColumn).toContain('span');
+});
+
+test('mobile preparation checklist gives task text a real grid column', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/preparation');
+
+  const row = page.locator('.native-check-row').first();
+  const mark = row.locator(':scope > .native-checkmark');
+  const copy = row.locator(':scope > .native-check-copy');
+  const tag = row.locator(':scope > .native-task-tag');
+
+  await expect(row).toBeVisible();
+  await expect(mark).toBeVisible();
+  await expect(copy.locator('strong')).toContainText('Проверить предварительное соответствие');
+  await expect(copy.locator('small')).toContainText('Страна допуска');
+  await expect(tag).toContainText('Старт');
+
+  const layout = await row.evaluate(element => {
+    const copyElement = element.querySelector(':scope > .native-check-copy');
+    const markElement = element.querySelector(':scope > .native-checkmark');
+    const tagElement = element.querySelector(':scope > .native-task-tag');
+    const copyStyle = getComputedStyle(copyElement);
+    return {
+      rowWidth: element.getBoundingClientRect().width,
+      copyWidth: copyElement.getBoundingClientRect().width,
+      markWidth: markElement.getBoundingClientRect().width,
+      tagWidth: tagElement.getBoundingClientRect().width,
+      copyOverflowWrap: copyStyle.overflowWrap,
+      copyWordBreak: copyStyle.wordBreak,
+      gridColumns: getComputedStyle(element).gridTemplateColumns,
+    };
+  });
+
+  expect(layout.rowWidth).toBeGreaterThan(300);
+  expect(layout.copyWidth).toBeGreaterThan(130);
+  expect(layout.markWidth).toBeGreaterThanOrEqual(20);
+  expect(layout.tagWidth).toBeGreaterThan(0);
+  expect(layout.copyOverflowWrap).toBe('break-word');
+  expect(layout.copyWordBreak).toBe('normal');
+  await expect(row.locator('input[type="checkbox"]')).toBeVisible({ visible: false });
+});
+
 test('preparation plan updates journey progress after a local checklist action', async ({ page }) => {
   await page.goto('/preparation');
   const journey = page.locator('.plan-journey-card');
