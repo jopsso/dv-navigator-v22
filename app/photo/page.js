@@ -8,6 +8,7 @@ import {
   analyzePhotoPixels,
   buildPhotoAnalysisInsights,
   buildPhotoExportAudit,
+  canDownloadPhotoExport,
   evaluatePhotoMetadata,
   evaluatePhotoVisual,
   getPhotoCropPlan,
@@ -89,7 +90,10 @@ export default function PhotoPage() {
     try {
       const header = new Uint8Array(await file.slice(0, 3).arrayBuffer());
       jpegSignature = header.length === 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
-      if (jpegSignature && nameLooksJpeg && file.size <= 25 * 1024 * 1024) {
+      const imageExtension = /\.(?:jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+      const canPreviewImage = file.size > 0 && file.size <= 25 * 1024 * 1024
+        && (String(file.type || '').toLowerCase().startsWith('image/') || imageExtension || jpegSignature);
+      if (canPreviewImage) {
         previewUrl = URL.createObjectURL(file);
         const imageInfo = await new Promise(resolve => {
           const image = new Image();
@@ -237,7 +241,7 @@ export default function PhotoPage() {
       const outputVisualReport = evaluatePhotoVisual({ faceDetectionAvailable: outputVision.available, faceCount: outputVision.faceCount, landmarks: outputVision.landmarks, blendshapes: outputVision.blendshapes, pixelMetrics: outputPixelMetrics, segmentation: outputSegmentation });
       const compressionRatio = (600 * 600 * 3) / outputBlob.size;
       const audit = buildPhotoExportAudit({ technicalReport, visualReport: outputVisualReport, compressionRatio });
-      const downloadAllowed = audit.technicalStatus === 'pass' && compressionRatio <= 20;
+      const downloadAllowed = canDownloadPhotoExport({ audit, compressionRatio });
 
       setPhotoExportBlob(downloadAllowed ? outputBlob : null); setPhotoDownloadMessage(''); setPhotoExportUrl(URL.createObjectURL(outputBlob));
       setPhotoExportMeta({ size: outputBlob.size, quality: outputQuality, width: 600, height: 600, compressionRatio, downloadAllowed, ...audit });
@@ -271,7 +275,7 @@ export default function PhotoPage() {
                     <div className="photo-dropzone-icon"><Icon name="camera" size={28}/></div>
                     <strong>Загрузить фотографию</strong>
                     <p>JPEG, минимум 600x600 px, до 240 Кб</p>
-                    <input type="file" accept=".jpg,.jpeg,image/jpeg" onChange={e => inspectPhoto(e.target.files?.[0])}/>
+                    <input type="file" accept="image/*" onChange={e => inspectPhoto(e.target.files?.[0])}/>
                   </label>
                   
                   <section className="photo-batch-card" aria-label="Семейная проверка фото">
@@ -327,8 +331,24 @@ export default function PhotoPage() {
                 <>
                   <div style={{ textAlign: 'center', marginBottom: '24px' }}>
                     {photoPreviewUrl ? (
-                      <div className="photo-preview-wrap">
-                        <img src={photoPreviewUrl} alt="Preview" style={{ width: '220px', height: '220px', borderRadius: '16px', objectFit: 'cover', boxShadow: 'var(--shadow-sm)' }} />
+                      <div
+                        className="photo-preview-wrap"
+                        style={{
+                          position: 'relative',
+                          display: 'grid',
+                          gridTemplateColumns: 'minmax(0, 1fr)',
+                          justifyItems: 'center',
+                          alignItems: 'center',
+                          gap: 0,
+                          width: '100%',
+                          maxWidth: '360px',
+                          aspectRatio: '1 / 1',
+                          margin: '16px auto 24px',
+                          padding: 0,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <img src={photoPreviewUrl} alt="Предпросмотр загруженной фотографии" style={{ display: 'block', width: '100%', height: '100%', minWidth: 0, borderRadius: '16px', objectFit: 'contain', boxShadow: 'var(--shadow-sm)' }} />
                         {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
                           <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                             <line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>

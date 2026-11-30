@@ -4,6 +4,7 @@ import {
   evaluatePhotoEyeGlare,
   buildPhotoAnalysisInsights,
   buildPhotoExportAudit,
+  canDownloadPhotoExport,
   evaluatePhotoMetadata,
   evaluatePhotoSegmentationMasks,
   evaluatePhotoVisual,
@@ -288,7 +289,9 @@ const tooSmall=landmarks.map(point=>({...point}));
 tooSmall[10]={x:.5,y:.3,z:0}; tooSmall[152]={x:.5,y:.7,z:0};
 assert.match(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).message,/ближе/i);
 const portraitScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:0.75});
-assert.match(portraitScale.message,/ближе/i);
+assert.equal(portraitScale.status, 'ready', 'portrait video must not shrink normalized vertical landmarks');
+const landscapeScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:1.5});
+assert.equal(landscapeScale.status, 'ready', 'landscape video must not rescale normalized landmarks');
 
 const eyesClosed = evaluatePhotoVisual({
   faceDetectionAvailable: true, faceCount: 1, landmarks,
@@ -331,6 +334,19 @@ assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'unknown hairline stays a manual review item');
 assert.equal(exportAudit.unknownCount, 4, 'hairline, glare, accessories and face visibility remain manual checks');
 assert.ok(exportAudit.checks.some(item => item.id === 'file-dimensions' && item.status === 'pass'));
+assert.equal(canDownloadPhotoExport({ audit: exportAudit, compressionRatio: 10 }), true,
+  'unknown manual-review items remain visible without being auto-classified as failures');
+
+const visualWarningAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: smile,
+  compressionRatio: 10,
+});
+assert.ok(visualWarningAudit.warningCount > 0);
+assert.equal(canDownloadPhotoExport({ audit: visualWarningAudit, compressionRatio: 10 }), false,
+  'explicit visual warnings must block export');
+assert.equal(canDownloadPhotoExport({ audit: exportAudit, compressionRatio: 21 }), false,
+  'compression above 20:1 must block export');
 
 const exportWithWarnings = buildPhotoExportAudit({
   technicalReport: evaluatePhotoMetadata({ ...valid, sizeBytes: PHOTO_MAX_BYTES + 1 }),
