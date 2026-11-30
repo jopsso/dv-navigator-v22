@@ -495,14 +495,11 @@ export default function PhotoPage() {
             </div>
 
             {photoMeta && <div className="bottom-action-bar">
-                <>
-                  <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
-                  {hasPhotoPassAccess && (
-                    <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
-                      {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
-                    </button>
-                  )}
-                </>
+              <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
+              {hasPhotoPassAccess && (
+                <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
+                  {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
+                </button>
               )}
             </div>}
           </div>
