@@ -180,13 +180,13 @@ export default function PremiumPage() {
       </div>
 
       <div className="wizard-step-container fade-slide-up">
-        {hasPremiumAccess && (
+        {hasPhotoPassAccess && (
           <div className="result-banner success native-subscription-banner" style={{ padding: '16px', marginBottom: '24px' }}>
             <div className="result-icon"><Icon name="check" size={20} /></div>
             <div className="result-content">
               <h3>Подписка активна</h3>
               <p>
-                {hasWinnerPlusAccess ? 'Winner Plus' : 'DV Premium'}
+                {hasWinnerPlusAccess ? 'Winner Plus' : hasPremiumAccess ? 'DV Premium' : 'Photo Pass'}
                 {latestEntitlementExpiry ? ' · действует до ' + new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU') : ''}
               </p>
             </div>
