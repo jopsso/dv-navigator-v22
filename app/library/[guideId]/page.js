@@ -280,9 +280,9 @@ function GuideReaderPage() {
 
   const toc = sections.map((section, index) => ({ title: section.heading, index }));
 
-  return <main className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px` }}>
+  return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px` }}>
     <div className="guide-reading-progress-top"><span style={{ width: `${progress}%` }}/></div>
-    <header className="guide-reader-toolbar">
+    <header className="guide-reader-toolbar guide-reader-toolbar--compact">
       <a className="guide-reader-back" href="/?section=library"><span aria-hidden="true">←</span><span>Библиотека</span></a>
       <div className="guide-reader-toolbar-actions">
         <div className="guide-font-controls" aria-label="Размер текста">
@@ -290,8 +290,6 @@ function GuideReaderPage() {
           <span>{fontSize}px</span>
           <button type="button" onClick={() => changeFontSize(1)} disabled={fontSize >= 24} aria-label="Увеличить текст">A+</button>
         </div>
-        <button className={`guide-bookmark-button ${isBookmarked ? 'is-saved' : ''}`} type="button" onClick={toggleBookmark} aria-pressed={isBookmarked}>{isBookmarked ? 'Закладка сохранена' : 'Сохранить место'}</button>
-        <button className="guide-print-button" type="button" onClick={() => window.print()} aria-label="Печать или сохранение руководства в PDF">Сохранить PDF</button>
       </div>
     </header>
 
@@ -312,7 +310,7 @@ function GuideReaderPage() {
         {toc.map((item) => <button type="button" key={item.index} className={activeSection === item.index ? 'active' : ''} onClick={() => navigateToSection(item.index)}><span>{String(item.index + 1).padStart(2, '0')}</span>{item.title}</button>)}
       </nav>}
 
-      {Array.isArray(guide.steps) && guide.steps.length > 0 && <section className="guide-checklist">
+      {Array.isArray(guide.steps) && guide.steps.length > 0 && <section className="guide-checklist guide-checklist--modern">
         <div className="guide-checklist-heading"><div><span className="guide-reader-kicker">ПЕРСОНАЛЬНАЯ ПОДГОТОВКА</span><h2>Мой чек-лист</h2></div><strong>{checkedSteps.length}/{guide.steps.length}</strong></div>
         <div className="guide-checklist-track"><span style={{ width: `${Math.min(100, (checkedSteps.length / guide.steps.length) * 100)}%` }}/></div>
         <p className="guide-checklist-help">Отмечайте выполненные пункты. Список сохраняется на этом устройстве отдельно для каждого руководства.</p>
@@ -349,6 +347,10 @@ function GuideReaderPage() {
         <span className="guide-reader-kicker">ВАШ ПРОГРЕСС</span>
         <h2>{isRead ? 'Руководство отмечено как прочитанное' : 'Закончили чтение?'}</h2>
         <p>Отметка сохраняется на этом устройстве. Закладка и последнее место чтения помогут вернуться позже.</p>
+        <div className="guide-reader-finish-actions">
+          <button className={"guide-bookmark-button" + (isBookmarked ? " is-saved" : "")} type="button" onClick={toggleBookmark} aria-pressed={isBookmarked}>{isBookmarked ? "Закладка сохранена" : "Сохранить место"}</button>
+          <button className="guide-print-button" type="button" onClick={() => window.print()}>Сохранить PDF</button>
+        </div>
         <button type="button" className={`guide-reader-primary ${isRead ? 'is-complete' : ''}`} onClick={markAsRead}>{isRead ? '✓ Прочитано' : 'Отметить как прочитанное'}</button>
       </div>
 
