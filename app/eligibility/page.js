@@ -150,6 +150,13 @@ function resetEligibilityCheck() { triggerNativeSelectionHaptic(); setEligibilit
                     </select>
                   </label>
 
+                  {eligibilityForm.marriedAtEntry === 'yes' && (
+                    <div className="eligibility-spouse-tip">
+                      <p>Совет для супругов: если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора. Подготовить фотографии для всех членов семьи можно в пакете за 399 ⭐.</p>
+                      <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <Icon name="arrow" size={14}/></button>
+                    </div>
+                  )}
+
                   {eligibilityForm.marriedAtEntry === 'yes' && <>
                     <label className="native-field">
                       <span>Страна рождения супруга(и)</span>
