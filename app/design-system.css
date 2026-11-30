@@ -5647,7 +5647,6 @@ body.tma-scroll-locked {
 .native-app-shell .service-workspace textarea { min-height:46px; border:1px solid var(--line-strong); border-radius:13px; background:#fbfcfa; color:var(--ink); box-shadow:none; }
 .native-app-shell .service-workspace .service-progress { height:5px; overflow:hidden; border-radius:99px; background:#edf1ec; }
 .native-app-shell .service-workspace .service-progress > span { border-radius:inherit; background:var(--brand-blue); }
-.native-app-shell .service-workspace .bottom-action-bar { border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.94); box-shadow:0 8px 24px rgba(23,40,32,.08); backdrop-filter:blur(16px); }
 .native-app-shell .service-workspace .btn-primary,
 .native-app-shell .service-workspace .button-primary { min-height:46px; border:0; border-radius:12px; background:var(--brand-blue); color:#fff; font-weight:700; }
 .native-app-shell .service-workspace .btn-secondary,
