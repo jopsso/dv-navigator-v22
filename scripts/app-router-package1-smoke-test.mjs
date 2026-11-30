@@ -53,7 +53,7 @@ assert.match(shell, /id: 'preparation', label: 'Мой план'/, 'Preparation 
 
 assert.match(documents, /PassportReadinessChecker/);
 assert.match(documents, /session\?\.user\?\.id/);
-assert.match(documents, /native-document-wrapper/);
+assert.match(documents, /service-workspace--documents/);
 assert.match(assistant, /DvAssistantPanel/);
 assert.match(assistant, /onQuotaUpdate=\{setAiQuotaSnapshot\}/);
 assert.match(assistant, /session=\{session\}/);
