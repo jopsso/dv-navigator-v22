@@ -56,9 +56,19 @@ landmarks[152] = { x: 0.5, y: 0.78, z: 0 };
 landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
 landmarks[454] = { x: 0.66, y: 0.5, z: 0 };
 const measured = measurePhotoLiveFrame({ pixelData: flat, width, height, landmarks });
-assert.equal(measured.brightness, 160);
+assert.ok(Math.abs(measured.brightness - 160) < 1e-8, 'frame brightness uses stable floating-point precision');
 assert.equal(measured.sharpnessScore, 0, 'a featureless face region is recognized as having no edge detail');
 assert.ok(Math.abs(measured.faceWidthRatio - 0.32) < 1e-9);
+const landscapeMeasure = measurePhotoLiveFrame({
+  pixelData: flat, width, height, landmarks, frameAspectRatio: 1.5,
+});
+const portraitMeasure = measurePhotoLiveFrame({
+  pixelData: flat, width, height, landmarks, frameAspectRatio: 0.75,
+});
+assert.ok(Math.abs(landscapeMeasure.faceWidthRatio - 0.48) < 1e-9,
+  'landscape crop expresses face width against the visible square viewport');
+assert.ok(Math.abs(portraitMeasure.faceWidthRatio - 0.32) < 1e-9,
+  'portrait source retains full frame width in the square viewport');
 assert.equal(measured.clippedDarkRatio, 0);
 assert.equal(measured.clippedLightRatio, 0);
 assert.equal(measured.faceLightDifference, 0);
