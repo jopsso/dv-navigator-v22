@@ -17,7 +17,13 @@ function sampleLiveFrame(video, canvas, landmarks) {
     if (!context) return null;
     context.drawImage(video, 0, 0, width, height);
     const pixels = context.getImageData(0, 0, width, height).data;
-    return measurePhotoLiveFrame({ pixelData: pixels, width, height, landmarks });
+    return measurePhotoLiveFrame({
+      pixelData: pixels,
+      width,
+      height,
+      landmarks,
+      frameAspectRatio: video.videoWidth / Math.max(1, video.videoHeight),
+    });
   } catch {
     return null;
   }
