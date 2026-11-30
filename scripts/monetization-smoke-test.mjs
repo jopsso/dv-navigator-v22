@@ -23,7 +23,7 @@ assert.deepEqual(getPurchaseConflictTiers('premium'), ['premium', 'winner_plus']
 assert.deepEqual(getPurchaseConflictTiers('winner_plus'), ['winner_plus']);
 
 const premiumSetup = read('supabase/PREMIUM_STARS.sql');
-const migration = read('supabase/migrations/20261130183000_three_tier_monetization_and_ai_quota.sql');
+const migration = read('supabase/migrations/20261130162206_three_tier_monetization_and_ai_quota.sql');
 const accessSql = read('supabase/ACCESS_CONTROL.sql');
 const refundSql = read('supabase/REFUND_CENTER.sql');
 const photoPage = read('app/photo/page.js');
