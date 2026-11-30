@@ -4585,3 +4585,23 @@ body.tma-scroll-locked {
   .native-app-shell .mobile-nav button svg,
   .native-app-shell .mobile-nav button small { transition: none !important; transform: none !important; }
 }
+
+/* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
+.apple-home .hero-card.personal-journey-card {
+  gap: 0; padding: 23px 24px; border: 0; border-radius: 26px;
+  background: linear-gradient(135deg, #0878ed 0%, #0058c9 58%, #073c91 100%);
+  box-shadow: 0 17px 36px rgba(0, 88, 221, .23); color: #fff;
+}
+.apple-home .hero-card .home-focus-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.apple-home .hero-card .home-focus-overline { display: block; color: rgba(255,255,255,.78); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.apple-home .hero-card .home-focus-stage { display: inline-flex; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: rgba(255,255,255,.15); color: #fff; font-size: 10px; }
+.apple-home .hero-card .home-focus-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; }
+.apple-home .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
+.apple-home .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
+.apple-home .hero-card .home-focus-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; color: rgba(255,255,255,.85); font-size: 11px; }
+.apple-home .hero-card .home-focus-meta strong { color: #fff; font-size: 12px; }
+.apple-home .hero-card .home-focus-track { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
+.apple-home .hero-card .home-focus-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+.apple-home .hero-card .home-focus-button { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin-top: 18px; padding: 0 14px; border: 1px solid #fff; border-radius: 12px; background: #fff; color: #0757bd; font-size: 12px; font-weight: 750; }
+.apple-home .hero-card .home-focus-footnote { display: block; margin-top: 13px; color: rgba(255,255,255,.66); font-size: 9px; line-height: 1.45; }
+.apple-home .hero-card .home-focus-button:focus-visible { outline-color: #fff; outline-offset: 3px; }
