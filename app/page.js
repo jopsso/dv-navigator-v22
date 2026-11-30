@@ -30,6 +30,7 @@ export default function HomePage() {
   const [winnerProfile, setWinnerProfile] = useState({ cycle: 'DV-2027', case_stage: 'selected' });
   const [winnerChecklist, setWinnerChecklist] = useState([]);
   const [winnerContent, setWinnerContent] = useState(null);
+  const [greetingTime, setGreetingTime] = useState('Доброе утро');
 
   const greeting = displayName?.trim()
     || session?.user?.user_metadata?.name
@@ -37,6 +38,29 @@ export default function HomePage() {
     || 'друг';
 
   const currentProgram = programs[0] || null;
+
+  useEffect(() => {
+    const updateGreeting = () => {
+      const hour = new Date().getHours();
+      setGreetingTime(hour >= 5 && hour < 12 ? 'Доброе утро'
+        : hour >= 12 && hour < 17 ? 'Добрый день'
+          : hour >= 17 && hour < 23 ? 'Добрый вечер' : 'Доброй ночи');
+    };
+    updateGreeting();
+    const timer = window.setInterval(updateGreeting, 60000);
+    window.addEventListener('focus', updateGreeting);
+    document.addEventListener('visibilitychange', updateGreeting);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', updateGreeting);
+      document.removeEventListener('visibilitychange', updateGreeting);
+    };
+  }, []);
+
+  const userName = displayName?.trim()
+    || session?.user?.user_metadata?.name
+    || telegramUser?.first_name
+    || '';
   const statusTone = currentProgram?.status === 'visa_issuance_paused'
     ? 'warning'
     : currentProgram?.status === 'registration_open'
