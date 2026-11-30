@@ -177,7 +177,7 @@ test('mobile preparation checklist keeps task text in a flexible column', async 
 
 test('preparation plan updates journey progress after a local checklist action', async ({ page }) => {
   await page.goto('/preparation');
-  const journey = page.locator('.plan-journey-card');
+  const journey = page.locator('.native-preparation-page .hero-card.personal-journey-card');
   const progress = journey.getByRole('progressbar', { name: 'Прогресс персонального маршрута' });
   await expect(journey).toBeVisible();
   await expect(progress).toHaveAttribute('aria-valuenow', '0');

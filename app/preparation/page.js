@@ -118,21 +118,13 @@ export default function PreparationPage() {
       </div>
 
       <div className="wizard-step-container fade-slide-up">
-        <div
-          className="bento-item large bento-journey preparation-journey-card"
-          style={{ marginBottom: '28px' }}
-        >
-          <div className="bento-journey-header">
-            <span className="bento-tag">СЛЕДУЮЩИЙ ШАГ</span>
-            <Icon name="arrow" size={16} />
-          </div>
-          <h3>Ваш маршрут</h3>
-          <PersonalJourneyCard
-            journey={preparationJourney}
-            onOpen={openPersonalJourney}
-            className="plan-journey-card"
-          />
-        </div>
+        <PersonalJourneyCard
+          journey={preparationJourney}
+          onOpen={openPersonalJourney}
+          showIcon={false}
+          showDecorativeGlobe
+          className="hero-card fade-slide-up"
+        />
 
         <h3 className="native-preparation-checklist-heading">Базовые шаги</h3>
         <div className="native-list-group native-checklist-group native-preparation-checklist">

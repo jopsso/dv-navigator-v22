@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const preparation = read('app/preparation/page.js');
+const journeyCard = read('app/components/PersonalJourneyCard.js');
 const shell = read('app/components/NativeShell.js');
 const css = read('app/design-system.css');
 const e2e = read('e2e/navigation.spec.mjs');
@@ -20,6 +21,23 @@ const checks = [
     preparation.includes('preparationChecklist.toggle') &&
     preparation.includes('PersonalJourneyCard') &&
     preparation.includes('buildPreparationJourney')],
+  ['Preparation renders the shared Home hero card directly without a nested card or duplicate route heading',
+    preparation.includes('<PersonalJourneyCard') &&
+    preparation.includes('journey={preparationJourney}') &&
+    preparation.includes('showIcon={false}') &&
+    preparation.includes('showDecorativeGlobe') &&
+    preparation.includes('className="hero-card fade-slide-up"') &&
+    !preparation.includes('preparation-journey-card') &&
+    !preparation.includes('plan-journey-card') &&
+    !preparation.includes('<h3>Ваш маршрут</h3>')],
+  ['The shared journey card keeps the globe optional so Home markup remains unchanged',
+    journeyCard.includes('showDecorativeGlobe = false') &&
+    journeyCard.includes('showDecorativeGlobe ?') &&
+    journeyCard.includes('className="hero-card-art"')],
+  ['Home and Preparation use the same shared Apple hero-card selectors',
+    css.includes(':is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card') &&
+    css.includes(':is(.apple-home, .native-preparation-page) .hero-card .home-focus-topline') &&
+    css.includes('.native-preparation-page .hero-card.personal-journey-card .hero-card-art')],
   ['Preparation is no longer assigned fixed-action-bar bottom clearance',
     !actionBarRoutes[1].includes("'preparation'") &&
     actionBarRoutes[1].includes("'eligibility'")],

@@ -1,6 +1,6 @@
 import { Icon } from './AppUi';
 
-export default function PersonalJourneyCard({ journey, onOpen, className = '', showIcon = true }) {
+export default function PersonalJourneyCard({ journey, onOpen, className = '', showIcon = true, showDecorativeGlobe = false }) {
   if (!journey) return null;
 
   const progress = Math.min(100, Math.max(0, Number(journey.progress) || 0));
@@ -41,6 +41,11 @@ export default function PersonalJourneyCard({ journey, onOpen, className = '', s
           ? 'Отметки в приложении не заменяют официальные уведомления и решения Госдепартамента.'
           : 'Прогресс — это ваш личный чек-лист, а не подтверждение соответствия официальным требованиям.'}
       </small>
+      {showDecorativeGlobe ? (
+        <span className="hero-card-art" aria-hidden="true">
+          <Icon name="globe" size={160}/>
+        </span>
+      ) : null}
     </aside>
   );
 }

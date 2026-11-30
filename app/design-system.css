@@ -4473,7 +4473,7 @@ body.tma-scroll-locked {
 }
 .apple-avatar-btn:active { transform: scale(.92); }
 
-.apple-home .hero-card {
+:is(.apple-home, .native-preparation-page) .hero-card {
   position: relative; display: flex; width: 100%; min-width: 0;
   flex-direction: column; align-items: flex-start; gap: 0;
   margin: 0 0 29px; padding: 24px; overflow: hidden;
@@ -4482,7 +4482,7 @@ body.tma-scroll-locked {
   box-shadow: 0 17px 36px rgba(0, 88, 221, .23);
   transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
 }
-.apple-home .hero-card:active { transform: scale(.985); }
+:is(.apple-home, .native-preparation-page) .hero-card:active { transform: scale(.985); }
 .apple-home .hero-tag {
   position: relative; z-index: 1; display: inline-flex; margin: 0 0 17px;
   padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,.18);
@@ -4573,7 +4573,7 @@ body.tma-scroll-locked {
   .native-app-shell .bottom-action-bar { bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
   .apple-home { padding-top: 0; }
   .apple-home-header { padding: 5px 2px 20px; }
-  .apple-home .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
+  :is(.apple-home, .native-preparation-page) .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
   .ios-app-grid { gap: 21px 8px; padding-inline: 2px; }
   .ios-app-icon { width: 60px; height: 60px; border-radius: 18px; }
 }
@@ -4583,31 +4583,31 @@ body.tma-scroll-locked {
   .ios-app-icon { width: 56px; height: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .apple-avatar-btn, .apple-home .hero-card, .ios-app-item,
+  .apple-avatar-btn, :is(.apple-home, .native-preparation-page) .hero-card, .ios-app-item,
   .native-app-shell .mobile-nav button,
   .native-app-shell .mobile-nav button svg,
   .native-app-shell .mobile-nav button small { transition: none !important; transform: none !important; }
 }
 
 /* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
-.apple-home .hero-card.personal-journey-card {
+:is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card {
   gap: 0; padding: 23px 24px; border: 0; border-radius: 26px;
   background: linear-gradient(135deg, #0878ed 0%, #0058c9 58%, #073c91 100%);
   box-shadow: 0 17px 36px rgba(0, 88, 221, .23); color: #fff;
 }
-.apple-home .hero-card .home-focus-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
-.apple-home .hero-card .home-focus-overline { display: block; color: rgba(255,255,255,.78); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
-.apple-home .hero-card .home-focus-stage { display: inline-flex; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: rgba(255,255,255,.15); color: #fff; font-size: 10px; }
-.apple-home .hero-card .home-focus-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; }
-.apple-home .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
-.apple-home .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
-.apple-home .hero-card .home-focus-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; color: rgba(255,255,255,.85); font-size: 11px; }
-.apple-home .hero-card .home-focus-meta strong { color: #fff; font-size: 12px; }
-.apple-home .hero-card .home-focus-track { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
-.apple-home .hero-card .home-focus-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
-.apple-home .hero-card .home-focus-button { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin-top: 18px; padding: 0 14px; border: 1px solid #fff; border-radius: 12px; background: #fff; color: #0757bd; font-size: 12px; font-weight: 750; }
-.apple-home .hero-card .home-focus-footnote { display: block; margin-top: 13px; color: rgba(255,255,255,.66); font-size: 9px; line-height: 1.45; }
-.apple-home .hero-card .home-focus-button:focus-visible { outline-color: #fff; outline-offset: 3px; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-overline { display: block; color: rgba(255,255,255,.78); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-stage { display: inline-flex; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: rgba(255,255,255,.15); color: #fff; font-size: 10px; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; }
+:is(.apple-home, .native-preparation-page) .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
+:is(.apple-home, .native-preparation-page) .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; color: rgba(255,255,255,.85); font-size: 11px; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta strong { color: #fff; font-size: 12px; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-track { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-button { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin-top: 18px; padding: 0 14px; border: 1px solid #fff; border-radius: 12px; background: #fff; color: #0757bd; font-size: 12px; font-weight: 750; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-footnote { display: block; margin-top: 13px; color: rgba(255,255,255,.66); font-size: 9px; line-height: 1.45; }
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-button:focus-visible { outline-color: #fff; outline-offset: 3px; }
 
 
 /* Apple home refinement — remove visual duplication and keep typography readable on mobile. */
@@ -4619,37 +4619,37 @@ body.tma-scroll-locked {
   font-size: 14px;
   line-height: 1.45;
 }
-.apple-home .hero-card .home-focus-topline {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-topline {
   justify-content: flex-start;
 }
-.apple-home .hero-card .home-focus-overline {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-overline {
   font-size: 10px;
   line-height: 1.35;
 }
-.apple-home .hero-card .home-focus-stage {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-stage {
   font-size: 11px;
   line-height: 1.35;
 }
-.apple-home .hero-card h2 {
+:is(.apple-home, .native-preparation-page) .hero-card h2 {
   font-size: clamp(23px, 4.8vw, 29px);
   line-height: 1.2;
 }
-.apple-home .hero-card > p {
+:is(.apple-home, .native-preparation-page) .hero-card > p {
   font-size: 15px;
   line-height: 1.55;
 }
-.apple-home .hero-card .home-focus-meta {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta {
   font-size: 13px;
   line-height: 1.4;
 }
-.apple-home .hero-card .home-focus-meta strong {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta strong {
   font-size: 14px;
 }
-.apple-home .hero-card .home-focus-button {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-button {
   min-height: 44px;
   font-size: 14px;
 }
-.apple-home .hero-card .home-focus-footnote {
+:is(.apple-home, .native-preparation-page) .hero-card .home-focus-footnote {
   font-size: 11px;
   line-height: 1.5;
 }
@@ -4977,4 +4977,19 @@ body.tma-scroll-locked {
     transition: none !important;
     transform: none !important;
   }
+}
+
+
+/* Preparation uses the same live Apple hero card as Home, with a decorative globe. */
+.native-app-shell .native-preparation-page .hero-card.personal-journey-card > :not(.hero-card-art) {
+  position: relative;
+  z-index: 1;
+}
+.native-app-shell .native-preparation-page .hero-card.personal-journey-card .hero-card-art {
+  right: -20px;
+  bottom: -40px;
+  z-index: 0;
+  opacity: .15;
+  transform: rotate(-15deg);
+  pointer-events: none;
 }

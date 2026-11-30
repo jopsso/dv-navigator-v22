@@ -253,11 +253,43 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await expect(actionBar).toBeVisible();
 });
 
-test('Preparation removes the redundant home action and uses readable accessible Reminders checkboxes', async ({ page }) => {
+test('Preparation removes the redundant home action, matches the Home Apple hero card, and keeps readable accessible Reminders checkboxes', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto('/preparation');
+  await page.goto('/');
 
+  const homeHero = page.locator('.apple-home .hero-card.personal-journey-card');
+  await expect(homeHero).toBeVisible();
+  const readHeroStyle = element => {
+    const card = getComputedStyle(element);
+    const title = getComputedStyle(element.querySelector('h2'));
+    const description = getComputedStyle(element.querySelector('p'));
+    return {
+      backgroundImage: card.backgroundImage,
+      borderRadius: card.borderRadius,
+      padding: card.padding,
+      boxShadow: card.boxShadow,
+      minHeight: card.minHeight,
+      marginBottom: card.marginBottom,
+      titleColor: title.color,
+      titleFontSize: title.fontSize,
+      titleFontWeight: title.fontWeight,
+      titleLineHeight: title.lineHeight,
+      descriptionColor: description.color,
+      descriptionFontSize: description.fontSize,
+    };
+  };
+  const homeHeroStyle = await homeHero.evaluate(readHeroStyle);
+
+  await page.goto('/preparation');
   await expect(page.getByRole('heading', { name: 'План подготовки', exact: true })).toBeVisible();
+
+  const preparationHero = page.locator('.native-preparation-page .hero-card.personal-journey-card');
+  await expect(preparationHero).toBeVisible();
+  expect(await preparationHero.evaluate(readHeroStyle)).toEqual(homeHeroStyle);
+  await expect(preparationHero.locator('.hero-card-art')).toHaveCount(1);
+  await expect(preparationHero.locator('.home-focus-icon')).toHaveCount(0);
+  await expect(preparationHero.locator('h2')).toHaveCount(1);
+  await expect(page.locator('.native-preparation-page h3').filter({ hasText: 'Ваш маршрут' })).toHaveCount(0);
   await expect(page.locator('.bottom-action-bar')).toHaveCount(0);
   await expect(page.locator('.content-wrap')).toHaveClass(/has-mobile-nav-only/);
   await expect(page.locator('.mobile-nav')).toBeVisible();
@@ -290,8 +322,8 @@ test('Preparation removes the redundant home action and uses readable accessible
     };
     return {
       rowDisplay: getComputedStyle(element).display,
-      markWidth: check.getBoundingClientRect().width,
-      markHeight: check.getBoundingClientRect().height,
+      markWidth: check.offsetWidth,
+      markHeight: check.offsetHeight,
       markRadius: getComputedStyle(check).borderRadius,
       copyFlexGrow: getComputedStyle(text).flexGrow,
       copyMinWidth: getComputedStyle(text).minWidth,
