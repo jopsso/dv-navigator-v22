@@ -45,7 +45,7 @@ assert.doesNotMatch(assistant, /dv-assistant-topbar/);
 assert.match(assistant, /handleStarterQuestion/);
 assert.match(assistant, /void submitQuestion\(undefined, item\)/);
 assert.match(assistant, /requestSubmit/);
-assert.match(css, /service-workspace--assistant[\\s\\S]*?dv-assistant-composer/);
+assert.ok(css.includes('.native-app-shell .service-workspace--assistant .dv-assistant-composer'));
 assert.match(news, /service-workspace--news/);
 assert.doesNotMatch(news, /На главную|bottom-action-bar|useRouter/);
 assert.match(tools, /Проверка загранпаспорта/);
