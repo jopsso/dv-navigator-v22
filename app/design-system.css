@@ -1447,24 +1447,23 @@ button, a, input, select, textarea {
   accent-color: var(--brand-blue);
 }
 .native-checkbox-label > span {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0%;
-  min-width: 0;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
 }
 .native-checkbox-label > span b {
+  display: block;
   font-size: 15px;
   color: var(--ink);
   font-weight: 600;
-  white-space: normal;
   word-break: normal;
   overflow-wrap: break-word;
 }
 .native-checkbox-label > span small {
+  display: block;
   font-size: 13px;
   color: var(--muted);
   margin-top: 3px;
-  white-space: normal;
   word-break: normal;
   overflow-wrap: break-word;
 }
@@ -4325,16 +4324,16 @@ body.tma-scroll-locked {
   }
 }
 
-/* PHASE 18 — Mobile checklist text wrapping and dashboard carousel heading alignment. */
+/* iOS-safe alignment for the home dashboard carousel heading. */
 @media (max-width: 700px) {
   .native-app-shell .bento-carousel-header {
     width: 100%;
     box-sizing: border-box;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    margin-top: 8px;
-    margin-bottom: -8px;
-    padding: 0 4px;
+    align-items: center;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    padding: 0;
   }
 }
