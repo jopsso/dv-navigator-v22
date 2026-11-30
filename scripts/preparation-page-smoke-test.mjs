@@ -22,7 +22,8 @@ const checks = [
     preparation.includes('PersonalJourneyCard') &&
     preparation.includes('buildPreparationJourney')],
   ['Preparation renders the shared Home hero card directly without a nested card or duplicate route heading',
-    preparation.includes('<PersonalJourneyCard\\n          journey={preparationJourney}') &&
+    preparation.includes('<PersonalJourneyCard') &&
+    preparation.includes('journey={preparationJourney}') &&
     preparation.includes('showIcon={false}') &&
     preparation.includes('showDecorativeGlobe') &&
     preparation.includes('className="hero-card fade-slide-up"') &&
