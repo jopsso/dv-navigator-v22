@@ -6118,6 +6118,8 @@ body.tma-scroll-locked {
     left:12px;
     width:auto;
     max-width:none;
+    box-sizing:border-box;
+    padding:12px 14px !important;
     z-index:950;
   }
   .native-app-shell .service-workspace--assistant .dv-assistant-composer-main textarea {
@@ -6152,7 +6154,7 @@ body.tma-scroll-locked {
   .native-app-shell .service-workspace--assistant .dv-assistant-composer {
     right:8px;
     left:8px;
-    padding:9px;
+    padding:10px 12px !important;
   }
   .native-app-shell .service-workspace--assistant .dv-assistant-composer-top > small {
     font-size:8px;
