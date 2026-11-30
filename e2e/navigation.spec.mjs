@@ -329,4 +329,9 @@ test('Preparation removes the redundant home action and uses readable accessible
 
   await expect(rows.last().locator('.native-task-tag')).toBeVisible();
   await expect(rows.last().locator('.native-check-copy .native-task-tag')).toHaveCount(1);
+
+  const winnerLink = page.getByRole('button', { name: /Открыть Winner Center/ });
+  await expect(winnerLink).toBeVisible();
+  await winnerLink.click();
+  await expect(page).toHaveURL(/\\/winner(?:\\?.*)?$/);
 });
