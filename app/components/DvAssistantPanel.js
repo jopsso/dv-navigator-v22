@@ -234,7 +234,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
                 }
               }}
               maxLength={1800}
-              rows={1}
+              rows={2}
               aria-label="Ваш вопрос AI-помощнику"
               placeholder="Спросите о документах, интервью или сроках…"
               disabled={!session?.access_token || busy}
