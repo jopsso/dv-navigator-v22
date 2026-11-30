@@ -229,9 +229,8 @@ export default function HomePage() {
     <div className="apple-home home-dashboard">
       <header className="apple-home-header fade-slide-up">
         <div className="apple-home-heading">
-          <span className="apple-home-eyebrow">DV NAVIGATOR</span>
           <h1 className="apple-home-title">{greetingTime}{userName ? <>,<br />{userName}</> : ''}</h1>
-          <p className="apple-home-subtitle">Ваш персональный DV Navigator</p>
+          <p className="apple-home-subtitle">Ваш помощник по подготовке к DV</p>
         </div>
         <button type="button" className="apple-avatar-btn" aria-label="Открыть профиль" onClick={() => handleNav('profile')}>
           {userName ? userName.slice(0, 1).toUpperCase() : <Icon name="user" size={20} />}
@@ -241,6 +240,7 @@ export default function HomePage() {
       <PersonalJourneyCard
         journey={personalJourney}
         onOpen={openPersonalJourney}
+        showIcon={false}
         className="hero-card fade-slide-up"
       />
 

@@ -4605,3 +4605,48 @@ body.tma-scroll-locked {
 .apple-home .hero-card .home-focus-button { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin-top: 18px; padding: 0 14px; border: 1px solid #fff; border-radius: 12px; background: #fff; color: #0757bd; font-size: 12px; font-weight: 750; }
 .apple-home .hero-card .home-focus-footnote { display: block; margin-top: 13px; color: rgba(255,255,255,.66); font-size: 9px; line-height: 1.45; }
 .apple-home .hero-card .home-focus-button:focus-visible { outline-color: #fff; outline-offset: 3px; }
+
+
+/* Apple home refinement — remove visual duplication and keep typography readable on mobile. */
+.apple-home-title {
+  font-size: clamp(29px, 7.2vw, 38px);
+  line-height: 1.12;
+}
+.apple-home-subtitle {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.apple-home .hero-card .home-focus-topline {
+  justify-content: flex-start;
+}
+.apple-home .hero-card .home-focus-overline {
+  font-size: 10px;
+  line-height: 1.35;
+}
+.apple-home .hero-card .home-focus-stage {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.apple-home .hero-card h2 {
+  font-size: clamp(23px, 4.8vw, 29px);
+  line-height: 1.2;
+}
+.apple-home .hero-card > p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.apple-home .hero-card .home-focus-meta {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.apple-home .hero-card .home-focus-meta strong {
+  font-size: 14px;
+}
+.apple-home .hero-card .home-focus-button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.apple-home .hero-card .home-focus-footnote {
+  font-size: 11px;
+  line-height: 1.5;
+}

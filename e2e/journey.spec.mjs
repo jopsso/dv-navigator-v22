@@ -15,7 +15,29 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
 
   await expect(page.locator('.apple-home-header')).toBeVisible();
   await expect(page.locator('.topbar')).toBeHidden();
-  await expect(page.locator('.hero-card.personal-journey-card')).toBeVisible();
+  const journey = page.locator('.hero-card.personal-journey-card');
+  await expect(journey).toBeVisible();
+  await expect(journey.locator('.home-focus-icon')).toHaveCount(0);
+
+  const typography = await page.evaluate(() => {
+    const greeting = document.querySelector('.apple-home-title');
+    const card = document.querySelector('.hero-card.personal-journey-card');
+    const fontSize = element => Number.parseFloat(getComputedStyle(element).fontSize);
+    return {
+      greeting: fontSize(greeting),
+      subtitle: fontSize(document.querySelector('.apple-home-subtitle')),
+      cardTitle: fontSize(card.querySelector('h2')),
+      description: fontSize(card.querySelector(':scope > p')),
+      action: fontSize(card.querySelector('.home-focus-button')),
+      footnote: fontSize(card.querySelector('.home-focus-footnote')),
+    };
+  });
+  expect(typography.greeting).toBeGreaterThanOrEqual(29);
+  expect(typography.subtitle).toBeGreaterThanOrEqual(14);
+  expect(typography.cardTitle).toBeGreaterThanOrEqual(23);
+  expect(typography.description).toBeGreaterThanOrEqual(15);
+  expect(typography.action).toBeGreaterThanOrEqual(14);
+  expect(typography.footnote).toBeGreaterThanOrEqual(11);
 
   const apps = page.locator('.ios-app-grid .ios-app-item');
   await expect(apps).toHaveCount(6);
