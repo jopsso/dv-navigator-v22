@@ -1446,12 +1446,28 @@ button, a, input, select, textarea {
   width: 24px; height: 24px;
   accent-color: var(--brand-blue);
 }
-.native-checkbox-label span {
+.native-checkbox-label > span {
   display: flex;
   flex-direction: column;
+  flex: 1 1 0%;
+  min-width: 0;
 }
-.native-checkbox-label span b { font-size: 15px; color: var(--ink); font-weight: 600; }
-.native-checkbox-label span small { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.native-checkbox-label > span b {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.native-checkbox-label > span small {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
 
 /* Фиксированный нижний бар действий */
 .bottom-action-bar {
@@ -4306,5 +4322,19 @@ body.tma-scroll-locked {
   }
   .native-app-shell .profile-identity {
     padding: 18px 16px;
+  }
+}
+
+/* PHASE 18 — Mobile checklist text wrapping and dashboard carousel heading alignment. */
+@media (max-width: 700px) {
+  .native-app-shell .bento-carousel-header {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 8px;
+    margin-bottom: -8px;
+    padding: 0 4px;
   }
 }
