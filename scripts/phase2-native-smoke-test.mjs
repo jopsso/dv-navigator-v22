@@ -65,6 +65,24 @@ assert.doesNotMatch(home, /photo-checker\.mjs|photo-vision\.mjs|countries\.mjs|e
 assert.doesNotMatch(home, /PhotoLiveGuide/);
 assert.ok(tools.includes("id: 'eligibility'"));
 assert.ok(tools.includes("id: 'photo'"));
+assert.ok(tools.includes("id: 'documents'"));
+assert.ok(tools.includes("id: 'assistant'"));
+assert.ok(tools.includes("id: 'news'"));
+assert.equal((tools.match(/id: '(eligibility|photo|documents|assistant|news)'/g) || []).length, 5);
+assert.match(tools, /<header className="wizard-header-native/);
+assert.match(tools, /<h2>Сервисы<\/h2>/);
+assert.match(tools, /<button[\s\S]*className="native-list-item tools-service-item"/);
+assert.match(tools, /tools-service-icon--\$\{item\.tone\}/);
+assert.match(tools, /tools-service-note/);
+assert.doesNotMatch(tools, /tools-hub-note|native-info-box/);
+assert.match(shell, /label: 'Сервисы', short: 'Сервисы'/);
+assert.doesNotMatch(shell, /className="topbar"|SECTION_LABELS/);
+assert.match(css, /\.wizard-header-native h2\s*\{[^}]*font-size:\s*32px/);
+assert.match(css, /\.tools-service-icon--eligibility/);
+assert.match(css, /\.tools-service-icon--photo/);
+assert.match(css, /\.tools-service-icon--documents/);
+assert.match(css, /\.tools-service-icon--assistant/);
+assert.match(css, /\.tools-service-icon--news/);
 assert.ok(shell.includes("'eligibility', 'photo'"));
 
 const legacyRoutes = nextConfig.split('const legacySectionRoutes = [')[1]?.split('];')[0] || '';
