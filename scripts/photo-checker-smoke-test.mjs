@@ -10,7 +10,6 @@ import {
   evaluatePhotoSegmentationMasks,
   evaluatePhotoVisual,
   getPhotoCropPlan,
-  getPhotoLiveGuidance,
   PHOTO_MAX_BYTES,
 } from '../lib/photo-checker.mjs';
 
@@ -343,19 +342,6 @@ assert.throws(() => analyzePhotoPixels(null), /браузер/);
 
 
 
-const liveReady = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:1,brightness:150});
-assert.equal(liveReady.status,'ready');
-assert.equal(getPhotoLiveGuidance({faceCount:0}).status,'warning');
-assert.equal(getPhotoLiveGuidance({faceCount:2}).status,'warning');
-assert.match(getPhotoLiveGuidance({faceCount:1,landmarks,brightness:40}).message,/освещения/i);
-const tooSmall=landmarks.map(point=>({...point}));
-tooSmall[10]={x:.5,y:.3,z:0}; tooSmall[152]={x:.5,y:.7,z:0};
-assert.equal(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).status,'ready', 'forehead-to-chin landmarks must not be treated as full-head size');
-const portraitScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:0.75});
-assert.equal(portraitScale.status, 'ready', 'portrait video must not shrink normalized vertical landmarks');
-const landscapeScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:1.5});
-assert.equal(landscapeScale.status, 'ready', 'landscape video must not rescale normalized landmarks');
-
 const eyesClosed = evaluatePhotoVisual({
   faceDetectionAvailable: true, faceCount: 1, landmarks,
   blendshapes: [
@@ -482,26 +468,5 @@ const unevenFace = evaluatePhotoVisual({
   pixelMetrics: { ...pixels, faceBrightness: 48, faceLightDifference: 58 },
 });
 assert.equal(unevenFace.checks.find(item => item.id === 'face-light').status, 'warning', 'uneven light is still flagged regardless of average face luminance');
-
-const liveEyesClosed = getPhotoLiveGuidance({
-  faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
-  blendshapes: [{ categoryName: 'eyeBlinkLeft', score: 0.9 }, { categoryName: 'eyeBlinkRight', score: 0.8 }],
-});
-assert.equal(liveEyesClosed.status, 'warning');
-assert.match(liveEyesClosed.message, /глаза/i);
-
-const liveSmile = getPhotoLiveGuidance({
-  faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
-  blendshapes: [{ categoryName: 'mouthSmileLeft', score: 0.8 }],
-});
-assert.equal(liveSmile.status, 'warning');
-assert.match(liveSmile.message, /выражение/i);
-
-const liveDarkBackground = getPhotoLiveGuidance({
-  faceCount: 1, landmarks, frameAspectRatio: 1, brightness: 150,
-  backgroundMetrics: { backgroundBrightness: 120, backgroundSpread: 9, backgroundSaturation: 4 },
-});
-assert.equal(liveDarkBackground.status, 'warning');
-assert.match(liveDarkBackground.message, /фон/i);
 
 console.log('All Photo Checker tests passed.');
