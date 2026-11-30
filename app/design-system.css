@@ -1446,12 +1446,12 @@ button, a, input, select, textarea {
   width: 24px; height: 24px;
   accent-color: var(--brand-blue);
 }
-.native-checkbox-label > span {
+.native-checkbox-label:not(.native-check-row) > span {
   display: block;
   flex: 1 1 auto;
   width: 100%;
 }
-.native-checkbox-label > span b {
+.native-checkbox-label:not(.native-check-row) > span b {
   display: block;
   font-size: 15px;
   color: var(--ink);
@@ -1459,7 +1459,7 @@ button, a, input, select, textarea {
   word-break: normal;
   overflow-wrap: break-word;
 }
-.native-checkbox-label > span small {
+.native-checkbox-label:not(.native-check-row) > span small {
   display: block;
   font-size: 13px;
   color: var(--muted);
@@ -4324,16 +4324,47 @@ body.tma-scroll-locked {
   }
 }
 
-/* iOS-safe alignment for the home dashboard carousel heading. */
-@media (max-width: 700px) {
-  .native-app-shell .bento-carousel-header {
-    width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 16px;
-    margin-bottom: 8px;
-    padding: 0;
-  }
+/* Native home carousel — the section is one full-width grid item, with a real horizontal track. */
+.native-app-shell .bento-carousel-section {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+.native-app-shell .bento-carousel-header {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 8px;
+  padding: 0;
+  text-align: left;
+}
+.native-app-shell .bento-carousel-header h3 {
+  margin: 0;
+  text-align: left;
+}
+.native-app-shell .bento-carousel-header > span {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The checklist grid expects checkbox, checkmark, copy and optional task tag as separate cells. */
+.native-app-shell .native-check-copy {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.native-app-shell .native-check-copy > :is(strong, small) {
+  display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
