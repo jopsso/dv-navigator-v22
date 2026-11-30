@@ -37,7 +37,7 @@ assert.equal((home.match(/className="bento-item bento-carousel-card/g)||[]).leng
 assert.match(page,/className="[^"]*\bprofile-identity\b[^"]*"/);
 assert.match(page,/className="profile-avatar-large"/);
 assert.ok(page.includes('className={`check-row native-check-row'), 'Preparation checklist row keeps its native class');
-assert.match(page,/className="native-tools-list-item/);
+assert.match(page,/className="[^"]*\bnative-tools-list-item\b/);
 assert.match(css,/PHASE 17 — Native spacing/);
 assert.match(css,/\.native-app-shell \.bento-carousel-wrapper\s*\{[^}]*padding:\s*4px 20px 19px/s);
 assert.match(css,/scroll-padding-inline:\s*20px/);
