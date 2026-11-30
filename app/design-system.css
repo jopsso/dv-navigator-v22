@@ -5630,3 +5630,223 @@ body.tma-scroll-locked {
 .native-app-shell .native-premium-center .native-product-price strong { color: #164b38; }
 .native-app-shell .native-premium-center .native-feature-list li svg { color: #26734b; }
 .native-app-shell .native-premium-center .native-premium-terms a { color: #174b3a; }
+
+
+/* SERVICE UI REFRESH — shared native surfaces and compact layouts. */
+.native-app-shell .service-workspace { display:flex; flex-direction:column; gap:14px; min-width:0; padding-bottom:max(18px,env(safe-area-inset-bottom)); }
+.native-app-shell .service-page-heading { display:grid; gap:5px; margin:0; padding:3px 2px 8px; }
+.native-app-shell .service-page-heading .section-label { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; }
+.native-app-shell .service-page-heading h2 { margin:0; color:var(--ink); font-size:clamp(23px,4vw,30px); font-weight:760; letter-spacing:-.04em; line-height:1.16; }
+.native-app-shell .service-page-heading p { max-width:620px; margin:2px 0 0; color:var(--muted); font-size:12px; line-height:1.55; }
+.native-app-shell .service-step-panel { min-width:0; padding:clamp(14px,2.6vw,22px); border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:var(--shadow-sm); }
+.native-app-shell .service-workspace .native-info-box { border:1px solid var(--line); border-radius:15px; background:var(--bg); color:var(--ink-soft); }
+.native-app-shell .service-workspace .native-input,
+.native-app-shell .service-workspace .native-select,
+.native-app-shell .service-workspace input:not([type="checkbox"]):not([type="file"]),
+.native-app-shell .service-workspace select,
+.native-app-shell .service-workspace textarea { min-height:46px; border:1px solid var(--line-strong); border-radius:13px; background:#fbfcfa; color:var(--ink); box-shadow:none; }
+.native-app-shell .service-workspace .service-progress { height:5px; overflow:hidden; border-radius:99px; background:#edf1ec; }
+.native-app-shell .service-workspace .service-progress > span { border-radius:inherit; background:var(--brand-blue); }
+.native-app-shell .service-workspace .bottom-action-bar { border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.94); box-shadow:0 8px 24px rgba(23,40,32,.08); backdrop-filter:blur(16px); }
+.native-app-shell .service-workspace .btn-primary,
+.native-app-shell .service-workspace .button-primary { min-height:46px; border:0; border-radius:12px; background:var(--brand-blue); color:#fff; font-weight:700; }
+.native-app-shell .service-workspace .btn-secondary,
+.native-app-shell .service-workspace .button-secondary { min-height:46px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink); font-weight:650; }
+@media (max-width:700px) {
+  .native-app-shell .service-workspace { gap:11px; }
+  .native-app-shell .service-page-heading { padding:2px 3px 5px; }
+  .native-app-shell .service-page-heading h2 { font-size:24px; }
+  .native-app-shell .service-step-panel { padding:14px; border-radius:17px; }
+}
+
+/* Library reader: one compact toolbar row, refreshed progress checklist. */
+.guide-reader-toolbar--compact { display:flex; min-height:46px; align-items:center; justify-content:space-between; gap:10px; padding:3px 0 !important; }
+.guide-reader-toolbar--compact .guide-reader-back { min-height:34px; padding:0 7px; border:0 !important; background:transparent !important; font-size:12px; }
+.guide-reader-toolbar--compact .guide-reader-toolbar-actions { display:flex; flex:0 0 auto; min-width:0; align-items:center; gap:5px; }
+.guide-reader-toolbar--compact .guide-font-controls { min-height:32px; gap:2px; padding:2px; border-radius:10px; }
+.guide-reader-toolbar--compact .guide-font-controls button { min-width:32px; min-height:28px; }
+.guide-reader-toolbar--compact .guide-font-controls span { min-width:40px; font-size:11px; }
+.guide-checklist--modern { display:grid; gap:11px; margin:18px 0 24px !important; padding:16px !important; border:1px solid var(--line) !important; border-radius:18px !important; background:linear-gradient(150deg,#fff 0%,#f9fbf8 100%) !important; box-shadow:var(--shadow-sm); }
+.guide-checklist--modern .guide-checklist-heading { align-items:center; }
+.guide-checklist--modern .guide-checklist-heading h2 { margin:4px 0 0; color:var(--ink); font-size:19px; letter-spacing:-.025em; }
+.guide-checklist--modern .guide-checklist-heading > strong { display:grid; width:40px; height:40px; place-items:center; border-radius:12px; background:var(--accent-soft); color:var(--brand-blue); font-size:13px; }
+.guide-checklist--modern .guide-checklist-track { height:6px; border-radius:99px; background:#edf1ec; }
+.guide-checklist--modern .guide-checklist-track span { border-radius:inherit; background:var(--brand-blue); }
+.guide-checklist--modern .guide-checklist-help { margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
+.guide-checklist--modern .guide-checklist-items { display:grid; gap:7px; }
+.guide-checklist--modern .guide-checklist-item { display:flex; min-height:46px; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink-soft); font-size:13px; line-height:1.5; }
+.guide-checklist--modern .guide-checklist-item input { accent-color:var(--brand-blue); }
+.guide-checklist--modern .guide-checklist-item.is-done { border-color:rgba(0,122,255,.18); background:rgba(0,122,255,.045); }
+.guide-reader-finish-actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+.guide-reader-finish-actions .guide-bookmark-button,
+.guide-reader-finish-actions .guide-print-button { min-height:40px; border:1px solid var(--line) !important; border-radius:11px; background:#fff !important; color:var(--brand-blue) !important; }
+@media (max-width:700px) {
+  .guide-reader-toolbar--compact { min-height:42px; padding:2px 0 !important; }
+  .guide-reader-toolbar--compact .guide-reader-back { min-height:32px; padding:0 4px; font-size:12px; }
+  .guide-reader-toolbar--compact .guide-reader-toolbar-actions { flex-wrap:nowrap; }
+  .guide-reader-article { margin-top:7px !important; }
+  .guide-checklist--modern { margin-top:15px !important; padding:13px !important; }
+}
+
+/* Live Camera modern card; computer-vision pipeline and camera behavior remain unchanged. */
+.native-app-shell .photo-live-card--modern { display:grid; gap:13px; padding:clamp(14px,2.5vw,21px); border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:var(--shadow-sm); }
+.native-app-shell .photo-live-card--modern .photo-live-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.native-app-shell .photo-live-card--modern .photo-live-heading h2 { margin:4px 0 6px; color:var(--ink); font-size:18px; font-weight:750; letter-spacing:-.025em; }
+.native-app-shell .photo-live-card--modern .photo-live-heading p { max-width:600px; margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+.native-app-shell .photo-live-card--modern .photo-live-device { display:inline-flex; flex:0 0 auto; align-items:center; gap:7px; padding:7px 10px; border:1px solid var(--line); border-radius:99px; background:#f7faf7; color:var(--ink-soft); font-size:9px; font-weight:750; white-space:nowrap; }
+.native-app-shell .photo-live-card--modern .photo-live-device i { width:7px; height:7px; border-radius:50%; background:#26945c; box-shadow:0 0 0 3px rgba(38,148,92,.12); }
+.native-app-shell .photo-live-card--modern .photo-camera-stage { min-height:240px; overflow:hidden; border:1px solid #d4dfd8; border-radius:18px; background:#18231e; }
+.native-app-shell .photo-live-card--modern .photo-camera-stage video { width:100%; max-height:min(66svh,560px); object-fit:cover; }
+.native-app-shell .photo-live-card--modern .photo-camera-eye-zone { border-color:rgba(255,255,255,.8); background:rgba(255,255,255,.1); }
+.native-app-shell .photo-live-card--modern .photo-camera-eye-guide { border-color:#8fe1b5; }
+.native-app-shell .photo-live-card--modern .photo-camera-outline polyline { stroke:#8fe1b5; stroke-width:2.3; }
+.native-app-shell .photo-live-card--modern .photo-live-feedback { display:flex; gap:10px; padding:13px 14px; border:1px solid var(--line); border-radius:13px; background:#f8faf8; }
+.native-app-shell .photo-live-card--modern .photo-live-feedback strong { color:var(--ink); font-size:13px; }
+.native-app-shell .photo-live-card--modern .photo-live-feedback small { color:var(--muted); font-size:11px; line-height:1.5; }
+.native-app-shell .photo-live-card--modern .photo-live-feedback.is-ready { border-color:rgba(38,115,75,.22); background:rgba(38,115,75,.06); }
+.native-app-shell .photo-live-card--modern .photo-live-feedback.is-warning { border-color:rgba(148,108,47,.25); background:rgba(148,108,47,.065); }
+.native-app-shell .photo-live-card--modern .photo-live-actions { display:flex; gap:9px; }
+.native-app-shell .photo-live-card--modern .photo-live-actions button,
+.native-app-shell .photo-live-card--modern .photo-live-start .button-primary { min-height:44px; border-radius:12px; font-weight:700; }
+.native-app-shell .photo-live-card--modern .photo-live-actions .button-primary,
+.native-app-shell .photo-live-card--modern .photo-live-start .button-primary { background:var(--brand-blue); }
+.native-app-shell .photo-live-card--modern .photo-live-start { border:1px dashed var(--line-strong); border-radius:16px; background:#f8faf8; }
+.native-app-shell .photo-live-card--modern .photo-live-start strong { color:var(--ink); }
+.native-app-shell .photo-live-card--modern .photo-live-start small,
+.native-app-shell .photo-live-card--modern .photo-live-message,
+.native-app-shell .photo-live-card--modern .photo-live-disclaimer { color:var(--muted); line-height:1.6; }
+.native-app-shell .photo-live-card--modern .photo-live-disclaimer { font-size:10px; }
+@media (max-width:700px) {
+  .native-app-shell .photo-live-card--modern .photo-live-heading { flex-direction:column; }
+  .native-app-shell .photo-live-card--modern .photo-live-device { align-self:flex-start; }
+  .native-app-shell .photo-live-card--modern .photo-live-actions { flex-direction:column-reverse; }
+}
+
+/* New passport readiness tool: personal checklist and local format check only. */
+.native-app-shell .passport-checker-layout { display:grid; gap:13px; min-width:0; }
+.native-app-shell .passport-checker-hero,
+.native-app-shell .passport-checker-card { min-width:0; padding:16px; border:1px solid var(--line); border-radius:17px; background:#fff; box-shadow:var(--shadow-sm); }
+.native-app-shell .passport-checker-hero { display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; align-items:start; background:linear-gradient(145deg,#fff 0%,#f6faf7 100%); }
+.native-app-shell .passport-checker-hero-icon,
+.native-app-shell .passport-card-icon { display:grid; width:39px; height:39px; place-items:center; border-radius:12px; background:var(--accent-soft); color:var(--brand-blue); }
+.native-app-shell .passport-checker-hero h2 { margin:4px 0 6px; color:var(--ink); font-size:18px; letter-spacing:-.025em; }
+.native-app-shell .passport-checker-hero p { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+.native-app-shell .passport-local-badge { grid-column:2; display:inline-flex; align-items:center; gap:6px; color:var(--success); font-size:10px; font-weight:750; }
+.native-app-shell .passport-local-badge i { width:7px; height:7px; border-radius:50%; background:var(--success); }
+.native-app-shell .passport-card-heading,
+.native-app-shell .passport-checklist-heading { display:flex; align-items:flex-start; gap:11px; }
+.native-app-shell .passport-card-heading strong { display:block; margin:2px 0 4px; color:var(--ink); font-size:14px; font-weight:750; }
+.native-app-shell .passport-card-heading small,
+.native-app-shell .passport-checklist-heading p { display:block; margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+.native-app-shell .passport-date-field { display:grid; gap:6px; margin-top:13px; color:var(--ink-soft); font-size:11px; font-weight:700; }
+.native-app-shell .passport-date-field input { width:100%; padding:0 11px; }
+.native-app-shell .passport-expiry-result,
+.native-app-shell .passport-file-result { margin-top:11px; padding:11px; border:1px solid var(--line); border-radius:12px; background:#f8faf8; }
+.native-app-shell .passport-expiry-result strong,
+.native-app-shell .passport-file-result strong { display:flex; align-items:center; gap:7px; color:var(--ink); font-size:12px; }
+.native-app-shell .passport-expiry-result p,
+.native-app-shell .passport-file-result p { margin:5px 0 0; color:var(--ink-soft); font-size:11px; line-height:1.55; }
+.native-app-shell .passport-expiry-result.is-success,
+.native-app-shell .passport-file-result.is-pass { border-color:rgba(38,115,75,.2); background:rgba(38,115,75,.05); }
+.native-app-shell .passport-expiry-result.is-warning,
+.native-app-shell .passport-file-result.is-warning { border-color:rgba(148,108,47,.2); background:rgba(148,108,47,.05); }
+.native-app-shell .passport-expiry-result.is-danger { border-color:rgba(166,78,73,.2); background:rgba(166,78,73,.05); }
+.native-app-shell .passport-file-picker { display:flex; min-height:45px; align-items:center; gap:9px; margin-top:12px; padding:0 12px; border:1px dashed var(--line-strong); border-radius:12px; background:#f8faf8; color:var(--brand-blue); font-size:12px; font-weight:700; cursor:pointer; }
+.native-app-shell .passport-file-picker input { display:none; }
+.native-app-shell .passport-file-limit,
+.native-app-shell .passport-file-result small,
+.native-app-shell .passport-local-note { display:block; margin-top:8px; color:var(--muted); font-size:10px; line-height:1.55; }
+.native-app-shell .passport-checklist-heading { justify-content:space-between; }
+.native-app-shell .passport-checklist-heading > div { min-width:0; }
+.native-app-shell .passport-checklist-heading h2 { margin:5px 0 4px; color:var(--ink); font-size:18px; }
+.native-app-shell .passport-checklist-heading > strong { flex:0 0 auto; color:var(--brand-blue); font-size:20px; }
+.native-app-shell .passport-checklist-heading > strong small { color:var(--muted); font-size:11px; }
+.native-app-shell .passport-checklist-progress { height:6px; overflow:hidden; margin:13px 0; border-radius:99px; background:#edf1ec; }
+.native-app-shell .passport-checklist-progress span { display:block; height:100%; border-radius:inherit; background:var(--brand-blue); transition:width .2s ease; }
+.native-app-shell .passport-checklist-items { display:grid; gap:7px; }
+.native-app-shell .passport-checklist-item { display:grid; grid-template-columns:0 23px minmax(0,1fr); gap:9px; align-items:start; padding:10px; border:1px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; }
+.native-app-shell .passport-checklist-item input { width:1px; height:1px; opacity:0; }
+.native-app-shell .passport-checkmark { display:grid; width:23px; height:23px; place-items:center; border:1.5px solid #cbd6cd; border-radius:8px; color:transparent; }
+.native-app-shell .passport-checklist-item.is-checked { border-color:rgba(0,122,255,.2); background:rgba(0,122,255,.04); }
+.native-app-shell .passport-checklist-item.is-checked .passport-checkmark { border-color:var(--brand-blue); background:var(--brand-blue); color:#fff; }
+.native-app-shell .passport-checklist-copy { display:grid; gap:4px; }
+.native-app-shell .passport-checklist-copy strong { color:var(--ink); font-size:12px; line-height:1.45; }
+.native-app-shell .passport-checklist-copy small { color:var(--muted); font-size:10px; line-height:1.5; }
+.native-app-shell .passport-checklist-complete { display:flex; align-items:flex-start; gap:7px; margin:13px 0 0; color:var(--success); font-size:11px; line-height:1.5; }
+.native-app-shell .passport-security-note { display:flex; gap:9px; align-items:flex-start; padding:13px; border:1px solid var(--line); border-radius:13px; background:#f7faf7; color:var(--muted); }
+.native-app-shell .passport-security-note > svg { flex:0 0 18px; color:var(--brand-blue); }
+.native-app-shell .passport-security-note p { margin:0; font-size:10px; line-height:1.6; }
+.native-app-shell .passport-security-note strong { color:var(--ink); }
+.native-app-shell .passport-official-links { display:grid; gap:0; overflow:hidden; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.native-app-shell .passport-official-links a { display:flex; min-height:43px; align-items:center; justify-content:space-between; gap:10px; padding:0 12px; color:var(--brand-blue); font-size:11px; font-weight:700; text-decoration:none; }
+.native-app-shell .passport-official-links a + a { border-top:1px solid var(--line); }
+
+/* Assistant: a refreshed thread and composer on the existing authorized API. */
+.native-app-shell .native-assistant-wrapper { min-width:0; }
+.native-app-shell .dv-assistant-panel--modern { display:grid; gap:12px; min-width:0; padding:15px; border:1px solid var(--line); border-radius:19px; background:#fff; box-shadow:var(--shadow-sm); }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-topbar { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.native-app-shell .dv-assistant-topbar-identity { display:flex; min-width:0; align-items:center; gap:10px; }
+.native-app-shell .dv-assistant-topbar-identity > span:last-child { display:grid; gap:3px; min-width:0; }
+.native-app-shell .dv-assistant-topbar-identity strong { color:var(--ink); font-size:14px; font-weight:800; }
+.native-app-shell .dv-assistant-topbar-identity small { color:var(--muted); font-size:10px; line-height:1.4; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-mark { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:13px; background:var(--accent-soft); color:var(--brand-blue); }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-source-badge { display:inline-flex; align-items:center; gap:5px; padding:6px 8px; border:1px solid var(--line); border-radius:99px; background:#f8faf8; color:var(--muted); font-size:8px; font-weight:800; white-space:nowrap; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-trust { display:flex; align-items:flex-start; gap:8px; padding:10px 11px; border-radius:11px; background:#f7faf7; color:var(--muted); font-size:10px; line-height:1.55; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-trust svg { flex:0 0 16px; color:var(--brand-blue); }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-login { display:grid; gap:8px; padding:12px; border:1px solid var(--line); border-radius:13px; background:var(--bg); }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-login p { margin:0; color:var(--ink-soft); font-size:11px; line-height:1.5; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-login a { display:inline-flex; align-items:center; gap:6px; color:var(--brand-blue); font-size:11px; font-weight:750; }
+.native-app-shell .dv-assistant-thread { display:grid; gap:10px; min-height:210px; max-height:min(55svh,560px); overflow-y:auto; overscroll-behavior:contain; padding:2px 1px; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-welcome { display:grid; gap:8px; align-content:center; padding:17px; border:1px solid var(--line); border-radius:15px; background:#f8faf8; }
+.native-app-shell .dv-assistant-welcome-kicker { color:var(--brand-blue); font-size:9px; font-weight:850; letter-spacing:.1em; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-welcome > strong { color:var(--ink); font-size:18px; letter-spacing:-.025em; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-welcome > p { margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-starters { display:grid; gap:7px; margin-top:5px; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-starters button { display:flex; min-height:39px; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink-soft); font-size:10px; font-weight:650; text-align:left; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-message { display:grid; gap:7px; max-width:92%; padding:12px 13px; border:1px solid var(--line); border-radius:15px; background:#f8faf8; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-message.is-user { justify-self:end; border-color:transparent; background:var(--brand-blue); color:#fff; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-message-role { color:var(--muted); font-size:8px; font-weight:850; letter-spacing:.08em; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-message.is-user .dv-assistant-message-role { color:rgba(255,255,255,.72); }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-message p { margin:0; color:var(--ink-soft); font-size:12px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-message.is-user p { color:#fff; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-sources { display:grid; gap:6px; margin-top:7px; padding-top:9px; border-top:1px solid var(--line); }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-sources > strong { color:var(--ink); font-size:10px; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-sources a { display:flex; align-items:flex-start; gap:6px; color:var(--brand-blue); font-size:10px; text-decoration:none; }
+.native-app-shell .dv-assistant-source-number { flex:0 0 auto; font-weight:800; }
+.native-app-shell .dv-assistant-source-copy { display:grid; gap:2px; min-width:0; }
+.native-app-shell .dv-assistant-source-copy small { color:var(--muted); font-size:9px; line-height:1.4; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-remaining { color:var(--muted); font-size:9px; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-composer { display:grid; gap:10px; padding:12px; border:1px solid var(--line); border-radius:15px; background:#f8faf8; }
+.native-app-shell .dv-assistant-composer-top { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.native-app-shell .dv-assistant-composer-top > small { color:var(--muted); font-size:9px; text-align:right; }
+.native-app-shell .dv-assistant-cycle-control,
+.native-app-shell .dv-assistant-question { display:grid; gap:5px; color:var(--muted); font-size:9px; font-weight:850; letter-spacing:.07em; }
+.native-app-shell .dv-assistant-cycle-control select { min-height:34px !important; padding:0 26px 0 9px; border-radius:9px !important; font-size:11px; }
+.native-app-shell .dv-assistant-question textarea { min-height:82px; padding:11px; border-radius:11px !important; background:#fff !important; font-size:13px; line-height:1.5; resize:vertical; }
+.native-app-shell .dv-assistant-composer .dv-assistant-form-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.native-app-shell .dv-assistant-privacy-note { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:9px; line-height:1.4; }
+.native-app-shell .dv-assistant-composer .button-primary { min-height:42px; padding:0 13px; white-space:nowrap; }
+.native-app-shell .dv-assistant-panel--modern .dv-assistant-error { margin:0; color:var(--danger); font-size:11px; line-height:1.5; }
+@media (max-width:700px) {
+  .native-app-shell .dv-assistant-panel--modern { padding:12px; gap:10px; border-radius:17px; }
+  .native-app-shell .dv-assistant-panel--modern .dv-assistant-source-badge { font-size:7px; }
+  .native-app-shell .dv-assistant-thread { max-height:48svh; min-height:180px; }
+  .native-app-shell .dv-assistant-composer .dv-assistant-form-footer { align-items:stretch; flex-direction:column; }
+  .native-app-shell .dv-assistant-composer .button-primary { width:100%; }
+}
+
+/* News is a content destination with no redundant bottom Home shortcut. */
+.native-app-shell .service-workspace--news .wizard-step-container { display:grid; gap:14px; }
+.native-app-shell .service-workspace--news .phase4-official-links { margin:0 !important; overflow:hidden; border:1px solid var(--line); border-radius:15px; background:#fff; }
+.native-app-shell .service-workspace--news .native-news-card { border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:var(--shadow-sm); }
+.native-app-shell .service-workspace--news .news-title { color:var(--ink); letter-spacing:-.02em; }
+.native-app-shell .service-workspace--news .news-summary,
+.native-app-shell .service-workspace--news .news-body { color:var(--ink-soft); }
+.native-app-shell .service-workspace--news .news-details-native summary { display:flex; min-height:40px; align-items:center; justify-content:space-between; border-top:1px solid var(--line); color:var(--brand-blue); font-size:11px; font-weight:750; }
+.native-app-shell .service-workspace--news .news-verification-footer { gap:7px; border-top-color:var(--line); color:var(--muted); }
+.native-app-shell .service-workspace--news .news-verification-footer a { color:var(--brand-blue); }
+@media (prefers-reduced-motion:reduce) {
+  .native-app-shell .passport-checklist-progress span,
+  .native-app-shell .dv-assistant-panel--modern *,
+  .native-app-shell .photo-live-card--modern * { transition:none !important; }
+}
