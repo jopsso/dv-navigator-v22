@@ -202,7 +202,7 @@ export default function NewsPage() {
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
             {loading ? <div className="native-spinner" aria-label="Загрузка публикаций" /> : <Icon name="news" size={28} />}
             <h3 style={{ fontSize: '15px', color: 'var(--muted)' }}>
-              {loading ? 'Загрузка публикаций...' : 'Пока нет опубликованных новостей.'}
+              {loading ? 'Загрузка публикаций...' : 'Пока нет публикаций'}
             </h3>
           </div>
         )}
