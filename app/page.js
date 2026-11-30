@@ -6,6 +6,7 @@ import { useGlobal, triggerHaptic } from './GlobalProvider';
 import { supabase } from '../lib/supabase';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
 import { Icon } from './components/AppUi';
+import PersonalJourneyCard from './components/PersonalJourneyCard';
 
 const tasks = [
   { id: 'eligibility', title: 'Проверить предварительное соответствие', detail: 'Страна допуска, образование и условия выбранного цикла', tag: 'Старт' },
@@ -237,19 +238,11 @@ export default function HomePage() {
         </button>
       </header>
 
-      <button type="button" className="hero-card fade-slide-up" style={{ animationDelay: '0.05s' }} onClick={openPersonalJourney} aria-label="Открыть персональный маршрут подготовки">
-        <span className="hero-tag">{personalJourney.type === 'winner' ? 'МАРШРУТ WINNER CENTER' : 'ВАШ МАРШРУТ'}</span>
-        <span className="hero-card-copy">
-          <strong>{personalJourney.type === 'winner' ? 'Ваш маршрут после отбора' : 'Подготовка к DV'}</strong>
-          <span>{personalJourney.description || 'Следующий шаг на пути к участию в Diversity Visa Program.'}</span>
-        </span>
-        <span className="hero-card-progress">
-          <span className="hero-card-progress-meta"><span>{personalJourney.completed} из {personalJourney.total} шагов</span><strong>{personalJourney.progress}%</strong></span>
-          <span className="hero-card-progress-track"><span style={{ width: personalJourney.progress + '%' }} /></span>
-        </span>
-        <span className="hero-card-action">Продолжить <Icon name="arrow" size={17} /></span>
-        <span className="hero-card-art" aria-hidden="true"><Icon name="globe" size={132} /></span>
-      </button>
+      <PersonalJourneyCard
+        journey={personalJourney}
+        onOpen={openPersonalJourney}
+        className="hero-card fade-slide-up"
+      />
 
       <section className="apple-app-section" aria-labelledby="apple-apps-title">
         <div className="apple-section-heading"><h2 id="apple-apps-title">Инструменты</h2><span>Быстрый доступ</span></div>
