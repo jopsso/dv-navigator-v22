@@ -167,15 +167,18 @@ export default function PhotoLiveGuide({ onCapture }) {
               blendshapes:result.faceBlendshapes?.[0]?.categories || [],
               facePose,
               frameAspectRatio:video.videoWidth/Math.max(1,video.videoHeight),
-              brightness:liveFrameRef.current?.brightness ?? null,
+              // Absolute exposure is assessed inside the face ROI below.
+              // A white DV backdrop must not be mistaken for an overexposed face.
+              brightness:null,
               backgroundMetrics:liveFrameRef.current,
             });
             const frameMetrics = liveFrameRef.current;
             const qualityHint = faces.length === 1 ? getPhotoLiveQualityGuidance({
               faceWidthRatio: frameMetrics?.faceWidthRatio,
               sharpnessScore: frameMetrics?.sharpnessScore,
-              clippedDarkRatio: frameMetrics?.clippedDarkRatio,
-              clippedLightRatio: frameMetrics?.clippedLightRatio,
+              clippedDarkRatio: frameMetrics?.faceClippedDarkRatio,
+              clippedLightRatio: frameMetrics?.faceClippedLightRatio,
+              faceBrightness: frameMetrics?.faceBrightness,
               faceLightDifference: frameMetrics?.faceLightDifference,
             }) : null;
             const candidate = baseCandidate.status === 'ready' && qualityHint
