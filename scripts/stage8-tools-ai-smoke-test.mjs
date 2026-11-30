@@ -198,7 +198,7 @@ const legacyRoutes = nextConfig.split('const legacySectionRoutes = [')[1]?.split
 for (const routeName of ['tools', 'documents', 'assistant', 'preparation', 'news']) {
   assert.doesNotMatch(legacyRoutes, new RegExp(`['\\\"]${routeName}['\\\"]`));
 }
-assert.match(nextConfig, /beforeFiles/);
+assert.doesNotMatch(nextConfig, /beforeFiles|legacySectionRoutes/); // all App Router sections now own their routes
 assert.match(quotaMigration, /create schema if not exists private/);
 assert.match(quotaMigration, /enable row level security/i);
 assert.match(quotaMigration, /revoke all on function private\.consume_dv_ai_assistant_quota/);
