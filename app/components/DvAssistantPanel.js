@@ -132,7 +132,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
           />
         </div>
       )}
-      {!quotaBlocked && (
+      {(!quotaBlocked || hasPremiumAccess) && (
         <form className="dv-assistant-form" onSubmit={submitQuestion}>
           <label>Программный цикл<select value={selectedCycle} onChange={event => setSelectedCycle(event.target.value)} disabled={busy}><option>DV-2026</option><option>DV-2027</option><option>DV-2028</option></select></label>
           <label>Ваш вопрос<textarea value={question} onChange={event => setQuestion(event.target.value)} maxLength={1800} rows={3} placeholder="Например: какие документы подготовить к интервью?" disabled={!session?.access_token || busy}/></label>
