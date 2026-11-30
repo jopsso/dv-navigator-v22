@@ -64,6 +64,8 @@ for (let i = 0; i < width * height; i += 1) {
 const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
 landmarks[10] = { x: 0.5, y: 0.25, z: 0 };
 landmarks[152] = { x: 0.5, y: 0.78, z: 0 };
+landmarks[33] = { x: 0.4, y: 0.42, z: 0 };
+landmarks[263] = { x: 0.6, y: 0.42, z: 0 };
 landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
 landmarks[454] = { x: 0.66, y: 0.5, z: 0 };
 const measured = measurePhotoLiveFrame({ pixelData: flat, width, height, landmarks });
