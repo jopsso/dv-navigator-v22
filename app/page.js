@@ -48,6 +48,13 @@ export default function HomePage() {
     router.push(`/${id}`);
   };
 
+  const handleCarouselKeyDown = (event, id) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleNav(id);
+    }
+  };
+
   useEffect(() => {
     if (!supabase) return undefined;
 
@@ -276,41 +283,73 @@ export default function HomePage() {
           <Icon name="arrow" size={16} style={{ color: 'var(--muted)' }} />
         </div>
 
-        <div className="bento-carousel-header">
-          <h3>Другие инструменты</h3>
-          <span>листайте</span>
-        </div>
-
-        <div className="bento-carousel-wrapper">
-          <div className="bento-item" onClick={() => handleNav('documents')}>
-            <div className="bento-icon" style={{ background: '#F0F4F8' }}>
-              <Icon name="folder" size={20} />
-            </div>
-            <strong>Документы</strong>
-            <p className="bento-desc">Список supporting documents</p>
+        <section className="bento-carousel-section" aria-labelledby="bento-carousel-title">
+          <div className="bento-carousel-header">
+            <h3 id="bento-carousel-title">Другие инструменты</h3>
+            <span>листайте</span>
           </div>
-          <div className="bento-item" onClick={() => handleNav('assistant')}>
-            <div className="bento-icon">
-              <Icon name="spark" size={20} />
+          <div
+            className="bento-carousel-wrapper"
+            role="region"
+            aria-label="Другие инструменты"
+            tabIndex={0}
+          >
+            <div className="bento-carousel-track">
+              <div
+                className="bento-item bento-carousel-card"
+                role="button"
+                tabIndex={0}
+                onClick={() => handleNav('documents')}
+                onKeyDown={(event) => handleCarouselKeyDown(event, 'documents')}
+              >
+                <div className="bento-icon" style={{ background: '#F0F4F8' }}>
+                  <Icon name="folder" size={20} />
+                </div>
+                <strong>Документы</strong>
+                <p className="bento-desc">Список supporting documents</p>
+              </div>
+              <div
+                className="bento-item bento-carousel-card"
+                role="button"
+                tabIndex={0}
+                onClick={() => handleNav('assistant')}
+                onKeyDown={(event) => handleCarouselKeyDown(event, 'assistant')}
+              >
+                <div className="bento-icon">
+                  <Icon name="spark" size={20} />
+                </div>
+                <strong>Помощник</strong>
+                <p className="bento-desc">Умный AI-чат</p>
+              </div>
+              <div
+                className="bento-item bento-carousel-card"
+                role="button"
+                tabIndex={0}
+                onClick={() => handleNav('preparation')}
+                onKeyDown={(event) => handleCarouselKeyDown(event, 'preparation')}
+              >
+                <div className="bento-icon" style={{ background: '#FFF5E5', color: '#FF9500' }}>
+                  <Icon name="clipboard" size={20} />
+                </div>
+                <strong>План</strong>
+                <p className="bento-desc">Базовые шаги</p>
+              </div>
+              <div
+                className="bento-item bento-carousel-card"
+                role="button"
+                tabIndex={0}
+                onClick={() => handleNav('library')}
+                onKeyDown={(event) => handleCarouselKeyDown(event, 'library')}
+              >
+                <div className="bento-icon" style={{ background: '#F0F9F4', color: 'var(--success)' }}>
+                  <Icon name="book" size={20} />
+                </div>
+                <strong>Библиотека</strong>
+                <p className="bento-desc">База знаний</p>
+              </div>
             </div>
-            <strong>Помощник</strong>
-            <p className="bento-desc">Умный AI-чат</p>
           </div>
-          <div className="bento-item" onClick={() => handleNav('preparation')}>
-            <div className="bento-icon" style={{ background: '#FFF5E5', color: '#FF9500' }}>
-              <Icon name="clipboard" size={20} />
-            </div>
-            <strong>План</strong>
-            <p className="bento-desc">Базовые шаги</p>
-          </div>
-          <div className="bento-item" onClick={() => handleNav('library')}>
-            <div className="bento-icon" style={{ background: '#F0F9F4', color: 'var(--success)' }}>
-              <Icon name="book" size={20} />
-            </div>
-            <strong>Библиотека</strong>
-            <p className="bento-desc">База знаний</p>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   );
