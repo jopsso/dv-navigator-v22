@@ -120,6 +120,27 @@ const turnedPose = getFacePoseMetrics({
 });
 assert.equal(turnedPose.available, true);
 assert.ok(Math.abs(Math.abs(turnedPose.yawDegrees) - 18) < 0.1);
+const pitchRadians = -12 * Math.PI / 180;
+const pitchCos = Math.cos(pitchRadians);
+const pitchSin = Math.sin(pitchRadians);
+const pitchedPose = getFacePoseMetrics({
+  rows: 4,
+  columns: 4,
+  data: [1, 0, 0, 0, 0, pitchCos, pitchSin, 0, 0, -pitchSin, pitchCos, 0, 0, 0, 0, 1],
+});
+assert.equal(pitchedPose.available, true);
+assert.ok(Math.abs(Math.abs(pitchedPose.pitchDegrees) - 12) < 0.1);
+const rollRadians = 7 * Math.PI / 180;
+const rollCos = Math.cos(rollRadians);
+const rollSin = Math.sin(rollRadians);
+const rolledPose = getFacePoseMetrics({
+  rows: 4,
+  columns: 4,
+  data: [rollCos, rollSin, 0, 0, -rollSin, rollCos, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+});
+assert.equal(rolledPose.available, true);
+assert.ok(Math.abs(Math.abs(rolledPose.rollDegrees) - 7) < 0.1);
+assert.equal(getFacePoseMetrics(null).available, false);
 
 const clean = evaluatePhotoVisual({
   faceDetectionAvailable: true,
