@@ -139,16 +139,16 @@ export default function NewsPage() {
 
       <div className="wizard-step-container fade-slide-up">
         <div className="native-list-group phase4-official-links" style={{ marginBottom: '24px' }}>
-          <button type="button" className="native-list-item" onClick={() => openExternal('https://dvprogram.state.gov/')}>
+          <a className="native-list-item native-source-item" href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer noopener">
             <span className="list-icon"><Icon name="globe" size={18} /></span>
             <span className="list-body"><strong>Entrant Status Check</strong><span>Проверить статус заявки</span></span>
             <span className="chevron" aria-hidden="true"><Icon name="arrow" size={16} /></span>
-          </button>
-          <button type="button" className="native-list-item" onClick={() => openExternal('https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html')}>
+          </a>
+          <a className="native-list-item native-source-item" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer noopener">
             <span className="list-icon"><Icon name="file" size={18} /></span>
             <span className="list-body"><strong>Visa Bulletin</strong><span>Очередь выдачи виз</span></span>
             <span className="chevron" aria-hidden="true"><Icon name="arrow" size={16} /></span>
-          </button>
+          </a>
         </div>
 
         <div className="native-field phase4-news-filter">
