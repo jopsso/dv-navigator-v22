@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPhotoVideoDetector } from '../lib/photo-vision.mjs';
 import { getPhotoLiveGuidance } from '../lib/photo-checker.mjs';
+import { getFacePoseMetrics } from '../lib/dv-smart-photo-validator.mjs';
 
 function sampleBrightness(video, canvas) {
   if (!video?.videoWidth || !video?.videoHeight) return null;
@@ -112,6 +113,7 @@ export default function PhotoLiveGuide({ onCapture }) {
               faceCount:faces.length,
               landmarks:faces.length===1 ? faces[0] : null,
               blendshapes:result.faceBlendshapes?.[0]?.categories || [],
+              facePose:getFacePoseMetrics(result.facialTransformationMatrixes?.[0]),
               frameAspectRatio:video.videoWidth/Math.max(1,video.videoHeight),
               brightness:brightnessRef.current?.brightness ?? null,
               backgroundMetrics:brightnessRef.current,
@@ -165,7 +167,7 @@ export default function PhotoLiveGuide({ onCapture }) {
   return (
     <section className="photo-live-card" aria-label="Live Camera Guide">
       <div className="photo-live-heading">
-        <div><span className="section-label">LIVE CAMERA GUIDE</span><h2>Сделайте фото прямо в приложении</h2><p>Камера подсказывает положение лица в реальном времени, затем снимок проходит полную проверку.</p></div>
+        <div><span className="section-label">DV SMART CAMERA</span><h2>Сделайте фото прямо в приложении</h2><p>Камера анализирует лицо и 3D-положение головы, затем снимок проходит полную проверку.</p></div>
         <span className="photo-live-device"><i/> Обработка на устройстве</span>
       </div>
       {active ? <>
