@@ -24,6 +24,8 @@ export default function PremiumPage() {
   const router = useRouter();
   const {
     session,
+    premiumTermsAccepted,
+    setPremiumTermsAccepted,
     hasPhotoPassAccess,
     hasPremiumAccess,
     hasWinnerPlusAccess,
@@ -37,7 +39,6 @@ export default function PremiumPage() {
   const [premiumLoading, setPremiumLoading] = useState(false);
   const [premiumBusyKey, setPremiumBusyKey] = useState('');
   const [premiumMessage, setPremiumMessage] = useState('');
-  const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
   const premiumRequestRef = useRef(0);
 
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
