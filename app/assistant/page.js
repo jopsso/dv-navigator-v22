@@ -12,7 +12,7 @@ export default function AssistantPage() {
         <h2>AI-помощник</h2>
         <p>Ответы с опорой на официальные инструкции DV</p>
       </header>
-      <div className="native-assistant-wrapper native-assistant-wrapper--edge-to-edge fade-slide-up">
+      <div className="native-assistant-wrapper native-assistant-wrapper--edge-to-edge">
         <DvAssistantPanel
           session={session}
           cycle="DV-2027"
