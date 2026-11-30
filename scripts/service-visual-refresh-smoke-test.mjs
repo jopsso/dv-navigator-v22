@@ -6,7 +6,6 @@ const library = read('app/library/[guideId]/page.js');
 const profile = read('app/profile/page.js');
 const eligibility = read('app/eligibility/page.js');
 const photo = read('app/photo/page.js');
-const live = read('app/PhotoLiveGuide.js');
 const documents = read('app/documents/page.js');
 const passport = read('app/components/PassportReadinessChecker.js');
 const assistantPage = read('app/assistant/page.js');
@@ -15,6 +14,8 @@ const news = read('app/news/page.js');
 const shell = read('app/components/NativeShell.js');
 const tools = read('app/tools/page.js');
 const css = read('app/design-system.css');
+const photoVision = read('lib/photo-vision.mjs');
+const legacyCss = read('app/globals.css');
 
 assert.match(library, /guide-reader-toolbar--compact/);
 assert.match(library, /guide-checklist--modern/);
@@ -27,7 +28,6 @@ assert.match(photo, /service-workspace--photo/);
 assert.match(photo, /<div className="bottom-action-bar">/);
 assert.match(photo, /photoMeta && <>/);
 assert.doesNotMatch(photo, /Вернуться на главную/);
-assert.match(live, /photo-live-card--modern/);
 assert.match(documents, /PassportReadinessChecker/);
 assert.doesNotMatch(documents, /На главную|Спросить AI|DocumentReadinessChecker/);
 assert.match(passport, /inspectDocumentFile/);
@@ -43,7 +43,10 @@ assert.match(news, /service-workspace--news/);
 assert.doesNotMatch(news, /На главную|bottom-action-bar|useRouter/);
 assert.match(tools, /Проверка загранпаспорта/);
 assert.doesNotMatch(shell, /'documents', 'assistant', 'news'/);
-for (const token of ['.passport-checker-layout', '.dv-assistant-panel--modern', '.photo-live-card--modern', '.guide-reader-toolbar--compact']) {
+assert.doesNotMatch(photo, /PhotoLiveGuide|DV SMART CAMERA/);
+assert.doesNotMatch(photoVision, /createPhotoVideoDetector|detectForVideo|runningMode:\s*'VIDEO'/);
+assert.doesNotMatch(legacyCss, /photo-live-card|photo-camera-stage/);
+for (const token of ['.passport-checker-layout', '.dv-assistant-panel--modern', '.photo-dropzone', '.guide-reader-toolbar--compact']) {
   assert.ok(css.includes(token), 'Missing visual styles: ' + token);
 }
 console.log('All Service UI Refresh checks passed.');

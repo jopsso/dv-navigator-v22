@@ -45,7 +45,7 @@ assert.match(photo, /^'use client';/);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-checker\.mjs'/);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs'/);
 assert.doesNotMatch(photo, /from '\.\.\/\.\.\/lib\/photo-vision\.mjs'/);
-assert.match(photo, /from '\.\.\/PhotoLiveGuide'/);
+assert.doesNotMatch(photo, /PhotoLiveGuide|DV SMART CAMERA/);
 assert.match(photo, /DV Smart Photo Validator/);
 assert.match(photo, /analyzeDvSmartPhoto/);
 assert.match(photo, /inspectPhotoBatch/);

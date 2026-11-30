@@ -12,7 +12,6 @@ import {
   PHOTO_MAX_BYTES,
 } from '../../lib/photo-checker.mjs';
 import { analyzeDvSmartPhoto } from '../../lib/dv-smart-photo-validator.mjs';
-import PhotoLiveGuide from '../PhotoLiveGuide';
 import { Icon } from '../components/AppUi';
 
 const PHOTO_SELF_CHECKS = [
@@ -302,7 +301,6 @@ export default function PhotoPage() {
               <p>Локальный AI-анализ лица, позы, волос, фона и качества фото</p>
             </div>
             
-            <PhotoLiveGuide onCapture={inspectPhoto}/>
             <div className="native-source-links" aria-label="Официальные требования к фотографии">
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Шаблон композиции и размера головы <Icon name="arrow" size={14}/></a>

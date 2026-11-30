@@ -2628,71 +2628,6 @@ body.tma-scroll-locked {
   color: var(--danger);
 }
 
-/* Legacy PhotoLiveGuide */
-.native-app-shell .photo-live-card {
-  gap: 14px;
-  padding: clamp(15px, 2.5vw, 22px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.native-app-shell .photo-live-heading h2 { color: var(--ink); font-size: 17px; }
-.native-app-shell .photo-live-heading p,
-.native-app-shell .photo-live-start small,
-.native-app-shell .photo-live-message,
-.native-app-shell .photo-live-disclaimer { color: var(--muted); }
-.native-app-shell .photo-live-device {
-  border-color: var(--line);
-  background: var(--accent-soft);
-  color: var(--brand-blue);
-}
-.native-app-shell .photo-live-device i {
-  background: var(--success);
-  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.14);
-}
-.native-app-shell .photo-live-start { border-color: var(--line-strong); background: var(--bg); }
-.native-app-shell .photo-live-preview-icon {
-  border: 1px solid var(--line);
-  background: var(--accent-soft);
-  color: var(--brand-blue);
-}
-.native-app-shell .photo-live-start strong { color: var(--ink); }
-.native-app-shell .photo-camera-stage { border-color: var(--line-strong); background: var(--accent); }
-.native-app-shell .photo-live-feedback { border-color: var(--line); background: var(--surface); }
-.native-app-shell .photo-live-feedback strong { color: var(--ink-soft); }
-.native-app-shell .photo-live-feedback small { color: var(--muted); }
-.native-app-shell .photo-live-feedback.is-ready {
-  border-color: rgba(52, 199, 89, 0.28);
-  background: rgba(52, 199, 89, 0.07);
-}
-.native-app-shell .photo-live-feedback.is-ready .photo-live-indicator {
-  background: var(--success);
-  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.14);
-}
-.native-app-shell .photo-live-feedback.is-ready strong { color: #176B32; }
-.native-app-shell .photo-live-feedback.is-warning {
-  border-color: rgba(255, 149, 0, 0.28);
-  background: rgba(255, 149, 0, 0.08);
-}
-.native-app-shell .photo-live-feedback.is-warning .photo-live-indicator {
-  background: var(--warning);
-  box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.14);
-}
-.native-app-shell .photo-live-feedback.is-warning strong { color: #8A5000; }
-.native-app-shell .photo-live-actions .button-secondary {
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink-soft);
-}
-.native-app-shell .photo-live-actions .button-primary,
-.native-app-shell .photo-live-start .button-primary {
-  border: 0;
-  border-radius: 12px;
-  background: var(--brand-blue);
-  color: #FFFFFF;
-}
 .native-app-shell .photo-export-audit { border-color: var(--line); background: var(--surface); }
 .native-app-shell .photo-export-audit-heading strong { color: var(--ink); }
 .native-app-shell .photo-export-audit-heading span {
@@ -5687,40 +5622,6 @@ body.tma-scroll-locked {
   .guide-checklist--modern { margin-top:15px !important; padding:13px !important; }
 }
 
-/* Live Camera modern card; computer-vision pipeline and camera behavior remain unchanged. */
-.native-app-shell .photo-live-card--modern { display:grid; gap:13px; padding:clamp(14px,2.5vw,21px); border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:var(--shadow-sm); }
-.native-app-shell .photo-live-card--modern .photo-live-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-.native-app-shell .photo-live-card--modern .photo-live-heading h2 { margin:4px 0 6px; color:var(--ink); font-size:18px; font-weight:750; letter-spacing:-.025em; }
-.native-app-shell .photo-live-card--modern .photo-live-heading p { max-width:600px; margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
-.native-app-shell .photo-live-card--modern .photo-live-device { display:inline-flex; flex:0 0 auto; align-items:center; gap:7px; padding:7px 10px; border:1px solid var(--line); border-radius:99px; background:#f7faf7; color:var(--ink-soft); font-size:9px; font-weight:750; white-space:nowrap; }
-.native-app-shell .photo-live-card--modern .photo-live-device i { width:7px; height:7px; border-radius:50%; background:#26945c; box-shadow:0 0 0 3px rgba(38,148,92,.12); }
-.native-app-shell .photo-live-card--modern .photo-camera-stage { min-height:240px; overflow:hidden; border:1px solid #d4dfd8; border-radius:18px; background:#18231e; }
-.native-app-shell .photo-live-card--modern .photo-camera-stage video { width:100%; max-height:min(66svh,560px); object-fit:cover; }
-.native-app-shell .photo-live-card--modern .photo-camera-eye-zone { border-color:rgba(255,255,255,.8); background:rgba(255,255,255,.1); }
-.native-app-shell .photo-live-card--modern .photo-camera-eye-guide { border-color:#8fe1b5; }
-.native-app-shell .photo-live-card--modern .photo-camera-outline polyline { stroke:#8fe1b5; stroke-width:2.3; }
-.native-app-shell .photo-live-card--modern .photo-live-feedback { display:flex; gap:10px; padding:13px 14px; border:1px solid var(--line); border-radius:13px; background:#f8faf8; }
-.native-app-shell .photo-live-card--modern .photo-live-feedback strong { color:var(--ink); font-size:13px; }
-.native-app-shell .photo-live-card--modern .photo-live-feedback small { color:var(--muted); font-size:11px; line-height:1.5; }
-.native-app-shell .photo-live-card--modern .photo-live-feedback.is-ready { border-color:rgba(38,115,75,.22); background:rgba(38,115,75,.06); }
-.native-app-shell .photo-live-card--modern .photo-live-feedback.is-warning { border-color:rgba(148,108,47,.25); background:rgba(148,108,47,.065); }
-.native-app-shell .photo-live-card--modern .photo-live-actions { display:flex; gap:9px; }
-.native-app-shell .photo-live-card--modern .photo-live-actions button,
-.native-app-shell .photo-live-card--modern .photo-live-start .button-primary { min-height:44px; border-radius:12px; font-weight:700; }
-.native-app-shell .photo-live-card--modern .photo-live-actions .button-primary,
-.native-app-shell .photo-live-card--modern .photo-live-start .button-primary { background:var(--brand-blue); }
-.native-app-shell .photo-live-card--modern .photo-live-start { border:1px dashed var(--line-strong); border-radius:16px; background:#f8faf8; }
-.native-app-shell .photo-live-card--modern .photo-live-start strong { color:var(--ink); }
-.native-app-shell .photo-live-card--modern .photo-live-start small,
-.native-app-shell .photo-live-card--modern .photo-live-message,
-.native-app-shell .photo-live-card--modern .photo-live-disclaimer { color:var(--muted); line-height:1.6; }
-.native-app-shell .photo-live-card--modern .photo-live-disclaimer { font-size:10px; }
-@media (max-width:700px) {
-  .native-app-shell .photo-live-card--modern .photo-live-heading { flex-direction:column; }
-  .native-app-shell .photo-live-card--modern .photo-live-device { align-self:flex-start; }
-  .native-app-shell .photo-live-card--modern .photo-live-actions { flex-direction:column-reverse; }
-}
-
 /* New passport readiness tool: personal checklist and local format check only. */
 .native-app-shell .passport-checker-layout { display:grid; gap:13px; min-width:0; }
 .native-app-shell .passport-checker-hero,
@@ -5846,8 +5747,7 @@ body.tma-scroll-locked {
 .native-app-shell .service-workspace--news .news-verification-footer a { color:var(--brand-blue); }
 @media (prefers-reduced-motion:reduce) {
   .native-app-shell .passport-checklist-progress span,
-  .native-app-shell .dv-assistant-panel--modern *,
-  .native-app-shell .photo-live-card--modern * { transition:none !important; }
+  .native-app-shell .dv-assistant-panel--modern * { transition:none !important; }
 }
 
 /* Preserve fixed action-bar clearance in the multi-step eligibility wizard. */
