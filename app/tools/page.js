@@ -31,26 +31,27 @@ export default function ToolsPage() {
   return (
     <div className="fullscreen-wizard">
       <div className="wizard-header-native">
-        <h2>Инструменты</h2>
-        <p>Базовые проверки DV Navigator</p>
+        <h2>Выберите нужную проверку</h2>
+        <p>Инструменты DV Navigator</p>
       </div>
-      <div className="bento-grid fade-slide-up">
+      <div className="native-list-group native-tools-list fade-slide-up">
         {toolItems.map((item) => (
           <div
-            className="bento-item"
+            className="native-list-item native-tools-list-item"
             key={item.id}
             role="link"
             tabIndex={0}
             onClick={() => handleNav(item.id)}
             onKeyDown={(event) => handleCardKeyDown(event, item.id)}
           >
-            <div className="bento-icon">
-              <Icon name={item.icon} size={20} />
-            </div>
-            <strong>{item.title}</strong>
-            <p className="bento-desc">{item.description}</p>
+            <span className="list-icon"><Icon name={item.icon} size={20} /></span>
+            <span className="list-body"><strong>{item.id === 'photo' ? 'Photo Checker' : item.title}</strong><span>{item.description}</span></span>
+            <Icon name="arrow" size={16} className="chevron" />
           </div>
         ))}
+      </div>
+      <div className="native-info-box tools-hub-note">
+        <p>Проверки носят информационный характер. Сверяйте результат с официальными инструкциями.</p>
       </div>
     </div>
   );
