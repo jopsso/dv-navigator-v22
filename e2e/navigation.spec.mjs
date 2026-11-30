@@ -281,7 +281,7 @@ test('Preparation removes the redundant home action and uses readable accessible
     const wordRectCounts = node => {
       const textNode = node.firstChild;
       if (!textNode) return [];
-      return [...node.textContent.matchAll(/\\S+/g)].map(match => {
+      return [...node.textContent.matchAll(/\S+/g)].map(match => {
         const range = document.createRange();
         range.setStart(textNode, match.index);
         range.setEnd(textNode, match.index + match[0].length);
