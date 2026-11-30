@@ -241,7 +241,7 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
             />
             <button
               type="submit"
-              aria-label="Отправить вопрос"
+              aria-label="Задать вопрос"
               disabled={!session?.access_token || busy || !question.trim()}
             >
               {busy ? <Icon name="clock" size={19}/> : <Icon name="arrow" size={19}/>}
