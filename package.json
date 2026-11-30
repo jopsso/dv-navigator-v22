@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:winner-center && npm run test:apple-home && npm run test:preparation-ui && npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:phase2-native && npm run test:stage1-access && npm run test:navigation && npm run test:library-search && npm run test:stage4-legal && npm run test:stage8 && npm run test:app-router-package1 && npm run test:app-router-package3 && next build",
+    "build": "npm run test:winner-center && npm run test:apple-home && npm run test:preparation-ui && npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:phase2-native && npm run test:stage1-access && npm run test:navigation && npm run test:library-search && npm run test:library-ui && npm run test:stage4-legal && npm run test:stage8 && npm run test:app-router-package1 && npm run test:app-router-package3 && next build",
     "start": "next start",
     "test:dv-source-monitor": "node scripts/dv-source-monitor-smoke-test.mjs",
     "test:dv-report-import": "node scripts/dv-report-import-smoke-test.mjs",
@@ -40,7 +40,8 @@
     "test:app-router-package3": "node scripts/app-router-package3-smoke-test.mjs",
     "test:winner-center": "node scripts/winner-center-smoke-test.mjs",
     "test:apple-home": "node scripts/apple-home-smoke-test.mjs",
-    "test:preparation-ui": "node scripts/preparation-page-smoke-test.mjs"
+    "test:preparation-ui": "node scripts/preparation-page-smoke-test.mjs",
+    "test:library-ui": "node scripts/library-page-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
