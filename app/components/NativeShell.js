@@ -13,6 +13,17 @@ const navItems = [
   { id: 'profile', label: 'Профиль', short: 'Профиль', icon: 'user' },
 ];
 
+
+function PremiumNavIcon({ name, active }) {
+  const common = { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': true, focusable: false };
+  if (name === 'home') return <svg {...common} fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{active ? <path d="M3 10.8 12 3l9 7.8V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /> : <path d="m3 10.8 9-7.8 9 7.8M5 9.5V20h5v-6h4v6h5V9.5" />}</svg>;
+  if (name === 'check') return <svg {...common} fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{active ? <><rect x="3" y="3" width="18" height="18" rx="5" /><path d="m7.5 12 3 3 6-6" stroke="white" /></> : <><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M8 8h8M8 12h3M8 16h5" /></>}</svg>;
+  if (name === 'clipboard') return <svg {...common} fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{active ? <><rect x="4" y="4" width="16" height="18" rx="3" /><path d="M9 4V2h6v2M8 11h8M8 15h8" stroke="white" /></> : <><rect x="4" y="4" width="16" height="18" rx="3" /><path d="M9 4V2h6v2M8 11h8M8 15h8" /></>}</svg>;
+  if (name === 'book') return <svg {...common} fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{active ? <><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z" /><path d="M4 17a3 3 0 0 1 3-3h13" stroke="white" /></> : <><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z" /><path d="M4 17a3 3 0 0 1 3-3h13" /></>}</svg>;
+  if (name === 'user') return <svg {...common} fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{active ? <><circle cx="12" cy="8" r="4" /><path d="M4 21c.5-4 3.2-6 8-6s7.5 2 8 6z" /></> : <><circle cx="12" cy="8" r="4" /><path d="M4 21c.5-4 3.2-6 8-6s7.5 2 8 6" /></>}</svg>;
+  return null;
+}
+
 const SECTION_LABELS = {
   '': 'DV Navigator',
   tools: 'Инструменты',
@@ -109,6 +120,7 @@ export default function NativeShell({ children }) {
       </aside>
 
       <main className="main-area">
+        {currentRoute !== '' && (
         <header
           className="topbar"
           style={{ display: 'flex', alignItems: 'center', padding: '0 24px', justifyContent: 'space-between' }}
@@ -132,6 +144,7 @@ export default function NativeShell({ children }) {
             {session ? greeting : 'Войти'}
           </button>
         </header>
+        )}
 
         <div
           className={'content-wrap ' + (['eligibility', 'photo', 'documents', 'assistant', 'preparation', 'news', 'winner', 'library', 'premium'].includes(currentRoute) ? 'has-fixed-action-bar' : 'has-mobile-nav-only')}
@@ -146,11 +159,12 @@ export default function NativeShell({ children }) {
           <button
             type="button"
             key={item.id}
+            aria-label={item.label}
             className={activeNavId === item.id ? 'active' : ''}
             aria-current={activeNavId === item.id ? 'page' : undefined}
             onClick={() => handleNav(item.id)}
           >
-            <Icon name={item.icon} size={19} />
+            <PremiumNavIcon name={item.icon} active={activeNavId === item.id} />
             <small>{item.short}</small>
           </button>
         ))}
