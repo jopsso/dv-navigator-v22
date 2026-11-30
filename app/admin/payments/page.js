@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
 import './header-links.css';
 
+const tierLabel = tier => tier === 'winner_plus' ? 'Winner Plus' : tier === 'photo_pass' ? 'Photo Pass' : 'Premium';
+
 const STATUS_LABELS = {
   pending: 'Ожидает оплаты',
   paid: 'Оплачен',
@@ -159,7 +161,7 @@ export default function AdminPaymentsPage() {
           <div className="admin-product-list">{products.map(product => {
             const draft = drafts[product.product_key] || {};
             return <article className="admin-product-row" key={product.product_key}>
-              <div className="admin-product-info"><strong>{product.title}</strong><small>{product.product_key} · {product.tier === 'winner_plus' ? 'Winner Plus' : 'Premium'}</small><p>{product.description}</p></div>
+              <div className="admin-product-info"><strong>{product.title}</strong><small>{product.product_key} · {tierLabel(product.tier)}</small><p>{product.description}</p></div>
               <label>Цена, Stars<input type="number" min="1" max="250000" step="1" value={draft.price_stars ?? ''} onChange={event => updateDraft(product.product_key, 'price_stars', event.target.value)}/></label>
               <label>Дней доступа<input type="number" min="1" max="365" step="1" value={draft.duration_days ?? ''} onChange={event => updateDraft(product.product_key, 'duration_days', event.target.value)}/></label>
               <label className="admin-product-active"><input type="checkbox" checked={Boolean(draft.active)} onChange={event => updateDraft(product.product_key, 'active', event.target.checked)}/> Продавать</label>
