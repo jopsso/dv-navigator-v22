@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { getPhotoLiveQualityGuidance, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
+
+const good = getPhotoLiveQualityGuidance({
+  faceWidthRatio: 0.32,
+  sharpnessScore: 22,
+  clippedDarkRatio: 0.02,
+  clippedLightRatio: 0.02,
+  faceLightDifference: 24,
+});
+assert.equal(good, null, 'balanced framing and quality do not add a false warning');
+
+assert.equal(
+  getPhotoLiveQualityGuidance({ faceWidthRatio: 0.15 }).reason,
+  'face-too-small',
+  'small face produces a move-closer hint'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ faceWidthRatio: 0.55 }).reason,
+  'face-too-large',
+  'large face produces a move-back hint'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ sharpnessScore: 1.5 }).reason,
+  'possible-blur',
+  'very weak face detail produces a conservative focus warning'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ clippedLightRatio: 0.2 }).reason,
+  'clipped-exposure',
+  'strong highlight clipping is surfaced'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ faceLightDifference: 62 }).reason,
+  'uneven-face-light',
+  'strong left/right lighting imbalance is surfaced'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ sharpnessScore: null, faceWidthRatio: null }),
+  null,
+  'unavailable metrics do not block capture'
+);
+
+const width = 64;
+const height = 64;
+const flat = new Uint8ClampedArray(width * height * 4);
+for (let i = 0; i < width * height; i += 1) {
+  flat[i * 4] = 160;
+  flat[i * 4 + 1] = 160;
+  flat[i * 4 + 2] = 160;
+  flat[i * 4 + 3] = 255;
+}
+const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+landmarks[10] = { x: 0.5, y: 0.25, z: 0 };
+landmarks[152] = { x: 0.5, y: 0.78, z: 0 };
+landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
+landmarks[454] = { x: 0.66, y: 0.5, z: 0 };
+const measured = measurePhotoLiveFrame({ pixelData: flat, width, height, landmarks });
+assert.equal(measured.brightness, 160);
+assert.equal(measured.sharpnessScore, 0, 'a featureless face region is recognized as having no edge detail');
+assert.ok(Math.abs(measured.faceWidthRatio - 0.32) < 1e-9);
+assert.equal(measured.clippedDarkRatio, 0);
+assert.equal(measured.clippedLightRatio, 0);
+assert.equal(measured.faceLightDifference, 0);
+assert.ok(measured.backgroundSpread === 0);
+
+assert.equal(measurePhotoLiveFrame({ pixelData: null, width, height }), null);
+assert.equal(measurePhotoLiveFrame({ pixelData: flat, width: 2, height: 2 }), null);
+
+console.log('All Live Camera quality tests passed.');
