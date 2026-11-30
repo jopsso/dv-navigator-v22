@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPhotoVideoDetector } from '../lib/photo-vision.mjs';
 import { getPhotoLiveGuidance } from '../lib/photo-checker.mjs';
 import { getFacePoseMetrics } from '../lib/dv-smart-photo-validator.mjs';
-import { getPhotoLiveQualityGuidance, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
+import { getPhotoLiveFaceOutline, getPhotoLiveQualityGuidance, measurePhotoLiveFrame } from '../lib/photo-live-quality.mjs';
 
 function sampleLiveFrame(video, canvas, landmarks) {
   if (!video?.videoWidth || !video?.videoHeight || !canvas) return null;
@@ -48,6 +48,7 @@ export default function PhotoLiveGuide({ onCapture }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [guidance, setGuidance] = useState({ status:'waiting', message:'Расположите лицо внутри овала', detail:'В кадре должен находиться один человек.' });
+  const [faceOutline, setFaceOutline] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
@@ -65,6 +66,7 @@ export default function PhotoLiveGuide({ onCapture }) {
     stableSinceRef.current = null;
     stableAnchorRef.current = null;
     liveFrameRef.current = null;
+    setFaceOutline('');
     setGuidance({ status:'waiting', message:'Расположите лицо внутри овала', detail:'В кадре должен находиться один человек.' });
     setActive(false);
     setBusy(false);
@@ -94,15 +96,25 @@ export default function PhotoLiveGuide({ onCapture }) {
     setBusy(true);
     setMessage('Запрашиваем разрешение на использование камеры…');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio:false,
-        video:{
-          facingMode:{ ideal:'user' },
-          width:{ ideal:1280, max:1920 },
-          height:{ ideal:960, max:1440 },
-          frameRate:{ ideal:24, max:30 },
-        },
-      });
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio:false,
+          video:{
+            facingMode:{ ideal:'user' },
+            width:{ ideal:1280, max:1920 },
+            height:{ ideal:960, max:1440 },
+            frameRate:{ ideal:24, max:30 },
+          },
+        });
+      } catch (error) {
+        if (error?.name !== 'OverconstrainedError') throw error;
+        // Retry with browser defaults for older phones and embedded webviews.
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio:false,
+          video:{ facingMode:{ ideal:'user' } },
+        });
+      }
       streamRef.current = stream;
       setActive(true);
       await new Promise(resolve => window.requestAnimationFrame(resolve));
@@ -132,6 +144,7 @@ export default function PhotoLiveGuide({ onCapture }) {
             const result = detectorRef.current.detect(video, timestamp);
             const faces = Array.isArray(result.faceLandmarks) ? result.faceLandmarks : [];
             const landmarks = faces.length===1 ? faces[0] : null;
+            setFaceOutline(landmarks ? getPhotoLiveFaceOutline(landmarks, video.videoWidth/Math.max(1,video.videoHeight)) : '');
             if (timestamp-lastFrameSample >= 850) {
               lastFrameSample = timestamp;
               liveFrameRef.current = sampleLiveFrame(video, brightnessCanvasRef.current, landmarks);
@@ -247,6 +260,8 @@ export default function PhotoLiveGuide({ onCapture }) {
         <div className="photo-camera-stage">
           <video ref={videoRef} autoPlay muted playsInline aria-label="Предпросмотр камеры"/>
           <div className="photo-camera-oval" aria-hidden="true"/>
+          <div className="photo-camera-eye-guide" aria-hidden="true"><span>УРОВЕНЬ ГЛАЗ</span></div>
+          {faceOutline && <svg className="photo-camera-outline" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><polyline points={faceOutline}/></svg>}
           <span className="photo-camera-frame-label">ДЕРЖИТЕ ЛИЦО ВНУТРИ ОВАЛА</span>
         </div>
         <div className={'photo-live-feedback '+(guidance.status==='ready'?'is-ready':guidance.status==='warning'?'is-warning':'')} aria-live="polite">
