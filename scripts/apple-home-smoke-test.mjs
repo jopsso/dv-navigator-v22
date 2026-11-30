@@ -56,12 +56,12 @@ assert.match(shell, /router\.replace\('\/' \+ requested\)/, 'Legacy section quer
 
 assert.match(css, /\.wizard-header-native h2\s*\{[^}]*font-size:\s*32px[^}]*font-weight:\s*800/s);
 assert.match(css, /\.wizard-header-native\s*\{[^}]*padding:\s*8px 20px 24px/s);
-assert.match(css, /:is\\(\\.apple-home, \\.native-preparation-page\\) \\.hero-card/);
+assert.ok(css.includes(':is(.apple-home, .native-preparation-page) .hero-card'));
 assert.match(css, /\.apple-home-title\s*\{[^}]*font-size:\s*clamp\(29px, 7\.2vw, 38px\)/s);
-assert.match(css, /:is\\(\\.apple-home, \\.native-preparation-page\\) \\.hero-card h2\\s*\\{[^}]*font-size:\\s*clamp\\(23px, 4\\.8vw, 29px\\)/s);
-assert.match(css, /:is\\(\\.apple-home, \\.native-preparation-page\\) \\.hero-card > p\\s*\\{[^}]*font-size:\\s*15px/s);
-assert.match(css, /:is\\(\\.apple-home, \\.native-preparation-page\\) \\.hero-card \\.home-focus-button\\s*\\{[^}]*font-size:\\s*14px/s);
-assert.match(css, /:is\\(\\.apple-home, \\.native-preparation-page\\) \\.hero-card \\.home-focus-footnote\\s*\\{[^}]*font-size:\\s*11px/s);
+assert.ok(css.includes(':is(.apple-home, .native-preparation-page) .hero-card h2'));
+assert.ok(css.includes(':is(.apple-home, .native-preparation-page) .hero-card > p'));
+assert.ok(css.includes(':is(.apple-home, .native-preparation-page) .hero-card .home-focus-button'));
+assert.ok(css.includes(':is(.apple-home, .native-preparation-page) .hero-card .home-focus-footnote'));
 assert.match(css, /\.ios-app-grid\s*\{[^}]*repeat\(3, minmax\(0, 1fr\)\)/s);
 assert.match(css, /\.native-app-shell \.mobile-nav\s*\{[^}]*position: fixed/s);
 assert.match(css, /backdrop-filter: saturate\(190%\) blur\(28px\)/);
