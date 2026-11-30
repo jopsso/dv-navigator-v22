@@ -134,7 +134,7 @@ export default function LibraryPage() {
           </span>
           <span className="guide-content-wrap">
             <span className="guide-meta-native">
-              {result.guideNumber || 'DV'} · {matchedGuide?.category || 'Руководство'} · {result.chapterTitle}
+              {matchedGuide?.category || 'Руководство'} • {matchedGuide?.readingMinutes || 8} мин. · {result.chapterTitle}
             </span>
             <strong className="native-guide-title">{result.guideTitle}</strong>
             <span className="native-guide-summary">{result.excerpt}</span>
@@ -158,7 +158,7 @@ export default function LibraryPage() {
           </span>
           <span className="guide-content-wrap">
             <span className="guide-meta-native">
-              {guide.category || 'Руководство'} · {guide.readingMinutes || 8} мин.
+              {guide.category || 'Руководство'} • {guide.readingMinutes || 8} мин.
               {Number.isFinite(readingProgress) && readingProgress > 0 ? ' · Продолжить ' + Math.round(readingProgress) + '%' : ''}
             </span>
             <strong className="native-guide-title">{guide.title}</strong>
@@ -171,28 +171,30 @@ export default function LibraryPage() {
   }
 
   return (
-    <div className="fullscreen-wizard native-library-page">
-      <div className="wizard-header-native">
+    <div className="native-library-page">
+      <div className="wizard-header-native fade-slide-up">
         <h2>Библиотека</h2>
-        <p>Официальные инструкции и практические руководства</p>
+        <p>Официальные инструкции и руководства</p>
       </div>
 
-      <div className="wizard-step-container fade-slide-up">
+      <div className="wizard-step-container native-library-content fade-slide-up" style={{ animationDelay: '0.05s' }}>
         {accessLoading ? (
-          <NativeSpinner text="Проверяем доступ к библиотеке…" />
+          <NativeSpinner text="Проверяем доступ к библиотеке..." />
         ) : !hasPremiumAccess ? (
-          <div className="native-list-group native-library-locked-panel" style={{ padding: '32px 20px', textAlign: 'center' }}>
+          <div className="native-list-group native-library-locked-panel">
             <div className="bento-icon"><Icon name="lock" size={28} /></div>
             <h3>Библиотека Premium</h3>
             <p>Полная база знаний, разбор документов и этапов после отбора. Доступно по подписке Premium или Winner Plus.</p>
-            <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>Посмотреть тарифы</button>
+            <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>
+              Посмотреть тарифы
+            </button>
           </div>
         ) : (
           <>
             {premiumLibraryNotice && (
-              <details className="native-list-group native-library-notice details-box fade-slide-up">
+              <details className="native-library-notice details-box fade-slide-up">
                 <summary className="native-library-notice-summary">
-                  <Icon name="shield" size={22} />
+                  <Icon name="info" size={22} />
                   <span className="native-library-notice-title">{premiumLibraryNotice.title || 'Важное обновление'}</span>
                   <Icon name="arrow" size={16} className="native-library-notice-chevron" />
                 </summary>
@@ -207,29 +209,36 @@ export default function LibraryPage() {
               </details>
             )}
 
-            <div className="native-search-bar">
+            <div className="native-search-bar native-library-search">
               <Icon name="search" size={20} />
               <input
                 type="search"
                 aria-label="Поиск по библиотеке"
                 value={librarySearch}
                 onChange={(event) => setLibrarySearch(event.target.value)}
-                placeholder="Поиск по библиотеке…"
+                placeholder="Поиск по библиотеке..."
               />
               {normalizedLibrarySearch && (
-                <button type="button" className="native-search-clear" aria-label="Очистить поиск" onClick={() => setLibrarySearch('')}>
+                <button
+                  type="button"
+                  className="native-search-clear"
+                  aria-label="Очистить поиск"
+                  onClick={() => setLibrarySearch('')}
+                >
                   ×
                 </button>
               )}
             </div>
 
-            {premiumLibraryLoading && <NativeSpinner text="Загружаем материалы…" />}
+            {premiumLibraryLoading && <NativeSpinner text="Загружаем материалы..." />}
             {premiumLibraryError && (
               <div className="native-info-box warning" role="alert">
                 <Icon name="info" size={22} />
                 <div>
                   <p>{premiumLibraryError}</p>
-                  <button type="button" className="btn-secondary" onClick={() => setLibraryRetry((value) => value + 1)}>Повторить</button>
+                  <button type="button" className="btn-secondary" onClick={() => setLibraryRetry((value) => value + 1)}>
+                    Повторить
+                  </button>
                 </div>
               </div>
             )}
@@ -260,10 +269,7 @@ export default function LibraryPage() {
           </>
         )}
       </div>
-
-      <div className="bottom-action-bar">
-        <button type="button" className="btn-secondary" onClick={() => handleNav('')}>На главную</button>
-      </div>
     </div>
   );
 }
+
