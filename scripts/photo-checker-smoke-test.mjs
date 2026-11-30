@@ -24,6 +24,8 @@ const cases = [
   ['unreadable file fails', { ...valid, readable: false }, 'fail'],
   ['240 kB boundary passes', { ...valid, sizeBytes: PHOTO_MAX_BYTES }, 'pass'],
   ['zero-byte file fails', { ...valid, sizeBytes: 0 }, 'fail'],
+  ['compression above 20:1 fails', { ...valid, sizeBytes: 53_999 }, 'fail'],
+  ['compression at 20:1 passes', { ...valid, sizeBytes: 54_000 }, 'pass'],
 ];
 for (const [name, input, expected] of cases) {
   assert.equal(evaluatePhotoMetadata(input).technicalStatus, expected, name);
@@ -327,7 +329,7 @@ assert.equal(getPhotoLiveGuidance({faceCount:2}).status,'warning');
 assert.match(getPhotoLiveGuidance({faceCount:1,landmarks,brightness:40}).message,/освещения/i);
 const tooSmall=landmarks.map(point=>({...point}));
 tooSmall[10]={x:.5,y:.3,z:0}; tooSmall[152]={x:.5,y:.7,z:0};
-assert.match(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).message,/ближе/i);
+assert.equal(getPhotoLiveGuidance({faceCount:1,landmarks:tooSmall}).status,'ready', 'forehead-to-chin landmarks must not be treated as full-head size');
 const portraitScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:0.75});
 assert.equal(portraitScale.status, 'ready', 'portrait video must not shrink normalized vertical landmarks');
 const landscapeScale = getPhotoLiveGuidance({faceCount:1,landmarks,frameAspectRatio:1.5});
