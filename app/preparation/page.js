@@ -135,14 +135,14 @@ export default function PreparationPage() {
             <Icon name="arrow" size={16} />
           </div>
           <h3>Ваш маршрут</h3>
-          <PersonalJourneyCard journey={preparationJourney} onOpen={openPersonalJourney} />
+          <PersonalJourneyCard journey={preparationJourney} onOpen={openPersonalJourney} className="plan-journey-card" />
         </div>
 
         <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Базовые шаги</h3>
-        <div className="native-list-group">
+        <div className="native-list-group native-checklist-group">
           {tasks.map((task) => (
             <label
-              className="native-checkbox-label"
+              className="native-checkbox-label check-row native-check-row"
               key={task.id}
               style={{ margin: 0, border: 'none', borderBottom: '1px solid var(--line)', borderRadius: 0 }}
             >
@@ -169,9 +169,16 @@ export default function PreparationPage() {
           </p>
         )}
 
-        <div className="native-list-group" style={{ marginTop: '24px' }}>
+        <div className="native-info-box native-sync-box" role="status" style={{ marginTop: '20px' }}>
+          <Icon name={session ? 'cloud' : 'info'} size={18} />
+          <p>{session
+            ? 'Отметки автоматически сохраняются в облачном профиле после каждого изменения.'
+            : 'Без входа отметки действуют только в этой сессии. Откройте Mini App через Telegram, чтобы синхронизировать прогресс с облачным профилем.'}</p>
+        </div>
+
+        <div className="native-list-group native-preparation-reminder" style={{ marginTop: '24px' }}>
           <div className="native-list-item" style={{ cursor: 'default' }}>
-            <div className="list-icon" style={{ background: 'var(--accent-soft)', color: 'var(--brand-blue)' }}>
+            <div className="list-icon" style={{ background: '#EBF0F5', color: '#0058DD' }}>
               <Icon name="calendar" size={18} />
             </div>
             <div className="list-body">
