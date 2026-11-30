@@ -5114,3 +5114,310 @@ body.tma-scroll-locked {
     transform: none !important;
   }
 }
+
+
+/* Apple Profile — iOS Settings groups, quiet identity and a restrained sign-out row. */
+.native-app-shell .native-profile-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 0 0 calc(104px + env(safe-area-inset-bottom));
+}
+.native-app-shell .native-profile-page .wizard-header-native {
+  padding: 5px 20px 24px;
+  margin: 0;
+}
+.native-app-shell .native-profile-page .wizard-header-native h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(34px, 7vw, 40px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.native-app-shell .native-profile-content {
+  min-width: 0;
+  padding: 0 20px;
+}
+.native-app-shell .native-profile-section {
+  min-width: 0;
+  margin: 0 0 22px;
+}
+.native-app-shell .native-profile-section-label {
+  display: block;
+  margin: 0 0 8px 16px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.native-app-shell .native-profile-page .native-list-group {
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid rgba(60, 60, 67, .10);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.native-app-shell .native-profile-page .native-list-item {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(60, 60, 67, .085);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+}
+.native-app-shell .native-profile-page .native-list-group > :last-child,
+.native-app-shell .native-profile-page .native-list-group > .native-list-item:last-child {
+  border-bottom: 0;
+}
+.native-app-shell .native-profile-page button.native-list-item {
+  cursor: pointer;
+}
+.native-app-shell .native-profile-page button.native-list-item:active,
+.native-app-shell .native-profile-page a.native-list-item:active {
+  background: rgba(118, 118, 128, .075);
+}
+.native-app-shell .native-profile-page button.native-list-item:disabled {
+  cursor: default;
+  opacity: .58;
+}
+.native-app-shell .native-profile-page .native-list-item .list-body {
+  min-width: 0;
+}
+.native-app-shell .native-profile-page .list-body > strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.native-app-shell .native-profile-page .list-body > span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.native-app-shell .native-profile-page .list-icon.native-profile-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+}
+.native-app-shell .native-profile-page .native-profile-icon-blue {
+  background: rgba(0, 122, 255, .11);
+  color: var(--brand-blue);
+}
+.native-app-shell .native-profile-page .native-profile-icon-gold {
+  background: rgba(255, 149, 0, .13);
+  color: #C77700;
+}
+.native-app-shell .native-profile-page .native-profile-icon-neutral {
+  background: rgba(118, 118, 128, .11);
+  color: #63636A;
+}
+.native-app-shell .native-profile-page .native-profile-identity-group {
+  padding: 20px;
+}
+.native-app-shell .native-profile-page .profile-identity {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.native-app-shell .native-profile-page .profile-identity:active {
+  background: transparent;
+}
+.native-app-shell .native-profile-page .profile-avatar-large {
+  display: flex;
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 15px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0A84FF 0%, #0058DD 100%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 25px;
+  font-weight: 700;
+}
+.native-app-shell .native-profile-page .profile-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.native-app-shell .native-profile-page .profile-info strong {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.native-app-shell .native-profile-page .profile-info span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.native-app-shell .native-profile-page .native-profile-login {
+  min-height: 72px;
+}
+.native-app-shell .native-profile-page .native-profile-name-group {
+  display: block;
+  padding: 16px;
+}
+.native-app-shell .native-profile-page .native-profile-name-form {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+}
+.native-app-shell .native-profile-page .native-profile-name-form .native-field {
+  display: block;
+  min-width: 0;
+  margin: 0 0 14px;
+}
+.native-app-shell .native-profile-page .native-profile-name-form .native-field > span {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.native-app-shell .native-profile-page .native-profile-name-form .native-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(118, 118, 128, .10);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  box-shadow: none;
+}
+.native-app-shell .native-profile-page .native-profile-name-form .native-input:focus {
+  outline: 3px solid rgba(0, 122, 255, .14);
+  box-shadow: none;
+}
+.native-app-shell .native-profile-page .native-profile-name-form .btn-primary {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--brand-blue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 650;
+}
+.native-app-shell .native-profile-page .native-profile-message {
+  margin: 12px 0 0;
+  padding: 0 4px;
+  color: var(--brand-blue);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.native-app-shell .native-profile-page .native-profile-journey {
+  min-height: 78px;
+}
+.native-app-shell .native-profile-page .native-profile-progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: rgba(118, 118, 128, .14);
+}
+.native-app-shell .native-profile-page .native-profile-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-blue);
+}
+.native-app-shell .native-profile-page .native-profile-reader-row {
+  align-items: flex-start;
+  cursor: default;
+}
+.native-app-shell .native-profile-page .native-profile-reader-row:active {
+  background: transparent;
+}
+.native-app-shell .native-profile-page .native-profile-reader-row .list-body {
+  flex: 1 1 auto;
+}
+.native-app-shell .native-profile-page .native-profile-reader-row .reader-setting-controls.compact {
+  margin-top: 12px;
+}
+.native-app-shell .native-profile-page .native-profile-admin {
+  margin: 0;
+}
+.native-app-shell .native-profile-page .native-profile-signout-group {
+  border-color: rgba(255, 59, 48, .07);
+}
+.native-app-shell .native-profile-page .native-profile-signout {
+  min-height: 58px;
+  justify-content: center;
+  padding: 14px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  text-align: center;
+}
+.native-app-shell .native-profile-page .native-profile-signout:active {
+  background: rgba(255, 59, 48, .045);
+}
+.native-app-shell .native-profile-page .native-profile-signout > strong {
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 600;
+}
+.native-app-shell .native-profile-page .native-profile-disclaimer {
+  margin: 14px 10px 20px;
+  padding: 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .native-app-shell .native-profile-page .wizard-header-native {
+    padding: 4px 20px 22px;
+  }
+  .native-app-shell .native-profile-content {
+    padding: 0 20px;
+  }
+  .native-app-shell .native-profile-page .profile-info strong {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-app-shell .native-profile-page .native-list-item,
+  .native-app-shell .native-profile-page .native-profile-signout {
+    transition: none !important;
+  }
+}
