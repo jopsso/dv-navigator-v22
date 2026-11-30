@@ -186,7 +186,7 @@ export default function ProfilePage() {
 
   return (
     <div className="profile-dashboard native-list-layout native-profile-page fade-slide-up" style={{ '--reader-scale': readerScale }}>
-      <h1 className="native-title">Мой профиль</h1>
+      <h1 className="native-title">Профиль</h1>
 
       <div className="native-list-group">
         {session ? (
