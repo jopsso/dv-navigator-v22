@@ -51,7 +51,7 @@ for (const destination of ['eligibility', 'photo', 'documents', 'assistant', 'ne
 }
 assert.match(shell, /id: 'preparation', label: 'Мой план'/, 'Preparation remains available in primary navigation');
 
-assert.match(documents, /DocumentReadinessChecker/);
+assert.match(documents, /PassportReadinessChecker/);
 assert.match(documents, /session\?\.user\?\.id/);
 assert.match(documents, /native-document-wrapper/);
 assert.match(assistant, /DvAssistantPanel/);
