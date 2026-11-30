@@ -333,5 +333,5 @@ test('Preparation removes the redundant home action and uses readable accessible
   const winnerLink = page.getByRole('button', { name: /Открыть Winner Center/ });
   await expect(winnerLink).toBeVisible();
   await winnerLink.click();
-  await expect(page).toHaveURL(/\\/winner(?:\\?.*)?$/);
+  await expect(page).toHaveURL(/winner$/);
 });
