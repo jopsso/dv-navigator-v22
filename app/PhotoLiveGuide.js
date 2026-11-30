@@ -264,7 +264,7 @@ export default function PhotoLiveGuide({ onCapture }) {
   }
 
   return (
-    <section className="photo-live-card" aria-label="Live Camera Guide">
+    <section className="photo-live-card photo-live-card--modern" aria-label="Live Camera Guide">
       <div className="photo-live-heading">
         <div><span className="section-label">DV SMART CAMERA</span><h2>Сделайте фото прямо в приложении</h2><p>Камера в реальном времени проверяет кадрирование, 3D-положение головы, резкость, экспозицию и равномерность света. Итоговый JPEG проходит полную проверку.</p></div>
         <span className="photo-live-device"><i/> Обработка на устройстве</span>
