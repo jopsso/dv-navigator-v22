@@ -46,6 +46,8 @@ assert.match(assistant, /handleStarterQuestion/);
 assert.match(assistant, /void submitQuestion\(undefined, item\)/);
 assert.match(assistant, /requestSubmit/);
 assert.ok(css.includes('.native-app-shell .service-workspace--assistant .dv-assistant-composer'));
+assert.doesNotMatch(assistantPage, /native-assistant-wrapper--edge-to-edge fade-slide-up/);
+assert.match(css, /native-assistant-wrapper--edge-to-edge \{[\s\S]*?animation: none !important;[\s\S]*?transform: none !important;/);
 assert.match(news, /service-workspace--news/);
 assert.doesNotMatch(news, /На главную|bottom-action-bar|useRouter/);
 assert.match(tools, /Проверка загранпаспорта/);
