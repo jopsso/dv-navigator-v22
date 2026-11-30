@@ -280,7 +280,7 @@ export default function WinnerPage() {
             <div className="bento-icon" style={{ background: '#FFF2D9', color: '#FF9500', margin: '0 auto 16px', width: 56, height: 56 }}>
               <Icon name="award" size={28} />
             </div>
-            <h3>Доступно с Winner Plus</h3>
+            <h3>Winner Center доступен по тарифу Winner Plus</h3>
             <p>Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы.</p>
             <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>Посмотреть тарифы</button>
           </div>
