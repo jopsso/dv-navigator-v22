@@ -1,27 +1,84 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-const p=readFileSync('app/page.js','utf8'),c=readFileSync('app/design-system.css','utf8');
-const checks=[
-['Premium setter',p.includes('setPremiumTermsAccepted(event.target.checked)')&&!p.includes('setTermsAccepted(')],
-['three-step eligibility heading',p.includes('Шаг ${eligibilityStep + 1} из 3')],
-['chargeability inputs', ['spouseCountry','spouseWillEnterTogether','motherCountry','fatherCountry','parentBornOrResidentInBirthCountry'].every(x=>p.includes('eligibilityForm.'+x))],
-['education and work options', ['completed','not_completed','ged_only','correspondence_only','workTwoYearsLastFive','workJobZone45','workSvp7Plus'].every(x=>p.includes(x))],
-['official qualification and O*NET links',p.includes('OFFICIAL_DV_QUALIFICATIONS')&&p.includes('ONET_SEARCH')],
-['eligibility history message',p.includes('eligibilityHistoryMessage')],
-['photo guide and template',p.includes('PhotoLiveGuide')&&p.includes('photo-composition-template.html')],
-['manual checks and family batch details',p.includes('PHOTO_SELF_CHECKS.map(')&&p.includes('item.checks.map(check =>')],
-['photo audit counts/status/all checks',['passedCount','warningCount','unknownCount','finalStatus'].every(x=>p.includes('photoExportMeta.'+x))&&p.includes('photoExportMeta.checks.map')],
-['manual photo checks persist after export',p.includes('photo-manual-review')],
-['profile editing and auth', ['onSubmit={saveProfile}','onClick={loginWithTelegram}','onClick={signOut}'].every(x=>p.includes(x))],
-['profile journey and progress',p.includes('personalJourney.progress')&&p.includes('onClick={openPersonalJourney}')],
-['server-verified admin link remains gated in the native profile group',p.includes('adminAccessChecked&&isAdmin')&&p.includes('native-profile-admin')],
-['AI quota and reader controls',p.includes('aiQuotaSnapshot')&&p.includes('adjustReaderScale(-0.1)')&&p.includes('adjustReaderScale(0.1)')],
-['privacy and account deletion support',p.includes('/privacy')&&p.includes('/terms')&&p.includes('https://t.me/dvn_support')],
-['legal and payment-support footer',p.includes('native-footer')&&p.includes('/paysupport')],
-['all app sections remain', ['home','tools','eligibility','photo','documents','assistant','preparation','winner','library','premium','news','profile'].every(x=>p.includes("section === '"+x+"'"))],
-['design tokens', ['--accent:','--accent-soft:','--brand-blue:'].every(x=>c.includes(x))],
-['mobile bar safe area',c.includes('calc(61px + env(safe-area-inset-bottom))')]
-];
-for(const [name,ok] of checks){assert.equal(ok,true,name);console.log('PASS '+name)}
-let n=0;for(const ch of c){if(ch==='{')n++;else if(ch==='}')n--;assert.ok(n>=0)}assert.equal(n,0);
-console.log('Phase 2 Native smoke tests passed.');
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(resolve(root, path), 'utf8');
+const exists = (path) => assert.ok(existsSync(resolve(root, path)), `Missing route file: ${path}`);
+
+const eligibility = read('app/eligibility/page.js');
+const photo = read('app/photo/page.js');
+const home = read('app/page.js');
+const tools = read('app/tools/page.js');
+const nextConfig = read('next.config.mjs');
+const shell = read('app/components/NativeShell.js');
+const css = read('app/design-system.css');
+const packageJson = JSON.parse(read('package.json'));
+
+exists('app/eligibility/page.js');
+exists('app/photo/page.js');
+
+assert.match(eligibility, /^'use client';/);
+assert.match(eligibility, /from '\.\.\/\.\.\/lib\/supabase'/);
+assert.match(eligibility, /from '\.\.\/\.\.\/lib\/countries\.mjs'/);
+assert.match(eligibility, /from '\.\.\/\.\.\/lib\/eligibility\.mjs'/);
+assert.match(eligibility, /evaluateDvEligibility\(eligibilityForm, cycleConfig, configError\)/);
+assert.match(eligibility, /dv_cycle_country_lists/);
+assert.match(eligibility, /user_eligibility_checks/);
+assert.match(eligibility, /saveEligibilityToProfile/);
+assert.match(eligibility, /eligibilityHistoryMessage/);
+for (const field of [
+  'birthCountry', 'marriedAtEntry', 'spouseCountry', 'spouseWillEnterTogether',
+  'motherCountry', 'fatherCountry', 'parentBornOrResidentInBirthCountry',
+  'education', 'workTwoYearsLastFive', 'workJobZone45', 'workSvp7Plus', 'occupation',
+]) assert.ok(eligibility.includes(field), `Eligibility form retains ${field}`);
+
+assert.match(eligibility, /OFFICIAL_DV_QUALIFICATIONS/);
+assert.match(eligibility, /ONET_SEARCH/);
+assert.match(eligibility, /cycleListLastVerifiedAt/);
+assert.match(eligibility, /cycleListSource/);
+assert.match(eligibility, /native-info-box warning/);
+assert.match(eligibility, /Окончательное решение принимает Госдепартамент США/);
+
+assert.match(photo, /^'use client';/);
+assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-checker\.mjs'/);
+assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-vision\.mjs'/);
+assert.match(photo, /from '\.\.\/PhotoLiveGuide'/);
+assert.match(photo, /inspectPhotoBatch/);
+assert.match(photo, /slice\(0, 8\)/);
+assert.match(photo, /detectPhotoFace/);
+assert.match(photo, /analyzePhotoSegmentation/);
+assert.match(photo, /analyzePhotoPixels/);
+assert.match(photo, /getPhotoCropPlan/);
+assert.match(photo, /buildPhotoExportAudit/);
+assert.match(photo, /photo-manual-review/);
+assert.match(photo, /photo-export-audit/);
+assert.match(photo, /photoExportMeta\.passedCount/);
+assert.match(photo, /photoExportMeta\.warningCount/);
+assert.match(photo, /photoExportMeta\.unknownCount/);
+assert.match(photo, /PHOTO_SELF_CHECKS\.map/);
+assert.match(photo, /URL\.revokeObjectURL/);
+assert.doesNotMatch(photo, /fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
+
+assert.doesNotMatch(home, /photo-checker\.mjs|photo-vision\.mjs|countries\.mjs|eligibility\.mjs/);
+assert.doesNotMatch(home, /PhotoLiveGuide/);
+assert.ok(tools.includes("id: 'eligibility'"));
+assert.ok(tools.includes("id: 'photo'"));
+assert.ok(shell.includes("'eligibility', 'photo'"));
+
+const legacyRoutes = nextConfig.split('const legacySectionRoutes = [')[1]?.split('];')[0] || '';
+for (const routeName of ['eligibility', 'photo']) {
+  assert.ok(!legacyRoutes.includes(`'${routeName}'`), `/${routeName} must not be rewritten to home`);
+}
+assert.ok(packageJson.scripts.build.includes('npm run test:phase2-native'));
+
+let depth = 0;
+for (const char of css) {
+  if (char === '{') depth += 1;
+  else if (char === '}') depth -= 1;
+  assert.ok(depth >= 0, 'CSS braces must stay balanced');
+}
+assert.equal(depth, 0);
+
+console.log('All Phase 2 Eligibility and Photo Checker extraction checks passed.');

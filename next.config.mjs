@@ -2,8 +2,6 @@
 const legacySectionRoutes = [
   'library',
   'profile',
-  'eligibility',
-  'photo',
   'winner',
   'premium',
 ];
