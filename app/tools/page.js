@@ -21,8 +21,8 @@ const serviceItems = [
   },
   {
     id: 'documents',
-    title: 'Документы',
-    description: 'Чек-лист supporting documents',
+    title: 'Проверка загранпаспорта',
+    description: 'Срок действия, данные и готовность к интервью',
     icon: 'folder',
     tone: 'documents',
   },
