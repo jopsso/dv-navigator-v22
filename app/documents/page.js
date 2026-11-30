@@ -17,8 +17,8 @@ export default function DocumentsPage() {
   return (
     <div className="fullscreen-wizard">
       <div className="wizard-header-native">
-        <h2>Документы</h2>
-        <p>Проверка форматов и сбор пакета</p>
+        <h2>Проверка и подготовка документов</h2>
+        <p>Проверка форматов и личный список подготовки</p>
       </div>
       <div className="wizard-step-container fade-slide-up">
         <div className="native-info-box privacy">
