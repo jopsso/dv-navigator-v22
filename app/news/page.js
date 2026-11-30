@@ -58,21 +58,21 @@ function renderNewsBody(body) {
   const blocks = normalized.split(/\n[\t ]*\n+/).map((block) => block.trim()).filter(Boolean);
 
   return (
-    <div className="news-body-content">
+    <div className="news-body">
       {blocks.map((block, index) => {
-        const lines = block.split('\n');
+        const lines = block.split('\\n');
         const heading = lines[0]?.trim();
 
         if (NEWS_BODY_HEADINGS.has(heading) && lines.length > 1) {
           return (
-            <div key={index}>
+            <section className="news-body-section" key={index}>
               <h3>{heading}</h3>
-              <p>{renderNewsText(lines.slice(1).join('\n'))}</p>
-            </div>
+              <p>{renderNewsText(lines.slice(1).join('\\n'))}</p>
+            </section>
           );
         }
 
-        return <p key={index}>{renderNewsText(block)}</p>;
+        return <p className="news-body-paragraph" key={index}>{renderNewsText(block)}</p>;
       })}
     </div>
   );
@@ -138,7 +138,7 @@ export default function NewsPage() {
       </div>
 
       <div className="wizard-step-container fade-slide-up">
-        <div className="native-list-group" style={{ marginBottom: '24px' }}>
+        <div className="native-list-group phase4-official-links" style={{ marginBottom: '24px' }}>
           <button type="button" className="native-list-item" onClick={() => openExternal('https://dvprogram.state.gov/')}>
             <span className="list-icon"><Icon name="globe" size={18} /></span>
             <span className="list-body"><strong>Entrant Status Check</strong><span>Проверить статус заявки</span></span>
@@ -151,7 +151,7 @@ export default function NewsPage() {
           </button>
         </div>
 
-        <div className="native-field">
+        <div className="native-field phase4-news-filter">
           <span>Фильтр по циклам</span>
           <select
             className="native-select"
