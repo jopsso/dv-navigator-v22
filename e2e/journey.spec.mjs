@@ -130,14 +130,14 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
     .toHaveAttribute('aria-current', 'page');
 });
 
-test('mobile preparation checklist gives task text a real grid column', async ({ page }) => {
+test('mobile preparation checklist keeps task text in a flexible column', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/preparation');
 
   const row = page.locator('.native-check-row').first();
   const mark = row.locator(':scope > .native-checkmark');
   const copy = row.locator(':scope > .native-check-copy');
-  const tag = row.locator(':scope > .native-task-tag');
+  const tag = row.locator('.native-check-copy > .native-task-tag');
 
   await expect(row).toBeVisible();
   await expect(mark).toBeVisible();
@@ -148,7 +148,7 @@ test('mobile preparation checklist gives task text a real grid column', async ({
   const layout = await row.evaluate(element => {
     const copyElement = element.querySelector(':scope > .native-check-copy');
     const markElement = element.querySelector(':scope > .native-checkmark');
-    const tagElement = element.querySelector(':scope > .native-task-tag');
+    const tagElement = copyElement.querySelector(':scope > .native-task-tag');
     const copyStyle = getComputedStyle(copyElement);
     return {
       rowWidth: element.getBoundingClientRect().width,
@@ -157,7 +157,9 @@ test('mobile preparation checklist gives task text a real grid column', async ({
       tagWidth: tagElement.getBoundingClientRect().width,
       copyOverflowWrap: copyStyle.overflowWrap,
       copyWordBreak: copyStyle.wordBreak,
-      gridColumns: getComputedStyle(element).gridTemplateColumns,
+      rowDisplay: getComputedStyle(element).display,
+      copyFlexGrow: copyStyle.flexGrow,
+      copyMinWidth: copyStyle.minWidth,
     };
   });
 
@@ -165,6 +167,9 @@ test('mobile preparation checklist gives task text a real grid column', async ({
   expect(layout.copyWidth).toBeGreaterThan(130);
   expect(layout.markWidth).toBeGreaterThanOrEqual(20);
   expect(layout.tagWidth).toBeGreaterThan(0);
+  expect(layout.rowDisplay).toBe('flex');
+  expect(layout.copyFlexGrow).toBe('1');
+  expect(layout.copyMinWidth).toBe('0px');
   expect(layout.copyOverflowWrap).toBe('break-word');
   expect(layout.copyWordBreak).toBe('normal');
   await expect(row.locator('input[type="checkbox"]')).toBeAttached();

@@ -111,61 +111,72 @@ export default function PreparationPage() {
   }
 
   return (
-    <div className="fullscreen-wizard">
-      <div className="wizard-header-native">
-        <h2>План действий</h2>
-        <p>Подготовка к заявке на Diversity Visa</p>
+    <div className="fullscreen-wizard native-preparation-page">
+      <div className="wizard-header-native fade-slide-up">
+        <h2>План подготовки</h2>
+        <p>Базовые шаги для участия в лотерее</p>
       </div>
+
       <div className="wizard-step-container fade-slide-up">
         <div
-          className="bento-item large bento-journey"
-          style={{ marginBottom: '24px' }}
-          role="button"
-          tabIndex={0}
-          onClick={openPersonalJourney}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              openPersonalJourney();
-            }
-          }}
+          className="bento-item large bento-journey preparation-journey-card"
+          style={{ marginBottom: '28px' }}
         >
           <div className="bento-journey-header">
             <span className="bento-tag">СЛЕДУЮЩИЙ ШАГ</span>
             <Icon name="arrow" size={16} />
           </div>
           <h3>Ваш маршрут</h3>
-          <PersonalJourneyCard journey={preparationJourney} onOpen={openPersonalJourney} className="plan-journey-card" />
+          <PersonalJourneyCard
+            journey={preparationJourney}
+            onOpen={openPersonalJourney}
+            className="plan-journey-card"
+          />
         </div>
 
-        <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Базовые шаги</h3>
-        <div className="native-list-group native-checklist-group">
-          {tasks.map((task) => (
-            <label
-              className="native-checkbox-label check-row native-check-row"
-              key={task.id}
-              style={{ margin: 0, border: 'none', borderBottom: '1px solid var(--line)', borderRadius: 0 }}
-            >
-              <input
-                type="checkbox"
-                checked={checkedTasks.includes(task.id)}
-                onChange={() => toggleTask(task.id)}
-                disabled={savingTaskIds.includes(task.id)}
-              />
-              <span className="native-checkmark" aria-hidden="true">
-                {checkedTasks.includes(task.id) ? <Icon name="check" size={13} /> : null}
-              </span>
-              <span className="native-check-copy">
-                <strong>{task.title}</strong>
-                <small>{task.detail}</small>
-              </span>
-              <span className="native-task-tag">{task.tag}</span>
-            </label>
-          ))}
+        <h3 className="native-preparation-checklist-heading">Базовые шаги</h3>
+        <div className="native-list-group native-checklist-group native-preparation-checklist">
+          {tasks.map((task) => {
+            const isChecked = checkedTasks.includes(task.id);
+            const isSaving = savingTaskIds.includes(task.id);
+
+            return (
+              <label
+                key={task.id}
+                className={
+                  'native-checkbox-label check-row native-check-row'
+                  + (isChecked ? ' checked' : '')
+                  + (isSaving ? ' saving' : '')
+                }
+                aria-busy={isSaving ? 'true' : undefined}
+              >
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => toggleTask(task.id)}
+                  disabled={isSaving}
+                  aria-label={task.title}
+                  aria-describedby={task.id + '-detail'}
+                />
+                <span className="native-checkmark" aria-hidden="true">
+                  {isChecked ? <Icon name="check" size={16} /> : null}
+                </span>
+                <span className="native-check-copy">
+                  <strong>{task.title}</strong>
+                  <small id={task.id + '-detail'}>{task.detail}</small>
+                  <span className="native-task-tag">{task.tag}</span>
+                </span>
+              </label>
+            );
+          })}
         </div>
 
         {journeyMessage && (
-          <p style={{ padding: '0 20px', color: journeyMessage.startsWith('Ошибка') ? 'var(--danger)' : 'var(--success)', textAlign: 'center', fontWeight: 600 }}>
+          <p
+            className="native-preparation-feedback"
+            role="status"
+            data-state={journeyMessage.startsWith('Ошибка') ? 'error' : 'success'}
+          >
             {journeyMessage}
           </p>
         )}
@@ -190,35 +201,22 @@ export default function PreparationPage() {
         </div>
 
         <div
-          className="bento-item large"
-          style={{ marginTop: '24px', background: 'linear-gradient(135deg, var(--accent), var(--brand-blue))', color: '#fff', border: 'none' }}
-          role="button"
-          tabIndex={0}
-          onClick={() => handleNav('winner')}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              handleNav('winner');
-            }
-          }}
+          className="bento-item large native-preparation-winner-card"
+          style={{ marginTop: '24px', background: 'linear-gradient(135deg, #0A84FF, #0058DD)', color: '#fff', border: 'none' }}
         >
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-            <div className="bento-icon" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff', margin: 0 }}>
+          <div className="native-preparation-winner-layout">
+            <div className="bento-icon">
               <Icon name="award" size={24} />
             </div>
-            <div>
-              <strong style={{ color: '#fff', fontSize: '16px', display: 'block', margin: '0 0 4px' }}>
-                Уже получили уведомление об отборе?
-              </strong>
-              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', margin: 0 }}>
-                Откройте маршрут для DS-260 и интервью.
-              </p>
+            <div className="native-preparation-winner-copy">
+              <strong>Уже получили уведомление об отборе?</strong>
+              <p>Откройте отдельный маршрут для заполнения DS-260 и подготовки к интервью.</p>
+              <button type="button" className="native-preparation-winner-link" onClick={() => handleNav('winner')}>
+                Открыть Winner Center <Icon name="arrow" size={15} />
+              </button>
             </div>
           </div>
         </div>
-      </div>
-      <div className="bottom-action-bar">
-        <button type="button" className="btn-secondary" onClick={() => handleNav('')}>На главную</button>
       </div>
     </div>
   );

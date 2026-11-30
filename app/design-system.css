@@ -4743,3 +4743,238 @@ body.tma-scroll-locked {
     margin-right: 13px;
   }
 }
+
+
+/* Preparation page — native checklist rows with accessible circular controls. */
+.native-app-shell .native-preparation-page {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.native-app-shell .native-preparation-page .wizard-step-container {
+  min-width: 0;
+  padding-bottom: 0 !important;
+}
+.native-app-shell .native-preparation-page .native-preparation-checklist-heading {
+  margin: 0 0 16px 8px;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -.35px;
+}
+.native-app-shell .native-preparation-page .native-checklist-group {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.native-app-shell .native-preparation-page .native-check-row {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  transition: background .2s ease, opacity .2s ease;
+}
+.native-app-shell .native-preparation-page .native-check-row:last-child {
+  border-bottom: 0;
+}
+.native-app-shell .native-preparation-page .native-check-row:active {
+  background: var(--bg);
+}
+.native-app-shell .native-preparation-page .native-check-row > input {
+  left: 18px;
+  top: 18px;
+}
+.native-app-shell .native-preparation-page .native-checkmark {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  border: 2px solid #c7c7cc;
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  transform: scale(1);
+  transition:
+    background .22s cubic-bezier(.2,.8,.2,1),
+    border-color .22s cubic-bezier(.2,.8,.2,1),
+    color .18s ease,
+    transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.native-app-shell .native-preparation-page .native-check-row > input:checked + .native-checkmark {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  color: #fff;
+  transform: scale(1.03);
+}
+.native-app-shell .native-preparation-page .native-check-row > input:focus-visible + .native-checkmark {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.native-app-shell .native-preparation-page .native-check-copy {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 2px;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.native-app-shell .native-preparation-page .native-check-copy > strong,
+.native-app-shell .native-preparation-page .native-check-copy > small {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.native-app-shell .native-preparation-page .native-check-copy > strong {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+  text-decoration-color: var(--muted);
+  transition: color .2s ease, opacity .2s ease;
+}
+.native-app-shell .native-preparation-page .native-check-copy > small {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.native-app-shell .native-preparation-page .native-task-tag {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 7px;
+  padding: 4px 8px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+.native-app-shell .native-preparation-page .native-check-row.checked {
+  background: color-mix(in srgb, var(--accent-soft) 42%, var(--surface));
+}
+.native-app-shell .native-preparation-page .native-check-row.checked .native-check-copy {
+  opacity: .62;
+}
+.native-app-shell .native-preparation-page .native-check-row.checked .native-check-copy > strong {
+  text-decoration: line-through;
+}
+.native-app-shell .native-preparation-page .native-check-row.checked .native-task-tag {
+  background: var(--bg);
+  color: var(--muted);
+}
+.native-app-shell .native-preparation-page .native-check-row.saving {
+  cursor: progress;
+  opacity: .55;
+}
+.native-app-shell .native-preparation-page .native-preparation-feedback {
+  margin: 16px 0 0;
+  padding: 0 16px;
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+.native-app-shell .native-preparation-page .native-preparation-feedback[data-state="error"] {
+  color: var(--danger);
+}
+.native-app-shell .native-preparation-page .native-preparation-reminder .list-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.native-app-shell .native-preparation-page .native-preparation-reminder .list-body > strong,
+.native-app-shell .native-preparation-page .native-preparation-reminder .list-body > span {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-layout {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 16px;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-layout .bento-icon {
+  flex: 0 0 auto;
+  margin: 0;
+  background: rgba(255,255,255,.2);
+  color: #fff;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-copy > strong {
+  display: block;
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-copy > p {
+  margin: 0;
+  color: rgba(255,255,255,.85);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.native-app-shell .native-preparation-page .native-preparation-winner-link:focus-visible {
+  outline: 3px solid rgba(255,255,255,.75);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+@media (max-width: 520px) {
+  .native-app-shell .native-preparation-page .native-check-row {
+    gap: 12px;
+    padding: 15px 14px;
+  }
+  .native-app-shell .native-preparation-page .native-check-row > input {
+    left: 14px;
+    top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-app-shell .native-preparation-page .native-check-row,
+  .native-app-shell .native-preparation-page .native-checkmark,
+  .native-app-shell .native-preparation-page .native-check-copy,
+  .native-app-shell .native-preparation-page .native-check-copy > strong,
+  .native-app-shell .native-preparation-page .native-task-tag {
+    transition: none !important;
+    transform: none !important;
+  }
+}
