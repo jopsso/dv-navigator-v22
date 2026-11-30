@@ -2,12 +2,12 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { useGlobal, triggerHaptic } from '../GlobalProvider';
+import { triggerHaptic } from '../GlobalProvider';
 import { Icon } from './AppUi';
 
 const navItems = [
   { id: '', label: 'Главная', short: 'Главная', icon: 'home' },
-  { id: 'tools', label: 'Инструменты', short: 'Инструменты', icon: 'check' },
+  { id: 'tools', label: 'Сервисы', short: 'Сервисы', icon: 'check' },
   { id: 'preparation', label: 'Мой план', short: 'Мой план', icon: 'clipboard' },
   { id: 'library', label: 'Библиотека', short: 'Библиотека', icon: 'book' },
   { id: 'profile', label: 'Профиль', short: 'Профиль', icon: 'user' },
@@ -24,26 +24,9 @@ function PremiumNavIcon({ name, active }) {
   return null;
 }
 
-const SECTION_LABELS = {
-  '': 'DV Navigator',
-  tools: 'Инструменты',
-  preparation: 'План подготовки',
-  library: 'Библиотека',
-  profile: 'Мой профиль',
-  photo: 'Photo Checker',
-  eligibility: 'Допуск к DV',
-  documents: 'Документы',
-  assistant: 'AI-помощник',
-  news: 'Новости DV',
-  winner: 'Winner Center',
-  premium: 'Управление доступом',
-};
-
 export default function NativeShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, displayName, telegramUser } = useGlobal();
-
   const currentRoute = pathname.split('/')[1] || '';
 
   useEffect(() => {
@@ -59,11 +42,6 @@ export default function NativeShell({ children }) {
       : currentRoute === 'premium'
         ? 'library'
         : currentRoute;
-
-  const greeting = displayName?.trim()
-    || session?.user?.user_metadata?.name
-    || telegramUser?.first_name
-    || 'друг';
 
   const handleNav = (id) => {
     triggerHaptic();
@@ -120,32 +98,6 @@ export default function NativeShell({ children }) {
       </aside>
 
       <main className="main-area">
-        {currentRoute !== '' && (
-        <header
-          className="topbar"
-          style={{ display: 'flex', alignItems: 'center', padding: '0 24px', justifyContent: 'space-between' }}
-        >
-          <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
-            {SECTION_LABELS[currentRoute] || 'DV Navigator'}
-          </div>
-          <button
-            type="button"
-            style={{
-              border: 'none',
-              background: 'var(--accent-soft)',
-              color: 'var(--brand-blue)',
-              padding: '6px 12px',
-              borderRadius: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-            onClick={() => handleNav('profile')}
-          >
-            {session ? greeting : 'Войти'}
-          </button>
-        </header>
-        )}
-
         <div
           className={'content-wrap ' + (['eligibility', 'photo', 'documents', 'assistant', 'preparation', 'news', 'winner', 'library', 'premium'].includes(currentRoute) ? 'has-fixed-action-bar' : 'has-mobile-nav-only')}
           key={pathname}
