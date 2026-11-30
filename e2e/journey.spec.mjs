@@ -114,10 +114,12 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
     tagName: element.tagName,
     iconBackground: getComputedStyle(element.querySelector('.tools-service-icon')).backgroundImage,
     iconColor: getComputedStyle(element.querySelector('.tools-service-icon')).color,
+    iconSize: element.querySelector('.tools-service-icon').getBoundingClientRect().width,
   }));
   expect(rowSemantics.tagName).toBe('BUTTON');
   expect(rowSemantics.iconBackground).toContain('linear-gradient');
   expect(rowSemantics.iconColor).toBe('rgb(255, 255, 255)');
+  expect(rowSemantics.iconSize).toBe(42);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.topbar')).toHaveCount(0);
