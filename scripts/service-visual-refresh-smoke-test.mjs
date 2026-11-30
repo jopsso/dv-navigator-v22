@@ -48,6 +48,8 @@ assert.match(assistant, /requestSubmit/);
 assert.ok(css.includes('.native-app-shell .service-workspace--assistant .dv-assistant-composer'));
 assert.doesNotMatch(assistantPage, /native-assistant-wrapper--edge-to-edge fade-slide-up/);
 assert.match(css, /native-assistant-wrapper--edge-to-edge\s*\{[^}]*animation: none !important;[^}]*transform: none !important;/);
+assert.match(assistant, /rows={2}/);
+assert.match(css, /dv-assistant-composer-main textarea \\{[\\s\\S]*?min-height:64px;[\\s\\S]*?height:auto;/);
 assert.match(news, /service-workspace--news/);
 assert.doesNotMatch(news, /На главную|bottom-action-bar|useRouter/);
 assert.match(tools, /Проверка загранпаспорта/);
