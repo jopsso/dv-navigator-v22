@@ -39,7 +39,7 @@ export default function ToolsPage() {
           <div
             className="native-list-item native-tools-list-item"
             key={item.id}
-            role="link"
+            role="button"
             tabIndex={0}
             onClick={() => handleNav(item.id)}
             onKeyDown={(event) => handleCardKeyDown(event, item.id)}
