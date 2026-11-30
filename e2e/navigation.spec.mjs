@@ -6,9 +6,9 @@ test('desktop navigation updates clean URLs and follows browser history', async 
 
   const sideNav = page.locator('.side-nav');
   await expect(sideNav).toBeVisible();
-  await sideNav.getByRole('button', { name: 'Инструменты' }).click();
+  await sideNav.getByRole('button', { name: 'Сервисы' }).click();
   await expect(page).toHaveURL(/\/tools(?:\?.*)?$/);
-  await expect(page.getByRole('heading', { name: 'Выберите нужную проверку' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Сервисы', exact: true })).toBeVisible();
 
   await sideNav.getByRole('button', { name: 'Библиотека' }).click();
   await expect(page).toHaveURL(/\/library(?:\?.*)?$/);
@@ -171,7 +171,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
 
-  await page.locator('.mobile-nav button').filter({ hasText: 'Инструменты' }).click();
+  await page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }).click();
   await page.getByRole('button', { name: /Photo Checker/ }).click();
   await expect(page.locator('.bottom-action-bar')).toBeVisible();
   layout = await inspectFixedActionBar();
@@ -233,9 +233,13 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/tools');
 
-  await expect(page.locator('.native-tools-list')).toBeVisible();
-  await expect(page.locator('.native-tools-list-item')).toHaveCount(6);
-  const note = page.locator('.tools-hub-note');
+  await expect(page.getByRole('heading', { name: 'Сервисы', exact: true })).toBeVisible();
+  const serviceRows = page.locator('.tools-service-list > button.tools-service-item');
+  await expect(serviceRows).toHaveCount(5);
+  for (const title of ['Допуск к лотерее', 'Photo Checker', 'Документы', 'AI-помощник', 'Новости программы']) {
+    await expect(serviceRows.filter({ hasText: title })).toHaveCount(1);
+  }
+  const note = page.locator('.tools-service-note');
   await expect(note).toBeVisible();
   await expect(note.locator('svg')).toHaveCount(0);
 

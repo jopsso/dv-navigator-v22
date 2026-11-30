@@ -46,9 +46,10 @@ for (const [name, source] of [
   ['News', news],
 ]) assert.match(source, /^'use client';/, `${name} page must be a client route`);
 
-for (const destination of ['eligibility', 'photo', 'documents', 'assistant', 'news', 'preparation']) {
-  assert.ok(tools.includes(`'${destination}'`), `Tools hub links to ${destination}`);
+for (const destination of ['eligibility', 'photo', 'documents', 'assistant', 'news']) {
+  assert.ok(tools.includes(`'${destination}'`), `Services hub links to ${destination}`);
 }
+assert.match(shell, /id: 'preparation', label: 'Мой план'/, 'Preparation remains available in primary navigation');
 
 assert.match(documents, /DocumentReadinessChecker/);
 assert.match(documents, /session\?\.user\?\.id/);

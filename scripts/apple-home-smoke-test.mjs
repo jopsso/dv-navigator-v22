@@ -42,7 +42,8 @@ for (const route of routes) assert.ok(page.includes("handleNav('" + route + "')"
 assert.equal((page.match(/className="ios-app-item"/g) || []).length, 6);
 assert.match(page, /aria-labelledby="apple-apps-title"/);
 
-assert.match(shell, /currentRoute !== '' && \(/, 'Home topbar must be hidden');
+assert.doesNotMatch(shell, /className="topbar"|SECTION_LABELS|Инструменты/);
+assert.match(shell, /label: 'Сервисы', short: 'Сервисы', icon: 'check'/);
 assert.match(shell, /PremiumNavIcon/);
 assert.match(shell, /aria-current=\{activeNavId === item\.id \? 'page' : undefined\}/);
 for (const route of ['eligibility', 'photo', 'news', 'documents', 'assistant', 'winner', 'premium']) {
@@ -53,6 +54,8 @@ for (const icon of ['home', 'check', 'clipboard', 'book', 'user']) {
 }
 assert.match(shell, /router\.replace\('\/' \+ requested\)/, 'Legacy section query redirects must remain');
 
+assert.match(css, /\.wizard-header-native h2\s*\{[^}]*font-size:\s*32px[^}]*font-weight:\s*800/s);
+assert.match(css, /\.wizard-header-native\s*\{[^}]*padding:\s*8px 20px 24px/s);
 assert.match(css, /\.apple-home \.hero-card/);
 assert.match(css, /\.apple-home-title\s*\{[^}]*font-size:\s*clamp\(29px, 7\.2vw, 38px\)/s);
 assert.match(css, /\.apple-home \.hero-card h2\s*\{[^}]*font-size:\s*clamp\(23px, 4\.8vw, 29px\)/s);

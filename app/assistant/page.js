@@ -28,7 +28,7 @@ export default function AssistantPage() {
       </div>
       <div className="bottom-action-bar">
         <button type="button" className="btn-secondary" onClick={() => handleNav('')}>На главную</button>
-        <button type="button" className="btn-primary" onClick={() => handleNav('tools')}>Инструменты</button>
+        <button type="button" className="btn-primary" onClick={() => handleNav('tools')}>Сервисы</button>
       </div>
     </div>
   );

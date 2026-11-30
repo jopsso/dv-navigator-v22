@@ -4,13 +4,42 @@ import { useRouter } from 'next/navigation';
 import { Icon } from '../components/AppUi';
 import { triggerHaptic } from '../GlobalProvider';
 
-const toolItems = [
-  { id: 'eligibility', title: 'Допуск', description: 'Анализ страны', icon: 'check' },
-  { id: 'photo', title: 'Фотография', description: 'Проверка файла', icon: 'camera' },
-  { id: 'documents', title: 'Документы', description: 'Форматы и сбор', icon: 'folder' },
-  { id: 'assistant', title: 'Помощник', description: 'Умный AI-чат', icon: 'spark' },
-  { id: 'news', title: 'Новости DV', description: 'Публикации', icon: 'news' },
-  { id: 'preparation', title: 'План', description: 'Базовые шаги', icon: 'clipboard' },
+const serviceItems = [
+  {
+    id: 'eligibility',
+    title: 'Допуск к лотерее',
+    description: 'Оценка страны и квалификации',
+    icon: 'check',
+    tone: 'eligibility',
+  },
+  {
+    id: 'photo',
+    title: 'Photo Checker',
+    description: 'AI-анализ и техническая проверка фото',
+    icon: 'camera',
+    tone: 'photo',
+  },
+  {
+    id: 'documents',
+    title: 'Документы',
+    description: 'Чек-лист supporting documents',
+    icon: 'folder',
+    tone: 'documents',
+  },
+  {
+    id: 'assistant',
+    title: 'AI-помощник',
+    description: 'Ответы на сложные вопросы',
+    icon: 'spark',
+    tone: 'assistant',
+  },
+  {
+    id: 'news',
+    title: 'Новости программы',
+    description: 'Официальные публикации',
+    icon: 'news',
+    tone: 'news',
+  },
 ];
 
 export default function ToolsPage() {
@@ -21,38 +50,41 @@ export default function ToolsPage() {
     router.push(`/${id}`);
   };
 
-  const handleCardKeyDown = (event, id) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      handleNav(id);
-    }
-  };
-
   return (
-    <div className="fullscreen-wizard">
-      <div className="wizard-header-native">
-        <h2>Выберите нужную проверку</h2>
-        <p>Инструменты DV Navigator</p>
-      </div>
-      <div className="native-list-group native-tools-list fade-slide-up">
-        {toolItems.map((item) => (
-          <div
-            className="native-list-item native-tools-list-item"
-            key={item.id}
-            role="button"
-            tabIndex={0}
-            onClick={() => handleNav(item.id)}
-            onKeyDown={(event) => handleCardKeyDown(event, item.id)}
-          >
-            <span className="list-icon"><Icon name={item.icon} size={20} /></span>
-            <span className="list-body"><strong>{item.id === 'photo' ? 'Photo Checker' : item.title}</strong><span>{item.description}</span></span>
-            <Icon name="arrow" size={16} className="chevron" />
-          </div>
-        ))}
-      </div>
-      <div className="native-info-box tools-hub-note">
-        <p>Проверки носят информационный характер. Сверяйте результат с официальными инструкциями.</p>
-      </div>
+    <div className="fullscreen-wizard tools-page">
+      <header className="wizard-header-native fade-slide-up">
+        <h2>Сервисы</h2>
+        <p>Все проверки для подготовки к DV</p>
+      </header>
+
+      <section className="wizard-step-container tools-service-content fade-slide-up" aria-label="Сервисы DV">
+        <div className="native-list-group tools-service-list">
+          {serviceItems.map((item) => (
+            <button
+              type="button"
+              className="native-list-item tools-service-item"
+              key={item.id}
+              onClick={() => handleNav(item.id)}
+            >
+              <span
+                className={`list-icon tools-service-icon tools-service-icon--${item.tone}`}
+                aria-hidden="true"
+              >
+                <Icon name={item.icon} size={20} />
+              </span>
+              <span className="list-body">
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </span>
+              <Icon name="arrow" size={16} className="chevron" />
+            </button>
+          ))}
+        </div>
+
+        <p className="tools-service-note">
+          Проверки носят информационный характер. Сверяйте результаты с официальными инструкциями Госдепартамента США.
+        </p>
+      </section>
     </div>
   );
 }

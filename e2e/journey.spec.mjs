@@ -86,7 +86,48 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
 
   await apps.filter({ hasText: 'Фото' }).click();
   await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
-  await expect(dock.getByRole('button', { name: 'Инструменты' })).toHaveAttribute('aria-current', 'page');
+  await expect(dock.getByRole('button', { name: 'Сервисы' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('services page uses a large title, accessible rows and no duplicate topbar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools');
+
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Сервисы', exact: true })).toBeVisible();
+
+  const titleStyle = await page.locator('.wizard-header-native h2').evaluate(element => ({
+    fontSize: getComputedStyle(element).fontSize,
+    fontWeight: getComputedStyle(element).fontWeight,
+    lineHeight: getComputedStyle(element).lineHeight,
+  }));
+  expect(titleStyle.fontSize).toBe('32px');
+  expect(titleStyle.fontWeight).toBe('800');
+
+  const rows = page.locator('.tools-service-list > button.tools-service-item');
+  await expect(rows).toHaveCount(5);
+  for (const title of ['Допуск к лотерее', 'Photo Checker', 'Документы', 'AI-помощник', 'Новости программы']) {
+    await expect(rows.filter({ hasText: title })).toHaveCount(1);
+  }
+
+  const rowSemantics = await rows.first().evaluate(element => ({
+    tagName: element.tagName,
+    iconBackground: getComputedStyle(element.querySelector('.tools-service-icon')).backgroundImage,
+    iconColor: getComputedStyle(element.querySelector('.tools-service-icon')).color,
+    iconSize: element.querySelector('.tools-service-icon').getBoundingClientRect().width,
+  }));
+  expect(rowSemantics.tagName).toBe('BUTTON');
+  expect(rowSemantics.iconBackground).toContain('linear-gradient');
+  expect(rowSemantics.iconColor).toBe('rgb(255, 255, 255)');
+  expect(rowSemantics.iconSize).toBe(42);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' })).toBeVisible();
+  await rows.filter({ hasText: 'Photo Checker' }).click();
+  await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
+  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }))
+    .toHaveAttribute('aria-current', 'page');
 });
 
 test('mobile preparation checklist gives task text a real grid column', async ({ page }) => {

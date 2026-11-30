@@ -1357,19 +1357,22 @@ button, a, input, select, textarea {
 }
 
 .wizard-header-native {
-  margin-bottom: 24px;
+  padding: 8px 20px 24px;
+  margin: 0;
 }
 .wizard-header-native h2 {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  margin: 0 0 4px;
   color: var(--ink);
-  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 .wizard-header-native p {
-  font-size: 15px;
-  color: var(--muted);
   margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -2498,7 +2501,7 @@ body.tma-scroll-locked {
 
 .native-app-shell .wizard-header-native {
   flex: 0 0 auto;
-  margin-bottom: 24px;
+  margin-bottom: 0;
 }
 .native-app-shell .wizard-header-native h2 { color: var(--ink); }
 .native-app-shell .wizard-header-native p { color: var(--muted); }
@@ -2978,7 +2981,7 @@ body.tma-scroll-locked {
   .native-app-shell > .main-area > .content-wrap {
     padding-bottom: calc(146px + env(safe-area-inset-bottom));
   }
-  .native-app-shell .wizard-header-native { margin-bottom: 16px; }
+  .native-app-shell .wizard-header-native { margin-bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4649,4 +4652,94 @@ body.tma-scroll-locked {
 .apple-home .hero-card .home-focus-footnote {
   font-size: 11px;
   line-height: 1.5;
+}
+
+
+/* Services hub — semantic list rows with the same gradient icon language as Home. */
+.native-app-shell .tools-service-content {
+  min-width: 0;
+  padding: 0 20px;
+}
+.native-app-shell .tools-service-list {
+  width: 100%;
+  margin: 0;
+  border-radius: 20px;
+}
+.native-app-shell .tools-service-item {
+  width: 100%;
+  min-height: 76px;
+  padding: 15px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.native-app-shell .tools-service-item:last-child {
+  border-bottom: 0;
+}
+.native-app-shell .tools-service-item:hover {
+  background: #f9fbf8;
+}
+.native-app-shell .tools-service-item:active {
+  background: var(--bg);
+}
+.native-app-shell .tools-service-item:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.native-app-shell .tools-service-item > .tools-service-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  margin-right: 16px;
+  border: 0;
+  border-radius: 13px;
+  color: #fff;
+  box-shadow: 0 5px 13px rgba(20, 35, 55, .13), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.native-app-shell .tools-service-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.native-app-shell .tools-service-icon--eligibility {
+  background: linear-gradient(135deg, #34c759, #28a745);
+}
+.native-app-shell .tools-service-icon--photo {
+  background: linear-gradient(135deg, #af52de, #5e5ce6);
+}
+.native-app-shell .tools-service-icon--documents {
+  background: linear-gradient(135deg, #ff9500, #ff3b30);
+}
+.native-app-shell .tools-service-icon--assistant {
+  background: linear-gradient(135deg, #0a84ff, #0058dd);
+}
+.native-app-shell .tools-service-icon--news {
+  background: linear-gradient(135deg, #ff2d55, #d90030);
+}
+.native-app-shell .tools-service-note {
+  margin: 20px 16px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .native-app-shell .tools-service-content {
+    padding-inline: 20px;
+  }
+  .native-app-shell .tools-service-item {
+    min-height: 72px;
+    padding: 14px 14px;
+  }
+  .native-app-shell .tools-service-item > .tools-service-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    margin-right: 13px;
+  }
 }
