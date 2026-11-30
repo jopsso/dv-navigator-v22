@@ -4443,3 +4443,165 @@ body.tma-scroll-locked {
   font-size: 14px;
   line-height: 1.5;
 }
+
+
+/* STAGE 10 — Apple-inspired home and floating mobile dock.
+   Appended after legacy layers so the new mobile dock wins the cascade. */
+.apple-home { width: 100%; max-width: 920px; margin: 0 auto; padding: 0 0 28px; }
+.apple-home-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; padding: 10px 4px 22px;
+}
+.apple-home-heading { min-width: 0; }
+.apple-home-eyebrow {
+  display: block; margin-bottom: 7px; color: var(--brand-blue);
+  font-size: 10px; font-weight: 800; letter-spacing: .13em;
+}
+.apple-home-title {
+  margin: 0; color: var(--ink); font-size: clamp(27px, 5vw, 36px);
+  font-weight: 800; line-height: 1.08; letter-spacing: -.045em;
+}
+.apple-home-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.apple-avatar-btn {
+  display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center;
+  border: 0; border-radius: 50%; background: var(--accent-soft);
+  color: var(--brand-blue); font-size: 17px; font-weight: 800;
+  box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .2s ease;
+}
+.apple-avatar-btn:active { transform: scale(.92); }
+
+.apple-home .hero-card {
+  position: relative; display: flex; width: 100%; min-width: 0;
+  flex-direction: column; align-items: flex-start; gap: 0;
+  margin: 0 0 29px; padding: 24px; overflow: hidden;
+  border: 0; border-radius: 26px; background: linear-gradient(135deg, #0878ed 0%, #0058c9 58%, #073c91 100%);
+  color: #fff; text-align: left; cursor: pointer;
+  box-shadow: 0 17px 36px rgba(0, 88, 221, .23);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
+}
+.apple-home .hero-card:active { transform: scale(.985); }
+.apple-home .hero-tag {
+  position: relative; z-index: 1; display: inline-flex; margin: 0 0 17px;
+  padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,.18);
+  color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .09em;
+}
+.hero-card-copy, .hero-card-progress, .hero-card-action { position: relative; z-index: 1; display: flex; }
+.hero-card-copy { max-width: min(100%, 520px); flex-direction: column; gap: 7px; }
+.hero-card-copy strong { color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
+.hero-card-copy > span { max-width: 470px; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
+.hero-card-progress { width: min(100%, 420px); flex-direction: column; gap: 8px; margin-top: 21px; }
+.hero-card-progress-meta { display: flex; justify-content: space-between; gap: 12px; color: rgba(255,255,255,.85); font-size: 11px; }
+.hero-card-progress-meta strong { color: #fff; font-size: 12px; }
+.hero-card-progress-track { display: block; height: 5px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
+.hero-card-progress-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+.hero-card-action { align-items: center; gap: 8px; margin-top: 20px; color: #fff; font-size: 12px; font-weight: 750; }
+.hero-card-art { position: absolute; right: 4px; bottom: -28px; color: rgba(255,255,255,.11); transform: rotate(-13deg); pointer-events: none; }
+.apple-app-section { margin: 0 0 25px; }
+.apple-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 17px; }
+.apple-section-heading h2 { margin: 0; color: var(--ink); font-size: 19px; font-weight: 800; letter-spacing: -.025em; }
+.apple-section-heading > span { color: var(--muted); font-size: 11px; }
+.ios-app-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 23px 12px; padding: 2px 5px 12px;
+}
+.ios-app-item {
+  display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px;
+  padding: 0; border: 0; background: transparent; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.ios-app-item:active { transform: scale(.91); }
+.ios-app-icon {
+  display: grid; width: 64px; height: 64px; place-items: center;
+  border-radius: 19px; color: #fff;
+  box-shadow: 0 7px 17px rgba(20, 35, 55, .16), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.ios-app-icon svg { width: 29px; height: 29px; }
+.ios-app-label { max-width: 100%; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.apple-home-info {
+  overflow: hidden; border: 1px solid var(--line); border-radius: 19px;
+  background: rgba(255,255,255,.88); box-shadow: var(--shadow-sm);
+}
+.apple-info-row {
+  display: flex; width: 100%; min-width: 0; align-items: center; gap: 12px;
+  padding: 15px 16px; border: 0; background: transparent; color: var(--ink);
+  text-align: left; cursor: pointer;
+}
+.apple-info-row + .apple-info-row { border-top: 1px solid var(--line); }
+.apple-info-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--muted-2); }
+.apple-info-dot.positive { background: #34a853; box-shadow: 0 0 0 4px rgba(52,168,83,.12); }
+.apple-info-dot.warning { background: #e69b25; box-shadow: 0 0 0 4px rgba(230,155,37,.12); }
+.apple-info-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.apple-info-copy strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.apple-info-copy small { overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.apple-info-row > svg { flex: 0 0 auto; color: var(--muted-2); }
+.apple-news-mark { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 10px; background: #fff0f3; color: #df3157; }
+
+@media (max-width: 700px) {
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .native-app-shell > .main-area > .content-wrap { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+  .native-app-shell .mobile-nav {
+    position: fixed !important; right: 16px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; left: 16px !important;
+    z-index: 1000 !important; display: flex !important; width: auto; min-height: 70px;
+    align-items: center; justify-content: space-around; gap: 3px;
+    padding: 7px 9px !important; border: 1px solid rgba(255,255,255,.78) !important;
+    border-radius: 27px; background: rgba(255,255,255,.78) !important;
+    box-shadow: 0 12px 34px rgba(18,35,54,.16), 0 2px 8px rgba(18,35,54,.06) !important;
+    -webkit-backdrop-filter: saturate(190%) blur(28px); backdrop-filter: saturate(190%) blur(28px);
+  }
+  .native-app-shell .mobile-nav button {
+    position: relative; display: flex; height: 54px; min-height: 54px; min-width: 0;
+    flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; padding: 0; border: 0; border-radius: 17px; background: transparent !important;
+    color: #9298a2; transition: color .22s ease, transform .22s cubic-bezier(.2,.8,.2,1);
+  }
+  .native-app-shell .mobile-nav button.active { color: var(--brand-blue); }
+  .native-app-shell .mobile-nav button:active { transform: scale(.88); }
+  .native-app-shell .mobile-nav button svg { display: block; width: 24px; height: 24px; margin: 0; stroke-width: 1.8; transition: transform .22s ease, fill .22s ease; }
+  .native-app-shell .mobile-nav button.active svg { transform: translateY(-5px); }
+  .native-app-shell .mobile-nav button small {
+    position: absolute; right: 0; bottom: 3px; left: 0; display: block;
+    overflow: hidden; font-size: 9px; font-weight: 700; line-height: 1;
+    text-align: center; text-overflow: ellipsis; white-space: nowrap;
+    opacity: 0; transform: translateY(5px) scale(.94);
+    transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+  }
+  .native-app-shell .mobile-nav button.active small { opacity: 1; transform: translateY(0) scale(1); }
+  .native-app-shell .bottom-action-bar { bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
+  .apple-home { padding-top: 0; }
+  .apple-home-header { padding: 5px 2px 20px; }
+  .apple-home .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
+  .ios-app-grid { gap: 21px 8px; padding-inline: 2px; }
+  .ios-app-icon { width: 60px; height: 60px; border-radius: 18px; }
+}
+@media (max-width: 360px) {
+  .native-app-shell .mobile-nav { right: 11px !important; left: 11px !important; }
+  .native-app-shell .mobile-nav button small { font-size: 8px; }
+  .ios-app-icon { width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apple-avatar-btn, .apple-home .hero-card, .ios-app-item,
+  .native-app-shell .mobile-nav button,
+  .native-app-shell .mobile-nav button svg,
+  .native-app-shell .mobile-nav button small { transition: none !important; transform: none !important; }
+}
+
+/* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
+.apple-home .hero-card.personal-journey-card {
+  gap: 0; padding: 23px 24px; border: 0; border-radius: 26px;
+  background: linear-gradient(135deg, #0878ed 0%, #0058c9 58%, #073c91 100%);
+  box-shadow: 0 17px 36px rgba(0, 88, 221, .23); color: #fff;
+}
+.apple-home .hero-card .home-focus-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.apple-home .hero-card .home-focus-overline { display: block; color: rgba(255,255,255,.78); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.apple-home .hero-card .home-focus-stage { display: inline-flex; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: rgba(255,255,255,.15); color: #fff; font-size: 10px; }
+.apple-home .hero-card .home-focus-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; }
+.apple-home .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
+.apple-home .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
+.apple-home .hero-card .home-focus-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; color: rgba(255,255,255,.85); font-size: 11px; }
+.apple-home .hero-card .home-focus-meta strong { color: #fff; font-size: 12px; }
+.apple-home .hero-card .home-focus-track { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
+.apple-home .hero-card .home-focus-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+.apple-home .hero-card .home-focus-button { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin-top: 18px; padding: 0 14px; border: 1px solid #fff; border-radius: 12px; background: #fff; color: #0757bd; font-size: 12px; font-weight: 750; }
+.apple-home .hero-card .home-focus-footnote { display: block; margin-top: 13px; color: rgba(255,255,255,.66); font-size: 9px; line-height: 1.45; }
+.apple-home .hero-card .home-focus-button:focus-visible { outline-color: #fff; outline-offset: 3px; }
