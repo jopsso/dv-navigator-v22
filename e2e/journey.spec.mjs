@@ -19,15 +19,17 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
   await expect(journey).toBeVisible();
   await expect(journey.locator('.home-focus-icon')).toHaveCount(0);
 
-  const typography = await page.locator('.apple-home-title').evaluate(element => {
-    const size = selector => Number.parseFloat(getComputedStyle(element.parentElement.querySelector(selector)).fontSize);
+  const typography = await page.evaluate(() => {
+    const greeting = document.querySelector('.apple-home-title');
+    const card = document.querySelector('.hero-card.personal-journey-card');
+    const fontSize = element => Number.parseFloat(getComputedStyle(element).fontSize);
     return {
-      greeting: Number.parseFloat(getComputedStyle(element).fontSize),
-      subtitle: size('.apple-home-subtitle'),
-      cardTitle: Number.parseFloat(getComputedStyle(journey.querySelector('h2')).fontSize),
-      description: Number.parseFloat(getComputedStyle(journey.querySelector(':scope > p')).fontSize),
-      action: Number.parseFloat(getComputedStyle(journey.querySelector('.home-focus-button')).fontSize),
-      footnote: Number.parseFloat(getComputedStyle(journey.querySelector('.home-focus-footnote')).fontSize),
+      greeting: fontSize(greeting),
+      subtitle: fontSize(document.querySelector('.apple-home-subtitle')),
+      cardTitle: fontSize(card.querySelector('h2')),
+      description: fontSize(card.querySelector(':scope > p')),
+      action: fontSize(card.querySelector('.home-focus-button')),
+      footnote: fontSize(card.querySelector('.home-focus-footnote')),
     };
   });
   expect(typography.greeting).toBeGreaterThanOrEqual(29);
