@@ -124,7 +124,7 @@ export default function NativeShell({ children }) {
           </button>
         </header>
 
-        <div className="content-wrap fade-scale-in" key={pathname}>
+        <div className="content-wrap" key={pathname}>
           {children}
         </div>
       </main>
