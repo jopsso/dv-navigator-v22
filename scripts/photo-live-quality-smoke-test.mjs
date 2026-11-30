@@ -7,6 +7,7 @@ const good = getPhotoLiveQualityGuidance({
   clippedDarkRatio: 0.02,
   clippedLightRatio: 0.02,
   faceLightDifference: 24,
+  faceBrightness: 160,
 });
 assert.equal(good, null, 'balanced framing and quality do not add a false warning');
 
@@ -34,6 +35,16 @@ assert.equal(
   getPhotoLiveQualityGuidance({ faceLightDifference: 62 }).reason,
   'uneven-face-light',
   'strong left/right lighting imbalance is surfaced'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ faceBrightness: 24 }).reason,
+  'face-exposure',
+  'severely underexposed face is surfaced'
+);
+assert.equal(
+  getPhotoLiveQualityGuidance({ faceBrightness: 252 }).reason,
+  'face-exposure',
+  'severely overexposed face is surfaced'
 );
 assert.equal(
   getPhotoLiveQualityGuidance({ sharpnessScore: null, faceWidthRatio: null }),
@@ -71,8 +82,42 @@ assert.ok(Math.abs(portraitMeasure.faceWidthRatio - 0.32) < 1e-9,
   'portrait source retains full frame width in the square viewport');
 assert.equal(measured.clippedDarkRatio, 0);
 assert.equal(measured.clippedLightRatio, 0);
+assert.ok(Math.abs(measured.faceBrightness - 160) < 1e-8);
+assert.equal(measured.faceClippedDarkRatio, 0);
+assert.equal(measured.faceClippedLightRatio, 0);
 assert.equal(measured.faceLightDifference, 0);
 assert.ok(measured.backgroundSpread === 0);
+
+
+// A bright white background is appropriate for a DV photo and must not be
+// mistaken for a blown-out face. Exposure is evaluated in the detected face ROI.
+const whiteBackdrop = new Uint8ClampedArray(width * height * 4);
+for (let i = 0; i < width * height; i += 1) {
+  whiteBackdrop[i * 4] = 255;
+  whiteBackdrop[i * 4 + 1] = 255;
+  whiteBackdrop[i * 4 + 2] = 255;
+  whiteBackdrop[i * 4 + 3] = 255;
+}
+for (let y = 16; y < 50; y += 1) {
+  for (let x = 21; x < 43; x += 1) {
+    const offset = (y * width + x) * 4;
+    whiteBackdrop[offset] = 160;
+    whiteBackdrop[offset + 1] = 160;
+    whiteBackdrop[offset + 2] = 160;
+  }
+}
+const whiteBackgroundMetrics = measurePhotoLiveFrame({
+  pixelData: whiteBackdrop, width, height, landmarks,
+});
+assert.ok(whiteBackgroundMetrics.clippedLightRatio > 0.18,
+  'the entire frame contains a large white background');
+assert.equal(whiteBackgroundMetrics.faceClippedLightRatio, 0,
+  'the face ROI remains free from white-background clipping');
+assert.equal(getPhotoLiveQualityGuidance({
+  faceBrightness: whiteBackgroundMetrics.faceBrightness,
+  clippedDarkRatio: whiteBackgroundMetrics.faceClippedDarkRatio,
+  clippedLightRatio: whiteBackgroundMetrics.faceClippedLightRatio,
+}), null, 'white background does not produce a false face-exposure warning');
 
 assert.equal(measurePhotoLiveFrame({ pixelData: null, width, height }), null);
 assert.equal(measurePhotoLiveFrame({ pixelData: flat, width: 2, height: 2 }), null);
