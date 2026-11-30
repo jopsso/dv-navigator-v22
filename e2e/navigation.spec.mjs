@@ -322,8 +322,8 @@ test('Preparation removes the redundant home action, matches the Home Apple hero
     };
     return {
       rowDisplay: getComputedStyle(element).display,
-      markWidth: check.getBoundingClientRect().width,
-      markHeight: check.getBoundingClientRect().height,
+      markWidth: check.offsetWidth,
+      markHeight: check.offsetHeight,
       markRadius: getComputedStyle(check).borderRadius,
       copyFlexGrow: getComputedStyle(text).flexGrow,
       copyMinWidth: getComputedStyle(text).minWidth,
