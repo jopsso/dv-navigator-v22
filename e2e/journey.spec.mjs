@@ -63,7 +63,7 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
   expect(dockLayout.activeAriaCurrent).toBe('page');
 
   await apps.filter({ hasText: 'Фото' }).click();
-  await expect(page).toHaveURL(/\\/photo(?:\\?.*)?$/);
+  await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
   await expect(dock.getByRole('button', { name: 'Инструменты' })).toHaveAttribute('aria-current', 'page');
 });
 
