@@ -28,6 +28,14 @@ as $$
           and e.starts_at <= now()
           and e.expires_at > now()
       )
+      when p_required_tier = 'photo_pass' then exists (
+        select 1
+        from public.dv_user_entitlements e
+        where e.user_id = auth.uid()
+          and e.tier in ('photo_pass', 'premium', 'winner_plus')
+          and e.starts_at <= now()
+          and e.expires_at > now()
+      )
       when p_required_tier = 'premium' then exists (
         select 1
         from public.dv_user_entitlements e
