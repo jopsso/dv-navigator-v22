@@ -252,3 +252,81 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await shell.evaluate(element => element.removeAttribute('data-keyboard-open'));
   await expect(actionBar).toBeVisible();
 });
+
+test('Preparation removes the redundant home action and uses readable accessible Reminders checkboxes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/preparation');
+
+  await expect(page.getByRole('heading', { name: 'План подготовки', exact: true })).toBeVisible();
+  await expect(page.locator('.bottom-action-bar')).toHaveCount(0);
+  await expect(page.locator('.content-wrap')).toHaveClass(/has-mobile-nav-only/);
+  await expect(page.locator('.mobile-nav')).toBeVisible();
+  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' }))
+    .toHaveAttribute('aria-current', 'page');
+
+  const rows = page.locator('.native-preparation-page .native-check-row');
+  await expect(rows).toHaveCount(6);
+  const first = rows.first();
+  const checkbox = first.locator('input[type="checkbox"]');
+  const mark = first.locator('.native-checkmark');
+  const copy = first.locator('.native-check-copy');
+  const title = copy.locator('strong');
+  const detail = copy.locator('small');
+
+  const layout = await first.evaluate(element => {
+    const check = element.querySelector('.native-checkmark');
+    const text = element.querySelector('.native-check-copy');
+    const titleElement = text.querySelector('strong');
+    const detailElement = text.querySelector('small');
+    const wordRectCounts = node => {
+      const textNode = node.firstChild;
+      if (!textNode) return [];
+      return [...node.textContent.matchAll(/\\S+/g)].map(match => {
+        const range = document.createRange();
+        range.setStart(textNode, match.index);
+        range.setEnd(textNode, match.index + match[0].length);
+        return range.getClientRects().length;
+      });
+    };
+    return {
+      rowDisplay: getComputedStyle(element).display,
+      markWidth: check.getBoundingClientRect().width,
+      markHeight: check.getBoundingClientRect().height,
+      markRadius: getComputedStyle(check).borderRadius,
+      copyFlexGrow: getComputedStyle(text).flexGrow,
+      copyMinWidth: getComputedStyle(text).minWidth,
+      titleWordBreak: getComputedStyle(titleElement).wordBreak,
+      detailWordBreak: getComputedStyle(detailElement).wordBreak,
+      titleWordRectCounts: wordRectCounts(titleElement),
+      detailWordRectCounts: wordRectCounts(detailElement),
+      copyOverflow: text.scrollWidth > text.clientWidth + 1,
+    };
+  });
+
+  expect(layout.rowDisplay).toBe('flex');
+  expect(layout.markWidth).toBe(26);
+  expect(layout.markHeight).toBe(26);
+  expect(layout.markRadius).toBe('50%');
+  expect(layout.copyFlexGrow).toBe('1');
+  expect(layout.copyMinWidth).toBe('0px');
+  expect(layout.titleWordBreak).toBe('normal');
+  expect(layout.detailWordBreak).toBe('normal');
+  expect(layout.titleWordRectCounts.every(count => count === 1)).toBe(true);
+  expect(layout.detailWordRectCounts.every(count => count === 1)).toBe(true);
+  expect(layout.copyOverflow).toBe(false);
+
+  await first.click();
+  await expect(checkbox).toBeChecked();
+  await expect(first).toHaveClass(/checked/);
+  await expect(title).toHaveCSS('text-decoration-line', 'line-through');
+  await expect(copy).toHaveCSS('opacity', '0.62');
+  await expect(mark).toHaveCSS('border-radius', '50%');
+
+  await first.click();
+  await expect(checkbox).not.toBeChecked();
+  await expect(first).not.toHaveClass(/checked/);
+  await expect(title).toHaveCSS('text-decoration-line', 'none');
+
+  await expect(rows.last().locator('.native-task-tag')).toBeVisible();
+  await expect(rows.last().locator('.native-check-copy .native-task-tag')).toHaveCount(1);
+});
