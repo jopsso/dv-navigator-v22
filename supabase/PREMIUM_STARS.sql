@@ -50,6 +50,17 @@ create table if not exists public.dv_user_entitlements (
   primary key (user_id, tier)
 );
 
+-- Normalize tier constraints when this bootstrap is rerun over an existing project.
+alter table public.dv_products drop constraint if exists dv_products_tier_check;
+alter table public.dv_products
+  add constraint dv_products_tier_check check (tier in ('photo_pass', 'premium', 'winner_plus'));
+alter table public.dv_payment_orders drop constraint if exists dv_payment_orders_tier_check;
+alter table public.dv_payment_orders
+  add constraint dv_payment_orders_tier_check check (tier in ('photo_pass', 'premium', 'winner_plus'));
+alter table public.dv_user_entitlements drop constraint if exists dv_user_entitlements_tier_check;
+alter table public.dv_user_entitlements
+  add constraint dv_user_entitlements_tier_check check (tier in ('photo_pass', 'premium', 'winner_plus'));
+
 alter table public.dv_products enable row level security;
 alter table public.dv_payment_orders enable row level security;
 alter table public.dv_user_entitlements enable row level security;
@@ -87,6 +98,7 @@ create policy "Users can view own DV entitlements"
   using ((select auth.uid()) = user_id or public.is_dv_admin());
 
 -- Initial product ladder: one-time digital access passes (not auto-renewing).
+update public.dv_products set active = false, updated_at = now();
 insert into public.dv_products
   (product_key, title, description, tier, price_stars, duration_days, features, active, sort_order)
 values
