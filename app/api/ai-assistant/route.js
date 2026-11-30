@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdmin, createSupabaseUserClient, readBearerToken } from '../../../lib/telegram-stars-server';
+import { deriveDvAccess } from '../../../lib/access-control.mjs';
 import {
   buildDvAssistantSystemPrompt,
   rankDvAssistantSources,
@@ -17,7 +18,6 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const noStore = { 'Cache-Control': 'no-store, max-age=0', Pragma: 'no-cache' };
-const DAILY_LIMIT = 15;
 const MODEL = 'openai/gpt-6.2-sol-fast';
 const VALID_CYCLES = new Set(['DV-2026', 'DV-2027', 'DV-2028']);
 
@@ -119,9 +119,28 @@ export async function POST(request) {
     return jsonError('Сервис дневного лимита временно недоступен.', 503);
   }
 
+  // Resolve entitlements from the server-side ledger and admin status from the
+  // caller-bound RPC; never trust editable user_metadata for paid access.
+  const [entitlementsResult, adminResult] = await Promise.all([
+    admin.from('dv_user_entitlements')
+      .select('tier,starts_at,expires_at')
+      .eq('user_id', userId)
+      .lte('starts_at', new Date().toISOString())
+      .gt('expires_at', new Date().toISOString()),
+    userClient.rpc('is_dv_admin'),
+  ]);
+  if (entitlementsResult.error || adminResult.error) {
+    console.error('DV assistant access check failed:', entitlementsResult.error?.message || adminResult.error?.message || 'Unknown error');
+    return jsonError('Не удалось проверить уровень доступа. Попробуйте позже.', 503);
+  }
+
+  const access = deriveDvAccess(entitlementsResult.data || [], adminResult.data === true);
+  const dailyLimit = access.premium ? 20 : 2;
+  const accessTier = access.winnerPlus ? 'winner_plus' : access.premium ? 'premium' : 'free';
+
   const quota = await admin.rpc('consume_dv_ai_assistant_quota', {
     p_user_id: userId,
-    p_daily_limit: DAILY_LIMIT,
+    p_daily_limit: dailyLimit,
   });
   if (quota.error) {
     console.error('DV assistant quota check failed:', quota.error.message);
@@ -131,7 +150,12 @@ export async function POST(request) {
   if (!quotaRow?.allowed) {
     return NextResponse.json({
       ok: false,
-      error: 'Дневной лимит вопросов исчерпан. Попробуйте снова после обновления лимита по UTC.',
+      error: access.premium
+        ? 'Лимит вопросов AI-помощнику на сегодня исчерпан. Он обновится по UTC.'
+        : 'Вы использовали 2 бесплатных вопроса на сегодня. Premium открывает 20 вопросов в сутки.',
+      dailyLimit,
+      accessTier,
+      upgradeRequired: !access.premium,
       resetsAt: quotaRow?.resets_at || null,
     }, { status: 429, headers: noStore });
   }
@@ -146,7 +170,9 @@ export async function POST(request) {
       ok: true,
       answer: status.answer,
       sources: buildStatusSourceList(liveSources),
-      remaining: Math.max(0, DAILY_LIMIT - Number(quotaRow.used || 1)),
+      remaining: Math.max(0, dailyLimit - Number(quotaRow.used || 1)),
+      dailyLimit,
+      accessTier,
       resetsAt: quotaRow?.resets_at || null,
     }, { headers: noStore });
   }
@@ -234,6 +260,8 @@ export async function POST(request) {
     ok: true,
     answer,
     sources: safeSources,
-    remaining: Math.max(0, DAILY_LIMIT - Number(quotaRow.used || 1)),
+    remaining: Math.max(0, dailyLimit - Number(quotaRow.used || 1)),
+    dailyLimit,
+    accessTier,
   }, { headers: noStore });
 }
