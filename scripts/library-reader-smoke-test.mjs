@@ -7,6 +7,7 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const rootPage = read('app/page.js');
 const readerPage = read('app/library/[guideId]/page.js');
 const styles = read('app/globals.css');
+const designStyles = read('app/design-system.css');
 const apiRoute = read('app/api/premium/library/route.js');
 const content = await import('../lib/premium-library-content.mjs');
 
@@ -38,3 +39,19 @@ console.log('PASS: search results open the matching reader chapter');
 console.log('PASS: DV notice is compact by default and expandable');
 console.log('PASS: checklist, PDF export and Premium authorization remain intact');
 console.log('All Smart Library Search and Notice checks passed.');
+
+
+assert.ok(readerPage.includes("function getReaderScrollRoot()"), 'Reader must resolve the app content scroll root');
+assert.ok(readerPage.includes("document.querySelector('.native-app-shell .content-wrap')"), 'Reader must use the Mini App scroll container');
+assert.ok(readerPage.includes('getReaderScrollMetrics(scrollRoot)'), 'Reading progress must use the scroll container metrics');
+assert.ok(readerPage.includes("scrollEventTarget.addEventListener('scroll', savePosition"), 'Reading progress must listen to the active scroll container');
+assert.ok(readerPage.includes("scrollReaderTo(savedPosition.scrollY, 'auto')"), 'Saved position must restore into the active scroll container');
+assert.ok(!readerPage.includes('const currentProgress = Math.max(0, Math.min(100, Math.round((window.scrollY'), 'Reader progress must not use window.scrollY');
+assert.ok(!readerPage.includes("onClick={() => window.scrollTo({ top: 0"), 'Chapter top control must use the active scroll container');
+assert.ok(designStyles.includes('ARTICLE READER OLED finish'), 'Article reader OLED coverage must be included');
+assert.ok(designStyles.includes('guide-reader-toolbar {'), 'Reader toolbar styles must exist in the loaded design system');
+assert.ok(designStyles.includes('guide-checklist--modern {'), 'Modern reader checklist styles must exist');
+assert.ok(designStyles.includes('guide-reader-finish-actions'), 'Reader finish controls must exist');
+assert.ok(designStyles.includes('guide-reader-callout.warning'), 'Warning callouts must retain a distinct dark warning color');
+console.log('PASS: reader progress and bookmarks use the Mini App scroll container');
+console.log('PASS: article toolbar, checklist, navigation, callouts and finish actions have OLED styles');

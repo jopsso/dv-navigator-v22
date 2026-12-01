@@ -6968,3 +6968,122 @@ html[data-dv-theme="dark"] .native-app-shell .admin-shell .admin-message {
   border-color: rgba(50, 215, 75, 0.25) !important;
   color: #8BE99A !important;
 }
+
+
+/* ARTICLE READER OLED finish: every control and long-form surface follows the shell. */
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-page {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-toolbar {
+  background: rgba(28, 28, 30, 0.94) !important;
+  border-bottom-color: var(--line) !important;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.24);
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reading-progress-top {
+  background: #2C2C2E !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reading-progress-top span {
+  background: linear-gradient(90deg, #0A84FF, #5AA9FF) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .guide-toc-trigger, .guide-continue-button, .guide-chapter-top,
+  .guide-reader-finish-actions .guide-bookmark-button,
+  .guide-reader-finish-actions .guide-print-button
+) {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: #0A84FF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-toc button {
+  background: transparent !important;
+  border-top-color: var(--line) !important;
+  color: var(--ink-soft) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-toc button.active,
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-toc button:hover {
+  background: rgba(10, 132, 255, 0.14) !important;
+  color: #0A84FF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-checklist--modern {
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-checklist--modern .guide-checklist-track {
+  background: #2C2C2E !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-checklist--modern .guide-checklist-item {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--ink-soft) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-checklist--modern .guide-checklist-item.is-done {
+  background: rgba(10, 132, 255, 0.13) !important;
+  border-color: rgba(10, 132, 255, 0.36) !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-checklist--modern .guide-checklist-complete {
+  color: #32D74B !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout {
+  background: rgba(10, 132, 255, 0.12) !important;
+  border-color: rgba(10, 132, 255, 0.34) !important;
+  border-left-color: #0A84FF !important;
+  color: var(--ink-soft) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout.warning {
+  background: rgba(255, 159, 10, 0.12) !important;
+  border-color: rgba(255, 159, 10, 0.34) !important;
+  border-left-color: #FF9F0A !important;
+  color: #FFD18A !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout.warning strong {
+  color: #FFCF85 !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout.warning p {
+  color: rgba(255, 232, 196, 0.92) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-finish-actions :is(
+  .guide-bookmark-button, .guide-print-button
+) {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: #0A84FF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-primary.is-complete {
+  background: rgba(50, 215, 75, 0.16) !important;
+  border: 1px solid rgba(50, 215, 75, 0.34) !important;
+  color: #32D74B !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-state-icon {
+  background: #2C2C2E !important;
+  color: #0A84FF !important;
+  border: 1px solid var(--line);
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(a, a:visited) {
+  color: #5AA9FF !important;
+  text-decoration-color: rgba(90, 169, 255, 0.55);
+  overflow-wrap: anywhere;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(p, li, dd, dt) {
+  overflow-wrap: break-word;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(pre, code, kbd) {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: #D7E9FF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(img, video, iframe) {
+  max-width: 100%;
+}

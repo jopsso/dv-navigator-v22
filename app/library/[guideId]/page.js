@@ -19,6 +19,36 @@ function safeReadJson(key, fallback) {
   }
 }
 
+function getReaderScrollRoot() {
+  return document.querySelector('.native-app-shell .content-wrap')
+    || document.scrollingElement
+    || document.documentElement;
+}
+
+function isWindowScrollRoot(root) {
+  return root === document.scrollingElement
+    || root === document.documentElement
+    || root === document.body;
+}
+
+function getReaderScrollMetrics(root = getReaderScrollRoot()) {
+  const windowRoot = isWindowScrollRoot(root);
+  const scrollTop = windowRoot ? window.scrollY : root.scrollTop;
+  const scrollHeight = windowRoot ? document.documentElement.scrollHeight : root.scrollHeight;
+  const clientHeight = windowRoot ? window.innerHeight : root.clientHeight;
+  const viewportTop = windowRoot ? 0 : root.getBoundingClientRect().top;
+  return { scrollTop, scrollHeight, clientHeight, viewportTop };
+}
+
+function scrollReaderTo(top, behavior = 'smooth') {
+  const root = getReaderScrollRoot();
+  if (!isWindowScrollRoot(root) && typeof root.scrollTo === 'function') {
+    root.scrollTo({ top, behavior });
+  } else {
+    window.scrollTo({ top, behavior });
+  }
+}
+
 function GuideReaderPage() {
   const params = useParams();
   const guideId = typeof params?.guideId === 'string' ? params.guideId : '';
@@ -158,27 +188,31 @@ function GuideReaderPage() {
     } else {
       const savedPosition = safeReadJson(`${POSITION_PREFIX}${guideId}`, null);
       if (savedPosition && Number.isFinite(savedPosition.scrollY) && savedPosition.scrollY > 0) {
-        window.requestAnimationFrame(() => window.scrollTo({ top: savedPosition.scrollY, behavior: 'auto' }));
+        window.requestAnimationFrame(() => scrollReaderTo(savedPosition.scrollY, 'auto'));
         if (Number.isInteger(savedPosition.sectionIndex)) setActiveSection(savedPosition.sectionIndex);
       }
     }
 
+    const scrollRoot = getReaderScrollRoot();
+    const scrollEventTarget = isWindowScrollRoot(scrollRoot) ? window : scrollRoot;
     let timer = null;
     const savePosition = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        const scrollableHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const currentProgress = Math.max(0, Math.min(100, Math.round((window.scrollY / scrollableHeight) * 100)));
+        const metrics = getReaderScrollMetrics(scrollRoot);
+        const scrollableHeight = Math.max(1, metrics.scrollHeight - metrics.clientHeight);
+        const currentProgress = Math.max(0, Math.min(100, Math.round((metrics.scrollTop / scrollableHeight) * 100)));
         setProgress(currentProgress);
         const chapterNodes = Array.from(document.querySelectorAll('[data-guide-section]'));
+        const activeChapterLine = metrics.viewportTop + metrics.clientHeight * 0.42;
         let currentChapter = 0;
         chapterNodes.forEach((node, index) => {
-          if (node.getBoundingClientRect().top < window.innerHeight * 0.42) currentChapter = index;
+          if (node.getBoundingClientRect().top < activeChapterLine) currentChapter = index;
         });
         setActiveSection(currentChapter);
         try {
-          window.localStorage.setItem(`${POSITION_PREFIX}${guideId}`, JSON.stringify({
-            scrollY: window.scrollY,
+          window.localStorage.setItem(POSITION_PREFIX + guideId, JSON.stringify({
+            scrollY: metrics.scrollTop,
             sectionIndex: currentChapter,
             progress: currentProgress,
             updatedAt: new Date().toISOString(),
@@ -190,11 +224,11 @@ function GuideReaderPage() {
     };
 
     savePosition();
-    window.addEventListener('scroll', savePosition, { passive: true });
+    scrollEventTarget.addEventListener('scroll', savePosition, { passive: true });
     window.addEventListener('resize', savePosition);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('scroll', savePosition);
+      scrollEventTarget.removeEventListener('scroll', savePosition);
       window.removeEventListener('resize', savePosition);
     };
   }, [status, guideId]);
@@ -220,7 +254,7 @@ function GuideReaderPage() {
     } else {
       next[guideId] = {
         sectionIndex: activeSection,
-        scrollY: window.scrollY,
+        scrollY: getReaderScrollMetrics().scrollTop,
         title: guide?.title || '',
         savedAt: new Date().toISOString(),
       };
@@ -260,7 +294,7 @@ function GuideReaderPage() {
     const saved = bookmarks?.[guideId];
     if (!saved) return;
     if (Number.isInteger(saved.sectionIndex)) navigateToSection(saved.sectionIndex);
-    else if (Number.isFinite(saved.scrollY)) window.scrollTo({ top: saved.scrollY, behavior: 'smooth' });
+    else if (Number.isFinite(saved.scrollY)) scrollReaderTo(saved.scrollY, 'smooth');
   };
 
   if (status !== 'ready') {
@@ -330,7 +364,7 @@ function GuideReaderPage() {
           {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${index}-p-${paragraphIndex}`}>{paragraph}</p>)}
           {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
           {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong>{section.note.title}</strong><p>{section.note.text}</p></aside>}
-          <button className="guide-chapter-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ К началу руководства</button>
+          <button className="guide-chapter-top" type="button" onClick={() => scrollReaderTo(0, 'smooth')}>↑ К началу руководства</button>
         </section>)}
       </div>
 
@@ -360,7 +394,7 @@ function GuideReaderPage() {
       </nav>
     </article>
 
-    <a className="guide-reader-floating-top" href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="Наверх">↑</a>
+    <a className="guide-reader-floating-top" href="#top" onClick={(event) => { event.preventDefault(); scrollReaderTo(0, 'smooth'); }} aria-label="Наверх">↑</a>
   </main>;
 }
 
