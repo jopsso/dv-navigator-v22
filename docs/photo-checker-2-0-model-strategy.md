@@ -13,7 +13,7 @@ Build a modular, on-device preflight validator for U.S. Diversity Visa photograp
 | Person/background | MediaPipe Selfie Segmenter plus local pixel statistics | Add spatial background-uniformity diagnostics; calibrate before changing PASS/WARNING thresholds |
 | Blur/sharpness | Whole-frame Laplacian variance | Add face-ROI and separate left/right eye-ROI Laplacian diagnostics |
 | Exposure/lighting | Clipping ratios, face-side luminance difference, contrast | Preserve skin-tone-neutral decisions; add regional diagnostics, not absolute face-brightness rules |
-| Accessories | Eye-glare heuristic plus optional, feature-flagged FaceAttribNet diagnostic; manual glasses check remains required | Calibrate only after representative DV evaluation. Headwear remains manual/research-only. Do not treat "not detected" as "not present" |
+| Accessories | Eye-glare heuristic; glasses and headwear remain manual review | Evaluate only models whose weight licenses permit this immigration-support use; do not treat "not detected" as "not present" |
 | Export | Independent final-JPEG audit and explicit manual review | Preserve all technical, visual-warning and manual-review gates |
 
 ## Phase 1 implemented in this branch
@@ -27,55 +27,42 @@ Build a modular, on-device preflight validator for U.S. Diversity Visa photograp
 
 Synthetic fixtures prove implementation and metric arithmetic only. They do not establish model accuracy, photo acceptance rates, or demographic parity.
 
-## Accessories: model candidates and decision
+## Accessories: licensing gate and model candidates
 
-### Eyewear candidate — Qualcomm Facial-Attribute-Detection
+### Qualcomm FaceAttribNet — not integrated
 
-The strongest documented glasses candidate found so far is Qualcomm's **Facial-Attribute-Detection**:
-- The model card declares a BSD-3-Clause model licence.
-- It exposes five face attributes: left-eye openness, right-eye openness, eyeglasses, face mask and sunglasses.
-- The floating-point reference input is 128×128 RGB in NCHW layout with values in [0, 1]. The pinned W8A8 ONNX export exposes a quantized `uint8` input; Qualcomm release metadata declares the input quantization scale as approximately 1/255. The browser worker therefore supplies RGB channel bytes in the [0, 255] range.
-- The immutable `v0.67.0` W8A8 archive is 21,402,101 bytes; it contains a 211,871-byte ONNX graph and a 43,366,400-byte external tensor file. The graph SHA-256 is `438a3692c4cb1a5756053bc5d6991f56a7038a081d780b853faf8b069fa1392f`; external tensor SHA-256 is `6c1bdb0339a3533b329de28c719b9e50cfa92724727312d36a3a441ce6014830`; archive SHA-256 is `d260a841e31008e46a0d0c33353ae15ab0bf16030ea4b01a902ee7d536c56860`. This is a relatively large browser artifact, not a lightweight 12 MB download.
-- Qualcomm reports sub-millisecond NPU timings on supported Snapdragon/Qualcomm devices. Those measurements are not browser-WASM, iPhone Safari, generic Android CPU or end-to-end photo-checker timings.
-- The training set is proprietary, and the public materials do not provide the representative DV-photo false-positive/false-negative and demographic-cohort evaluation needed for an automatic verdict.
+The Qualcomm model card labels its original model BSD-3-Clause, but its deployment files point to a separate `DEPLOYMENT_MODEL_LICENSE.pdf`. The Qualcomm AI Model Hub License permits limited software-app distribution, but Section 2(c) prohibits use of the licensed software or derivatives for or in connection with listed applications including **migration, asylum and border control management** (and accessing essential private/public services and benefits).
 
-Implementation status: the local prototype runs in a dedicated browser Worker with self-hosted ONNX Runtime Web 1.31.1/WASM CPU. CI successfully created a session and ran one inference with the graph and external tensor file; the W8A8 output is `uint8` and is dequantized using Qualcomm release metadata (output scale 1/256) into five 0–1 diagnostic scores. Output order is `left_eye_open`, `right_eye_open`, `eyeglasses`, `mask`, `sunglasses`. Face crop geometry comes from local MediaPipe landmarks and the browser canvas resize/letterbox path still needs equivalence testing against Qualcomm's reference preprocessing. The model is disabled by default via `NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED`; asset downloads are skipped unless that flag or the dedicated validation workflow is enabled. It is also skipped on constrained mobile devices. The `accessories` review remains `unknown` and maps to the existing manual glasses check; it cannot turn a low score into an absence-of-glasses verdict, reject a person, or bypass export checks. The artifact is not yet a production release: validate model-binary licensing/attribution, exact preprocessing equivalence, real-device latency/memory on iPhone Safari and Android WebView, and false-positive/false-negative rates against a representative, consented, independently labelled DV-photo set. Until those gates pass, all accessory conclusions remain manual review.
+DV Navigator is a consumer-facing helper for people preparing an immigration application. Whether every part of this specific photo-preflight feature falls within that contractual wording is a legal interpretation, not something the engineering team should assume. The conservative decision is therefore **do not integrate, bundle, or ship Qualcomm AI Hub compiled model artifacts unless Qualcomm gives written clarification/permission**. The W8A8 artifact that was prototyped on this branch has been removed from the app and its CI workflows. No Qualcomm model scores are used by Photo Checker.
 
-Runtime pins and binary integrity:
-- FaceAttribNet W8A8 release archive: `https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/face_attrib_net/releases/v0.67.0/face_attrib_net-onnx-w8a8.zip`
-- Archive SHA-256: `d260a841e31008e46a0d0c33353ae15ab0bf16030ea4b01a902ee7d536c56860`
-- ONNX graph SHA-256: `438a3692c4cb1a5756053bc5d6991f56a7038a081d780b853faf8b069fa1392f`
-- External tensor SHA-256: `6c1bdb0339a3533b329de28c719b9e50cfa92724727312d36a3a441ce6014830`
-- ONNX Runtime Web: `1.31.1`, MIT licence; the app downloads the WASM-only module and matching WASM glue/binary into same-origin public assets only when the experimental feature flag or dedicated validation workflow enables it.
-- The exact Qualcomm `DEPLOYMENT_MODEL_LICENSE.pdf` terms for the W8A8 binary still need legal review; the model-card/source-code licence alone is not sufficient evidence to redistribute the compiled weight artifact.
+Sources:
+- Qualcomm AI Model Hub License, especially Section 2(c): https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/licenses/ai_model_hub/v1/LICENSE.pdf
+- The model-card notice that deployable model files have a separate license: https://huggingface.co/qualcomm/Facial-Attribute-Detection/blob/main/LICENSE
+- Qualcomm AI Hub FAQ on model licenses and app deployment: https://workbench.aihub.qualcomm.com/docs/hub/faq.html
+
+### Independent FaceAttribNet export — candidate only
+
+The separate `yakhyo/face-attribute` repository publishes a self-contained ONNX export and states BSD-3-Clause for its code and weights. Its documentation describes a 128×128 RGB face crop and five independent attributes: left/right eye openness, eyeglasses, mask and sunglasses. This is distinct from the Qualcomm AI Hub W8A8 compiled artifact above.
+
+It is a possible future candidate because the repository explicitly publishes a BSD-3-Clause license for its ONNX export/weights. Before use, pin and independently verify the release artifact and license notices; reproduce its reference preprocessing exactly; then test latency/memory on iPhone Safari, Android WebView and desktop. The full ONNX is approximately 41 MB, so mobile download/performance may still make it unsuitable. No classifier should change an automatic verdict until the DV-specific evaluation gates below are met.
 
 References:
-- Qualcomm model card: https://huggingface.co/qualcomm/Facial-Attribute-Detection
-- Architecture and original Qualcomm model: https://github.com/qualcomm/ai-hub-models/blob/main/src/qai_hub_models/models/face_attrib_net/model.py
-- Browser preprocessing, model tensor and output ordering: https://github.com/yakhyo/face-attribute/blob/main/models/onnx_model.py
-- BSD-3-Clause code/model repository license: https://github.com/yakhyo/face-attribute/blob/main/LICENSE
-- ONNX Runtime Web 1.31.1 browser compatibility and WASM backend: https://www.npmjs.com/package/onnxruntime-web
-- ONNX Runtime/Web export and chipset timing caveats: https://aihub.qualcomm.com/models/face_attrib_net
+- Repository and ONNX export details: https://github.com/yakhyo/face-attribute
+- BSD-3-Clause license: https://github.com/yakhyo/face-attribute/blob/main/LICENSE
+- Author's model/weights license and size notes: https://yakhyo.github.io/blog/2026/07/face-attribute-detection-faceattribnet/
 
-### Smaller alternative — FrameFind
+### FrameFind glasses classifier — candidate only
 
-FrameFind is a community ONNX glasses classifier for a 112×112 eye crop (roughly 6.1 MiB). It is worth keeping as a lightweight comparison baseline, but the public material does not provide a well-described, independently adjudicated DV-photo test set or false-positive/false-negative rates by cohort. Its published timing is model-only on Linux x86_64, not browser end-to-end timing.
+FrameFind documents a browser-oriented glasses classifier with a 112×112 eye-region input and a roughly 6.11 MiB ONNX model. Its repository code is MIT-licensed, but the model is hosted separately on the project's CDN and the inspected repository does not provide a distinct model-weight license file. **Do not bundle the model until the model-weight license is confirmed by its author.**
 
-Decision: benchmark only; do not make its output an automatic production verdict.
+Its published benchmark is model-only on Linux x86_64, not a browser end-to-end benchmark on mobile devices. The public material does not provide an independently adjudicated DV-photo dataset or false-positive/false-negative rates by cohort.
 
-Candidate reference: https://github.com/moraxh/FrameFind
+References:
+- Project and model details: https://github.com/moraxh/FrameFind
+- Project MIT license: https://github.com/moraxh/FrameFind/blob/main/LICENSE
+- Model/benchmark overview: https://framefind.moraxh.dev/
 
-### Headwear candidate — LwDETR Objects365 and YOLOS headwear
-
-Two research options are documented:
-
-1. **LwDETR tiny (Objects365)** — Apache-2.0 model card with generic classes including `Hat`, `Glasses`, `Head Phone` and `Mask`. This is a generic object detector, not a specialized portrait/headwear model. Its config uses a 1024-pixel image size, and the public card does not provide DV-photo validation or browser/WASM performance data. It can serve as a permissively licensed baseline for experiments, not a production decision.
-   - https://huggingface.co/stevenbucaille/lwdetr_tiny_30e_objects365
-
-2. **YOLOS headwear fine-tune** — a public model card describes classes for face, glasses, hat, mask, headband and head covering, based on YOLOS-small/Fashionpedia. The inspected model card does not declare a model-weights licence, does not describe an independently adjudicated DV-photo validation set and does not provide browser-ready ONNX assets.
-   - https://huggingface.co/Genereux-akotenou/yolos-headwear
-
-Decision: LwDETR is a possible research baseline if its full weight files and preprocessing path can be pinned and benchmarked. YOLOS headwear is research-only until the weights licence is explicit. Neither model can decide that religious headwear is disallowed; a detected head covering must be routed to the daily-religious-use/face-visibility/shadow exception review.
+Decision: retain the eye-glare heuristic and manual accessory checklist. Do not add any accessory classifier until its exact model-weight license is verified and the model passes the evaluation and device gates below.
 
 ## DV policy logic
 
@@ -114,7 +101,7 @@ The existing evaluation harness is in `scripts/photo-model-evaluation.mjs`; its 
 
 ## Next implementation stages
 
-- **Stage 2 — accessory inference prototype:** implemented on this branch and CI-verified with ONNX Runtime Web/WASM. It is feature-flagged and unknown-only; next step is reference-preprocessing validation, controlled device benchmarks and a consented/adjudicated DV-photo dataset. No automatic PASS/FAIL until the evaluation gates above are met.
+- **Stage 2 — accessory inference:** deferred. Qualcomm AI Hub deployment artifacts are excluded pending written license clarification; independent BSD/MIT model candidates remain research-only until binary licensing, device benchmarks and DV-specific validation are complete.
 - **Stage 3 — headwear and face-occlusion research:** establish weights licence, browser export, model taxonomy and religious-exception UX. Prefer a model with explicit "unknown" handling.
 - **Stage 4 — quality calibration:** collect a consented, independently labelled dataset; calibrate blur/lighting/background thresholds and evaluate demographic and device cohorts.
 - **Stage 5 — mobile performance:** move expensive inference off the main thread where supported, use resource budgets, sequential model execution and graceful fallback.
