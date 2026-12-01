@@ -820,13 +820,13 @@ export default function PhotoPage() {
                     <details className="photo-disclosure photo-technical-details">
                       <summary><span className="photo-disclosure-summary"><strong>Технические требования</strong><small>Пройдено {photoResult.passedCount || 0} из {photoResult.checks?.length || 0} проверок</small></span></summary>
                       <div className="photo-disclosure-content">
-                        <div className="native-list-group">                    <div className="native-list-group">
-                      {photoResult.checks.map(item => (
-                        <div className="native-list-item" key={item.id}>
-                          <div className="list-icon" style={{ background: item.passed ? 'rgba(52, 199, 89, 0.15)' : 'rgba(255, 59, 48, 0.15)', color: item.passed ? 'var(--success)' : 'var(--danger)' }}><Icon name={item.passed ? 'check' : 'info'} size={18}/></div>
-                          <div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div>
-                        </div>
-                      ))}
+                        <div className="native-list-group">
+                          {photoResult.checks.map(item => (
+                            <div className="native-list-item" key={item.id}>
+                              <div className="list-icon" style={{ background: item.passed ? 'rgba(52, 199, 89, 0.15)' : 'rgba(255, 59, 48, 0.15)', color: item.passed ? 'var(--success)' : 'var(--danger)' }}><Icon name={item.passed ? 'check' : 'info'} size={18}/></div>
+                              <div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </details>
@@ -842,12 +842,13 @@ export default function PhotoPage() {
                     {photoVisualReport.measurements && <details className="photo-disclosure photo-source-measurements">
                       <summary><span className="photo-disclosure-summary"><strong>Показатели исходного снимка</strong><small>{photoVisualReport.measurements.landmarkQuality?.label || 'Геометрические показатели доступны'}</small></span></summary>
                       <div className="photo-disclosure-content">
-                        {photoVisualReport.measurements && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: '8px', margin: '14px 0' }}>
-                      {Number.isFinite(photoVisualReport.measurements.headHeightPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Голова с волосами</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 50–69%</small></div>}
-                      {Number.isFinite(photoVisualReport.measurements.eyeLinePct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Уровень глаз от нижнего края</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.eyeLinePct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>официальный диапазон 56–69%</small></div>}
-                      {Number.isFinite(photoVisualReport.measurements.centerOffsetPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Смещение центра</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.centerOffsetPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>по горизонтали</small></div>}
-                      {photoVisualReport.measurements.landmarkQuality && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Качество ориентиров</small><strong style={{ display: 'block', fontSize: '14px', margin: '4px 0' }}>{photoVisualReport.measurements.landmarkQuality.label}</strong><small style={{ color: 'var(--muted)', lineHeight: 1.4 }}>{photoVisualReport.measurements.landmarkQuality.detail}</small></div>}
-                      {photoVisualReport.measurements.facePose && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>3D-поза головы</small><strong style={{ display: 'block', fontSize: '15px' }}>Y {Math.abs(photoVisualReport.measurements.facePose.yawDegrees).toFixed(1)}° · P {Math.abs(photoVisualReport.measurements.facePose.pitchDegrees).toFixed(1)}°</strong><small style={{ color: 'var(--muted)' }}>наклон {Math.abs(photoVisualReport.measurements.facePose.rollDegrees).toFixed(1)}°</small>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: '8px', margin: '14px 0' }}>
+                          {Number.isFinite(photoVisualReport.measurements.headHeightPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Голова с волосами</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 50–69%</small></div>}
+                          {Number.isFinite(photoVisualReport.measurements.eyeLinePct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Уровень глаз от нижнего края</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.eyeLinePct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>официальный диапазон 56–69%</small></div>}
+                          {Number.isFinite(photoVisualReport.measurements.centerOffsetPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Смещение центра</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.centerOffsetPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>по горизонтали</small></div>}
+                          {photoVisualReport.measurements.landmarkQuality && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Качество ориентиров</small><strong style={{ display: 'block', fontSize: '14px', margin: '4px 0' }}>{photoVisualReport.measurements.landmarkQuality.label}</strong><small style={{ color: 'var(--muted)', lineHeight: 1.4 }}>{photoVisualReport.measurements.landmarkQuality.detail}</small></div>}
+                          {photoVisualReport.measurements.facePose && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>3D-поза головы</small><strong style={{ display: 'block', fontSize: '15px' }}>Y {Math.abs(photoVisualReport.measurements.facePose.yawDegrees).toFixed(1)}° · P {Math.abs(photoVisualReport.measurements.facePose.pitchDegrees).toFixed(1)}°</strong><small style={{ color: 'var(--muted)' }}>наклон {Math.abs(photoVisualReport.measurements.facePose.rollDegrees).toFixed(1)}°</small></div>}
+                        </div>
                       </div>
                     </details>}
                     <details className="photo-disclosure photo-ai-details">
