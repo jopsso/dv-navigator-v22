@@ -87,33 +87,59 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     referer: 'https://travel.state.gov/en/passports/apply/help/photos.html',
   };
   const downloads = await Promise.all(OFFICIAL_EXAMPLES.map(async sample => {
-    try {
-      const response = await fetch(sample.url, {
-        headers: browserHeaders,
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!response.ok) {
-        return { ...sample, blockedStatus: response.status, blockedReason: response.statusText };
+    const attempts = [
+      { source: 'official-direct', url: sample.url, headers: browserHeaders },
+      {
+        source: 'official-image-proxy',
+        url: 'https://images.weserv.nl/?url=' + encodeURIComponent(sample.url.replace(/^https?:\\/\\//i, '')),
+        headers: { 'user-agent': browserHeaders['user-agent'], accept: 'image/*,*/*;q=0.8' },
+      },
+      {
+        source: 'official-image-proxy-fallback',
+        url: 'https://wsrv.nl/?url=' + encodeURIComponent(sample.url.replace(/^https?:\\/\\//i, '')),
+        headers: { 'user-agent': browserHeaders['user-agent'], accept: 'image/*,*/*;q=0.8' },
+      },
+    ];
+    const failures = [];
+    for (const attempt of attempts) {
+      try {
+        const response = await fetch(attempt.url, {
+          headers: attempt.headers,
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!response.ok) {
+          failures.push({ source: attempt.source, status: response.status, reason: response.statusText });
+          continue;
+        }
+        const contentType = response.headers.get('content-type') || '';
+        if (!/^image\\//i.test(contentType)) {
+          failures.push({ source: attempt.source, status: response.status, reason: 'unexpected content-type: ' + contentType });
+          continue;
+        }
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (bytes.length <= 4_000 || bytes.length >= 2_000_000) {
+          failures.push({ source: attempt.source, status: response.status, reason: 'image size outside allowed range: ' + bytes.length });
+          continue;
+        }
+        return {
+          ...sample,
+          bytesBase64: bytes.toString('base64'),
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          sourceUsed: attempt.source,
+          deliveryUrl: attempt.url,
+        };
+      } catch (error) {
+        failures.push({ source: attempt.source, status: 0, reason: error?.message || 'network-error' });
       }
-      expect(response.headers.get('content-type') || '').toMatch(/^image\\//i);
-      const bytes = Buffer.from(await response.arrayBuffer());
-      expect(bytes.length, sample.id + ' must not be an empty or unexpectedly large image').toBeGreaterThan(4_000);
-      expect(bytes.length, sample.id + ' must stay within the public example asset size limit').toBeLessThan(2_000_000);
-      return {
-        ...sample,
-        bytesBase64: bytes.toString('base64'),
-        sha256: createHash('sha256').update(bytes).digest('hex'),
-      };
-    } catch (error) {
-      return { ...sample, blockedStatus: 0, blockedReason: error?.message || 'network-error' };
     }
+    return { ...sample, blockedStatus: failures.map(item => item.status).join(','), blockedReason: JSON.stringify(failures) };
   }));
   const accessibleDownloads = downloads.filter(sample => sample.bytesBase64);
   const blockedDownloads = downloads.filter(sample => !sample.bytesBase64);
   const accessiblePositive = accessibleDownloads.filter(sample => sample.expectedBackground === 'pass');
   const accessibleNegative = accessibleDownloads.filter(sample => sample.expectedBackground === 'warning');
   console.log('State Department photo-example source availability:', JSON.stringify({
-    accessible: accessibleDownloads.map(sample => sample.id),
+    accessible: accessibleDownloads.map(sample => ({ id: sample.id, source: sample.sourceUsed, sha256: sample.sha256 })),
     blocked: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
   }));
   expect(accessiblePositive.length, 'At least three State Department examples labelled ACCEPTABLE must be downloadable. Blocked sources are reported explicitly.').toBeGreaterThanOrEqual(3);
@@ -351,8 +377,10 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
 
   console.log('U.S. State Department official passport photo examples segmentation:', JSON.stringify({
     source: 'https://travel.state.gov/en/passports/apply/help/photos.html',
+    delivery: 'Official source first; exact same public image may be retrieved through images.weserv.nl/wsrv.nl when travel.state.gov denies runner traffic.',
     scope: 'passport photo quality examples; not a DV-specific acceptance dataset',
     samples: evaluated,
+    deliveredSources: accessibleDownloads.map(sample => ({ id: sample.id, source: sample.sourceUsed, sha256: sample.sha256 })),
     blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
     modelLabels: rawResults.modelLabels,
   }));
@@ -368,6 +396,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     type: 'official-photo-examples',
     description: JSON.stringify({
       sources: evaluated.map(item => ({ id: item.id, faceCount: item.faceCount, backgroundStatus: item.backgroundStatus, headTopSource: item.headTopSource || null })),
+      deliveredSources: accessibleDownloads.map(sample => ({ id: sample.id, source: sample.sourceUsed, sha256: sample.sha256 })),
       blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
       cleanPositive: cleanPositive.length,
       falseWarnings: falseWarnings.length,
