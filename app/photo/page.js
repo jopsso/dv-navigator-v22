@@ -120,6 +120,7 @@ export default function PhotoPage() {
   const [photoExportMessage, setPhotoExportMessage] = useState('');
   const [photoExportBusy, setPhotoExportBusy] = useState(false);
   const photoExportRunRef = useRef(false);
+  const cropDragRef = useRef(null);
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoCropShift, setPhotoCropShift] = useState({ x: 0, y: 0 });
   const [photoCropZoom, setPhotoCropZoom] = useState(1);
@@ -542,6 +543,10 @@ export default function PhotoPage() {
                     {photoPreviewUrl ? (
                       <div
                         className="photo-preview-wrap"
+                        onPointerDown={event => { if (event.target.closest('button,input')) return; cropDragRef.current = { x: event.clientX, y: event.clientY, shift: photoCropShift }; event.currentTarget.setPointerCapture?.(event.pointerId); }}
+                        onPointerMove={event => { if (!cropDragRef.current) return; const rect = event.currentTarget.getBoundingClientRect(); setPhotoCropShift({ x: Math.max(-10, Math.min(10, cropDragRef.current.shift.x + ((event.clientX - cropDragRef.current.x) / rect.width) * 20)), y: Math.max(-10, Math.min(10, cropDragRef.current.shift.y + ((event.clientY - cropDragRef.current.y) / rect.height) * 20)) }); }}
+                        onPointerUp={() => { cropDragRef.current = null; }}
+                        onPointerCancel={() => { cropDragRef.current = null; }}
                         style={{
                           position: 'relative',
                           display: 'grid',
@@ -558,7 +563,7 @@ export default function PhotoPage() {
                         }}
                       >
                         <img src={photoPreviewUrl} alt="Предпросмотр загруженной фотографии" style={{ display: 'block', width: '100%', height: '100%', minWidth: 0, borderRadius: '16px', objectFit: 'contain', boxShadow: 'var(--shadow-sm)', transform: `scale(${photoCropZoom})`, transition: 'transform .15s ease' }} />
-                        <div className="photo-guide-head" aria-hidden="true"><span className="photo-guide-eye-line" /></div>
+                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} aria-hidden="true"><span className="photo-guide-eye-line" /></div>
                         {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
                           <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                             <line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
@@ -606,15 +611,17 @@ export default function PhotoPage() {
                       {Number.isFinite(photoVisualReport.measurements.centerOffsetPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Смещение центра</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.centerOffsetPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>по горизонтали</small></div>}
                       {photoVisualReport.measurements.facePose && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>3D-поза головы</small><strong style={{ display: 'block', fontSize: '15px' }}>Y {Math.abs(photoVisualReport.measurements.facePose.yawDegrees).toFixed(1)}° · P {Math.abs(photoVisualReport.measurements.facePose.pitchDegrees).toFixed(1)}°</strong><small style={{ color: 'var(--muted)' }}>наклон {Math.abs(photoVisualReport.measurements.facePose.rollDegrees).toFixed(1)}°</small></div>}
                     </div>}
-                    {photoAnalysisInsights && <div className="native-info-box" style={{ flexDirection: 'column' }}><strong style={{ fontSize: '15px' }}>{photoAnalysisInsights.headline}</strong><p>{photoAnalysisInsights.summary}</p></div>}
-
+                    <div className="photo-ai-advice"><strong>{photoAnalysisInsights?.headline || 'AI-рекомендации'}</strong><p>{photoAnalysisInsights?.summary || 'Некоторые параметры требуют личной проверки.'}</p>{photoAnalysisInsights?.actions?.slice(0, 3).map(action => <button type="button" key={action.id} className={photoIssueFocus === action.id ? 'is-active' : ''} onClick={() => setPhotoIssueFocus(action.id)}>{action.instruction || action.label || action.id}</button>)}</div>
+                    <h4 className="photo-audit-section-title">Официальные требования Госдепартамента</h4>
                     <div className="native-list-group">
-                      {photoVisualReport.checks.map(item => (
+                      {photoVisualReport.checks.filter(item => ['head-size','eye-line','centering','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => (
                         <div className="native-list-item" key={item.id}>
                           <div className="list-body"><strong style={{ color: item.status === 'pass' ? 'var(--ink)' : 'var(--warning)' }}>{item.label}</strong><span>{item.detail}</span></div>
                         </div>
                       ))}
                     </div>
+                    <h4 className="photo-audit-section-title">Дополнительные AI-рекомендации по качеству</h4>
+                    <div className="native-list-group">{photoVisualReport.checks.filter(item => !['head-size','eye-line','centering','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => <div className={`native-list-item ${photoIssueFocus === item.id ? 'photo-issue-focused' : ''}`} key={item.id}><div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div>
                   </>}
 
                   {!hasPhotoPassAccess && (
