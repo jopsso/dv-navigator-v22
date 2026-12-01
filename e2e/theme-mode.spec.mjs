@@ -64,8 +64,8 @@ test('OLED mode applies to Home, Services and Preparation, including the floatin
     }, route);
 
     expect(rendered.shellBackground, route.path + ' shell canvas').toBe(OLED.background);
-    expect(rendered.surfaceToken, route.path + ' shell surface token').toBe('#1C1C1E');
-    expect(rendered.backgroundToken, route.path + ' shell background token').toBe('#000000');
+    expect(rendered.surfaceToken.toLowerCase(), route.path + ' shell surface token').toBe('#1c1c1e');
+    expect(rendered.backgroundToken.toLowerCase(), route.path + ' shell background token').toBe('#000000');
     expect(rendered.surface.background, route.path + ' main surface').toBe(OLED.surface);
     expect(rendered.heading.color, route.path + ' primary text').toBe(OLED.text);
     expect(rendered.dock.background, route.path + ' floating dock glass').toContain('28, 28, 30');
@@ -90,7 +90,7 @@ test('light theme keeps the original white native surfaces', async ({ page }) =>
       group: getComputedStyle(document.querySelector('.tools-service-list')).backgroundColor,
     };
   });
-  expect(palette.surface).toBe('#FFFFFF');
-  expect(palette.ink).toBe('#000000');
+  expect(palette.surface.toLowerCase()).toMatch(/^#(?:fff|ffffff)$/);
+  expect(palette.ink.toLowerCase()).toMatch(/^#(?:000|000000)$/);
   expect(palette.group).toBe('rgb(255, 255, 255)');
 });
