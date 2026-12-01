@@ -10,6 +10,7 @@ import {
   evaluatePhotoMetadata,
   evaluatePhotoSegmentationMasks,
   evaluatePhotoVisual,
+  evaluatePhotoLandmarkQuality,
   getPhotoCropPlan,
   PHOTO_MAX_BYTES,
   PHOTO_MAX_DECODE_BYTES,
@@ -88,6 +89,18 @@ landmarks[263] = { x: 0.6, y: 0.42, z: 0 };
 landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
 landmarks[454] = { x: 0.66, y: 0.5, z: 0 };
 landmarks[1] = { x: 0.5, y: 0.55, z: 0 };
+const reliableLandmarkQuality = evaluatePhotoLandmarkQuality(landmarks);
+assert.equal(reliableLandmarkQuality.level, 'high', 'plausible in-frame facial geometry is suitable for guided measurement');
+assert.match(reliableLandmarkQuality.detail, /не вероятность правильного распознавания/);
+const outOfFrameLandmarks = landmarks.map(point => ({ ...point }));
+outOfFrameLandmarks[152] = { ...outOfFrameLandmarks[152], y: 1.04 };
+assert.equal(evaluatePhotoLandmarkQuality(outOfFrameLandmarks).level, 'review',
+  'landmarks outside the image must require a manual check instead of being treated as precise');
+const incompleteLandmarks = landmarks.map(point => ({ ...point }));
+incompleteLandmarks[33] = null;
+assert.equal(evaluatePhotoLandmarkQuality(incompleteLandmarks).level, 'unknown',
+  'missing eye coordinates must not produce a confidence pass');
+
 const blendshapes = [
   { categoryName: 'eyeBlinkLeft', score: 0.02 },
   { categoryName: 'eyeBlinkRight', score: 0.03 },
@@ -200,6 +213,11 @@ const clean = evaluatePhotoVisual({
 });
 assert.equal(clean.visualStatus, 'review');
 assert.equal(clean.warningCount, 0);
+assert.equal(clean.measurements.landmarkQuality.level, 'high');
+assert.equal(clean.measurements.eyeLineFromTopPct, 42);
+assert.equal(clean.measurements.eyeLineRangeFromTopPct.min, 31);
+assert.equal(clean.measurements.eyeLineRangeFromTopPct.max, 44);
+
 assert.equal(clean.unknownCount, 5, 'hairline, 3D pose, glare, accessories and full-face visibility need manual review');
 for (const id of ['eye-line', 'centering', 'eyes', 'expression']) {
   assert.equal(clean.checks.find(item => item.id === id).status, 'pass');
@@ -574,6 +592,20 @@ const unevenFace = evaluatePhotoVisual({
 assert.equal(unevenFace.checks.find(item => item.id === 'face-light').status, 'warning', 'uneven light is still flagged regardless of average face luminance');
 
 console.log('All Photo Checker tests passed.');
+
+assert.match(photoPageSource, /photo-crop-image-layer/,
+  'the photo and landmark SVG must share one zoom transform to stay aligned');
+assert.match(photoPageSource, /photo-guide-eye-zone/,
+  'the composition guide must show the official eye-height band');
+assert.match(photoPageSource, /photo-landmark-legend/,
+  'the overlay must explain each guide to the user');
+assert.match(photoPageSource, /measurements\.landmarkQuality/,
+  'the UI must disclose geometric landmark quality');
+const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+assert.match(photoStylesSource, /\.photo-crop-image-layer[\s\S]*transform-origin:center center/,
+  'the image and landmark layer must scale as a single surface');
+assert.match(photoStylesSource, /\.photo-guide-eye-zone/,
+  'the official eye-position range must be visible in the overlay');
 
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
