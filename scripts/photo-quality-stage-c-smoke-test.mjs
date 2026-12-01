@@ -31,6 +31,8 @@ assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 8, deviceM
   'two-gigabyte devices must skip the optional 41 MB model');
 assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 2, deviceMemory: 0 }), true,
   'two-core devices without a memory budget must skip the optional model');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 3, deviceMemory: 0 }), true,
+  'three-core devices without a memory budget must skip the optional model');
 assert.equal(isPhotoAccessoryDeviceConstrained({}), true,
   'unknown resource budgets must fail closed for optional model loading');
 // Regional blur diagnostics are scale-dependent and intentionally remain
