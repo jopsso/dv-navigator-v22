@@ -3061,7 +3061,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* Stage E — WYSIWYG square crop workbench */
-.photo-preview-wrap { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:#e9edf0; cursor:grab; touch-action:none; user-select:none; }
+.photo-preview-wrap { display:block; position:relative; overflow:hidden; padding:0; border:1px solid var(--line); border-radius:18px; background:#e9edf0; cursor:grab; touch-action:none; user-select:none; }
 .photo-preview-wrap:active { cursor:grabbing; }
 .photo-crop-stage { position:relative; width:100%; aspect-ratio:1 / 1; overflow:hidden; border-radius:16px; background:#eef1f3; }
 .photo-crop-image-layer { position:absolute; inset:auto; z-index:1; transform:none !important; transform-origin:top left; transition:none; pointer-events:none; }
