@@ -682,7 +682,7 @@ export default function PhotoPage() {
                           <button type="button" className={photoPreviewMode === 'crop' ? 'is-active' : ''} aria-pressed={photoPreviewMode === 'crop'} disabled={!photoCropPlan} onClick={() => setPhotoPreviewMode('crop')}>Итоговый квадрат</button>
                         </div>
                         <div
-                          className="photo-preview-wrap"
+                          className={`photo-preview-wrap ${photoPreviewMode === 'crop' ? 'is-draggable' : 'is-original'}`}
                           onPointerDown={event => {
                             if (photoPreviewMode !== 'crop' || !photoCropPlan || event.target.closest('button,input,label')) return;
                             cropDragRef.current = {
