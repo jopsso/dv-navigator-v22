@@ -273,12 +273,12 @@ export default function PhotoPage() {
     try {
       inspection = await inspectBrowserPhotoFile(file);
       const nextResult = buildFamilyPhotoResult(file, index, inspection);
-      setPhotoBatchResults(current => current.map((item, itemIndex) => itemIndex === index ? nextResult : item));
+      setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
       setPhotoBatchMessage('Повторная проверка завершена: ' + (file.name || 'фото') + '.');
     } catch (error) {
       setPhotoBatchMessage(error?.message || 'Не удалось повторить проверку этого фото.');
     } finally {
-      if (inspection?.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
+      // The replacement thumbnail remains live until its card is removed.
       setPhotoBatchBusy(false);
       photoBatchRunRef.current = false;
     }
@@ -485,7 +485,7 @@ export default function PhotoPage() {
 
                   {familyExportBusy && <NativeSpinner label="Готовим итоговые JPEG для семьи…" />}
                   {familyExportMessage && <p className="photo-family-export-message" role="status">{familyExportMessage}</p>}
-                  {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />
+                  {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />}
                   {photoBatchBusy && <button type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
                   {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
