@@ -274,6 +274,43 @@ landmarks[263] = { x: 0.6, y: 0.42, z: 0 };
 landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
 landmarks[454] = { x: 0.66, y: 0.5, z: 0 };
 landmarks[1] = { x: 0.5, y: 0.55, z: 0 };
+
+const evaluateSegmentedBackgroundStatus = (backgroundMetrics) => evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: basePixels,
+  segmentation: {
+    available: true,
+    hairDetected: true,
+    headTopDetected: true,
+    headTopSource: 'hair-mask',
+    headHeightPct: 60,
+    backgroundMetrics: {
+      sampleCount: 1200,
+      coverage: 0.5,
+      regionalBrightnessSpread: 18,
+      darkRatio: 0.001,
+      confidenceFiltered: true,
+      ...backgroundMetrics,
+    },
+  },
+  facePose: { available: true, yawDegrees: 0, pitchDegrees: 0, rollDegrees: 0 },
+}).checks.find(item => item.id === 'background')?.status;
+
+assert.equal(evaluateSegmentedBackgroundStatus({
+  brightness: 249, spread: 17, saturation: 3, darkRatio: 0.001,
+}), 'pass', 'a clean white background must pass');
+assert.equal(evaluateSegmentedBackgroundStatus({
+  brightness: 199, spread: 16, saturation: 3, darkRatio: 0.001,
+}), 'pass', 'a clean off-white background must pass');
+assert.equal(evaluateSegmentedBackgroundStatus({
+  brightness: 240, spread: 32, saturation: 12.5, darkRatio: 0,
+}), 'warning', 'a bright but textured brick background must not pass');
+assert.equal(evaluateSegmentedBackgroundStatus({
+  brightness: 194, spread: 18, saturation: 64, darkRatio: 0,
+}), 'warning', 'a blue background must not pass');
 const coveredHead = evaluatePhotoVisual({
   faceDetectionAvailable: true,
   faceCount: 1,
