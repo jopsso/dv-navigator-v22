@@ -7,3 +7,5 @@ out/
 .DS_Store
 npm-debug.log*
 public/models/face_attrib_net_w8a8.onnx
+public/models/face_attrib_net_w8a8.onnx
+public/models/onnxruntime/
