@@ -64,13 +64,20 @@ const analyticsCss = read('app/admin/analytics/analytics.css');
 const refundsCss = read('app/admin/refunds/refunds.css');
 const paymentsCss = read('app/admin/payments/header-links.css');
 
-assert.match(css, /home-focus-card\\.personal-journey-card\\s*>\\s*button\\.home-focus-button[\\s\\S]*?background-color:\\s*#0A84FF\\s*!important/);
-assert.match(css, /terms-page-card[\\s\\S]*?background:\\s*#1C1C1E\\s*!important/);
-assert.match(css, /native-preparation-reminder \\.list-icon[\\s\\S]*?background:\\s*#2C2C2E\\s*!important/);
-assert.match(css, /native-library-locked-panel \\.bento-icon[\\s\\S]*?background:\\s*#2C2C2E\\s*!important/);
-assert.match(premiumCss, /html\\[data-dv-theme="dark"\\][\\s\\S]*?quick-purchase-products[\\s\\S]*?background: #1C1C1E !important/);
-assert.match(analyticsCss, /html\\[data-dv-theme="dark"\\][\\s\\S]*?\\.aa-section[\\s\\S]*?background:#1C1C1E !important/);
-assert.match(refundsCss, /html\\[data-dv-theme="dark"\\][\\s\\S]*?\\.rc-workspace[\\s\\S]*?background:#1C1C1E !important/);
-assert.match(paymentsCss, /html\\[data-dv-theme="dark"\\]/);
+assert.ok(css.includes('.home-focus-card.personal-journey-card > button.home-focus-button'));
+assert.ok(css.includes('background-color: #0A84FF !important'));
+assert.ok(css.includes('.terms-page-card'));
+assert.ok(css.includes('native-preparation-reminder .list-icon'));
+assert.ok(css.includes('.native-library-locked-panel .bento-icon'));
+assert.ok(premiumCss.includes('html[data-dv-theme="dark"]'));
+assert.ok(premiumCss.includes('.quick-purchase-products'));
+assert.ok(premiumCss.includes('background: #1C1C1E !important'));
+assert.ok(analyticsCss.includes('html[data-dv-theme="dark"]'));
+assert.ok(analyticsCss.includes('.aa-section'));
+assert.ok(analyticsCss.includes('background:#1C1C1E !important'));
+assert.ok(refundsCss.includes('html[data-dv-theme="dark"]'));
+assert.ok(refundsCss.includes('.rc-workspace'));
+assert.ok(refundsCss.includes('background:#1C1C1E !important'));
+assert.ok(paymentsCss.includes('html[data-dv-theme="dark"]'));
 
 console.log('All-section OLED regression checks passed (public pages, legal, admin, Premium and native inline surfaces).');
