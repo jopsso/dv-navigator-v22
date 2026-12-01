@@ -7087,3 +7087,213 @@ html[data-dv-theme="dark"] .native-app-shell .guide-reader-article table {
 html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(img, video, iframe) {
   max-width: 100%;
 }
+
+
+/* 2026-12 reader/profile/photo polish */
+.native-app-shell .native-profile-page .native-profile-section-label {
+  display: block;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--muted);
+}
+.guide-reader-page,
+.guide-reader-state {
+  padding-right: 5px !important;
+  padding-left: 5px !important;
+}
+.guide-reader-toolbar {
+  width: 100%;
+  margin: 0 auto;
+  padding: 9px 12px;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+  box-shadow: var(--shadow-sm);
+}
+.guide-reader-article {
+  width: 100%;
+  max-width: none;
+  margin: 10px auto 0;
+  padding: clamp(16px, 3.2vw, 28px);
+  border-radius: 20px;
+}
+.photo-family-results {
+  display: grid;
+  gap: 13px;
+  margin: 22px 0 12px;
+}
+.photo-family-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+.photo-family-eyebrow,
+.photo-family-person-label {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.photo-family-results-heading h3 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 760;
+  letter-spacing: -.035em;
+}
+.photo-family-count {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.photo-family-result-list { display: grid; gap: 12px; }
+.photo-family-result-card {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+}
+.photo-family-result-top,
+.photo-family-person,
+.photo-family-status,
+.photo-family-metrics {
+  display: flex;
+  align-items: center;
+}
+.photo-family-result-top { justify-content: space-between; gap: 10px; }
+.photo-family-person { min-width: 0; gap: 10px; }
+.photo-family-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+  font-size: 14px;
+  font-weight: 800;
+}
+.photo-family-person > div { min-width: 0; }
+.photo-family-person strong {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.photo-family-status {
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 750;
+}
+.photo-family-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning, #d69a36);
+}
+.photo-family-status.is-pass i { background: var(--success, #36a66a); }
+.photo-family-metrics { gap: 9px; }
+.photo-family-metrics > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.photo-family-metrics small { color: var(--muted); font-size: 10px; }
+.photo-family-metrics strong { color: var(--ink); font-size: 13px; font-weight: 800; }
+.photo-family-metrics em { color: var(--success, #36a66a); font-size: 9px; font-style: normal; }
+.photo-family-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.photo-family-issues {
+  display: grid;
+  gap: 7px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, var(--line));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+.photo-family-issues > strong { color: var(--danger); font-size: 11px; }
+.photo-family-issues p { margin: 0; color: var(--danger); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.photo-family-checks { display: grid; gap: 8px; }
+.photo-family-checks h4 { margin: 0; color: var(--ink); font-size: 12px; font-weight: 750; }
+.photo-family-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.photo-family-check-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--brand-blue);
+  font-size: 12px;
+  font-weight: 900;
+}
+.photo-family-check.status-pass .photo-family-check-icon { background: color-mix(in srgb, var(--success, #36a66a) 13%, var(--surface)); color: var(--success, #36a66a); }
+.photo-family-check.status-warning .photo-family-check-icon { background: color-mix(in srgb, var(--warning, #d69a36) 15%, var(--surface)); color: var(--warning, #d69a36); }
+.photo-family-check > div { min-width: 0; }
+.photo-family-check strong { display: block; color: var(--ink); font-size: 10px; font-weight: 800; }
+.photo-family-check p { margin: 3px 0 0; color: var(--ink-soft); font-size: 11px; font-weight: 650; line-height: 1.4; }
+.photo-family-check small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+html[data-dv-theme="dark"] .native-app-shell .native-profile-page .native-profile-section-label {
+  background: transparent !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .photo-family-result-card {
+  background: #1c1c1e;
+  border-color: var(--line);
+}
+html[data-dv-theme="dark"] .native-app-shell .photo-family-metrics > span,
+html[data-dv-theme="dark"] .native-app-shell .photo-family-check {
+  background: #252527;
+  border-color: var(--line);
+}
+html[data-dv-theme="dark"] .native-app-shell .photo-family-issues {
+  background: rgba(255, 69, 58, .08);
+}
+@media (max-width: 420px) {
+  .guide-reader-page,
+  .guide-reader-state { padding-right: 3px !important; padding-left: 3px !important; }
+  .guide-reader-article { padding: 15px 13px; border-radius: 17px; }
+  .guide-reader-toolbar { padding: 8px 9px; border-radius: 14px; }
+  .photo-family-result-card { padding: 12px; }
+}
