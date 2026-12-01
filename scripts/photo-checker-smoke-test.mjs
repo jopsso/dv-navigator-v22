@@ -12,6 +12,8 @@ import {
   evaluatePhotoVisual,
   evaluatePhotoLandmarkQuality,
   getPhotoCropPlan,
+  getAdjustedPhotoCropPlan,
+  getPhotoCropMetrics,
   PHOTO_MAX_BYTES,
   PHOTO_MAX_DECODE_BYTES,
   PHOTO_MANUAL_CHECKS,
@@ -408,6 +410,30 @@ assert.ok(crop.x >= 0 && crop.y >= 0);
 const measuredCrop = getPhotoCropPlan(segmentationLandmarks, 1200, 1200, segmentationReport);
 assert.ok(measuredCrop && Math.abs(measuredCrop.size - 1200) < 5, 'crop uses detected full-head height');
 assert.equal(measuredCrop.hairlineEstimateApplied, false);
+assert.ok(measuredCrop.fullHeadHeight > 0, 'the crop plan retains the head-height estimate for live frame measurements');
+
+const defaultAdjustedCrop = getAdjustedPhotoCropPlan(crop, 1200, 1200, 1, { x: 0, y: 0 });
+assert.ok(defaultAdjustedCrop);
+assert.equal(defaultAdjustedCrop.x, crop.x);
+assert.equal(defaultAdjustedCrop.y, crop.y);
+assert.equal(defaultAdjustedCrop.size, crop.size);
+const zoomedCrop = getAdjustedPhotoCropPlan(crop, 1200, 1200, 1.2, { x: 0, y: 0 });
+assert.ok(zoomedCrop.size < crop.size, 'zooming in narrows the exact export crop');
+assert.ok(zoomedCrop.size >= 600, 'zoom cannot upscale a crop smaller than the required source area');
+const pannedCrop = getAdjustedPhotoCropPlan(crop, 1200, 1200, 1, { x: 5, y: -4 });
+assert.ok(pannedCrop.x > crop.x && pannedCrop.y < crop.y, 'drag adjustments move the same crop rectangle used by export');
+const edgeCrop = getAdjustedPhotoCropPlan({ ...crop, x: 0, y: 0 }, 1200, 1200, 1.2, { x: -10, y: -10 });
+assert.ok(edgeCrop.x >= 0 && edgeCrop.y >= 0);
+assert.ok(edgeCrop.x + edgeCrop.size <= 1200 && edgeCrop.y + edgeCrop.size <= 1200);
+
+const cropMetrics = getPhotoCropMetrics(landmarks, crop, 1200, 1200);
+assert.ok(cropMetrics);
+assert.ok(Math.abs(cropMetrics.headHeightPct - 60) < 0.5, 'base crop targets a 60% head height');
+assert.ok(Math.abs(cropMetrics.eyeLineFromTopPct - 38) < 0.5, 'base crop targets the eye line at 38% from the top');
+assert.ok(Math.abs(cropMetrics.centerXPct - 50) < 0.5, 'base crop centres the face on the horizontal axis');
+assert.equal(cropMetrics.headHeightEstimated, true);
+const cropMetricsWithMeasuredHair = getPhotoCropMetrics(segmentationLandmarks, measuredCrop, 1200, 1200);
+assert.equal(cropMetricsWithMeasuredHair.headHeightEstimated, false, 'measured hair segmentation is distinguished from an estimate');
 
 assert.equal(getPhotoCropPlan(landmarks, 400, 300), null);
 assert.equal(getPhotoCropPlan(null, 1000, 1000), null);
@@ -599,6 +625,16 @@ assert.match(photoPageSource, /photo-guide-eye-zone/,
   'the composition guide must show the official eye-height band');
 assert.match(photoPageSource, /photo-landmark-legend/,
   'the overlay must explain each guide to the user');
+assert.match(photoPageSource, /Точный предпросмотр итогового кадра/,
+  'the editor previews the actual square crop instead of the uncropped source image');
+assert.match(photoPageSource, /getAdjustedPhotoCropPlan\(baseCrop/,
+  'the JPEG export uses the same crop adjustment helper as the live preview');
+assert.match(photoPageSource, /photoGuideVisibility\.eye[\s\S]*photoGuideVisibility\.center[\s\S]*photoGuideVisibility\.head/,
+  'eye, centre and head guides can be toggled independently');
+assert.match(photoPageSource, /Автокадрирование/,
+  'the editor exposes a one-tap auto-alignment action');
+assert.match(photoPageSource, /getPhotoCropMetrics/,
+  'live crop measurements are calculated from the active square crop');
 assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
