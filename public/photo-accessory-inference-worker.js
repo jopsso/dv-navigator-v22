@@ -75,7 +75,7 @@ self.addEventListener('message', async event => {
   if (message.type !== 'analyze' || !Number.isSafeInteger(message.requestId)) return;
   const { requestId, tensorData, tensorShape } = message;
   try {
-    if (!(tensorData instanceof Float32Array) || tensorData.length !== 3 * 128 * 128) {
+    if (!(tensorData instanceof Uint8Array) || tensorData.length !== 3 * 128 * 128) {
       throw new Error('Accessory model input tensor has an invalid shape.');
     }
     if (!Array.isArray(tensorShape) || tensorShape.join(',') !== '1,3,128,128') {
@@ -88,7 +88,7 @@ self.addEventListener('message', async event => {
     if (!inputName || !outputName) throw new Error('Accessory model has no input or output tensor.');
 
     const feeds = {
-      [inputName]: new ort.Tensor('float32', tensorData, tensorShape),
+      [inputName]: new ort.Tensor('uint8', tensorData, tensorShape),
     };
     const outputs = await session.run(feeds);
     const output = outputs[outputName];
