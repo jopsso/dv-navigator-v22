@@ -137,7 +137,7 @@ syntheticLandmarks[234] = { x: 0.34, y: 0.5, z: 0 };
 syntheticLandmarks[454] = { x: 0.66, y: 0.5, z: 0 };
 const syntheticHair = new Uint8Array(100 * 100);
 const syntheticPerson = new Uint8Array(100 * 100);
-for (let y = 10; y < 30; y += 1) {
+for (let y = 20; y < 30; y += 1) {
   for (let x = 32; x < 68; x += 1) {
     syntheticHair[y * 100 + x] = 1;
     syntheticPerson[y * 100 + x] = 1;
@@ -154,7 +154,7 @@ assert.ok(detectedHairTop.headHeightPct > 50 && detectedHairTop.headHeightPct < 
 
 const missedHair = new Uint8Array(100 * 100);
 const personSilhouette = new Uint8Array(100 * 100);
-for (let y = 10; y < 30; y += 1) {
+for (let y = 20; y < 30; y += 1) {
   for (let x = 32; x < 68; x += 1) personSilhouette[y * 100 + x] = 1;
 }
 const silhouetteTop = evaluatePhotoSegmentationMasks({
@@ -263,7 +263,7 @@ assert.equal(personTopVisual.checks.find(item => item.id === 'head-size')?.statu
 assert.equal(
   getPhotoCropPlan(landmarks, 600, 600, {
     available: true, hairDetected: false, headTopDetected: true,
-    headTopSource: 'person-silhouette', headHeightPct: 61,
+    headTopSource: 'person-silhouette', headHeightPct: 60,
   })?.hairlineEstimateApplied,
   true,
   'person-silhouette crown estimates may guide crop but must remain visually marked as approximate'
