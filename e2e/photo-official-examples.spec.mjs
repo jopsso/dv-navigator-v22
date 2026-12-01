@@ -2,7 +2,48 @@ import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual } from '../lib/photo-checker.mjs';
 
-const OFFICIAL_EXAMPLES_URL = 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-examples/_jcr_content/tsg-rwd-content-page-parsysxxx/image.img.jpg/1595428938234.jpg';
+// These are public examples explicitly labelled ACCEPTABLE / UNACCEPTABLE
+// on the U.S. Department of State Passport Photos page. Passport examples are
+// general image-quality references, not a DV-specific acceptance dataset.
+const OFFICIAL_EXAMPLES = [
+  {
+    id: 'acceptable-white-background-woman',
+    label: 'Acceptable — plain white background',
+    expectedBackground: 'pass',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item0/image.coreimg.png/1787882994199/us-passport-photo-background-example-1.png',
+  },
+  {
+    id: 'acceptable-off-white-background-man',
+    label: 'Acceptable — plain off-white background',
+    expectedBackground: 'pass',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item5/image.coreimg.jpeg/1787882997598/us-passport-photo-background-example-6.jpeg',
+  },
+  {
+    id: 'acceptable-even-lit-man',
+    label: 'Acceptable — even lighting without shadows',
+    expectedBackground: 'pass',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_2/photocarousel/carouselItems/item0/image.coreimg.png/1787882997165/us-passport-photo-shadow-and-lighting-example-1.png',
+  },
+  {
+    id: 'acceptable-even-lit-child',
+    label: 'Acceptable — even lighting without shadows, child',
+    expectedBackground: 'pass',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_2/photocarousel/carouselItems/item3/image.coreimg.png/1787882995973/us-passport-photo-shadow-and-lighting-example-4.png',
+  },
+  {
+    id: 'unacceptable-textured-brick-background',
+    label: 'Unacceptable — textured brick background',
+    expectedBackground: 'warning',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item1/image.coreimg.png/1787882998171/us-passport-photo-background-example-2.png',
+  },
+  {
+    id: 'unacceptable-blue-background',
+    label: 'Unacceptable — blue background',
+    expectedBackground: 'warning',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item2/image.coreimg.jpeg/1787882996971/us-passport-photo-background-example-3.jpeg',
+  },
+];
+
 const VISION_MODULE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs';
 const VISION_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
 const MODEL_ASSETS = {
@@ -17,7 +58,7 @@ const MODEL_ASSETS = {
     sha256: '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84',
   },
   person: {
-    url: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',
+    url: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',
     bytes: 249537,
     sha256: '191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b',
   },
@@ -36,29 +77,36 @@ function decodeFloat32(value) {
   return new Float32Array(aligned.buffer, aligned.byteOffset, aligned.byteLength / 4);
 }
 
-test('State Department acceptable examples do not trigger a false white-background warning', async ({ page, browserName }, testInfo) => {
-  test.skip(browserName !== 'chromium', 'Run the official-image model check once in Chromium to avoid duplicate downloads.');
-  test.setTimeout(180_000);
+test('U.S. State Department labelled passport examples distinguish plain backgrounds and detect the crown', async ({ page, browserName }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'Run the government-image model validation once in Chromium.');
+  test.setTimeout(240_000);
 
-  const response = await fetch(OFFICIAL_EXAMPLES_URL, {
-    headers: {
-      'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
-      'accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-      'referer': 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-examples.html',
-    },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) {
-    throw new Error('Official State Department photo examples returned HTTP ' + response.status + ' ' + response.statusText + '.');
-  }
-  expect(response.headers.get('content-type') || '').toMatch(/image\/jpeg/i);
-  const imageBytes = Buffer.from(await response.arrayBuffer());
-  expect(imageBytes.length).toBeGreaterThan(4_000);
-  expect(imageBytes.length).toBeLessThan(2_000_000);
-  const imageSha256 = createHash('sha256').update(imageBytes).digest('hex');
+  const browserHeaders = {
+    'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
+    accept: 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+    referer: 'https://travel.state.gov/en/passports/apply/help/photos.html',
+  };
+  const downloads = await Promise.all(OFFICIAL_EXAMPLES.map(async sample => {
+    const response = await fetch(sample.url, {
+      headers: browserHeaders,
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!response.ok) {
+      throw new Error(sample.id + ': official image returned HTTP ' + response.status + ' ' + response.statusText + '.');
+    }
+    expect(response.headers.get('content-type') || '').toMatch(/^image\//i);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    expect(bytes.length, sample.id + ' must not be an empty or unexpectedly large image').toBeGreaterThan(4_000);
+    expect(bytes.length, sample.id + ' must stay within the public example asset size limit').toBeLessThan(2_000_000);
+    return {
+      ...sample,
+      bytesBase64: bytes.toString('base64'),
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    };
+  }));
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const rawResults = await page.evaluate(async ({ imageDataUrl, models, visionModule, visionWasm }) => {
+  const rawResults = await page.evaluate(async ({ examples, models, visionModule, visionWasm }) => {
     const responseBytes = async (url, expectedBytes, expectedSha256) => {
       const response = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
       if (!response.ok) throw new Error('Model fetch failed: HTTP ' + response.status + ' (' + url + ').');
@@ -106,13 +154,6 @@ test('State Department acceptable examples do not trigger a false white-backgrou
         reject(error);
       }
     });
-    const image = new Image();
-    image.src = imageDataUrl;
-    await image.decode();
-    if (image.naturalWidth !== 569 || image.naturalHeight !== 142) {
-      throw new Error('The official photo-example composite dimensions changed: ' + image.naturalWidth + 'x' + image.naturalHeight);
-    }
-
     const { FilesetResolver, FaceLandmarker, ImageSegmenter } = await import(visionModule);
     const files = await FilesetResolver.forVisionTasks(visionWasm);
     const [faceBytes, hairBytes, personBytes] = await Promise.all([
@@ -142,24 +183,30 @@ test('State Department acceptable examples do not trigger a false white-backgrou
     const backgroundCategory = labelIndex(personLabels, 'background', 0);
 
     const results = [];
-    for (let index = 0; index < 4; index += 1) {
+    for (const sample of examples) {
+      const image = new Image();
+      image.src = sample.dataUrl;
+      await image.decode();
+      const width = image.naturalWidth;
+      const height = image.naturalHeight;
+      const aspect = width / height;
+      if (!width || !height || aspect < 0.85 || aspect > 1.15) {
+        throw new Error(sample.id + ': official example is not a near-square photo (' + width + 'x' + height + ').');
+      }
       const crop = document.createElement('canvas');
       crop.width = 512;
       crop.height = 512;
       const cropContext = crop.getContext('2d', { willReadFrequently: true });
       if (!cropContext) throw new Error('Canvas is unavailable for official examples.');
-      const sliceX = image.naturalWidth * index / 4;
-      const sliceWidth = image.naturalWidth / 4;
-      cropContext.drawImage(image, sliceX, 0, sliceWidth, image.naturalHeight, 0, 0, 512, 512);
+      cropContext.drawImage(image, 0, 0, width, height, 0, 0, 512, 512);
 
       const faceResult = faceLandmarker.detect(crop);
       const landmarks = Array.isArray(faceResult.faceLandmarks) && faceResult.faceLandmarks.length === 1
         ? faceResult.faceLandmarks[0].map(point => ({ x: point.x, y: point.y, z: point.z || 0 }))
         : null;
-      const [hairResult, personResult] = await Promise.all([
-        segment(hairSegmenter, crop),
-        segment(personSegmenter, crop),
-      ]);
+      // Run segmenters sequentially to mirror the app and keep memory use predictable.
+      const hairResult = await segment(hairSegmenter, crop);
+      const personResult = await segment(personSegmenter, crop);
       const hairMask = hairResult.categoryMask;
       const personMask = personResult.categoryMask;
       const hairConfidence = Array.isArray(hairResult.confidenceMasks) ? hairResult.confidenceMasks[hairCategory] : null;
@@ -175,7 +222,9 @@ test('State Department acceptable examples do not trigger a false white-backgrou
       const pixels = pixelsContext.getImageData(0, 0, 160, 160).data;
 
       results.push({
-        example: index + 1,
+        id: sample.id,
+        label: sample.label,
+        expectedBackground: sample.expectedBackground,
         faceCount: faceResult.faceLandmarks?.length || 0,
         landmarks,
         hairMask: {
@@ -197,7 +246,6 @@ test('State Department acceptable examples do not trigger a false white-backgrou
         pixelData: encodeBase64(pixels),
         pixelWidth: 160,
         pixelHeight: 160,
-        modelLabels: { hair: hairLabels, person: personLabels },
       });
       hairResult.close?.();
       personResult.close?.();
@@ -206,9 +254,14 @@ test('State Department acceptable examples do not trigger a false white-backgrou
     faceLandmarker.close?.();
     hairSegmenter.close?.();
     personSegmenter.close?.();
-    return { image: { width: image.naturalWidth, height: image.naturalHeight }, modelLabels: { hair: hairLabels, person: personLabels }, results };
+    return { modelLabels: { hair: hairLabels, person: personLabels }, results };
   }, {
-    imageDataUrl: 'data:image/jpeg;base64,' + imageBytes.toString('base64'),
+    examples: downloads.map(sample => ({
+      id: sample.id,
+      label: sample.label,
+      expectedBackground: sample.expectedBackground,
+      dataUrl: 'data:image/' + (sample.url.toLowerCase().endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + sample.bytesBase64,
+    })),
     models: MODEL_ASSETS,
     visionModule: VISION_MODULE,
     visionWasm: VISION_WASM,
@@ -238,7 +291,11 @@ test('State Department acceptable examples do not trigger a false white-backgrou
       pixelHeight: sample.pixelHeight,
     });
     if (!sample.landmarks || sample.faceCount !== 1) {
-      return { example: sample.example, faceCount: sample.faceCount, segmentation, backgroundStatus: 'unknown', headSizeStatus: 'unknown' };
+      return {
+        id: sample.id, label: sample.label, expectedBackground: sample.expectedBackground,
+        faceCount: sample.faceCount, segmentation,
+        backgroundStatus: 'unknown', headTopDetected: segmentation.headTopDetected,
+      };
     }
     const visual = evaluatePhotoVisual({
       faceDetectionAvailable: true,
@@ -256,7 +313,9 @@ test('State Department acceptable examples do not trigger a false white-backgrou
       segmentation,
     });
     return {
-      example: sample.example,
+      id: sample.id,
+      label: sample.label,
+      expectedBackground: sample.expectedBackground,
       faceCount: sample.faceCount,
       headTopDetected: segmentation.headTopDetected,
       headTopSource: segmentation.headTopSource,
@@ -267,24 +326,38 @@ test('State Department acceptable examples do not trigger a false white-backgrou
     };
   });
 
+  const eligiblePositive = evaluated.filter(item => item.expectedBackground === 'pass' && item.faceCount === 1);
+  const cleanPositive = eligiblePositive.filter(item => item.backgroundStatus === 'pass');
+  const falseWarnings = eligiblePositive.filter(item => item.backgroundStatus === 'warning');
+  const eligibleNegative = evaluated.filter(item => item.expectedBackground === 'warning' && item.faceCount === 1);
+  const detectedNegativeWarnings = eligibleNegative.filter(item => item.backgroundStatus === 'warning');
   const detectedFaces = evaluated.filter(item => item.faceCount === 1);
   const detectedHeadTops = detectedFaces.filter(item => item.headTopDetected);
-  const backgroundWarnings = detectedFaces.filter(item => item.backgroundStatus === 'warning');
-  console.log('State Department official photo examples segmentation:', JSON.stringify({
-    source: OFFICIAL_EXAMPLES_URL,
-    composite: rawResults.image,
-    imageSha256,
-    modelLabels: rawResults.modelLabels,
+  const hairMaskCrowns = detectedFaces.filter(item => item.headTopSource === 'hair-mask');
+
+  console.log('U.S. State Department official passport photo examples segmentation:', JSON.stringify({
+    source: 'https://travel.state.gov/en/passports/apply/help/photos.html',
+    scope: 'passport photo quality examples; not a DV-specific acceptance dataset',
     samples: evaluated,
+    modelLabels: rawResults.modelLabels,
   }));
 
-  expect(detectedFaces.length, 'The public sample image should yield facial landmarks on at least two of its four examples.').toBeGreaterThanOrEqual(2);
-  expect(backgroundWarnings, 'Photos presented by the State Department under “Acceptable Visa Photos” must not be rejected by the background segmenter.').toHaveLength(0);
-  expect(detectedHeadTops.length, 'Hair or person-silhouette masks should find the crown on at least half of the detected public examples.').toBeGreaterThanOrEqual(Math.ceil(detectedFaces.length / 2));
-  expect(evaluated.filter(item => item.headTopSource === 'hair-mask').length, 'The dedicated hair segmenter should identify the crown on at least one non-covered example.').toBeGreaterThanOrEqual(1);
+  expect(eligiblePositive.length, 'At least three officially acceptable State Department samples must produce a face detection.').toBeGreaterThanOrEqual(3);
+  expect(falseWarnings, 'Plain white/off-white and evenly lit State Department acceptable samples must not be warned as bad backgrounds.').toHaveLength(0);
+  expect(cleanPositive.length, 'All accepted plain-background examples with detected faces must pass the background check.').toBe(eligiblePositive.length);
+  expect(detectedNegativeWarnings.length, 'The model must still identify the official textured/blue background examples as warnings.').toBe(eligibleNegative.length);
+  expect(detectedHeadTops.length, 'Hair or person-silhouette masks should find the crown on most detected public examples.').toBeGreaterThanOrEqual(Math.ceil(detectedFaces.length * 0.6));
+  expect(hairMaskCrowns.length, 'The dedicated hair segmenter should identify the crown on at least one non-covered example.').toBeGreaterThanOrEqual(1);
 
   testInfo.annotations.push({
     type: 'official-photo-examples',
-    description: JSON.stringify({ imageSha256, detectedFaces: detectedFaces.length, detectedHeadTops: detectedHeadTops.length, backgroundWarnings: backgroundWarnings.length }),
+    description: JSON.stringify({
+      sources: evaluated.map(item => ({ id: item.id, faceCount: item.faceCount, backgroundStatus: item.backgroundStatus, headTopSource: item.headTopSource || null })),
+      cleanPositive: cleanPositive.length,
+      falseWarnings: falseWarnings.length,
+      negativeWarningsDetected: detectedNegativeWarnings.length,
+      detectedHeadTops: detectedHeadTops.length,
+      hairMaskCrowns: hairMaskCrowns.length,
+    }),
   });
 });
