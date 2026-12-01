@@ -2987,3 +2987,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-zoom-previews figcaption { color:var(--muted); font-size:9px; text-align:center; }
 
 .photo-landmark-overlay .photo-highlight-line { stroke:#f2bd58; stroke-width:5; filter:drop-shadow(0 0 4px rgba(0,0,0,.55)); }
+
+.photo-family-final-preview { display:grid; justify-items:center; gap:5px; margin:14px 0; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+.photo-family-final-preview img { display:block; width:min(100%,210px); aspect-ratio:1; object-fit:cover; border-radius:9px; }
+.photo-family-final-preview figcaption { color:var(--muted); font-size:9px; }
+.photo-family-manual-review>p { margin:0; color:var(--muted); font-size:10px; line-height:1.5; }
