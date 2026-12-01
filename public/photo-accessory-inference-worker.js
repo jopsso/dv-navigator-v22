@@ -1,7 +1,6 @@
 import * as ort from '/models/onnxruntime/ort.wasm.min.mjs';
 
-const MODEL_URL = '/models/face_attrib_net_w8a8.onnx';
-const MODEL_SHA256 = '438a3692c4cb1a5756053bc5d6991f56a7038a081d780b853faf8b069fa1392f';
+const MANIFEST_URL = '/models/face-attrib-net-manifest.json';
 const MODEL_ATTRIBUTES = ['left_eye_open', 'right_eye_open', 'eyeglasses', 'mask', 'sunglasses'];
 let sessionPromise = null;
 
@@ -18,18 +17,46 @@ async function getSession() {
         wasm: '/models/onnxruntime/ort-wasm-simd-threaded.wasm',
         mjs: '/models/onnxruntime/ort-wasm-simd-threaded.mjs',
       };
-      const response = await fetch(MODEL_URL, {
+      const manifestResponse = await fetch(MANIFEST_URL, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!manifestResponse.ok) throw new Error('Accessory model manifest returned HTTP ' + manifestResponse.status + '.');
+      const manifest = await manifestResponse.json();
+      if (!manifest?.model?.url || !/^[a-f0-9]{64}$/.test(manifest.model.sha256)
+        || !Array.isArray(manifest.externalData)) throw new Error('Accessory model manifest is invalid.');
+
+      const response = await fetch(manifest.model.url, {
         credentials: 'same-origin',
         cache: 'force-cache',
         signal: AbortSignal.timeout(30_000),
       });
       if (!response.ok) throw new Error('Local accessory model returned HTTP ' + response.status + '.');
       const modelBytes = new Uint8Array(await response.arrayBuffer());
-      if (modelBytes.byteLength !== 211871) throw new Error('Local accessory model size does not match the pinned manifest.');
+      if (modelBytes.byteLength !== manifest.model.bytes) throw new Error('Local accessory model size does not match the verified build manifest.');
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', modelBytes));
-      if (toHex(digest) !== MODEL_SHA256) throw new Error('Local accessory model SHA-256 mismatch.');
+      if (toHex(digest) !== manifest.model.sha256) throw new Error('Local accessory model SHA-256 mismatch.');
+      const externalData = [];
+      for (const asset of manifest.externalData) {
+        if (!asset?.url || !asset?.path || !/^[a-f0-9]{64}$/.test(asset.sha256)) {
+          throw new Error('Accessory external-data manifest entry is invalid.');
+        }
+        const externalResponse = await fetch(asset.url, {
+          credentials: 'same-origin',
+          cache: 'force-cache',
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!externalResponse.ok) throw new Error('Accessory external weights returned HTTP ' + externalResponse.status + '.');
+        const data = new Uint8Array(await externalResponse.arrayBuffer());
+        if (data.byteLength !== asset.bytes) throw new Error('Accessory external-data size mismatch.');
+        const externalDigest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+        if (toHex(externalDigest) !== asset.sha256) throw new Error('Accessory external-data SHA-256 mismatch.');
+        externalData.push({ path: asset.path, data });
+      }
       return ort.InferenceSession.create(modelBytes, {
         executionProviders: ['wasm'],
+        externalData,
         graphOptimizationLevel: 'all',
         executionMode: 'sequential',
         intraOpNumThreads: 1,
