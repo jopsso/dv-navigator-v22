@@ -10,7 +10,7 @@ const OLED = {
 const publicRoutes = [
   { path: '/', surface: '.home-focus-card.personal-journey-card', heading: '.home-focus-card h2', action: '.home-focus-button' },
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
-  { path: '/preparation', surface: '.native-checklist-group', heading: '.wizard-header-native h2' },
+  { path: '/preparation', surface: '.native-checklist-group', heading: '.wizard-header-native h2', action: '.native-preparation-page .home-focus-button' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
   { path: '/photo', surface: '.photo-dropzone', heading: '.wizard-header-native h2' },
   { path: '/documents', surface: '.native-document-wrapper .document-checker-card', heading: '.wizard-header-native h2' },
@@ -98,12 +98,8 @@ test('OLED applies to every public app section and the shared navigation', async
     await expect(page.locator('.mobile-nav')).toBeVisible();
 
     if (route.action) {
-      expect(
-        rendered.action.background,
-        'Home CTA should be system blue. CSS vars: ' + rendered.shellBrandToken
-          + '; inline: ' + rendered.actionInlineStyle
-          + '; matched rules: ' + JSON.stringify(rendered.actionRules)
-      ).toBe(OLED.blue);
+      await expect(page.locator(route.action).first(), route.path + ' CTA final background after transition')
+        .toHaveCSS('background-color', OLED.blue);
       expect(rendered.action.color, 'Home CTA contrast').toBe(OLED.text);
     }
   }
