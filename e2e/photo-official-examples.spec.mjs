@@ -31,6 +31,18 @@ const OFFICIAL_EXAMPLES = [
     url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_2/photocarousel/carouselItems/item3/image.coreimg.png/1787882995973/us-passport-photo-shadow-and-lighting-example-4.png',
   },
   {
+    id: 'acceptable-head-size-position-man',
+    label: 'Acceptable — head size and position',
+    expectedBackground: 'pass',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360379128/photocarousel/carouselItems/item0/image.coreimg.png/1787882997978/us-passport-photo-size-and-position-example-1.png',
+  },
+  {
+    id: 'acceptable-wheelchair-headrest-exception',
+    label: 'Acceptable exception — wheelchair headrest on off-white background',
+    expectedBackground: 'exception',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item5/image.coreimg.jpeg/1787882997598/us-passport-photo-background-example-6.jpeg',
+  },
+  {
     id: 'unacceptable-textured-brick-background',
     label: 'Unacceptable — textured brick background',
     expectedBackground: 'warning',
