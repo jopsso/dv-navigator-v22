@@ -35,15 +35,23 @@ The strongest documented glasses candidate found so far is Qualcomm's **Facial-A
 - The model card declares a BSD-3-Clause model licence.
 - It exposes five face attributes: left-eye openness, right-eye openness, eyeglasses, face mask and sunglasses.
 - The documented input is a 128×128 face crop with pixel values normalized to [0, 1].
-- A universal ONNX export is available; the published quantized w8a8 package is approximately 12.3 MB.
+- The pinned Qualcomm AI Hub W8A8 ONNX artifact is extracted from the immutable `v0.67.0` release archive; the extracted model is 211,871 bytes (SHA-256 `438a3692c4cb1a5756053bc5d6991f56a7038a081d780b853faf8b069fa1392f`).
 - Qualcomm reports sub-millisecond NPU timings on supported Snapdragon/Qualcomm devices. Those measurements are not browser-WASM, iPhone Safari, generic Android CPU or end-to-end photo-checker timings.
 - The training set is proprietary, and the public materials do not provide the representative DV-photo false-positive/false-negative and demographic-cohort evaluation needed for an automatic verdict.
 
-Decision: preferred prototype candidate for a local glasses/sunglasses signal, behind a feature flag. Pin the immutable release URL and archive checksum, verify the binary licence and all third-party notices, benchmark ONNX Runtime Web/WASM on iOS/Android/desktop, and evaluate transparent lenses, glare, sunglasses, frame styles, small faces, occlusion and demographic cohorts. Until independent validation is complete, the result remains **unknown/manual review**. It must never infer "no glasses" from a low score.
+Implementation status: the first local prototype is wired to the pinned W8A8 ONNX artifact and runs in a dedicated browser Worker using self-hosted ONNX Runtime Web 1.31.1/WASM CPU assets. The image crop is derived from the local MediaPipe face landmarks; the worker re-checks model size and SHA-256 before inference. Model output order is `left_eye_open`, `right_eye_open`, `eyeglasses`, `mask`, `sunglasses`. Every score is exposed only as experimental evidence. The `accessories` review remains `unknown` and maps to the existing manual glasses check; it cannot turn a low score into "no glasses", reject a person, or bypass export checks. The artifact is not yet a production release: validate model-binary licensing/attribution, exact preprocessing equivalence, real-device latency/memory on iPhone Safari and Android WebView, and false-positive/false-negative rates against a representative, consented, independently labelled DV-photo set. Until those gates pass, all accessory conclusions remain manual review.
+
+Runtime pins and binary integrity:
+- FaceAttribNet W8A8 release archive: `https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/face_attrib_net/releases/v0.67.0/face_attrib_net-onnx-w8a8.zip`
+- Extracted ONNX SHA-256: `438a3692c4cb1a5756053bc5d6991f56a7038a081d780b853faf8b069fa1392f`
+- ONNX Runtime Web: `1.31.1`, MIT licence; the app downloads the WASM-only module and matching WASM glue/binary into same-origin public assets at build time.
 
 References:
-- Model card and licence: https://huggingface.co/qualcomm/Facial-Attribute-Detection
-- Architecture, tensor preprocessing and five-output order: https://github.com/qualcomm/ai-hub-models/blob/main/src/qai_hub_models/models/face_attrib_net/model.py
+- Qualcomm model card: https://huggingface.co/qualcomm/Facial-Attribute-Detection
+- Architecture and original Qualcomm model: https://github.com/qualcomm/ai-hub-models/blob/main/src/qai_hub_models/models/face_attrib_net/model.py
+- Browser preprocessing, model tensor and output ordering: https://github.com/yakhyo/face-attribute/blob/main/models/onnx_model.py
+- BSD-3-Clause code/model repository license: https://github.com/yakhyo/face-attribute/blob/main/LICENSE
+- ONNX Runtime Web 1.31.1 browser compatibility and WASM backend: https://www.npmjs.com/package/onnxruntime-web
 - ONNX Runtime/Web export and chipset timing caveats: https://aihub.qualcomm.com/models/face_attrib_net
 
 ### Smaller alternative — FrameFind
