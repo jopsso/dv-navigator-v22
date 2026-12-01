@@ -112,7 +112,14 @@ async function main() {
     input: { name: 'input', type: 'float32', shape: [1, 3, 128, 128], layout: 'NCHW', colorSpace: 'RGB', range: [0, 1] },
     output: { type: 'float32', shape: [1, 5], independentAttributes: ['left_eye_open', 'right_eye_open', 'eyeglasses', 'mask', 'sunglasses'] },
     runtime: {
+      name: 'ONNX Runtime Web',
       version: ORT_VERSION,
+      license: {
+        identifier: 'MIT',
+        source: 'https://github.com/microsoft/onnxruntime/blob/v1.31.1/js/web/package.json',
+        notice: '/model-notices/onnxruntime-web-MIT.txt',
+        thirdPartyNotices: 'https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt',
+      },
       files: Object.fromEntries(ORT_ASSETS.map(item => [item.file, item.sha256])),
     },
     calibratedForDvPhotos: false,
