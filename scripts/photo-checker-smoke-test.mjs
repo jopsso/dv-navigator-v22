@@ -661,6 +661,8 @@ assert.match(photoStylesSource, /\.photo-crop-guide-layer \.photo-guide-eye-zone
   'the eye-height guide must not render as a filled horizontal banner');
 assert.match(photoStylesSource, /\.photo-disclosure>summary/,
   'collapsed report sections must have clear tap targets');
+assert.match(photoStylesSource, /\.photo-preview-wrap \{ display:block;/,
+  'the single-photo preview wrapper must override the legacy thumbnail grid layout');
 
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
