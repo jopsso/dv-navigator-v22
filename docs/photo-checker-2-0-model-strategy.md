@@ -40,16 +40,26 @@ Sources:
 - The model-card notice that deployable model files have a separate license: https://huggingface.co/qualcomm/Facial-Attribute-Detection/blob/main/LICENSE
 - Qualcomm AI Hub FAQ on model licenses and app deployment: https://workbench.aihub.qualcomm.com/docs/hub/faq.html
 
-### Independent FaceAttribNet export — candidate only
+### Independent FaceAttribNet export — selected opt-in prototype
 
-The separate `yakhyo/face-attribute` repository publishes a self-contained ONNX export and states BSD-3-Clause for its code and weights. Its documentation describes a 128×128 RGB face crop and five independent attributes: left/right eye openness, eyeglasses, mask and sunglasses. This is distinct from the Qualcomm AI Hub W8A8 compiled artifact above.
+The selected candidate is the self-contained ONNX export published by `yakhyo/face-attribute`, not Qualcomm AI Hub's restricted W8A8 deployment artifact. The repository includes a BSD-3-Clause license that explicitly allows redistribution in binary form when the copyright notice, license conditions and disclaimer accompany the distribution. Its license file names both Qualcomm Technologies, Inc. and Yakhyokhuja Valikhujaev as copyright holders. UniFace's model attribution table also lists FaceAttribNet architecture and weights as BSD-3-Clause. This is the license basis used for the optional integration; it is not a legal opinion or an independent audit of upstream provenance.
 
-It is a possible future candidate because the repository explicitly publishes a BSD-3-Clause license for its ONNX export/weights. Before use, pin and independently verify the release artifact and license notices; reproduce its reference preprocessing exactly; then test latency/memory on iPhone Safari, Android WebView and desktop. The full ONNX is approximately 41 MB, so mobile download/performance may still make it unsuitable. No classifier should change an automatic verdict until the DV-specific evaluation gates below are met.
+- Release asset: `https://github.com/yakhyo/face-attribute/releases/download/weights/face_attrib_net.onnx` (release tag `weights`, source commit `6b10bc87e4350572eb101f18b624987bc1fdc080`).
+- Expected file size is about 41 MB; the build audit records exact byte count and SHA-256 and will refuse a changed artifact after the digest is pinned.
+- Model input: float32 `[1, 3, 128, 128]`, RGB NCHW, values [0, 1]. The model graph already includes its `(x - 0.5) / 0.50196078` normalization; callers must not normalize twice.
+- Reference crop: face bounding box, aspect-preserving 128×128 centered letterbox, black padding. The original Python path uses OpenCV INTER_AREA when downscaling and INTER_LINEAR when upscaling. The browser implementation uses corresponding area-weighted and bilinear resampling in a local Worker pipeline; pixel-level parity against OpenCV still requires an explicit reference-image comparison.
+- Outputs: five independent sigmoid probabilities in [0, 1] — left/right eye openness, eyeglasses, mask and sunglasses. They are independent heads, **not** a five-class softmax; do not use `argmax` or assume the values sum to 1.
+- The model is trained on proprietary data; there is no independently adjudicated, representative DV-photo dataset or cohort-level false-positive/false-negative report.
+
+Implementation status: a browser Worker + ONNX Runtime Web 1.31.1/WASM path is wired behind `NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED=true`. The flag is off by default; normal app builds skip downloading both the ~41 MB model and runtime files. When enabled, the model and WASM runtime are served from the app's own origin, while the user's photo pixels and derived tensor remain local. The model runs only after the existing MediaPipe consent path, a single face and valid landmarks. It is skipped when device memory is at or below 3 GB, hardware concurrency is at or below four cores, or resource capability is unknown. The five values are shown only as advisory detail in the existing accessory checklist; the checklist status remains `unknown`, and only the applicant's manual review resolves it. It cannot auto-pass or auto-reject, change policy eligibility, or bypass export gates.
+
+The BSD-3-Clause notice is included at `public/model-notices/face-attribute-BSD-3-Clause.txt` and must accompany any distribution. The exact asset checksum is captured and pinned by the dedicated Photo Model Validation CI workflow. Before enabling the flag in Production, still complete OpenCV-vs-browser preprocessing parity, real-device memory/latency measurements on iPhone Safari and Android WebView, and DV-specific false-positive/false-negative evaluation on consented, independently labelled data.
 
 References:
-- Repository and ONNX export details: https://github.com/yakhyo/face-attribute
-- BSD-3-Clause license: https://github.com/yakhyo/face-attribute/blob/main/LICENSE
-- Author's model/weights license and size notes: https://yakhyo.github.io/blog/2026/07/face-attribute-detection-faceattribnet/
+- Repository and exact ONNX release asset: https://github.com/yakhyo/face-attribute
+- BSD-3-Clause binary redistribution terms: https://github.com/yakhyo/face-attribute/blob/main/LICENSE
+- UniFace model attribution (FaceAttribNet weights listed BSD-3-Clause): https://yakhyo.github.io/uniface/license-attribution/
+- Model size, attributes and independent sigmoid-head details: https://yakhyo.github.io/blog/2026/07/face-attribute-detection-faceattribnet/
 
 ### FrameFind glasses classifier — candidate only
 
@@ -101,7 +111,7 @@ The existing evaluation harness is in `scripts/photo-model-evaluation.mjs`; its 
 
 ## Next implementation stages
 
-- **Stage 2 — accessory inference:** deferred. Qualcomm AI Hub deployment artifacts are excluded pending written license clarification; independent BSD/MIT model candidates remain research-only until binary licensing, device benchmarks and DV-specific validation are complete.
+- **Stage 2 — accessory inference:** an opt-in BSD-3-Clause FaceAttribNet export is integrated as unknown-only advisory diagnostics. Qualcomm AI Hub deployment binaries remain excluded. Finish browser/OpenCV preprocessing parity, real iPhone/Android measurements and DV-specific validation before any Production feature-flag enablement.
 - **Stage 3 — headwear and face-occlusion research:** establish weights licence, browser export, model taxonomy and religious-exception UX. Prefer a model with explicit "unknown" handling.
 - **Stage 4 — quality calibration:** collect a consented, independently labelled dataset; calibrate blur/lighting/background thresholds and evaluate demographic and device cohorts.
 - **Stage 5 — mobile performance:** move expensive inference off the main thread where supported, use resource budgets, sequential model execution and graceful fallback.
