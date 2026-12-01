@@ -23,12 +23,14 @@ assert.ok(visionSource.includes("cache: 'force-cache'"), 'Browser cache must be 
 assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers must be passed to the MediaPipe runtime.');
 assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
 assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
-assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 8, deviceMemory: 6 }), false,
-  'modern iPhone/Pixel-class hardware budgets should be eligible for the opt-in model');
-assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 4, deviceMemory: 8 }), true,
-  'four-core devices must skip the optional 41 MB model');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 4, deviceMemory: 0 }), false,
+  'modern iPhone Safari profiles with four reported cores and unknown deviceMemory should be eligible');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 2, deviceMemory: 8 }), false,
+  'Pixel-class devices with sufficient reported memory should be eligible even when Chromium reports two cores');
 assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 8, deviceMemory: 2 }), true,
   'two-gigabyte devices must skip the optional 41 MB model');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 2, deviceMemory: 0 }), true,
+  'two-core devices without a memory budget must skip the optional model');
 assert.equal(isPhotoAccessoryDeviceConstrained({}), true,
   'unknown resource budgets must fail closed for optional model loading');
 // Regional blur diagnostics are scale-dependent and intentionally remain
