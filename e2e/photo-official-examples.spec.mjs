@@ -91,12 +91,12 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
       { source: 'official-direct', url: sample.url, headers: browserHeaders },
       {
         source: 'official-image-proxy',
-        url: 'https://images.weserv.nl/?url=' + encodeURIComponent((new URL(sample.url).host + new URL(sample.url).pathname)),
+        url: 'https://images.weserv.nl/?url=' + encodeURIComponent('ssl:' + new URL(sample.url).host + new URL(sample.url).pathname),
         headers: { 'user-agent': browserHeaders['user-agent'], accept: 'image/*,*/*;q=0.8' },
       },
       {
         source: 'official-image-proxy-fallback',
-        url: 'https://wsrv.nl/?url=' + encodeURIComponent((new URL(sample.url).host + new URL(sample.url).pathname)),
+        url: 'https://wsrv.nl/?url=' + encodeURIComponent(sample.url),
         headers: { 'user-agent': browserHeaders['user-agent'], accept: 'image/*,*/*;q=0.8' },
       },
     ];
