@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual } from '../lib/photo-checker.mjs';
 import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
 import { PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
+import { DV_SMART_PHOTO_ENGINE_VERSION } from '../lib/dv-smart-photo-validator.mjs';
 import {
   buildPhotoModelEvaluationReport,
   validatePhotoModelEvaluationDataset,
 } from './photo-model-evaluation.mjs';
 
+assert.equal(DV_SMART_PHOTO_ENGINE_VERSION, '2.2.0-stage-d');
 assert.equal(PHOTO_MODEL_MANIFEST.tasksVision.version, '1.2.3');
 assert.match(PHOTO_MODEL_MANIFEST.faceLandmarker.sha256, /^[a-f0-9]{64}$/);
 assert.match(PHOTO_MODEL_MANIFEST.hairSegmenter.sha256, /^[a-f0-9]{64}$/);
@@ -271,4 +273,4 @@ const privacyPage = readFileSync(new URL('../app/privacy/page.js', import.meta.u
 assert.ok(privacyPage.includes('метрики производительности и использования API'));
 assert.ok(privacyPage.includes('Сам файл фотографии и пиксели изображения не отправляются'));
 
-console.log('Stage C photo-quality, privacy, model-integrity and fairness smoke tests passed.');
+console.log('Stage C privacy/model-integrity and Stage D regional quality diagnostics smoke tests passed.');
