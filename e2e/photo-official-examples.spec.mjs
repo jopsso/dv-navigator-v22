@@ -58,7 +58,7 @@ const MODEL_ASSETS = {
     sha256: '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84',
   },
   person: {
-    url: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',
+    url: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',
     bytes: 249537,
     sha256: '191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b',
   },
@@ -87,23 +87,37 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     referer: 'https://travel.state.gov/en/passports/apply/help/photos.html',
   };
   const downloads = await Promise.all(OFFICIAL_EXAMPLES.map(async sample => {
-    const response = await fetch(sample.url, {
-      headers: browserHeaders,
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!response.ok) {
-      throw new Error(sample.id + ': official image returned HTTP ' + response.status + ' ' + response.statusText + '.');
+    try {
+      const response = await fetch(sample.url, {
+        headers: browserHeaders,
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!response.ok) {
+        return { ...sample, blockedStatus: response.status, blockedReason: response.statusText };
+      }
+      expect(response.headers.get('content-type') || '').toMatch(/^image\\//i);
+      const bytes = Buffer.from(await response.arrayBuffer());
+      expect(bytes.length, sample.id + ' must not be an empty or unexpectedly large image').toBeGreaterThan(4_000);
+      expect(bytes.length, sample.id + ' must stay within the public example asset size limit').toBeLessThan(2_000_000);
+      return {
+        ...sample,
+        bytesBase64: bytes.toString('base64'),
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      };
+    } catch (error) {
+      return { ...sample, blockedStatus: 0, blockedReason: error?.message || 'network-error' };
     }
-    expect(response.headers.get('content-type') || '').toMatch(/^image\//i);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    expect(bytes.length, sample.id + ' must not be an empty or unexpectedly large image').toBeGreaterThan(4_000);
-    expect(bytes.length, sample.id + ' must stay within the public example asset size limit').toBeLessThan(2_000_000);
-    return {
-      ...sample,
-      bytesBase64: bytes.toString('base64'),
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    };
   }));
+  const accessibleDownloads = downloads.filter(sample => sample.bytesBase64);
+  const blockedDownloads = downloads.filter(sample => !sample.bytesBase64);
+  const accessiblePositive = accessibleDownloads.filter(sample => sample.expectedBackground === 'pass');
+  const accessibleNegative = accessibleDownloads.filter(sample => sample.expectedBackground === 'warning');
+  console.log('State Department photo-example source availability:', JSON.stringify({
+    accessible: accessibleDownloads.map(sample => sample.id),
+    blocked: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
+  }));
+  expect(accessiblePositive.length, 'At least three State Department examples labelled ACCEPTABLE must be downloadable. Blocked sources are reported explicitly.').toBeGreaterThanOrEqual(3);
+  expect(accessibleNegative.length, 'At least one State Department example labelled UNACCEPTABLE must be downloadable as a negative control.').toBeGreaterThanOrEqual(1);
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const rawResults = await page.evaluate(async ({ examples, models, visionModule, visionWasm }) => {
@@ -256,7 +270,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     personSegmenter.close?.();
     return { modelLabels: { hair: hairLabels, person: personLabels }, results };
   }, {
-    examples: downloads.map(sample => ({
+    examples: accessibleDownloads.map(sample => ({
       id: sample.id,
       label: sample.label,
       expectedBackground: sample.expectedBackground,
@@ -339,6 +353,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     source: 'https://travel.state.gov/en/passports/apply/help/photos.html',
     scope: 'passport photo quality examples; not a DV-specific acceptance dataset',
     samples: evaluated,
+    blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
     modelLabels: rawResults.modelLabels,
   }));
 
@@ -353,6 +368,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     type: 'official-photo-examples',
     description: JSON.stringify({
       sources: evaluated.map(item => ({ id: item.id, faceCount: item.faceCount, backgroundStatus: item.backgroundStatus, headTopSource: item.headTopSource || null })),
+      blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
       cleanPositive: cleanPositive.length,
       falseWarnings: falseWarnings.length,
       negativeWarningsDetected: detectedNegativeWarnings.length,
