@@ -11,6 +11,11 @@ import {
   evaluatePhotoVisual,
   getPhotoCropPlan,
   PHOTO_MAX_BYTES,
+  PHOTO_MAX_DECODE_BYTES,
+  PHOTO_MANUAL_CHECKS,
+  detectPhotoFormat,
+  getPhotoFileAssessment,
+  getPhotoResultStatus,
 } from '../lib/photo-checker.mjs';
 
 const valid = { jpegSignature: true, sizeBytes: 180_000, width: 600, height: 600, readable: true };
@@ -29,6 +34,50 @@ const cases = [
 for (const [name, input, expected] of cases) {
   assert.equal(evaluatePhotoMetadata(input).technicalStatus, expected, name);
 }
+
+const jpegHeader = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01]);
+const pngHeader = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const webpHeader = Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]);
+const avifHeader = Uint8Array.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x66]);
+assert.equal(detectPhotoFormat(jpegHeader), 'jpeg');
+assert.equal(detectPhotoFormat(pngHeader), 'png');
+assert.equal(detectPhotoFormat(webpHeader), 'webp');
+assert.equal(detectPhotoFormat(avifHeader), 'avif');
+assert.equal(detectPhotoFormat(new Uint8Array([1, 2, 3, 4])), 'unknown');
+
+const jpegWithoutExtension = getPhotoFileAssessment({
+  headerBytes: jpegHeader, sizeBytes: 100_000, mimeType: 'application/octet-stream', fileName: 'family-photo',
+});
+assert.equal(jpegWithoutExtension.isJpeg, true, 'JPEG signature is authoritative even without .jpg extension');
+assert.equal(jpegWithoutExtension.canDecode, true);
+const jpegWithWrongExtension = getPhotoFileAssessment({
+  headerBytes: jpegHeader, sizeBytes: 100_000, mimeType: 'image/png', fileName: 'family-photo.png',
+});
+assert.equal(jpegWithWrongExtension.isJpeg, true, 'real JPEG bytes are not rejected because of a misleading extension or MIME type');
+const pngAsPhoto = getPhotoFileAssessment({
+  headerBytes: pngHeader, sizeBytes: 10_000, mimeType: 'image/png', fileName: 'portrait.png',
+});
+assert.equal(pngAsPhoto.format, 'png');
+assert.equal(pngAsPhoto.canDecode, true, 'PNG can be decoded for diagnostics, but it is not a final DV JPEG');
+assert.equal(pngAsPhoto.isJpeg, false);
+const oversizedPhoto = getPhotoFileAssessment({
+  headerBytes: jpegHeader, sizeBytes: PHOTO_MAX_DECODE_BYTES + 1, mimeType: 'image/jpeg', fileName: 'large.jpg',
+});
+assert.equal(oversizedPhoto.canDecode, false);
+assert.equal(oversizedPhoto.tooLargeToDecode, true);
+assert.match(oversizedPhoto.issue, /25 MB/);
+const emptyPhoto = getPhotoFileAssessment({ headerBytes: jpegHeader, sizeBytes: 0 });
+assert.equal(emptyPhoto.canDecode, false);
+assert.match(emptyPhoto.issue, /пустой/);
+const spoofedMime = getPhotoFileAssessment({
+  headerBytes: new Uint8Array([0, 1, 2]), sizeBytes: 1200, mimeType: 'image/jpeg', fileName: 'photo.jpg',
+});
+assert.equal(spoofedMime.isJpeg, false, 'MIME type and extension cannot convert non-JPEG bytes into JPEG');
+assert.equal(getPhotoResultStatus({ technicalStatus: 'fail', visualStatus: 'pass' }), 'technical-warning');
+assert.equal(getPhotoResultStatus({ technicalStatus: 'pass', visualStatus: 'review', unknownCount: 2 }), 'review');
+assert.equal(getPhotoResultStatus({ technicalStatus: 'pass', visualStatus: 'warning', warningCount: 1 }), 'warning');
+assert.equal(getPhotoResultStatus({ technicalStatus: 'pass', visualStatus: 'pass' }), 'pass');
+assert.equal(PHOTO_MANUAL_CHECKS.length, 10, 'shared checklist is used by the UI and final export audit');
 
 const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
 landmarks[10] = { x: 0.5, y: 0.2, z: 0 };
@@ -326,6 +375,11 @@ for (const [label, rgb] of [
 const unavailable = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: pixels });
 assert.equal(unavailable.checks.find(item => item.id === 'face-detection').status, 'unknown');
 assert.equal(unavailable.visualStatus, 'review');
+
+const unavailablePixels = evaluatePhotoVisual({ faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes, pixelMetrics: null });
+for (const id of ['background', 'exposure', 'sharpness', 'contrast', 'face-light']) {
+  assert.equal(unavailablePixels.checks.find(item => item.id === id)?.status, 'unknown', id + ' must remain visible when pixel analysis fails');
+}
 const multiple = evaluatePhotoVisual({ faceDetectionAvailable: true, faceCount: 2, pixelMetrics: pixels });
 assert.equal(multiple.checks.find(item => item.id === 'face-detection').status, 'warning');
 
@@ -380,27 +434,48 @@ const exportAudit = buildPhotoExportAudit({
   compressionRatio: 10,
 });
 assert.equal(exportAudit.technicalStatus, 'pass');
-assert.equal(exportAudit.finalStatus, 'review', 'unknown hairline stays a manual review item');
-assert.equal(exportAudit.unknownCount, 5, 'hairline, pose fallback, glare, accessories and face visibility remain manual checks');
+assert.equal(exportAudit.finalStatus, 'review', 'manual review is required until all checks are confirmed');
+assert.equal(exportAudit.unknownCount, 15, 'five AI unknowns and ten unconfirmed manual checklist items are explicit');
+assert.equal(exportAudit.manualReview.complete, false);
+assert.equal(exportAudit.manualReview.completedCount, 0);
+assert.equal(exportAudit.unresolvedUnknownCount, 5);
 assert.ok(exportAudit.checks.some(item => item.id === 'file-dimensions' && item.status === 'pass'));
-assert.equal(canDownloadPhotoExport({ audit: exportAudit, compressionRatio: 10 }), true,
-  'unknown manual-review items remain visible without being auto-classified as failures');
+assert.equal(canDownloadPhotoExport({ audit: exportAudit, compressionRatio: 10 }), false,
+  'a technically valid file cannot be downloaded before manual confirmation');
+
+const completedManualChecks = PHOTO_MANUAL_CHECKS.map(item => item.id);
+const completedExportAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: clean,
+  compressionRatio: 10,
+  manualChecks: completedManualChecks,
+});
+assert.equal(completedExportAudit.finalStatus, 'pass', 'all mapped AI unknowns are explicitly resolved by the corresponding manual checks');
+assert.equal(completedExportAudit.manualReview.complete, true);
+assert.equal(completedExportAudit.manualReview.completedCount, PHOTO_MANUAL_CHECKS.length);
+assert.equal(completedExportAudit.unresolvedUnknownCount, 0);
+assert.ok(completedExportAudit.checks.filter(item => item.manuallyConfirmed).length >= 5);
+assert.equal(canDownloadPhotoExport({ audit: completedExportAudit, compressionRatio: 10 }), true,
+  'download becomes available only when all manual and technical checks pass');
 
 const visualWarningAudit = buildPhotoExportAudit({
   technicalReport: passingFileReport,
   visualReport: smile,
   compressionRatio: 10,
+  manualChecks: completedManualChecks,
 });
 assert.ok(visualWarningAudit.warningCount > 0);
+assert.equal(visualWarningAudit.finalStatus, 'warning');
 assert.equal(canDownloadPhotoExport({ audit: visualWarningAudit, compressionRatio: 10 }), false,
-  'explicit visual warnings must block export');
-assert.equal(canDownloadPhotoExport({ audit: exportAudit, compressionRatio: 21 }), false,
+  'manual confirmation cannot override an automatic visual warning');
+assert.equal(canDownloadPhotoExport({ audit: completedExportAudit, compressionRatio: 21 }), false,
   'compression above 20:1 must block export');
 
 const exportWithWarnings = buildPhotoExportAudit({
   technicalReport: evaluatePhotoMetadata({ ...valid, sizeBytes: PHOTO_MAX_BYTES + 1 }),
   visualReport: smile,
   compressionRatio: 25,
+  manualChecks: completedManualChecks,
 });
 assert.equal(exportWithWarnings.finalStatus, 'warning');
 assert.ok(exportWithWarnings.checks.some(item => item.id === 'file-size' && item.status === 'warning'));
@@ -409,9 +484,13 @@ assert.ok(exportWithWarnings.checks.some(item => item.id === 'jpeg-compression-r
 const exportWithoutVisualModel = buildPhotoExportAudit({
   technicalReport: passingFileReport,
   visualReport: null,
+  compressionRatio: 10,
+  manualChecks: completedManualChecks,
 });
 assert.equal(exportWithoutVisualModel.finalStatus, 'review');
+assert.ok(exportWithoutVisualModel.unresolvedUnknownCount > 0, 'an unavailable visual model cannot be manually bypassed');
 assert.ok(exportWithoutVisualModel.checks.some(item => item.id === 'visual-review' && item.status === 'unknown'));
+assert.equal(canDownloadPhotoExport({ audit: exportWithoutVisualModel, compressionRatio: 10 }), false);
 
 const darkBackground = evaluatePhotoVisual({
   faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes, 
