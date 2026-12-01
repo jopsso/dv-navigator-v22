@@ -7,7 +7,7 @@ async function makeImageFile(page, mimeType) {
     canvas.height = 800;
     const context = canvas.getContext('2d');
     context.fillStyle = '#f4f4f4';
-    context.fillRect(0, 0, 600, 600);
+    context.fillRect(0, 0, 600, 800);
     context.fillStyle = '#111111';
     context.fillRect(270, 290, 60, 220);
     const blob = await new Promise((resolve, reject) => {
