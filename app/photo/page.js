@@ -29,7 +29,7 @@ function NativeSpinner({ label }) {
   );
 }
 
-async function inspectBrowserPhotoFile(file, onProgress = () => {}) {
+async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMediaPipeMetrics = false } = {}) {
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
   let objectUrl = '';
@@ -54,7 +54,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}) {
     });
     onProgress({ stage: 'decode', label: 'Изображение прочитано; готовим анализ', percent: 6 });
     const analysis = image ? await analyzeDvSmartPhoto({
-      image, fileName: file.name || '', fileSizeBytes: file.size, jpegSignature: assessment.isJpeg, onProgress,
+      image, fileName: file.name || '', fileSizeBytes: file.size, jpegSignature: assessment.isJpeg, onProgress, allowMediaPipeMetrics,
     }) : null;
     const visualReport = analysis?.visualReport || evaluatePhotoVisual({ faceDetectionAvailable: false });
     const note = !assessment.canDecode
@@ -135,6 +135,7 @@ export default function PhotoPage() {
   const [familyExportMessage, setFamilyExportMessage] = useState('');
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoAnalysisProgress, setPhotoAnalysisProgress] = useState(null);
+  const [photoTelemetryConsent, setPhotoTelemetryConsent] = useState(false);
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
   const [photoBatchTotal, setPhotoBatchTotal] = useState(0);
@@ -179,7 +180,7 @@ export default function PhotoPage() {
     setPhotoInspectionBusy(true);
     setPhotoAnalysisProgress({ stage: 'start', label: 'Подготавливаем локальный анализ', percent: 2 });
     try {
-      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress);
+      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress, { allowMediaPipeMetrics: photoTelemetryConsent });
       setPhotoMeta({
         name: file.name || 'Фотография',
         size: file.size,
@@ -236,7 +237,7 @@ export default function PhotoPage() {
         try {
           inspection = await inspectBrowserPhotoFile(file, progress => {
             setPhotoBatchMessage('Фото ' + (index + 1) + ' из ' + limitedFiles.length + ': ' + progress.label);
-          });
+          }, { allowMediaPipeMetrics: photoTelemetryConsent });
           results.push(buildFamilyPhotoResult(file, index, inspection));
         } catch (error) {
           results.push({
@@ -283,7 +284,7 @@ export default function PhotoPage() {
     try {
       inspection = await inspectBrowserPhotoFile(file, progress => {
         setPhotoBatchMessage('Повторная проверка: ' + progress.label);
-      });
+      }, { allowMediaPipeMetrics: photoTelemetryConsent });
       const nextResult = buildFamilyPhotoResult(file, index, inspection);
       setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); if (previous?.finalUrl) URL.revokeObjectURL(previous.finalUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
       setFamilyManualChecks(current => ({ ...current, [index]: [] }));
@@ -297,7 +298,7 @@ export default function PhotoPage() {
     }
   }
 
-  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file);const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyNames(current=>({...current,[index]:file.name||'Заявитель'}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
+  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyNames(current=>({...current,[index]:file.name||'Заявитель'}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
   function removeFamilyPhoto(index){const old=photoBatchResults[index];if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);photoBatchFilesRef.current=photoBatchFilesRef.current.filter((_,i)=>i!==index);setPhotoBatchResults(current=>current.filter((_,i)=>i!==index));setFamilyManualChecks({});setFamilyNames({});setFamilyRoles({});setPhotoBatchTotal(current=>Math.max(0,current-1));}
   async function exportFamilyPhotos() {
     if (familyExportBusy || photoBatchBusy || !photoBatchResults.length) return;
@@ -340,7 +341,7 @@ export default function PhotoPage() {
           throw new Error('Сначала исправьте автоматические замечания для ' + (familyNames[index] || item.name) + '.');
         }
         const file = photoBatchFilesRef.current[index];
-        const inspection = await inspectBrowserPhotoFile(file);
+        const inspection = await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });
         try {
           const plan = getPhotoCropPlan(inspection.visualReport?.landmarks, inspection.image.naturalWidth, inspection.image.naturalHeight, inspection.visualReport?.segmentation);
           if (!plan) throw new Error('Не удалось построить кадр: ' + file.name);
@@ -547,7 +548,14 @@ export default function PhotoPage() {
             
             <section aria-label="Приватность фотографии" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
               <strong style={{ display: 'block', fontSize: '14px', marginBottom: '4px' }}>Фото обрабатывается на вашем устройстве</strong>
-              <p style={{ fontSize: '12px', lineHeight: 1.5, color: 'var(--muted)', margin: 0 }}>Файл фотографии не отправляется на сервер DV Navigator: анализ выполняется внутри браузера. При первом запуске браузер загружает библиотеку и модели с jsDelivr и Google Cloud Storage; эти поставщики видят обычные сетевые и технические сведения. MediaPipe также может передавать технические метрики работы, но не само изображение. <a href="/privacy" style={{ textDecoration: 'underline' }}>Подробнее о приватности</a>.</p>
+              <p style={{ fontSize: '12px', lineHeight: 1.5, color: 'var(--muted)', margin: 0 }}>Файл фотографии не отправляется на сервер DV Navigator: анализ выполняется внутри браузера. При первом запуске браузер загружает библиотеку и модели с jsDelivr и Google Cloud Storage; эти поставщики видят обычные сетевые и технические сведения. Только если вы отдельно включите модели MediaPipe ниже, SDK может передавать Google технические метрики работы — не фотографию. <a href="/privacy" style={{ textDecoration: 'underline' }}>Подробнее о приватности</a>.</p>
+            </section>
+            <section aria-label="Согласие на использование MediaPipe" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', lineHeight: 1.5, cursor: 'pointer' }}>
+                <input type="checkbox" checked={photoTelemetryConsent} onChange={event => setPhotoTelemetryConsent(event.target.checked)} style={{ marginTop: '3px', flex: '0 0 auto' }}/>
+                <span><strong style={{ display: 'block' }}>Включить AI-модели MediaPipe</strong>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google.</span>
+              </label>
+              <p style={{ margin: '8px 0 0 26px', fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)' }}>{photoTelemetryConsent ? 'Модели лица и сегментации будут запущены локально с описанной технической телеметрией.' : 'Без согласия MediaPipe не запускается: останутся только локальные пиксельные проверки, а модельные критерии будут отмечены как требующие ручной сверки.'}</p>
             </section>
             <div className="native-source-links" aria-label="Официальные требования к фотографии">
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
