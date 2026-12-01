@@ -2992,3 +2992,69 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-family-final-preview img { display:block; width:min(100%,210px); aspect-ratio:1; object-fit:cover; border-radius:9px; }
 .photo-family-final-preview figcaption { color:var(--muted); font-size:9px; }
 .photo-family-manual-review>p { margin:0; color:var(--muted); font-size:10px; line-height:1.5; }
+
+
+/* Stage D — dynamically calibrated photo guides and aligned landmark layer */
+.photo-crop-image-layer {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  transform-origin:center center;
+  transition:transform .15s ease;
+  pointer-events:none;
+  z-index:1;
+}
+.photo-landmark-overlay .photo-eye-landmark-line {
+  stroke:#54d1b1;
+  stroke-width:3;
+  stroke-linecap:round;
+  vector-effect:non-scaling-stroke;
+}
+.photo-landmark-overlay .photo-face-axis-line {
+  stroke:rgba(255,255,255,.92);
+  stroke-width:1.5;
+  stroke-dasharray:3 5;
+  vector-effect:non-scaling-stroke;
+}
+.photo-landmark-overlay .photo-head-height-line {
+  stroke:#e0a13c;
+  stroke-width:2;
+  stroke-dasharray:4 4;
+  vector-effect:non-scaling-stroke;
+}
+.photo-guide-head {
+  z-index:2;
+}
+.photo-guide-eye-zone {
+  position:absolute;
+  left:-54%;
+  top:25.8%;
+  width:208%;
+  height:19.7%;
+  border-top:1px dashed rgba(255,255,255,.88);
+  border-bottom:1px dashed rgba(255,255,255,.88);
+  background:rgba(226,197,133,.1);
+  pointer-events:none;
+}
+.photo-guide-eye-line {
+  top:35.6%;
+  z-index:1;
+}
+.photo-guide-center-line {
+  position:absolute;
+  left:50%;
+  top:-21.2%;
+  height:151.5%;
+  border-left:1px dashed rgba(255,255,255,.78);
+  pointer-events:none;
+}
+.photo-landmark-legend {
+  justify-content:center;
+  margin:0 auto 12px;
+  padding:0 4px;
+}
+.photo-landmark-legend span {
+  font-size:9px;
+  line-height:1.35;
+}
