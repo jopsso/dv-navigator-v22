@@ -515,6 +515,43 @@ assert.equal(eyeSharpnessAudit.warningCount, 0);
 assert.equal(eyeSharpnessAudit.technicalStatus, 'pass');
 assert.equal(canDownloadPhotoExport({ audit: eyeSharpnessAudit, compressionRatio: 10 }), false,
   'one manual quality confirmation cannot bypass the remaining photo/export review');
+
+const experimentalAccessoryVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  accessoryAnalysis: {
+    available: true,
+    calibrated: false,
+    attributes: {
+      left_eye_open: 0.91,
+      right_eye_open: 0.88,
+      eyeglasses: 0.82,
+      mask: 0.07,
+      sunglasses: 0.19,
+    },
+  },
+});
+const accessoryCheck = experimentalAccessoryVisual.checks.find(item => item.id === 'accessories');
+assert.equal(accessoryCheck.status, 'unknown',
+  'FaceAttribNet scores must never produce automatic acceptance or rejection before DV validation');
+assert.match(accessoryCheck.detail, /82%/);
+assert.match(accessoryCheck.detail, /не калибрована на репрезентативной DV-выборке/);
+assert.equal(experimentalAccessoryVisual.measurements.accessorySignals.eyeglasses, 0.82);
+const accessoryReviewAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: experimentalAccessoryVisual,
+  compressionRatio: 10,
+  manualChecks: ['glasses'],
+});
+const accessoryReviewCheck = accessoryReviewAudit.checks.find(item => item.id === 'accessories');
+assert.equal(accessoryReviewCheck.status, 'unknown');
+assert.equal(accessoryReviewCheck.manuallyConfirmed, true,
+  'the existing glasses manual review resolves only the experimental accessory signal');
+assert.equal(canDownloadPhotoExport({ audit: accessoryReviewAudit, compressionRatio: 10 }), false,
+  'an accessory score or single manual answer must not bypass the remaining export checks');
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'manual review is required until all checks are confirmed');
 assert.equal(exportAudit.unknownCount, 15, 'five AI unknowns and ten unconfirmed manual checklist items are explicit');
