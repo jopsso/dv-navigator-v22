@@ -15,6 +15,12 @@ function sha256(bytes) {
 }
 
 assert.equal(manifest.license.identifier, 'BSD-3-Clause');
+assert.equal(manifest.runtime.license.identifier, 'MIT');
+assert.equal(manifest.runtime.license.notice, '/model-notices/onnxruntime-web-MIT.txt');
+const runtimeNotice = await readFile(path.join(root, manifest.runtime.license.notice.replace(/^\\//, '')), 'utf8');
+assert.match(runtimeNotice, /MIT License/);
+assert.match(runtimeNotice, /Copyright \\(c\\) Microsoft Corporation/);
+assert.match(manifest.runtime.license.thirdPartyNotices, /onnxruntime\\/blob\\/v1\\.31\\.1\\/ThirdPartyNotices\\.txt/);
 assert.deepEqual(manifest.input.shape, [1, 3, 128, 128]);
 assert.deepEqual(manifest.output.independentAttributes,
   ['left_eye_open', 'right_eye_open', 'eyeglasses', 'mask', 'sunglasses']);
