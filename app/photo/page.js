@@ -761,10 +761,10 @@ export default function PhotoPage() {
                         <Icon name="info" size={32} />
                       </div>
                     )}
-                    {photoPreviewUrl && <p className="photo-crop-instruction">На экране показан именно тот квадрат, который попадёт в JPEG. Перетаскивайте фото внутри рамки или используйте точные настройки ниже.</p>}
+                    {photoPreviewUrl && <p className="photo-crop-instruction">{photoPreviewMode === 'crop' ? 'На экране показан именно тот квадрат, который попадёт в JPEG. Перетаскивайте фото внутри рамки или используйте точные настройки ниже.' : 'Показан исходный снимок целиком. Переключитесь на «Итоговый квадрат», чтобы проверить будущий JPEG.'}</p>}
                     {photoLandmarks?.length >= 455 && <div className="photo-landmark-legend" aria-label="Обозначения направляющих">
                       <span>Бирюзовая линия — фактический уровень глаз</span>
-                      <span>Золотая зона — допустимый диапазон глаз</span>
+                      <span>Золотые пунктирные линии — допустимый диапазон глаз</span>
                       <span>Пунктир — центр лица</span>
                       <span>Маркеры — верх головы и подбородок</span>
                     </div>}
