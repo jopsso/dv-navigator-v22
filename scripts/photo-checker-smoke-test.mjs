@@ -516,6 +516,44 @@ assert.equal(eyeSharpnessAudit.technicalStatus, 'pass');
 assert.equal(canDownloadPhotoExport({ audit: eyeSharpnessAudit, compressionRatio: 10 }), false,
   'one manual quality confirmation cannot bypass the remaining photo/export review');
 
+const accessoryModelVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  accessoryAnalysis: {
+    available: true,
+    calibrated: false,
+    inferenceMs: 13.4,
+    attributes: {
+      left_eye_open: 0.96,
+      right_eye_open: 0.93,
+      eyeglasses: 0.88,
+      mask: 0.04,
+      sunglasses: 0.11,
+    },
+  },
+});
+const accessoryModelCheck = accessoryModelVisual.checks.find(item => item.id === 'accessories');
+assert.equal(accessoryModelCheck.status, 'unknown',
+  'FaceAttribNet must remain advisory and cannot auto-reject eyeglasses');
+assert.match(accessoryModelCheck.detail, /обычные очки — 88%/);
+assert.match(accessoryModelCheck.detail, /не калиброванные на DV-фотографиях/);
+assert.equal(accessoryModelVisual.measurements.accessorySignals.eyeglasses, 0.88);
+const accessoryModelAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: accessoryModelVisual,
+  compressionRatio: 10,
+  manualChecks: ['glasses'],
+});
+const accessoryAuditCheck = accessoryModelAudit.checks.find(item => item.id === 'accessories');
+assert.equal(accessoryAuditCheck.status, 'unknown');
+assert.equal(accessoryAuditCheck.manuallyConfirmed, true,
+  'the existing manual glasses check resolves only the accessory unknown');
+assert.equal(canDownloadPhotoExport({ audit: accessoryModelAudit, compressionRatio: 10 }), false,
+  'manual accessory confirmation cannot bypass remaining export review');
+
 
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'manual review is required until all checks are confirmed');
