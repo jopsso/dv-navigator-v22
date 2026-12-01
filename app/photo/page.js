@@ -29,7 +29,7 @@ function NativeSpinner({ label }) {
   );
 }
 
-async function inspectBrowserPhotoFile(file) {
+async function inspectBrowserPhotoFile(file, onProgress = () => {}) {
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
   let objectUrl = '';
@@ -52,8 +52,9 @@ async function inspectBrowserPhotoFile(file) {
       height: image?.naturalHeight || null,
       readable: Boolean(image),
     });
+    onProgress({ stage: 'decode', label: 'Изображение прочитано; готовим анализ', percent: 6 });
     const analysis = image ? await analyzeDvSmartPhoto({
-      image, fileName: file.name || '', fileSizeBytes: file.size, jpegSignature: assessment.isJpeg,
+      image, fileName: file.name || '', fileSizeBytes: file.size, jpegSignature: assessment.isJpeg, onProgress,
     }) : null;
     const visualReport = analysis?.visualReport || evaluatePhotoVisual({ faceDetectionAvailable: false });
     const note = !assessment.canDecode
@@ -63,7 +64,7 @@ async function inspectBrowserPhotoFile(file) {
         : assessment.isJpeg
           ? (analysis?.message || 'AI-анализ выполнен.')
           : assessment.note + ' AI-анализ выполнен для предварительной оценки.';
-    return { objectUrl, image, assessment, technicalReport: analysis?.technicalReport || technicalReport, visualReport, note };
+    return { objectUrl, image, assessment, technicalReport: analysis?.technicalReport || technicalReport, visualReport, analysisMode: analysis?.analysisMode || 'unavailable', note };
   } catch (error) {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     throw error;
@@ -133,6 +134,7 @@ export default function PhotoPage() {
   const [familyExportBusy, setFamilyExportBusy] = useState(false);
   const [familyExportMessage, setFamilyExportMessage] = useState('');
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
+  const [photoAnalysisProgress, setPhotoAnalysisProgress] = useState(null);
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
   const [photoBatchTotal, setPhotoBatchTotal] = useState(0);
@@ -175,8 +177,9 @@ export default function PhotoPage() {
     setPhotoExportUrl(''); setPhotoExportBlob(null); setPhotoDownloadMessage(''); setPhotoExportMeta(null);
     setPhotoExportMessage(''); setPhotoSelfChecks([]); setPhotoPreviewUrl('');
     setPhotoInspectionBusy(true);
+    setPhotoAnalysisProgress({ stage: 'start', label: 'Подготавливаем локальный анализ', percent: 2 });
     try {
-      const inspection = await inspectBrowserPhotoFile(file);
+      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress);
       setPhotoMeta({
         name: file.name || 'Фотография',
         size: file.size,
@@ -203,6 +206,7 @@ export default function PhotoPage() {
       setPhotoVisionMessage(error?.message || 'Не удалось обработать файл.');
     } finally {
       setPhotoInspectionBusy(false);
+      setPhotoAnalysisProgress(null);
       singleInspectionRef.current = false;
     }
   }
@@ -230,7 +234,9 @@ export default function PhotoPage() {
         const file = limitedFiles[index];
         let inspection = null;
         try {
-          inspection = await inspectBrowserPhotoFile(file);
+          inspection = await inspectBrowserPhotoFile(file, progress => {
+            setPhotoBatchMessage('Фото ' + (index + 1) + ' из ' + limitedFiles.length + ': ' + progress.label);
+          });
           results.push(buildFamilyPhotoResult(file, index, inspection));
         } catch (error) {
           results.push({
@@ -275,7 +281,9 @@ export default function PhotoPage() {
     setPhotoBatchMessage('Повторно проверяем ' + (file.name || 'фото') + '…');
     let inspection = null;
     try {
-      inspection = await inspectBrowserPhotoFile(file);
+      inspection = await inspectBrowserPhotoFile(file, progress => {
+        setPhotoBatchMessage('Повторная проверка: ' + progress.label);
+      });
       const nextResult = buildFamilyPhotoResult(file, index, inspection);
       setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); if (previous?.finalUrl) URL.revokeObjectURL(previous.finalUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
       setFamilyManualChecks(current => ({ ...current, [index]: [] }));
@@ -537,6 +545,10 @@ export default function PhotoPage() {
               <p>Локальный AI-анализ лица, позы, волос, фона и качества фото</p>
             </div>
             
+            <section aria-label="Приватность фотографии" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
+              <strong style={{ display: 'block', fontSize: '14px', marginBottom: '4px' }}>Фото обрабатывается на вашем устройстве</strong>
+              <p style={{ fontSize: '12px', lineHeight: 1.5, color: 'var(--muted)', margin: 0 }}>Файл фотографии не отправляется на сервер DV Navigator: анализ выполняется внутри браузера. При первом запуске браузер загружает библиотеку и модели с jsDelivr и Google Cloud Storage; эти поставщики видят обычные сетевые и технические сведения. MediaPipe также может передавать технические метрики работы, но не само изображение. <a href="/privacy" style={{ textDecoration: 'underline' }}>Подробнее о приватности</a>.</p>
+            </section>
             <div className="native-source-links" aria-label="Официальные требования к фотографии">
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Шаблон композиции и размера головы <Icon name="arrow" size={14}/></a>
@@ -550,6 +562,15 @@ export default function PhotoPage() {
                     <p>JPEG, минимум 600x600 px, до 240 Кб</p>
                     <input type="file" accept="image/*" disabled={photoInspectionBusy} onChange={e => { inspectPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
                   </label>
+                  {photoInspectionBusy && <section role="status" aria-live="polite" aria-label="Стадия AI-анализа" style={{ margin: '12px 0 18px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', fontSize: '13px', marginBottom: '9px' }}>
+                      <strong>{photoAnalysisProgress?.label || 'Выполняем проверку…'}</strong><span>{Math.max(0, Math.min(100, photoAnalysisProgress?.percent || 0))}%</span>
+                    </div>
+                    <div role="progressbar" aria-label="Прогресс анализа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0, Math.min(100, photoAnalysisProgress?.percent || 0))} style={{ height: '7px', borderRadius: '99px', overflow: 'hidden', background: 'var(--line)' }}>
+                      <span style={{ display: 'block', width: Math.max(0, Math.min(100, photoAnalysisProgress?.percent || 0)) + '%', height: '100%', background: 'var(--brand-blue)', transition: 'width .2s ease' }} />
+                    </div>
+                    <p style={{ fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)', margin: '8px 0 0' }}>Изображение остаётся в браузере. Этапы показывают загрузку закреплённых моделей и локальный анализ.</p>
+                  </section>}
                   
                   <section className="photo-batch-card" aria-label="Семейная проверка фото">
                     <div className="photo-batch-card-heading">
