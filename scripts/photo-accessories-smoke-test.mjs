@@ -39,7 +39,7 @@ for (const item of runtimeFiles) {
   assert.ok(bytes.length > 0, item.name + ' must exist in the generated static assets');
   assert.equal(sha256(bytes), manifest.runtime.sha256[item.name], item.name + ' must match the pinned SHA-256');
 }
-assert.match((await readFile(runtimeEntry, 'utf8')).slice(0, 800), /onnxruntime|WASM|wasm/i,
+assert.match((await readFile(runtimeEntry, 'utf8')).slice(0, 800), /ONNX Runtime Web/i,
   'the ONNX Runtime entry must be a valid JavaScript module');
 
 const ort = await import(pathToFileURL(runtimeEntry).href);
