@@ -66,7 +66,7 @@ assert.match(photoPage, /Диагноз бесплатный/);
 assert.match(photoPage, /photo_pass_7d/);
 assert.match(photoPage, /photo-batch-card/);
 assert.match(photoPage, /hasPremiumAccess \?/);
-assert.match(photoPage, /photoVisualReport\.checks\.map/);
+assert.match(photoPage, /photoVisualReport\.checks\.(?:map|filter)/);
 assert.match(photoPage, /photoAnalysisInsights/);
 assert.match(photoPage, /inspectBrowserPhotoFile/);
 assert.match(photoPage, /getPhotoFileAssessment/);
