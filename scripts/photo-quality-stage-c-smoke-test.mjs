@@ -176,11 +176,18 @@ assert.equal(silhouetteTop.headTopDetected, true, 'the person silhouette must ba
 assert.equal(silhouetteTop.headTopSource, 'person-silhouette');
 
 const fallbackPixels = {
-  ...basePixels,
-  backgroundCornerMetrics: { cleanCount: 3, clearlyBadCount: 1, meanBrightness: 242, spread: 18 },
+  brightness: 165,
+  contrast: 48,
+  sharpness: 50,
+  backgroundBrightness: 242,
+  backgroundSpread: 18,
+  backgroundSaturation: 12,
+  clippedDarkRatio: 0.01,
+  clippedLightRatio: 0.01,
   edgeBackgroundBrightness: 150,
   edgeBackgroundSpread: 72,
   edgeBackgroundDarkRatio: 0.35,
+  backgroundCornerMetrics: { cleanCount: 3, clearlyBadCount: 1, meanBrightness: 242, spread: 18 },
 };
 const cornerBackground = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: fallbackPixels });
 assert.equal(cornerBackground.checks.find(item => item.id === 'background')?.status, 'pass',
