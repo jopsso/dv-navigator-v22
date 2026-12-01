@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual, getPhotoCropPlan } from '../lib/photo-checker.mjs';
 import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
-import { isPhotoAccessoryDeviceConstrained, isPhotoSegmentationDeviceConstrained, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
+import { isPhotoAccessoryDeviceConstrained, isPhotoSegmentationDeviceConstrained, resolvePhotoSegmentationCategoryIndex, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
 import { DV_SMART_PHOTO_ENGINE_VERSION } from '../lib/dv-smart-photo-validator.mjs';
 import {
   buildPhotoModelEvaluationReport,
@@ -30,6 +30,12 @@ assert.equal(isPhotoSegmentationDeviceConstrained({ hardwareConcurrency: 8, devi
   'devices with at most 2 GB of reported memory must keep manual segmentation review');
 assert.equal(isPhotoSegmentationDeviceConstrained({ hardwareConcurrency: 3, deviceMemory: 0 }), true,
   'low-core devices without a memory estimate must fail closed');
+assert.equal(resolvePhotoSegmentationCategoryIndex(['selfie'], 'person', 1), 1,
+  'the SelfieSegmenter metadata label must map to the documented foreground category 1');
+assert.equal(resolvePhotoSegmentationCategoryIndex(['selfie'], 'background', 0), 0,
+  'the SelfieSegmenter background remains the documented category 0 even when metadata lists only selfie');
+assert.equal(resolvePhotoSegmentationCategoryIndex(['background', 'hair'], 'hair', 1), 1);
+assert.equal(resolvePhotoSegmentationCategoryIndex(['background', 'hair'], 'background', 0), 0);
 assert.equal(isPhotoSegmentationDeviceConstrained({}), true,
   'unknown resource budgets must retain manual review');
 assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 4, deviceMemory: 0 }), false,
