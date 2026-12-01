@@ -279,7 +279,7 @@ const evaluateSegmentedBackgroundStatus = (backgroundMetrics) => evaluatePhotoVi
   faceDetectionAvailable: true,
   faceCount: 1,
   landmarks,
-  blendshapes,
+  blendshapes: [],
   pixelMetrics: basePixels,
   segmentation: {
     available: true,
