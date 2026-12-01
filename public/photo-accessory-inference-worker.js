@@ -3,6 +3,7 @@ import * as ort from '/models/onnxruntime/ort.wasm.min.mjs';
 const MODEL_MANIFEST_URL = '/models/face-attribnet-manifest.json';
 const ATTRIBUTE_NAMES = ['left_eye_open', 'right_eye_open', 'eyeglasses', 'mask', 'sunglasses'];
 let sessionPromise = null;
+let modelLoadMs = null;
 
 function toHex(bytes) {
   return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
@@ -10,6 +11,7 @@ function toHex(bytes) {
 
 async function getSession() {
   if (!sessionPromise) {
+    const loadStartedAt = performance.now();
     sessionPromise = (async () => {
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.proxy = false;
@@ -47,15 +49,18 @@ async function getSession() {
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', modelBytes));
       if (toHex(digest) !== manifest.model.sha256) throw new Error('FaceAttribNet model SHA-256 mismatch.');
 
-      return ort.InferenceSession.create(modelBytes, {
+      const session = await ort.InferenceSession.create(modelBytes, {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all',
         executionMode: 'sequential',
         intraOpNumThreads: 1,
         interOpNumThreads: 1,
       });
+      modelLoadMs = Number((performance.now() - loadStartedAt).toFixed(1));
+      return session;
     })().catch(error => {
       sessionPromise = null;
+      modelLoadMs = null;
       throw error;
     });
   }
@@ -86,9 +91,11 @@ self.addEventListener('message', async event => {
     const outputName = session.outputNames[0];
     if (!inputName || !outputName) throw new Error('FaceAttribNet model has no input or output tensor.');
 
+    const inferenceStartedAt = performance.now();
     const outputs = await session.run({
       [inputName]: new ort.Tensor('float32', tensorData, tensorShape),
     });
+    const inferenceMs = Number((performance.now() - inferenceStartedAt).toFixed(1));
     const output = outputs[outputName];
     const values = output?.data ? Array.from(output.data, Number) : [];
     if (output?.type !== 'float32' || values.length !== 5
@@ -103,7 +110,9 @@ self.addEventListener('message', async event => {
       available: true,
       source: 'face-attribnet-bsd3-onnx-wasm',
       attributes,
-      inferenceMs: Number((performance.now() - startedAt).toFixed(1)),
+      modelLoadMs,
+      inferenceMs,
+      requestMs: Number((performance.now() - startedAt).toFixed(1)),
       calibrated: false,
     });
   } catch (error) {
