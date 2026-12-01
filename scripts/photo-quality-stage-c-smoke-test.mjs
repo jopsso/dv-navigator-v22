@@ -18,6 +18,8 @@ assert.ok(!visionSource.includes('/latest/'), 'Model URLs must not use mutable l
 assert.ok(visionSource.includes('crypto.subtle.digest'), 'Downloaded models must be integrity-checked before loading.');
 assert.ok(visionSource.includes("cache: 'force-cache'"), 'Browser cache must be preferred for repeat/intermittent-offline use.');
 assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers must be passed to the MediaPipe runtime.');
+assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
+assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
 
 const basePixels = {
   brightness: 165,
