@@ -100,6 +100,8 @@ function buildFamilyPhotoResult(file, index, inspection) {
     thumbnailUrl: inspection.objectUrl,
     landmarks: visual?.landmarks || null,
     segmentation: visual?.segmentation || null,
+    finalUrl: '',
+    finalBlob: null,
     role: 'Заявитель',
     technicalIssues: (technical?.checks || []).filter(item => !item.passed).map(item => item.detail),
   };
@@ -285,9 +287,100 @@ export default function PhotoPage() {
     }
   }
 
-  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file);const next=buildFamilyPhotoResult(file,index,inspection);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyNames(current=>({...current,[index]:file.name||'Заявитель'}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
+  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file);const next=buildFamilyPhotoResult(file,index,inspection);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyNames(current=>({...current,[index]:file.name||'Заявитель'}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
   function removeFamilyPhoto(index){const old=photoBatchResults[index];if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);photoBatchFilesRef.current=photoBatchFilesRef.current.filter((_,i)=>i!==index);setPhotoBatchResults(current=>current.filter((_,i)=>i!==index));setFamilyManualChecks({});setFamilyNames({});setFamilyRoles({});setPhotoBatchTotal(current=>Math.max(0,current-1));}
-  async function exportFamilyPhotos(){if(familyExportBusy||photoBatchBusy||!photoBatchResults.length)return;const incomplete=photoBatchResults.findIndex((item,index)=>(familyManualChecks[index]||[]).length!==PHOTO_SELF_CHECKS.length);if(incomplete>=0){setFamilyExportMessage('Сначала завершите ручную сверку каждого участника.');return;}const blocked=photoBatchResults.findIndex(item=>item.overallStatus==='warning'||item.overallStatus==='technical-warning'||!item.landmarks);if(blocked>=0){setFamilyExportMessage('Есть автоматические предупреждения или лицо не распознано. Исправьте фото и повторите проверку.');return;}setFamilyExportBusy(true);setFamilyExportMessage('');try{const entries=[];for(let i=0;i<photoBatchResults.length;i++){const file=photoBatchFilesRef.current[i],inspection=await inspectBrowserPhotoFile(file);try{const plan=getPhotoCropPlan(inspection.visualReport?.landmarks,inspection.image.naturalWidth,inspection.image.naturalHeight,inspection.visualReport?.segmentation);if(!plan)throw new Error('Не удалось построить кадр: '+file.name);const canvas=document.createElement('canvas');canvas.width=600;canvas.height=600;const ctx=canvas.getContext('2d',{alpha:false,colorSpace:'srgb'});ctx.fillStyle='#fff';ctx.fillRect(0,0,600,600);ctx.drawImage(inspection.image,plan.x,plan.y,plan.size,plan.size,0,0,600,600);let blob=null;for(const q of [0.94,0.9,0.86,0.82,0.78,0.74,0.7]){blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));if(blob&&blob.size<=PHOTO_MAX_BYTES)break;}if(!blob||blob.size>PHOTO_MAX_BYTES)throw new Error('Не удалось подготовить JPEG: '+file.name);const header=new Uint8Array(await blob.slice(0,3).arrayBuffer());const audit=evaluatePhotoMetadata({jpegSignature:header[0]===255&&header[1]===216&&header[2]===255,sizeBytes:blob.size,width:600,height:600,readable:true});if(audit.technicalStatus!=='pass')throw new Error('Финальный JPEG не прошёл техпроверку: '+file.name);const finalUrl=URL.createObjectURL(blob);try{const finalImage=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Не удалось прочитать итоговый JPEG: '+file.name));image.src=finalUrl;});const finalAnalysis=await analyzeDvSmartPhoto({image:finalImage,fileName:'family-final.jpg',fileSizeBytes:blob.size,jpegSignature:true});if(finalAnalysis.technicalReport?.technicalStatus!=='pass'||(finalAnalysis.visualReport?.warningCount||0)>0)throw new Error('Итоговый JPEG не прошёл повторный AI-аудит: '+file.name);}finally{URL.revokeObjectURL(finalUrl);}const label=(familyNames[i]||file.name||('applicant-'+(i+1))).replace(/[^a-z0-9а-яё_-]+/gi,'-').replace(/^-+|-+$/g,'')||('applicant-'+(i+1));entries.push({name:String(i+1).padStart(2,'0')+'-'+label+'-600x600.jpg',bytes:new Uint8Array(await blob.arrayBuffer())});}finally{if(inspection.objectUrl)URL.revokeObjectURL(inspection.objectUrl);}}const archive=await buildStoredZip(entries),url=URL.createObjectURL(archive),link=document.createElement('a');link.href=url;link.download='dv-family-photos.zip';link.click();URL.revokeObjectURL(url);setFamilyExportMessage('Архив готов: '+entries.length+' проверенных JPEG.');}catch(error){setFamilyExportMessage(error?.message||'Не удалось собрать архив.');}finally{setFamilyExportBusy(false);}}
+  async function exportFamilyPhotos() {
+    if (familyExportBusy || photoBatchBusy || !photoBatchResults.length) return;
+    const alreadyPrepared = photoBatchResults.every(item => item.finalBlob && item.finalUrl);
+    if (alreadyPrepared) {
+      const incomplete = photoBatchResults.findIndex((item, index) => (familyManualChecks[index] || []).length !== PHOTO_SELF_CHECKS.length);
+      if (incomplete >= 0) {
+        setFamilyExportMessage('Проверьте итоговый JPEG каждого участника и завершите его ручную сверку.');
+        return;
+      }
+      setFamilyExportBusy(true);
+      try {
+        const entries = [];
+        for (let index = 0; index < photoBatchResults.length; index += 1) {
+          const item = photoBatchResults[index];
+          const label = (familyNames[index] || item.name || ('applicant-' + (index + 1))).replace(/[^a-z0-9а-яё_-]+/gi, '-').replace(/^-+|-+$/g, '') || ('applicant-' + (index + 1));
+          entries.push({ name: String(index + 1).padStart(2, '0') + '-' + label + '-600x600.jpg', bytes: new Uint8Array(await item.finalBlob.arrayBuffer()) });
+        }
+        const archive = await buildStoredZip(entries);
+        const url = URL.createObjectURL(archive);
+        const link = document.createElement('a');
+        link.href = url; link.download = 'dv-family-photos.zip'; link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+        setFamilyExportMessage('Архив готов: ' + entries.length + ' проверенных JPEG-файлов.');
+      } catch (error) {
+        setFamilyExportMessage(error?.message || 'Не удалось собрать семейный архив.');
+      } finally {
+        setFamilyExportBusy(false);
+      }
+      return;
+    }
+
+    setFamilyExportBusy(true);
+    setFamilyExportMessage('Подготавливаем отдельный JPEG для каждого заявителя…');
+    const prepared = [];
+    try {
+      for (let index = 0; index < photoBatchResults.length; index += 1) {
+        const item = photoBatchResults[index];
+        if (!item.landmarks || item.overallStatus === 'warning' || item.overallStatus === 'technical-warning') {
+          throw new Error('Сначала исправьте автоматические замечания для ' + (familyNames[index] || item.name) + '.');
+        }
+        const file = photoBatchFilesRef.current[index];
+        const inspection = await inspectBrowserPhotoFile(file);
+        try {
+          const plan = getPhotoCropPlan(inspection.visualReport?.landmarks, inspection.image.naturalWidth, inspection.image.naturalHeight, inspection.visualReport?.segmentation);
+          if (!plan) throw new Error('Не удалось построить кадр: ' + file.name);
+          const canvas = document.createElement('canvas');
+          canvas.width = 600; canvas.height = 600;
+          const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+          if (!context) throw new Error('Браузер не поддерживает JPEG.');
+          context.fillStyle = '#fff'; context.fillRect(0, 0, 600, 600);
+          context.drawImage(inspection.image, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
+          let blob = null;
+          for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
+            blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+            if (blob && blob.size <= PHOTO_MAX_BYTES) break;
+          }
+          if (!blob || blob.size > PHOTO_MAX_BYTES) throw new Error('Не удалось подготовить JPEG: ' + file.name);
+          const header = new Uint8Array(await blob.slice(0, 3).arrayBuffer());
+          const technical = evaluatePhotoMetadata({ jpegSignature: header[0] === 255 && header[1] === 216 && header[2] === 255, sizeBytes: blob.size, width: 600, height: 600, readable: true });
+          if (technical.technicalStatus !== 'pass') throw new Error('Итоговый JPEG не прошёл техпроверку: ' + file.name);
+          const auditUrl = URL.createObjectURL(blob);
+          try {
+            const finalImage = await new Promise((resolve, reject) => {
+              const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error('Не удалось прочитать итоговый JPEG: ' + file.name)); image.src = auditUrl;
+            });
+            const finalAnalysis = await analyzeDvSmartPhoto({ image: finalImage, fileName: 'family-final.jpg', fileSizeBytes: blob.size, jpegSignature: true });
+            if (finalAnalysis.technicalReport?.technicalStatus !== 'pass' || (finalAnalysis.visualReport?.warningCount || 0) > 0) {
+              throw new Error('Итоговый JPEG не прошёл повторный AI-аудит: ' + file.name);
+            }
+          } finally {
+            URL.revokeObjectURL(auditUrl);
+          }
+          prepared.push({ index, blob, url: URL.createObjectURL(blob) });
+        } finally {
+          if (inspection.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
+        }
+      }
+      setPhotoBatchResults(current => current.map((item, index) => {
+        const output = prepared.find(entry => entry.index === index);
+        if (!output) return item;
+        if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
+        return { ...item, finalUrl: output.url, finalBlob: output.blob };
+      }));
+      setFamilyManualChecks({});
+      setFamilyExportMessage('Итоговые JPEG подготовлены и повторно проверены. Откройте каждую карточку, осмотрите готовый кадр и завершите ручную сверку; затем скачайте архив.');
+    } catch (error) {
+      prepared.forEach(item => URL.revokeObjectURL(item.url));
+      setFamilyExportMessage(error?.message || 'Не удалось подготовить семейные фотографии.');
+    } finally {
+      setFamilyExportBusy(false);
+    }
+  }
 
   async function downloadDvPhoto() {
     if (!hasPhotoPassAccess) { setPhotoDownloadMessage('Экспорт доступен в тарифе Photo Pass или выше.'); return; }
@@ -495,7 +588,7 @@ export default function PhotoPage() {
                       <div><span className="photo-family-eyebrow">DV SMART PHOTO VALIDATOR</span><h3 id="photo-family-results-title">Результаты семьи</h3></div>
                       <span className="photo-family-count">{photoBatchResults.length} / {photoBatchTotal}</span>
                     </div>
-                    <div className="photo-family-dashboard-toolbar"><div><strong>{photoBatchResults.length} заявителя</strong><small>{photoBatchResults.filter((item, index) => (familyManualChecks[index] || []).length === PHOTO_SELF_CHECKS.length).length} из {photoBatchResults.length} прошли ручную сверку</small></div><button type="button" className="btn-secondary" disabled={photoBatchBusy || familyExportBusy || !photoBatchResults.length} onClick={exportFamilyPhotos}>Скачать все готовые фотографии · ZIP</button></div>
+                    <div className="photo-family-dashboard-toolbar"><div><strong>{photoBatchResults.length} заявителя</strong><small>{photoBatchResults.filter(item => item.finalBlob).length} фото подготовлено · {photoBatchResults.filter((item, index) => item.finalBlob && (familyManualChecks[index] || []).length === PHOTO_SELF_CHECKS.length).length} прошло ручную сверку</small></div><button type="button" className="btn-secondary" disabled={photoBatchBusy || familyExportBusy || !photoBatchResults.length} onClick={exportFamilyPhotos}>{photoBatchResults.every(item => item.finalBlob) ? 'Скачать все готовые фотографии · ZIP' : 'Подготовить итоговые фото семьи'}</button></div>
                     <div className="photo-family-result-list">
                       {photoBatchResults.map((item, index) => {
                         const passed = item.overallStatus === 'pass';
@@ -525,7 +618,7 @@ export default function PhotoPage() {
                               <div><strong>{check.status === 'pass' ? 'Без замечаний' : check.status === 'warning' ? 'Предупреждение' : 'Нужна ручная проверка'}</strong><p>{check.label}</p><small>{check.detail}</small></div>
                             </div>)}
                           </div>}
-                          <div className="photo-family-manual-review"><strong>Ручная сверка · {(familyManualChecks[index] || []).length}/{PHOTO_SELF_CHECKS.length}</strong><div className="photo-family-progress"><span style={{ width: `${((familyManualChecks[index] || []).length / PHOTO_SELF_CHECKS.length) * 100}%` }} /></div><div className="photo-family-checklist">{PHOTO_SELF_CHECKS.map(check => <label key={check.id}><input type="checkbox" checked={(familyManualChecks[index] || []).includes(check.id)} onChange={() => setFamilyManualChecks(current => { const next = [...(current[index] || [])]; return { ...current, [index]: next.includes(check.id) ? next.filter(id => id !== check.id) : [...next, check.id] }; })} /><span>{check.title}</span></label>)}</div></div><div className="photo-family-card-actions"><button type="button" className="btn-secondary" disabled={photoBatchBusy} onClick={() => retryPhotoBatchItem(index)}>Повторить проверку</button><label className="btn-secondary photo-family-replace">Заменить фото<input type="file" accept="image/*" disabled={photoBatchBusy} onChange={event => { replaceFamilyPhoto(index, event.target.files?.[0]); event.target.value = ''; }} /></label><button type="button" className="btn-secondary" disabled={photoBatchBusy} onClick={() => removeFamilyPhoto(index)}>Удалить</button></div>
+                          {item.finalUrl && <figure className="photo-family-final-preview"><img src={item.finalUrl} alt={`Готовое фото ${familyNames[index] || item.name}`} /><figcaption>Итоговый JPEG · 600×600 px</figcaption></figure>}<div className="photo-family-manual-review"><strong>Ручная сверка итогового JPEG · {(familyManualChecks[index] || []).length}/{PHOTO_SELF_CHECKS.length}</strong><p>{item.finalUrl ? 'Проверьте именно готовый кадр выше, а не только исходник.' : 'Сначала подготовьте итоговые JPEG-файлы кнопкой над списком.'}</p><div className="photo-family-progress"><span style={{ width: `${((familyManualChecks[index] || []).length / PHOTO_SELF_CHECKS.length) * 100}%` }} /></div><div className="photo-family-checklist">{PHOTO_SELF_CHECKS.map(check => <label key={check.id}><input type="checkbox" disabled={!item.finalUrl} checked={(familyManualChecks[index] || []).includes(check.id)} onChange={() => setFamilyManualChecks(current => { const next = [...(current[index] || [])]; return { ...current, [index]: next.includes(check.id) ? next.filter(id => id !== check.id) : [...next, check.id] }; })} /><span>{check.title}</span></label>)}</div></div></div><div className="photo-family-card-actions"><button type="button" className="btn-secondary" disabled={photoBatchBusy} onClick={() => retryPhotoBatchItem(index)}>Повторить проверку</button><label className="btn-secondary photo-family-replace">Заменить фото<input type="file" accept="image/*" disabled={photoBatchBusy} onChange={event => { replaceFamilyPhoto(index, event.target.files?.[0]); event.target.value = ''; }} /></label><button type="button" className="btn-secondary" disabled={photoBatchBusy} onClick={() => removeFamilyPhoto(index)}>Удалить</button></div>
                         </article>;
                       })}
                     </div>
