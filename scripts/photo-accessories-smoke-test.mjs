@@ -56,9 +56,13 @@ try {
   const inputMetadata = session.inputMetadata?.[inputName] || session.inputMetadata?.[0] || null;
   const outputMetadata = session.outputMetadata?.[outputName] || session.outputMetadata?.[0] || null;
   assert.equal(inputMetadata?.type, 'float32');
-  assert.deepEqual(inputMetadata?.shape, [1, 3, 128, 128]);
+  assert.ok(inputMetadata?.shape?.[0] === 1 || inputMetadata?.shape?.[0] === 'batch_size',
+  'FaceAttribNet export must allow the documented dynamic batch dimension');
+assert.deepEqual(inputMetadata?.shape?.slice(1), [3, 128, 128]);
   assert.equal(outputMetadata?.type, 'float32');
-  assert.deepEqual(outputMetadata?.shape, [1, 5]);
+  assert.ok(outputMetadata?.shape?.[0] === 1 || outputMetadata?.shape?.[0] === 'batch_size',
+  'FaceAttribNet output must allow a dynamic batch dimension');
+assert.equal(outputMetadata?.shape?.[1], 5);
 
   const tensor = new ort.Tensor('float32', new Float32Array(3 * 128 * 128).fill(0.5), [1, 3, 128, 128]);
   const outputs = await session.run({ [inputName]: tensor });
