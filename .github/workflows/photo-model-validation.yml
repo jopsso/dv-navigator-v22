@@ -51,3 +51,6 @@ jobs:
 
       - name: Test ONNX worker in iPhone Safari and Pixel Chromium emulation
         run: npx playwright test --config=playwright.photo-model.config.mjs e2e/photo-accessory-mobile.spec.mjs
+
+      - name: Test background and hair masks against official State Department examples
+        run: npx playwright test --config=playwright.photo-model.config.mjs e2e/photo-official-examples.spec.mjs

@@ -4,7 +4,7 @@ const baseURL = 'http://127.0.0.1:3000';
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: '**/photo-accessory-mobile.spec.mjs',
+  testMatch: ['**/photo-accessory-mobile.spec.mjs', '**/photo-official-examples.spec.mjs'],
   fullyParallel: false,
   forbidOnly: true,
   retries: 0,
