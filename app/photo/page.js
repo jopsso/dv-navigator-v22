@@ -686,22 +686,35 @@ export default function PhotoPage() {
                           overflow: 'hidden',
                         }}
                       >
-                        <img src={photoPreviewUrl} alt="Предпросмотр загруженной фотографии" style={{ display: 'block', width: '100%', height: '100%', minWidth: 0, borderRadius: '16px', objectFit: 'contain', boxShadow: 'var(--shadow-sm)', transform: `scale(${photoCropZoom})`, transition: 'transform .15s ease' }} />
-                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} style={{ transform: `translate(${photoCropShift.x}%, ${photoCropShift.y}%) scale(${1 / photoCropZoom})` }} aria-hidden="true"><span className="photo-guide-eye-line" /></div>
-                        {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
-                          <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                            <line className={photoIssueFocus === 'eye-line' || photoIssueFocus === 'eyes' ? 'photo-highlight-line' : ''} x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
-                            <line className={photoIssueFocus === 'head-size' || photoIssueFocus === 'frontal' ? 'photo-highlight-line' : ''} x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
-                            {Number.isFinite(photoVisualReport?.segmentation?.hairTopY) && <line className="photo-hair-top-line" x1={(photoVisualReport.segmentation.hairBandLeft ?? 0.2) * photoMeta.width} y1={photoVisualReport.segmentation.hairTopY * photoMeta.height} x2={(photoVisualReport.segmentation.hairBandRight ?? 0.8) * photoMeta.width} y2={photoVisualReport.segmentation.hairTopY * photoMeta.height}/>}
-                            {[10, 152, 33, 263, 1].map(idx => <circle key={idx} cx={photoLandmarks[idx].x * photoMeta.width} cy={photoLandmarks[idx].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}
-                          </svg>
-                        )}
+                        <div className="photo-crop-image-layer" style={{ transform: `scale(${photoCropZoom})` }}>
+                          <img src={photoPreviewUrl} alt="Предпросмотр загруженной фотографии" style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', minWidth: 0, borderRadius: '16px', objectFit: 'contain', boxShadow: 'var(--shadow-sm)' }} />
+                          {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
+                            <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                              <line className={photoIssueFocus === 'eye-line' || photoIssueFocus === 'eyes' ? 'photo-eye-landmark-line photo-highlight-line' : 'photo-eye-landmark-line'} x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
+                              <line className={photoIssueFocus === 'centering' ? 'photo-face-axis-line photo-highlight-line' : 'photo-face-axis-line'} x1={((photoLandmarks[234].x + photoLandmarks[454].x) / 2) * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={((photoLandmarks[234].x + photoLandmarks[454].x) / 2) * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
+                              <line className={photoIssueFocus === 'head-size' || photoIssueFocus === 'frontal' ? 'photo-head-height-line photo-highlight-line' : 'photo-head-height-line'} x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
+                              {Number.isFinite(photoVisualReport?.segmentation?.hairTopY) && <line className="photo-hair-top-line" x1={(photoVisualReport.segmentation.hairBandLeft ?? 0.2) * photoMeta.width} y1={photoVisualReport.segmentation.hairTopY * photoMeta.height} x2={(photoVisualReport.segmentation.hairBandRight ?? 0.8) * photoMeta.width} y2={photoVisualReport.segmentation.hairTopY * photoMeta.height}/>}
+                              {[10, 152, 33, 263, 1].map(idx => <circle key={idx} cx={photoLandmarks[idx].x * photoMeta.width} cy={photoLandmarks[idx].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}
+                            </svg>
+                          )}
+                        </div>
+                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} style={{ transform: `translate(${photoCropShift.x}%, ${photoCropShift.y}%) scale(${1 / photoCropZoom})` }} aria-hidden="true">
+                          <span className="photo-guide-eye-zone"/>
+                          <span className="photo-guide-center-line"/>
+                          <span className="photo-guide-eye-line"/>
+                        </div>
                       </div>
                     ) : (
                       <div style={{ width: 220, height: 220, background: 'var(--line)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto' }}>
                          <Icon name="info" size={32} />
                       </div>
                     )}
+                    {photoLandmarks?.length >= 455 && <div className="photo-landmark-legend" aria-label="Обозначения направляющих">
+                      <span>Фактический уровень глаз</span>
+                      <span>Зона уровня глаз по шаблону</span>
+                      <span>Центр лица</span>
+                      <span>Верх и низ лица</span>
+                    </div>}
                     {photoLandmarks?.length >= 264 && <div className="photo-zoom-previews"><figure><div><img src={photoPreviewUrl} alt="Увеличенное лицо" style={{ objectFit: 'cover', transform: 'scale(2.5)', transformOrigin: `${photoLandmarks[1].x * 100}% ${photoLandmarks[1].y * 100}%` }} /></div><figcaption>Лицо · увеличение 2.5×</figcaption></figure><figure><div><img src={photoPreviewUrl} alt="Увеличенные глаза" style={{ objectFit: 'cover', transform: 'scale(5)', transformOrigin: `${((photoLandmarks[33].x + photoLandmarks[263].x) / 2) * 100}% ${((photoLandmarks[33].y + photoLandmarks[263].y) / 2) * 100}%` }} /></div><figcaption>Линия глаз · увеличение 5×</figcaption></figure></div>}
                     <div className="photo-crop-controls"><div className="photo-crop-control"><label htmlFor="photo-crop-zoom">Масштаб кадра</label><input id="photo-crop-zoom" type="range" min="0.85" max="1.25" step="0.01" value={photoCropZoom} onChange={event => setPhotoCropZoom(Number(event.target.value))} /><output>{Math.round(photoCropZoom * 100)}%</output></div><div className="photo-crop-control"><label htmlFor="photo-crop-x">Сдвиг по горизонтали</label><input id="photo-crop-x" type="range" min="-10" max="10" step="0.5" value={photoCropShift.x} onChange={event => setPhotoCropShift(current => ({ ...current, x: Number(event.target.value) }))} /></div><div className="photo-crop-control"><label htmlFor="photo-crop-y">Сдвиг по вертикали</label><input id="photo-crop-y" type="range" min="-10" max="10" step="0.5" value={photoCropShift.y} onChange={event => setPhotoCropShift(current => ({ ...current, y: Number(event.target.value) }))} /></div><button type="button" className="btn-secondary" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); }}>Сбросить кадр</button></div>
                     <div style={{ marginTop: '12px' }}>
@@ -732,21 +745,22 @@ export default function PhotoPage() {
                     </div>
                     {photoVisualReport.measurements && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: '8px', margin: '14px 0' }}>
                       {Number.isFinite(photoVisualReport.measurements.headHeightPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Голова с волосами</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 50–69%</small></div>}
-                      {Number.isFinite(photoVisualReport.measurements.eyeLinePct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Линия глаз</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.eyeLinePct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 56–69%</small></div>}
+                      {Number.isFinite(photoVisualReport.measurements.eyeLinePct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Уровень глаз от нижнего края</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.eyeLinePct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>официальный диапазон 56–69%</small></div>}
                       {Number.isFinite(photoVisualReport.measurements.centerOffsetPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Смещение центра</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.centerOffsetPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>по горизонтали</small></div>}
+                      {photoVisualReport.measurements.landmarkQuality && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Качество ориентиров</small><strong style={{ display: 'block', fontSize: '14px', margin: '4px 0' }}>{photoVisualReport.measurements.landmarkQuality.label}</strong><small style={{ color: 'var(--muted)', lineHeight: 1.4 }}>{photoVisualReport.measurements.landmarkQuality.detail}</small></div>}
                       {photoVisualReport.measurements.facePose && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>3D-поза головы</small><strong style={{ display: 'block', fontSize: '15px' }}>Y {Math.abs(photoVisualReport.measurements.facePose.yawDegrees).toFixed(1)}° · P {Math.abs(photoVisualReport.measurements.facePose.pitchDegrees).toFixed(1)}°</strong><small style={{ color: 'var(--muted)' }}>наклон {Math.abs(photoVisualReport.measurements.facePose.rollDegrees).toFixed(1)}°</small></div>}
                     </div>}
                     <div className="photo-ai-advice"><strong>{photoAnalysisInsights?.headline || 'AI-рекомендации'}</strong><p>{photoAnalysisInsights?.summary || 'Некоторые параметры требуют личной проверки.'}</p>{photoAnalysisInsights?.actions?.slice(0, 3).map(action => <button type="button" key={action.id} className={photoIssueFocus === action.id ? 'is-active' : ''} onClick={() => setPhotoIssueFocus(action.id)}>{action.instruction || action.label || action.id}</button>)}</div>
                     <h4 className="photo-audit-section-title">Сопоставление с официальными параметрами</h4><p className="photo-audit-note">AI оценивает видимые параметры по опубликованным требованиям. Это предварительная проверка, а не решение Госдепартамента США.</p>
                     <div className="native-list-group">
-                      {photoVisualReport.checks.filter(item => ['head-size','eye-line','centering','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => (
+                      {photoVisualReport.checks.filter(item => ['head-size','eye-line','centering','landmark-quality','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => (
                         <div className="native-list-item" key={item.id}>
                           <div className="list-body"><strong style={{ color: item.status === 'pass' ? 'var(--ink)' : 'var(--warning)' }}>{item.label}</strong><span>{item.detail}</span></div>
                         </div>
                       ))}
                     </div>
                     <h4 className="photo-audit-section-title">Дополнительные AI-рекомендации по качеству</h4>
-                    <div className="native-list-group">{photoVisualReport.checks.filter(item => !['head-size','eye-line','centering','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => <div className={`native-list-item ${photoIssueFocus === item.id ? 'photo-issue-focused' : ''}`} key={item.id}><div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div>
+                    <div className="native-list-group">{photoVisualReport.checks.filter(item => !['head-size','eye-line','centering','landmark-quality','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => <div className={`native-list-item ${photoIssueFocus === item.id ? 'photo-issue-focused' : ''}`} key={item.id}><div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div>
                   </>}
 
                   {!hasPhotoPassAccess && (
