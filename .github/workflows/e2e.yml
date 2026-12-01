@@ -37,8 +37,10 @@ jobs:
       - name: Install pinned Playwright without changing project manifests
         run: npm install --no-save --no-audit --no-fund @playwright/test@1.65.1
 
-      - name: Audit the FaceAttribNet ONNX release asset (SHA-256 only)
+      - name: Audit and materialize the FaceAttribNet W8A8 ONNX asset
         run: node scripts/photo-accessory-model-asset-audit.mjs
+        env:
+          PHOTO_ACCESSORY_MODEL_REQUIRED: 'true'
 
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
