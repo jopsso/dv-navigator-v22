@@ -55,10 +55,14 @@ assert.match(photo, /getPhotoCropPlan/);
 assert.match(photo, /buildPhotoExportAudit/);
 assert.match(photo, /photo-manual-review/);
 assert.match(photo, /photo-export-audit/);
-assert.match(photo, /photoExportMeta\.passedCount/);
-assert.match(photo, /photoExportMeta\.warningCount/);
-assert.match(photo, /photoExportMeta\.unknownCount/);
+assert.match(photo, /photoExportAudit\?\.passedCount/);
+assert.match(photo, /photoExportAudit\?\.warningCount/);
+assert.match(photo, /photoExportAudit\?\.unknownCount/);
 assert.match(photo, /PHOTO_SELF_CHECKS\.map/);
+assert.match(photo, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
+assert.match(photo, /photoExportBusy/);
+assert.match(photo, /inspectBrowserPhotoFile/);
+assert.match(photo, /getPhotoFileAssessment/);
 assert.match(photo, /URL\.revokeObjectURL/);
 assert.doesNotMatch(photo, /fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
 
