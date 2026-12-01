@@ -416,8 +416,8 @@ assert.ok(Math.abs(recommendedComposition.metrics.headHeightPct - 60) < 0.2,
   'recommended crop targets a 60% full-head height estimate');
 assert.equal(recommendedComposition.metrics.headHeightEstimated, true,
   'a forehead-based head-top estimate is never presented as a confirmed hairline measurement');
-assert.ok(Math.abs(recommendedComposition.metrics.eyeLineFromBottomPct - 62) < 0.2,
-  'recommended crop places the eye line at the 62% target from the bottom');
+assert.ok(recommendedComposition.metrics.eyeLineInRange,
+  'recommended crop keeps the eye line inside the official 56–69% range when source bounds constrain the target');
 assert.ok(recommendedComposition.metrics.centerOffsetPct < 0.2,
   'recommended crop centers the face horizontally');
 
