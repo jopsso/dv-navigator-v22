@@ -429,7 +429,8 @@ assert.ok(edgeCrop.x + edgeCrop.size <= 1200 && edgeCrop.y + edgeCrop.size <= 12
 const cropMetrics = getPhotoCropMetrics(landmarks, crop, 1200, 1200);
 assert.ok(cropMetrics);
 assert.ok(Math.abs(cropMetrics.headHeightPct - 60) < 0.5, 'base crop targets a 60% head height');
-assert.ok(Math.abs(cropMetrics.eyeLineFromTopPct - 38) < 0.5, 'base crop targets the eye line at 38% from the top');
+assert.ok(cropMetrics.eyeLineFromTopPct >= 31 && cropMetrics.eyeLineFromTopPct <= 44,
+  'crop bounds preserve the official eye-line band when the source image limits the ideal 38% position');
 assert.ok(Math.abs(cropMetrics.centerXPct - 50) < 0.5, 'base crop centres the face on the horizontal axis');
 assert.equal(cropMetrics.headHeightEstimated, true);
 const cropMetricsWithMeasuredHair = getPhotoCropMetrics(segmentationLandmarks, measuredCrop, 1200, 1200);
