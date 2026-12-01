@@ -265,12 +265,18 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
       const personMask = personResult.categoryMask;
       const hairConfidence = Array.isArray(hairResult.confidenceMasks) ? hairResult.confidenceMasks[hairCategory] : null;
       const personConfidenceMasks = Array.isArray(personResult.confidenceMasks) ? personResult.confidenceMasks : [];
+      const personMaskData = new Uint8Array(personMask.getAsUint8Array());
+      const maskCategories = personLabels.length === 1 && String(personLabels[0]).toLowerCase() === 'selfie'
+        ? inferPhotoSegmentationMaskCategories({ data: personMaskData, width: personMask.width, height: personMask.height, landmarks })
+        : { foregroundCategory: personCategory, backgroundCategory };
+      const resolvedPersonCategory = maskCategories.foregroundCategory;
+      const resolvedBackgroundCategory = maskCategories.backgroundCategory;
       const isSingleSelfieConfidence = personLabels.length === 1
         && String(personLabels[0]).toLowerCase() === 'selfie'
         && personConfidenceMasks.length === 1;
       const personConfidence = isSingleSelfieConfidence
         ? personConfidenceMasks[0]
-        : personConfidenceMasks[personCategory] || null;
+        : personConfidenceMasks[resolvedPersonCategory] || null;
       const backgroundConfidence = isSingleSelfieConfidence
         ? null
         : personConfidenceMasks[backgroundCategory] || null;
@@ -328,14 +334,15 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
         personMask: {
           width: personMask.width,
           height: personMask.height,
-          foregroundCategory: personCategory,
-          backgroundCategory,
+          foregroundCategory: resolvedPersonCategory,
+          backgroundCategory: resolvedBackgroundCategory,
           data: encodeBase64(personMaskData),
           foregroundConfidenceData: personConfidence?.getAsFloat32Array ? encodeBase64(personConfidence.getAsFloat32Array()) : null,
           backgroundConfidenceData: backgroundConfidenceData ? encodeBase64(backgroundConfidenceData) : null,
         },
         personMaskDiagnostics,
         personConfidenceMaskCount: personConfidenceMasks.length,
+        personCategoryDiagnostics: { ...maskCategories, uniqueValues: [...new Set(personMaskData)].slice(0, 8) },
         hasDerivedBackgroundConfidence: Boolean(backgroundConfidenceData),
         pixelData: encodeBase64(pixels),
         pixelWidth: 160,
@@ -438,7 +445,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
     exceptionExamples: evaluated.filter(item => item.expectedBackground === 'exception'),
     modelLabels: rawResults.modelLabels,
-    personMaskDiagnostics: rawResults.results.map(sample => ({ id: sample.id, ...sample.personMaskDiagnostics })),
+    personMaskDiagnostics: rawResults.results.map(sample => ({ id: sample.id, ...sample.personMaskDiagnostics, categorySource: sample.personCategoryDiagnostics })),
   }));
 
   expect(eligiblePositive.length, 'At least three officially acceptable State Department samples must produce a face detection.').toBeGreaterThanOrEqual(3);
