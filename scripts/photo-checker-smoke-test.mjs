@@ -643,7 +643,7 @@ assert.match(photoStylesSource, /\.photo-crop-image-layer[\s\S]*transform-origin
   'the image and landmark layer must scale as a single surface');
 assert.match(photoStylesSource, /\.photo-guide-eye-zone/,
   'the official eye-position range must be visible in the overlay');
-assert.match(photoPageSource, /photoPreviewMode = useState\('original'\)/,
+assert.match(photoPageSource, /\[photoPreviewMode, setPhotoPreviewMode\] = useState\('original'\)/,
   'the original photo is the default preview after upload');
 assert.match(photoPageSource, /photo-original-stage/,
   'the original image preview preserves its natural aspect ratio');
