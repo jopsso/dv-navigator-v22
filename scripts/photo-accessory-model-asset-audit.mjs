@@ -5,7 +5,8 @@ import path from 'node:path';
 const MODEL_URL = 'https://github.com/yakhyo/face-attribute/releases/download/weights/face_attrib_net.onnx';
 const MODEL_PATH = path.resolve('public/models/face_attrib_net_float32.onnx');
 const MANIFEST_PATH = path.resolve('public/models/face-attribnet-manifest.json');
-const MODEL_SHA256 = 'PENDING_PIN_AFTER_FIRST_AUDIT';
+const MODEL_SHA256 = '1bf7c6453bec2fb28e0830f3a76dceb9ffd020124f87b28da5355940a7bc6e48';
+const MODEL_BYTES = 43_296_036;
 const MAX_MODEL_BYTES = 64 * 1024 * 1024;
 const ORT_VERSION = '1.31.1';
 const ORT_BASE_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + ORT_VERSION + '/dist/';
@@ -40,7 +41,7 @@ async function materializeModel() {
   try {
     const cached = await readFile(MODEL_PATH);
     const digest = sha256(cached);
-    if (MODEL_SHA256 === 'PENDING_PIN_AFTER_FIRST_AUDIT' || digest === MODEL_SHA256) {
+    if (cached.length === MODEL_BYTES && digest === MODEL_SHA256) {
       bytes = cached;
       console.log('Using cached FaceAttribNet asset. bytes=' + cached.length + ' sha256=' + digest);
     } else {
@@ -58,12 +59,16 @@ async function materializeModel() {
     await writeFile(MODEL_PATH, bytes);
   }
   const digest = sha256(bytes);
+  if (bytes.length !== MODEL_BYTES || digest !== MODEL_SHA256) {
+    await rm(MODEL_PATH, { force: true });
+    throw new Error('FaceAttribNet byte length or SHA-256 mismatch; refusing to publish the model.');
+  }
   console.log('FACE_ATTRIBNET_ASSET');
   console.log('url=' + finalUrl);
   console.log('bytes=' + bytes.length);
   console.log('sha256=' + digest);
   console.log('expected_sha256=' + MODEL_SHA256);
-  if (MODEL_SHA256 !== 'PENDING_PIN_AFTER_FIRST_AUDIT' && digest !== MODEL_SHA256) {
+  if (digest !== MODEL_SHA256) {
     await rm(MODEL_PATH, { force: true });
     throw new Error('FaceAttribNet SHA-256 mismatch; refusing to publish the asset.');
   }
