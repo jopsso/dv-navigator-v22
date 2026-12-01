@@ -44,8 +44,8 @@ export function validatePhotoModelEvaluationDataset(dataset) {
     const predictionKeys = Object.keys(item.predictions).sort();
     assert(labelKeys.length > 0 && JSON.stringify(labelKeys) === JSON.stringify(predictionKeys), 'Case ' + item.id + ' must have matching label and prediction keys.');
     for (const key of labelKeys) {
-      assert(typeof item.labels[key] === 'boolean', 'Case ' + item.id + ': gold label "' + key + '" must be boolean.');
-      assert(typeof item.predictions[key] === 'boolean', 'Case ' + item.id + ': prediction "' + key + '" must be boolean.');
+      assert(item.labels[key] === null || typeof item.labels[key] === 'boolean', 'Case ' + item.id + ': gold label "' + key + '" must be boolean or null (not assessable).');
+      assert(item.predictions[key] === null || typeof item.predictions[key] === 'boolean', 'Case ' + item.id + ': prediction "' + key + '" must be boolean or null (model unavailable).');
     }
   }
   return true;
@@ -62,11 +62,13 @@ function wilson(successes, total, z = 1.96) {
 }
 
 function summarize(rows, minSampleSize, minPositive, minNegative) {
+  const eligible = rows.filter((row) => row.actual !== null);
+  const scored = eligible.filter((row) => row.predicted !== null);
   let tp = 0;
   let fp = 0;
   let fn = 0;
   let tn = 0;
-  for (const row of rows) {
+  for (const row of scored) {
     if (row.actual && row.predicted) tp += 1;
     else if (!row.actual && row.predicted) fp += 1;
     else if (row.actual && !row.predicted) fn += 1;
@@ -75,7 +77,11 @@ function summarize(rows, minSampleSize, minPositive, minNegative) {
   const positive = tp + fn;
   const negative = fp + tn;
   return {
-    n: rows.length,
+    n: scored.length,
+    eligibleCases: eligible.length,
+    notAssessableGold: rows.length - eligible.length,
+    unavailablePredictions: eligible.length - scored.length,
+    modelCoverage: eligible.length ? scored.length / eligible.length : null,
     tp,
     fp,
     fn,
@@ -86,9 +92,8 @@ function summarize(rows, minSampleSize, minPositive, minNegative) {
     falseNegativeRate: positive ? fn / positive : null,
     fpr95Wilson: wilson(fp, negative),
     fnr95Wilson: wilson(fn, positive),
-    adequateSample: rows.length >= minSampleSize && positive >= minPositive && negative >= minNegative,
+    adequateSample: scored.length >= minSampleSize && positive >= minPositive && negative >= minNegative,
   };
-}
 
 export function buildPhotoModelEvaluationReport(dataset, {
   minCohortSize = 100,
