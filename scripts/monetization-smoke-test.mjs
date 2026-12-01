@@ -58,9 +58,9 @@ assert.match(migration, /set expires_at = v_new_expiry/);
 assert.match(accessSql, /p_required_tier = 'photo_pass'/);
 assert.match(refundSql, /tier in \('photo_pass', 'premium', 'winner_plus'\)/);
 
-assert.match(photoPage, /technicalIssues:\s*technical\.checks\.filter/);
+assert.match(photoPage, /technicalIssues:\s*\(technical\?\.checks \|\| \[\]\)\.filter/);
 assert.match(photoPage, /item\.technicalIssues\?\.map/);
-assert.match(photoPage, /if \(!hasPremiumAccess\) return/);
+assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current\) return/);
 assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
 assert.match(photoPage, /Диагноз бесплатный/);
 assert.match(photoPage, /photo_pass_7d/);
@@ -68,6 +68,14 @@ assert.match(photoPage, /photo-batch-card/);
 assert.match(photoPage, /hasPremiumAccess \?/);
 assert.match(photoPage, /photoVisualReport\.checks\.map/);
 assert.match(photoPage, /photoAnalysisInsights/);
+assert.match(photoPage, /inspectBrowserPhotoFile/);
+assert.match(photoPage, /getPhotoFileAssessment/);
+assert.match(photoPage, /PHOTO_MANUAL_CHECKS as PHOTO_SELF_CHECKS/);
+assert.match(photoPage, /Ручная сверка итогового файла/);
+assert.match(photoPage, /photoBatchCancelRef\.current = true/);
+assert.match(photoPage, /retryPhotoBatchItem\(index\)/);
+assert.match(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
+assert.doesNotMatch(photoPage, /hasJpegName|nameLooksJpeg/);
 
 assert.match(aiRoute, /const dailyLimit = access\.premium \? 20 : 2/);
 assert.match(aiRoute, /p_daily_limit: dailyLimit/);

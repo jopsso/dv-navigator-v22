@@ -171,8 +171,17 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
 
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://storage.googleapis.com/**', route => route.abort());
   await page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }).click();
   await page.getByRole('button', { name: /Photo Checker/ }).click();
+  await expect(page.locator('.bottom-action-bar')).toHaveCount(0,
+    'Photo Checker shows its fixed action bar only after a file has been selected');
+  await page.locator('.photo-dropzone input[type="file"]').setInputFiles({
+    name: 'phase12-fixture.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7uoAAAAASUVORK5CYII=', 'base64'),
+  });
   await expect(page.locator('.bottom-action-bar')).toBeVisible();
   layout = await inspectFixedActionBar();
   expect(layout.position).toBe('fixed');

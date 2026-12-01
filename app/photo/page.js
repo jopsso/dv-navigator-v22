@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
@@ -10,21 +10,13 @@ import {
   evaluatePhotoMetadata,
   getPhotoCropPlan,
   PHOTO_MAX_BYTES,
+  PHOTO_MANUAL_CHECKS as PHOTO_SELF_CHECKS,
+  getPhotoFileAssessment,
+  getPhotoResultStatus,
+  evaluatePhotoVisual,
 } from '../../lib/photo-checker.mjs';
 import { analyzeDvSmartPhoto } from '../../lib/dv-smart-photo-validator.mjs';
 import { Icon } from '../components/AppUi';
-
-const PHOTO_SELF_CHECKS = [
-  { id: 'recent', title: 'Фотография сделана в течение последних 6 месяцев', detail: 'Она должна отражать вашу текущую внешность.' },
-  { id: 'background', title: 'Фон белый или почти белый', detail: 'Фон однотонный; на лице и фоне нет заметных теней.' },
-  { id: 'front', title: 'Лицо полностью обращено к камере', detail: 'Снимок анфас, лицо расположено по центру.' },
-  { id: 'expression', title: 'Нейтральное выражение, оба глаза открыты', detail: 'Не используйте профиль, гримасы или прищур.' },
-  { id: 'head-size', title: 'Высота головы занимает 50–69% высоты кадра', detail: 'Измеряется от макушки до нижней точки подбородка.' },
-  { id: 'eye-line', title: 'Уровень глаз находится в диапазоне 56–69%', detail: 'Ориентируйтесь на официальный шаблон композиции.' },
-  { id: 'glasses', title: 'Нет очков, наушников и предметов, закрывающих лицо', detail: 'Слуховые аппараты обычно допускаются; для медицинского исключения по очкам действуют особые условия.' },
-  { id: 'attire', title: 'Обычная повседневная одежда', detail: 'Религиозный головной убор допускается, если носится ежедневно и не закрывает лицо.' },
-  { id: 'unaltered', title: 'Внешность не изменена цифровой обработкой', detail: 'Не используйте ретушь и AI-редактирование, меняющее внешность.' },
-];
 
 function NativeSpinner({ label }) {
   return (
@@ -33,6 +25,78 @@ function NativeSpinner({ label }) {
       {label && <span>{label}</span>}
     </div>
   );
+}
+
+async function inspectBrowserPhotoFile(file) {
+  const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
+  let objectUrl = '';
+  let image = null;
+  try {
+    if (assessment.canDecode) {
+      objectUrl = URL.createObjectURL(file);
+      image = await new Promise(resolve => {
+        const candidate = new Image();
+        candidate.onload = () => resolve(candidate);
+        candidate.onerror = () => resolve(null);
+        candidate.src = objectUrl;
+      });
+      if (!image) { URL.revokeObjectURL(objectUrl); objectUrl = ''; }
+    }
+    const technicalReport = evaluatePhotoMetadata({
+      jpegSignature: assessment.isJpeg,
+      sizeBytes: file.size,
+      width: image?.naturalWidth || null,
+      height: image?.naturalHeight || null,
+      readable: Boolean(image),
+    });
+    const analysis = image ? await analyzeDvSmartPhoto({
+      image, fileName: file.name || '', fileSizeBytes: file.size, jpegSignature: assessment.isJpeg,
+    }) : null;
+    const visualReport = analysis?.visualReport || evaluatePhotoVisual({ faceDetectionAvailable: false });
+    const note = !assessment.canDecode
+      ? assessment.issue
+      : !image
+        ? 'Файл распознан как изображение, но браузер не смог его декодировать. Возможно, файл повреждён или формат не поддерживается этим устройством.'
+        : assessment.isJpeg
+          ? (analysis?.message || 'AI-анализ выполнен.')
+          : assessment.note + ' AI-анализ выполнен для предварительной оценки.';
+    return { objectUrl, image, assessment, technicalReport: analysis?.technicalReport || technicalReport, visualReport, note };
+  } catch (error) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    throw error;
+  }
+}
+
+function buildFamilyPhotoResult(file, index, inspection) {
+  const technical = inspection.technicalReport;
+  const visual = inspection.visualReport;
+  const overallStatus = getPhotoResultStatus({
+    technicalStatus: technical?.technicalStatus,
+    visualStatus: visual?.visualStatus,
+    warningCount: visual?.warningCount || 0,
+    unknownCount: visual?.unknownCount || 0,
+  });
+  return {
+    id: index + '-' + (file.name || 'photo'),
+    name: file.name || ('Фото ' + (index + 1)),
+    formatLabel: inspection.assessment.formatLabel,
+    size: file.size,
+    width: inspection.image?.naturalWidth || null,
+    height: inspection.image?.naturalHeight || null,
+    overallStatus,
+    technicalStatus: technical?.technicalStatus || 'fail',
+    technicalPassed: technical?.passedCount || 0,
+    technicalTotal: technical?.checks?.length || 0,
+    visualStatus: visual?.visualStatus || 'unknown',
+    visualPassed: visual?.passedCount || 0,
+    visualTotal: visual?.checks?.length || 0,
+    visualWarnings: visual?.warningCount || 0,
+    visualUnknown: visual?.unknownCount || 0,
+    checks: visual?.checks || [],
+    note: inspection.note,
+    technicalIssues: (technical?.checks || []).filter(item => !item.passed).map(item => item.detail),
+  };
 }
 
 export default function PhotoPage() {
@@ -48,12 +112,34 @@ export default function PhotoPage() {
   const [photoDownloadMessage, setPhotoDownloadMessage] = useState('');
   const [photoExportMeta, setPhotoExportMeta] = useState(null);
   const [photoExportMessage, setPhotoExportMessage] = useState('');
+  const [photoExportBusy, setPhotoExportBusy] = useState(false);
+  const photoExportRunRef = useRef(false);
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
   const [photoBatchTotal, setPhotoBatchTotal] = useState(0);
   const [photoBatchMessage, setPhotoBatchMessage] = useState('');
+  const singleInspectionRef = useRef(false);
+  const photoBatchRunRef = useRef(false);
+  const photoBatchCancelRef = useRef(false);
+  const photoBatchFilesRef = useRef([]);
+
+  const photoExportAudit = photoExportMeta?.technicalReport
+    ? buildPhotoExportAudit({
+      technicalReport: photoExportMeta.technicalReport,
+      visualReport: photoExportMeta.visualReport,
+      compressionRatio: photoExportMeta.compressionRatio,
+      manualChecks: photoSelfChecks,
+    })
+    : null;
+  const photoExportDownloadAllowed = photoExportAudit
+    ? canDownloadPhotoExport({ audit: photoExportAudit, compressionRatio: photoExportMeta.compressionRatio })
+    : false;
+  const photoBatchSummary = photoBatchResults.reduce((summary, item) => {
+    summary[item.overallStatus || 'review'] += 1;
+    return summary;
+  }, { pass: 0, 'technical-warning': 0, warning: 0, review: 0 });
 
   useEffect(() => {
     if (!photoPreviewUrl) return undefined;
@@ -66,158 +152,128 @@ export default function PhotoPage() {
   }, [photoExportUrl]);
 
   async function inspectPhoto(file) {
+    if (!file || singleInspectionRef.current) return;
+    singleInspectionRef.current = true;
     setPhotoResult(null); setPhotoMeta(null); setPhotoVisualReport(null); setPhotoVisionMessage('');
     setPhotoExportUrl(''); setPhotoExportBlob(null); setPhotoDownloadMessage(''); setPhotoExportMeta(null);
     setPhotoExportMessage(''); setPhotoSelfChecks([]); setPhotoPreviewUrl('');
-    if (!file) return;
-
     setPhotoInspectionBusy(true);
-    const nameLooksJpeg = /\.(jpe?g)$/i.test(file.name || '');
-    let jpegSignature = false;
-    let dimensions = { width: null, height: null, readable: false };
-    let previewUrl = ''; let loadedImage = null;
-
     try {
-      const header = new Uint8Array(await file.slice(0, 3).arrayBuffer());
-      jpegSignature = header.length === 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
-      const imageExtension = /\.(?:jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
-      const canPreviewImage = file.size > 0 && file.size <= 25 * 1024 * 1024
-        && (String(file.type || '').toLowerCase().startsWith('image/') || imageExtension || jpegSignature);
-      if (canPreviewImage) {
-        previewUrl = URL.createObjectURL(file);
-        const imageInfo = await new Promise(resolve => {
-          const image = new Image();
-          image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight, readable: true, image });
-          image.onerror = () => resolve({ width: null, height: null, readable: false, image: null });
-          image.src = previewUrl;
-        });
-        dimensions = imageInfo; loadedImage = imageInfo.image;
-        if (dimensions.readable) setPhotoPreviewUrl(previewUrl);
-        else { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
-      }
-
-      const evaluation = evaluatePhotoMetadata({
-        jpegSignature: jpegSignature && nameLooksJpeg,
-        sizeBytes: file.size,
-        width: dimensions.width,
-        height: dimensions.height,
-        readable: dimensions.readable,
+      const inspection = await inspectBrowserPhotoFile(file);
+      setPhotoMeta({
+        name: file.name || 'Фотография',
+        size: file.size,
+        type: file.type || 'не определён',
+        format: inspection.assessment.format,
+        formatLabel: inspection.assessment.formatLabel,
+        width: inspection.image?.naturalWidth || null,
+        height: inspection.image?.naturalHeight || null,
+        readable: Boolean(inspection.image),
       });
-      setPhotoMeta({ name: file.name, size: file.size, type: file.type || 'не определён', width: dimensions.width, height: dimensions.height, readable: dimensions.readable });
-
-      if (loadedImage) {
-        const analysis = await analyzeDvSmartPhoto({
-          image: loadedImage,
-          fileName: file.name || '',
-          fileSizeBytes: file.size,
-          jpegSignature: jpegSignature && nameLooksJpeg,
-        });
-        setPhotoResult(analysis.technicalReport);
-        setPhotoVisualReport(analysis.visualReport);
-        setPhotoVisionMessage(analysis.message);
-      } else {
-        setPhotoResult(evaluation);
-        setPhotoVisionMessage('Не удалось открыть изображение для AI-анализа. Проверьте формат файла или выберите другой снимок.');
-      }
+      setPhotoPreviewUrl(inspection.objectUrl);
+      setPhotoResult(inspection.technicalReport);
+      setPhotoVisualReport(inspection.visualReport);
+      setPhotoVisionMessage(inspection.note);
     } catch (error) {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPhotoMeta({ name: file.name, size: file.size, type: file.type || 'не определён' });
-      setPhotoResult({ technicalStatus: 'fail', passedCount: 0, checks: [{ id: 'read', label: 'Чтение файла', passed: false, detail: 'Не удалось прочитать файл.' }] });
-    } finally { setPhotoInspectionBusy(false); }
+      setPhotoMeta({ name: file.name || 'Фотография', size: file.size, type: file.type || 'не определён', formatLabel: 'Не определён', readable: false });
+      setPhotoResult({
+        technicalStatus: 'fail',
+        passedCount: 0,
+        checks: [{ id: 'read', label: 'Чтение файла', passed: false, detail: error?.message || 'Не удалось прочитать файл.' }],
+      });
+      setPhotoVisualReport(evaluatePhotoVisual({ faceDetectionAvailable: false }));
+      setPhotoVisionMessage(error?.message || 'Не удалось обработать файл.');
+    } finally {
+      setPhotoInspectionBusy(false);
+      singleInspectionRef.current = false;
+    }
   }
 
   async function inspectPhotoBatch(files) {
-    if (!hasPremiumAccess) return;
+    if (!hasPremiumAccess || photoBatchRunRef.current) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
     const limitedFiles = selectedFiles.slice(0, 8);
+    photoBatchRunRef.current = true;
+    photoBatchCancelRef.current = false;
+    photoBatchFilesRef.current = limitedFiles;
     setPhotoBatchResults([]);
     setPhotoBatchTotal(limitedFiles.length);
-    setPhotoBatchMessage(selectedFiles.length > limitedFiles.length ? 'Выбраны первые 8 файлов.' : 'Проверяем фото локально на устройстве.');
+    setPhotoBatchMessage(selectedFiles.length > limitedFiles.length
+      ? 'Выбраны первые 8 файлов. Проверка выполняется последовательно.'
+      : 'Проверяем фотографии по единому алгоритму. Анализ выполняется на устройстве.');
     setPhotoBatchBusy(true);
     const results = [];
-
-    for (let index = 0; index < limitedFiles.length; index += 1) {
-      const file = limitedFiles[index];
-      let objectUrl = '';
-      try {
-        const signature = new Uint8Array(await file.slice(0, 3).arrayBuffer());
-        const hasJpegSignature = signature.length === 3 && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
-        const hasJpegName = /\.(jpe?g)$/i.test(file.name || '');
-        let image = null;
-        if (hasJpegSignature && hasJpegName && file.size <= 25 * 1024 * 1024) {
-          objectUrl = URL.createObjectURL(file);
-          image = await new Promise(resolve => {
-            const candidate = new Image();
-            candidate.onload = () => resolve(candidate);
-            candidate.onerror = () => resolve(null);
-            candidate.src = objectUrl;
+    try {
+      for (let index = 0; index < limitedFiles.length; index += 1) {
+        if (photoBatchCancelRef.current) break;
+        const file = limitedFiles[index];
+        let inspection = null;
+        try {
+          inspection = await inspectBrowserPhotoFile(file);
+          results.push(buildFamilyPhotoResult(file, index, inspection));
+        } catch (error) {
+          results.push({
+            id: index + '-' + (file.name || 'photo'),
+            name: file.name || ('Фото ' + (index + 1)),
+            formatLabel: 'Не определён',
+            size: file.size,
+            overallStatus: 'technical-warning',
+            technicalStatus: 'fail',
+            technicalPassed: 0,
+            technicalTotal: 4,
+            visualStatus: 'unknown',
+            visualPassed: 0,
+            visualTotal: 0,
+            visualWarnings: 0,
+            visualUnknown: 0,
+            checks: [],
+            note: error?.message || 'Ошибка браузера при чтении файла.',
+            technicalIssues: ['Не удалось выполнить предварительную проверку файла.'],
           });
+        } finally {
+          if (inspection?.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
         }
-
-        const analysis = image ? await analyzeDvSmartPhoto({
-          image,
-          fileName: file.name || '',
-          fileSizeBytes: file.size,
-          jpegSignature: hasJpegSignature && hasJpegName,
-        }) : null;
-        const technical = analysis?.technicalReport || evaluatePhotoMetadata({
-          jpegSignature: hasJpegSignature && hasJpegName,
-          sizeBytes: file.size,
-          width: image?.naturalWidth || null,
-          height: image?.naturalHeight || null,
-          readable: Boolean(image),
-        });
-        const visual = analysis?.visualReport || null;
-        const vision = analysis?.faceDetection || { available: false, faceCount: 0 };
-
-        results.push({
-          id: file.name + '-' + index,
-          name: file.name || ('Фото ' + (index + 1)),
-          size: file.size,
-          width: image?.naturalWidth || null,
-          height: image?.naturalHeight || null,
-          technicalStatus: technical.technicalStatus,
-          technicalPassed: technical.passedCount,
-          technicalTotal: technical.checks.length,
-          visualStatus: visual?.visualStatus || 'unknown',
-          visualPassed: visual?.passedCount || 0,
-          visualWarnings: visual?.warningCount || 0,
-          visualUnknown: visual?.unknownCount || 0,
-          checks: visual?.checks || [],
-          note: image
-            ? (vision.available ? (vision.faceCount === 1 ? 'Одно лицо.' : vision.faceCount > 1 ? 'Несколько лиц.' : 'Лицо не распознано.') : 'Модель лица недоступна.')
-            : 'Файл не удалось прочитать как JPEG.',
-          technicalIssues: technical.checks.filter(item => !item.passed).map(item => item.detail),
-        });
-      } catch {
-        results.push({
-          id: file.name + '-' + index,
-          name: file.name || ('Фото ' + (index + 1)),
-          size: file.size,
-          technicalStatus: 'fail',
-          technicalPassed: 0,
-          technicalTotal: 4,
-          technicalIssues: ['Ошибка чтения.'],
-          visualStatus: 'unknown',
-          visualPassed: 0,
-          visualWarnings: 0,
-          visualUnknown: 0,
-          checks: [],
-          note: 'Ошибка браузера при чтении файла.',
-        });
-      } finally {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        setPhotoBatchResults([...results]);
       }
-      setPhotoBatchResults([...results]);
+      setPhotoBatchMessage(photoBatchCancelRef.current
+        ? 'Проверка остановлена. Обработано ' + results.length + ' из ' + limitedFiles.length + ' фото.'
+        : 'Проверка завершена: ' + results.length + ' фото.');
+    } finally {
+      setPhotoBatchBusy(false);
+      photoBatchRunRef.current = false;
+      photoBatchCancelRef.current = false;
     }
+  }
 
-    setPhotoBatchBusy(false);
-    setPhotoBatchMessage('Проверка завершена: ' + results.length + ' фото.');
+  async function retryPhotoBatchItem(index) {
+    if (!hasPremiumAccess || photoBatchRunRef.current) return;
+    const file = photoBatchFilesRef.current[index];
+    if (!file) return;
+    photoBatchRunRef.current = true;
+    setPhotoBatchBusy(true);
+    setPhotoBatchMessage('Повторно проверяем ' + (file.name || 'фото') + '…');
+    let inspection = null;
+    try {
+      inspection = await inspectBrowserPhotoFile(file);
+      const nextResult = buildFamilyPhotoResult(file, index, inspection);
+      setPhotoBatchResults(current => current.map((item, itemIndex) => itemIndex === index ? nextResult : item));
+      setPhotoBatchMessage('Повторная проверка завершена: ' + (file.name || 'фото') + '.');
+    } catch (error) {
+      setPhotoBatchMessage(error?.message || 'Не удалось повторить проверку этого фото.');
+    } finally {
+      if (inspection?.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
+      setPhotoBatchBusy(false);
+      photoBatchRunRef.current = false;
+    }
   }
 
   async function downloadDvPhoto() {
     if (!hasPhotoPassAccess) { setPhotoDownloadMessage('Экспорт доступен в тарифе Photo Pass или выше.'); return; }
+    if (!photoExportDownloadAllowed) {
+      setPhotoDownloadMessage('Сохранение пока недоступно. Завершите ручную сверку и устраните предупреждения в аудите.');
+      return;
+    }
     const blob = photoExportBlob;
     if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return; }
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
@@ -234,38 +290,89 @@ export default function PhotoPage() {
   }
 
   async function exportDvPhoto() {
-    if (!hasPhotoPassAccess) { setPhotoExportMessage('Формирование файла доступно в тарифе Photo Pass или выше.'); return; }
-    setPhotoExportMessage(''); setPhotoExportUrl(''); setPhotoExportMeta(null);
-    if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) { setPhotoExportMessage('Нужно распознать одно лицо.'); return; }
-    if (photoMeta.width < 600 || photoMeta.height < 600) { setPhotoExportMessage('Исходник меньше 600 px.'); return; }
+    if (!hasPhotoPassAccess) {
+      setPhotoExportMessage('Формирование файла доступно в тарифе Photo Pass или выше.');
+      return;
+    }
+    if (photoExportRunRef.current) return;
+
+    photoExportRunRef.current = true;
+    setPhotoExportBusy(true);
+    setPhotoExportMessage('');
+    setPhotoExportUrl('');
+    setPhotoExportBlob(null);
+    setPhotoDownloadMessage('');
+    setPhotoExportMeta(null);
+    setPhotoSelfChecks([]);
 
     try {
-      const image = await new Promise((resolve, reject) => { const loaded = new Image(); loaded.onload = () => resolve(loaded); loaded.onerror = () => reject(new Error('Не удалось переоткрыть фото.')); loaded.src = photoPreviewUrl; });
-      const crop = getPhotoCropPlan(photoVisualReport.landmarks, image.naturalWidth, image.naturalHeight, photoVisualReport.segmentation);
-      if (!crop) { setPhotoExportMessage('Не хватает фона вокруг головы.'); return; }
+      if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
+        throw new Error('Нужно распознать одно лицо.');
+      }
+      if (photoMeta.width < 600 || photoMeta.height < 600) {
+        throw new Error('Исходник меньше 600 px.');
+      }
 
-      const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 600;
+      const image = await new Promise((resolve, reject) => {
+        const loaded = new Image();
+        loaded.onload = () => resolve(loaded);
+        loaded.onerror = () => reject(new Error('Не удалось переоткрыть фото.'));
+        loaded.src = photoPreviewUrl;
+      });
+      const crop = getPhotoCropPlan(
+        photoVisualReport.landmarks,
+        image.naturalWidth,
+        image.naturalHeight,
+        photoVisualReport.segmentation
+      );
+      if (!crop) throw new Error('Не хватает фона вокруг головы.');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
       const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
       if (!context) throw new Error('Браузер не поддерживает JPEG.');
-      context.fillStyle = '#ffffff'; context.fillRect(0, 0, 600, 600);
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, 600, 600);
       context.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, 600, 600);
 
-      let outputBlob = null; let outputQuality = 0.94;
+      let outputBlob = null;
+      let outputQuality = 0.94;
       for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
         outputBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
         outputQuality = quality;
         if (outputBlob && outputBlob.size <= PHOTO_MAX_BYTES) break;
       }
-      if (!outputBlob || outputBlob.size > PHOTO_MAX_BYTES) { setPhotoExportMessage('Не удалось сжать до 240 kB.'); return; }
+      if (!outputBlob || outputBlob.size > PHOTO_MAX_BYTES) {
+        throw new Error('Не удалось сжать до 240 kB.');
+      }
 
       const header = new Uint8Array(await outputBlob.slice(0, 3).arrayBuffer());
-      const jpegSignature = header.length === 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
-      const technicalReport = evaluatePhotoMetadata({ jpegSignature, sizeBytes: outputBlob.size, width: 600, height: 600, readable: true });
-      if (technicalReport.technicalStatus !== 'pass') { setPhotoExportMessage('Файл не прошёл финальную автопроверку.'); return; }
+      const jpegSignature = header.length === 3
+        && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+      const technicalReport = evaluatePhotoMetadata({
+        jpegSignature,
+        sizeBytes: outputBlob.size,
+        width: 600,
+        height: 600,
+        readable: true,
+      });
+      if (technicalReport.technicalStatus !== 'pass') {
+        throw new Error('Файл не прошёл финальную техническую автопроверку.');
+      }
 
       const auditUrl = URL.createObjectURL(outputBlob);
       let exportedImage;
-      try { exportedImage = await new Promise((resolve, reject) => { const loaded = new Image(); loaded.onload = () => resolve(loaded); loaded.onerror = () => reject(new Error('Ошибка аудита.')); loaded.src = auditUrl; }); } finally { URL.revokeObjectURL(auditUrl); }
+      try {
+        exportedImage = await new Promise((resolve, reject) => {
+          const loaded = new Image();
+          loaded.onload = () => resolve(loaded);
+          loaded.onerror = () => reject(new Error('Ошибка чтения готового JPEG при повторном аудите.'));
+          loaded.src = auditUrl;
+        });
+      } finally {
+        URL.revokeObjectURL(auditUrl);
+      }
 
       const outputAnalysis = await analyzeDvSmartPhoto({
         image: exportedImage,
@@ -274,21 +381,34 @@ export default function PhotoPage() {
         jpegSignature: true,
       });
       const compressionRatio = (600 * 600 * 3) / outputBlob.size;
-      const audit = buildPhotoExportAudit({
+      const nextPreviewUrl = URL.createObjectURL(outputBlob);
+      setPhotoExportBlob(outputBlob);
+      setPhotoExportUrl(nextPreviewUrl);
+      setPhotoExportMeta({
+        size: outputBlob.size,
+        quality: outputQuality,
+        width: 600,
+        height: 600,
+        compressionRatio,
         technicalReport: outputAnalysis.technicalReport,
         visualReport: outputAnalysis.visualReport,
-        compressionRatio,
       });
-      const downloadAllowed = canDownloadPhotoExport({ audit, compressionRatio });
-
-      setPhotoExportBlob(downloadAllowed ? outputBlob : null); setPhotoDownloadMessage(''); setPhotoExportUrl(URL.createObjectURL(outputBlob));
-      setPhotoExportMeta({ size: outputBlob.size, quality: outputQuality, width: 600, height: 600, compressionRatio, downloadAllowed, ...audit });
-      if (!downloadAllowed) setPhotoExportMessage('Файл сформирован, но содержит предупреждения (см. ниже).');
-    } catch (error) { setPhotoExportMessage(error?.message || 'Ошибка обработки.'); }
+      setPhotoExportMessage('');
+    } catch (error) {
+      setPhotoExportMessage(error?.message || 'Ошибка обработки.');
+    } finally {
+      setPhotoExportBusy(false);
+      photoExportRunRef.current = false;
+    }
   }
 
   function togglePhotoSelfCheck(checkId) { triggerHaptic(); setPhotoSelfChecks(current => current.includes(checkId) ? current.filter(item => item !== checkId) : [...current, checkId]); }
-  function resetPhotoCheck() { triggerHaptic(); setPhotoResult(null); setPhotoMeta(null); setPhotoPreviewUrl(''); setPhotoVisualReport(null); setPhotoVisionMessage(''); setPhotoExportUrl(''); setPhotoExportMeta(null); setPhotoExportMessage(''); setPhotoSelfChecks([]); }
+  function resetPhotoCheck() {
+    triggerHaptic();
+    setPhotoResult(null); setPhotoMeta(null); setPhotoPreviewUrl(''); setPhotoVisualReport(null); setPhotoVisionMessage('');
+    setPhotoExportUrl(''); setPhotoExportBlob(null); setPhotoDownloadMessage(''); setPhotoExportMeta(null);
+    setPhotoExportMessage(''); setPhotoSelfChecks([]);
+  }
 
 
   const photoLandmarks = photoVisualReport?.landmarks;
@@ -312,7 +432,7 @@ export default function PhotoPage() {
                     <div className="photo-dropzone-icon"><Icon name="camera" size={28}/></div>
                     <strong>Загрузить фотографию</strong>
                     <p>JPEG, минимум 600x600 px, до 240 Кб</p>
-                    <input type="file" accept="image/*" onChange={e => inspectPhoto(e.target.files?.[0])}/>
+                    <input type="file" accept="image/*" disabled={photoInspectionBusy} onChange={e => { inspectPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
                   </label>
                   
                   <section className="photo-batch-card" aria-label="Семейная проверка фото">
@@ -323,9 +443,9 @@ export default function PhotoPage() {
                     {hasPremiumAccess ? (
                       <label className="native-list-item">
                         <div className="list-icon"><Icon name="upload" size={18}/></div>
-                        <div className="list-body"><strong>Выбрать фотографии семьи</strong><span>JPEG · до 8 файлов · анализ выполняется на устройстве</span></div>
+                        <div className="list-body"><strong>Выбрать фотографии семьи</strong><span>Изображения · до 8 файлов · для DV-подачи итоговый файл должен быть JPEG</span></div>
                         <Icon name="arrow" size={16} className="chevron"/>
-                        <input type="file" accept=".jpg,.jpeg,image/jpeg" multiple style={{ display: 'none' }} onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
+                        <input type="file" accept="image/*" multiple disabled={photoBatchBusy} style={{ display: 'none' }} onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
                       </label>
                     ) : (
                       <QuickPurchasePanel
@@ -344,6 +464,7 @@ export default function PhotoPage() {
                   </div>
 
                   {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />}
+                  {photoBatchBusy && <button type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
                   {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
                   {photoBatchResults.length > 0 && <section className="photo-family-results" aria-labelledby="photo-family-results-title">
@@ -353,20 +474,27 @@ export default function PhotoPage() {
                     </div>
                     <div className="photo-family-result-list">
                       {photoBatchResults.map((item, index) => {
-                        const passed = item.technicalStatus === 'pass' && item.visualStatus === 'pass';
+                        const passed = item.overallStatus === 'pass';
+                        const statusLabels = {
+                          pass: 'Готово',
+                          'technical-warning': 'Техническая ошибка',
+                          warning: 'Есть замечания',
+                          review: 'Ручная сверка',
+                        };
                         const hasIssues = (item.technicalIssues?.length || 0) > 0;
-                        return <article className={`photo-family-result-card ${passed ? 'is-pass' : 'needs-review'}`} key={item.id}>
+                        return <article className={`photo-family-result-card ${passed ? 'is-pass' : 'needs-review'} status-${item.overallStatus}`} key={item.id}>
                           <div className="photo-family-result-top">
                             <div className="photo-family-person">
                               <span className="photo-family-avatar">{index + 1}</span>
                               <div><span className="photo-family-person-label">ЗАЯВИТЕЛЬ {index + 1}</span><strong>{item.name}</strong></div>
                             </div>
-                            <span className={`photo-family-status ${passed ? 'is-pass' : 'needs-review'}`}><i aria-hidden="true"/>{passed ? 'Готово' : 'Проверить'}</span>
+                            <span className={`photo-family-status ${passed ? 'is-pass' : 'needs-review'}`}><i aria-hidden="true"/>{statusLabels[item.overallStatus] || 'Ручная сверка'}</span>
                           </div>
                           <div className="photo-family-metrics">
                             <span><small>Техника</small><strong>{item.technicalPassed}/{item.technicalTotal}</strong></span>
-                            <span><small>AI-анализ</small><strong>{item.visualPassed} <em>OK</em></strong></span>
+                            <span><small>AI-анализ</small><strong>{item.visualPassed}/{item.visualTotal}</strong><em>{item.visualWarnings} предупреждений · {item.visualUnknown} не определено</em></span>
                           </div>
+                          <p className="photo-family-note">{item.formatLabel || 'Формат не определён'} · {item.size ? (item.size / 1000).toFixed(1) + ' kB' : 'размер неизвестен'}{item.width && item.height ? ' · ' + item.width + '×' + item.height + ' px' : ''}</p>
                           {item.note && <p className="photo-family-note">{item.note}</p>}
                           {hasIssues && <div className="photo-family-issues"><strong>Технические замечания</strong>{item.technicalIssues?.map((detail, idx) => <p key={`tech-${idx}`}>{detail}</p>)}</div>}
                           {item.checks.length > 0 && <div className="photo-family-checks">
@@ -376,8 +504,15 @@ export default function PhotoPage() {
                               <div><strong>{check.status === 'pass' ? 'Без замечаний' : check.status === 'warning' ? 'Предупреждение' : 'Нужна ручная проверка'}</strong><p>{check.label}</p><small>{check.detail}</small></div>
                             </div>)}
                           </div>}
+                          <button type="button" className="btn-secondary" disabled={photoBatchBusy} onClick={() => retryPhotoBatchItem(index)}>Повторить проверку</button>
                         </article>;
                       })}
+                    </div>
+                    <div className="photo-family-summary" aria-label="Сводка результатов семьи">
+                      <span>Готово: <strong>{photoBatchSummary.pass}</strong></span>
+                      <span>Замечания: <strong>{photoBatchSummary.warning}</strong></span>
+                      <span>Ручная сверка: <strong>{photoBatchSummary.review}</strong></span>
+                      <span>Технические ошибки: <strong>{photoBatchSummary['technical-warning']}</strong></span>
                     </div>
                   </section>}
                 </>
@@ -419,7 +554,7 @@ export default function PhotoPage() {
                     )}
                     <div style={{ marginTop: '12px' }}>
                        <strong style={{ display: 'block', fontSize: '16px' }}>{photoMeta.name}</strong>
-                       <span style={{ fontSize: '13px', color: 'var(--muted)' }}>{(photoMeta.size / 1000).toFixed(1)} Кб • {photoMeta.width || '?'}x{photoMeta.height || '?'}</span>
+                       <span style={{ fontSize: '13px', color: 'var(--muted)' }}>{(photoMeta.size / 1000).toFixed(1)} kB • {photoMeta.formatLabel || 'Формат не определён'} • {photoMeta.width || '?'}×{photoMeta.height || '?'} px</span>
                     </div>
                   </div>
 
@@ -441,7 +576,7 @@ export default function PhotoPage() {
                     <h3 style={{ fontSize: '20px', margin: '32px 0 12px 16px', color: 'var(--ink)' }}>DV Smart — анализ композиции</h3>
                     <div className={`result-banner ${photoVisualReport.visualStatus === 'pass' ? 'success' : 'warning'}`}>
                       <div className="result-icon"><Icon name={photoVisualReport.visualStatus === 'pass' ? 'check' : 'info'} size={24}/></div>
-                      <div className="result-content"><h3>{photoVisualReport.visualStatus === 'pass' ? 'Композиция в норме' : 'Требуется внимание'}</h3><p>{photoVisionMessage || 'Проверьте предупреждения ниже'}</p></div>
+                      <div className="result-content"><h3>{photoVisualReport.warningCount > 0 ? 'Есть замечания' : photoVisualReport.unknownCount > 0 ? 'Нужна ручная сверка' : 'Композиция в норме'}</h3><p>{photoVisionMessage || 'Проверьте предупреждения ниже'}</p></div>
                     </div>
                     {photoVisualReport.measurements && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: '8px', margin: '14px 0' }}>
                       {Number.isFinite(photoVisualReport.measurements.headHeightPct) && <div style={{ padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)' }}><small style={{ color: 'var(--muted)' }}>Голова с волосами</small><strong style={{ display: 'block', fontSize: '18px' }}>{photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><small style={{ color: 'var(--muted)' }}>норма 50–69%</small></div>}
@@ -471,16 +606,16 @@ export default function PhotoPage() {
                     />
                   )}
 
-                  <div className="photo-manual-review" style={{ marginTop: '32px' }}>
-                    <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Ручная сверка (9 пунктов)</h3>
-                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Ручная сверка обязательна для даты съёмки, отсутствия ретуши, повседневной одежды и религиозных исключений. AI не может надёжно доказать эти обстоятельства по пикселям.</p>
+                  {!hasPhotoPassAccess && <div className="photo-manual-review" style={{ marginTop: '32px' }}>
+                    <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Ручная сверка ({PHOTO_SELF_CHECKS.length} пунктов)</h3>
+                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Отмечайте пункты после личной проверки оригинала. Для итогового файла потребуется отдельная сверка после кадрирования.</p>
                     {PHOTO_SELF_CHECKS.map(item => (
                       <label className="native-checkbox-label" key={item.id}>
                         <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
                         <span><b>{item.title}</b><small>{item.detail}</small></span>
                       </label>
                     ))}
-                  </div>
+                  </div>}
 
                   {photoExportUrl && photoExportMeta && <>
                      <div style={{ marginTop: '32px', padding: '24px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--success)', textAlign: 'center' }}>
@@ -490,17 +625,29 @@ export default function PhotoPage() {
                           <figure><img src={photoExportUrl} alt="Кадрировано"/><figcaption>DV Формат (600x600)</figcaption></figure>
                         </div>
                         <p style={{ fontSize: '14px', color: 'var(--ink-soft)', marginTop: '20px' }}>{(photoExportMeta.size / 1000).toFixed(1)} Кб • JPEG • Качество {Math.round(photoExportMeta.quality * 100)}%</p>
+
+                        <div className="photo-manual-review" style={{ marginTop: '24px', textAlign: 'left' }}>
+                          <h3 style={{ fontSize: '20px', margin: '0 0 12px 0', color: 'var(--ink)' }}>Ручная сверка итогового файла ({PHOTO_SELF_CHECKS.length} пунктов)</h3>
+                          <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Проверьте именно кадрированную фотографию справа, а не только оригинал. Сверяйте каждое условие и отмечайте его только после осмотра.</p>
+                          {PHOTO_SELF_CHECKS.map(item => (
+                            <label className="native-checkbox-label" key={item.id}>
+                              <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
+                              <span><b>{item.title}</b><small>{item.detail}</small></span>
+                            </label>
+                          ))}
+                        </div>
                         
-                        {photoExportMeta.downloadAllowed ? (
+                        {photoExportDownloadAllowed ? (
                            <button className="btn-primary" style={{ width: '100%', marginTop: '20px', minHeight: '52px', borderRadius: '14px', background: 'var(--brand-blue)', color: '#fff', border: 'none', fontWeight: '600' }} onClick={downloadDvPhoto}>Сохранить фото</button>
-                        ) : <p style={{ fontSize: '13px', color: 'var(--danger)', marginTop: '16px' }}>Сохранение заблокировано: проверьте технические предупреждения в аудите.</p>}
+                        ) : <p style={{ fontSize: '13px', color: 'var(--warning)', marginTop: '16px' }}>Сохранение пока закрыто: завершите ручную сверку и устраните автоматические предупреждения.</p>}
                         {photoDownloadMessage && <p style={{ fontSize: '13px', color: 'var(--success)', marginTop: '12px' }}>{photoDownloadMessage}</p>}
                      </div>
 
                      <div className="photo-export-audit" style={{ marginTop: '24px' }}>
-                       <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportMeta.finalStatus}`}>{photoExportMeta.finalStatus === 'pass' ? 'Автопроверка без замечаний' : photoExportMeta.finalStatus === 'warning' ? 'Есть предупреждения' : 'Нужна ручная проверка'}</strong></div>
-                       <div className="photo-audit-summary"><span><b>{photoExportMeta.passedCount}</b> без замечаний</span><span><b>{photoExportMeta.warningCount}</b> предупреждений</span><span><b>{photoExportMeta.unknownCount}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
-                       <div className="native-list-group">{photoExportMeta.checks.map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.status}`}><Icon name={item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div>
+                       <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportAudit?.finalStatus || 'review'}`}>{photoExportAudit?.finalStatus === 'pass' ? 'Все проверки завершены' : photoExportAudit?.finalStatus === 'warning' ? 'Есть автоматические замечания' : 'Нужна ручная сверка'}</strong></div>
+                       <div className="photo-audit-summary"><span><b>{photoExportAudit?.passedCount ?? 0}</b> без замечаний</span><span><b>{photoExportAudit?.warningCount ?? 0}</b> предупреждений</span><span><b>{photoExportAudit?.unknownCount ?? 0}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
+                       <p className="photo-audit-note">Ручная сверка: <strong>{photoExportAudit?.manualReview.completedCount ?? 0}/{photoExportAudit?.manualReview.totalCount ?? PHOTO_SELF_CHECKS.length}</strong>. Отметки пересчитываются сразу; статус выше обновляется без повторного AI-анализа.</p>
+                       <div className="native-list-group">{(photoExportAudit?.checks || []).map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.manuallyConfirmed ? 'pass' : item.status}`}><Icon name={item.manuallyConfirmed || item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}{item.manuallyConfirmed ? ' · Сверено вручную' : ''}</strong><span>{item.detail}</span></div></div>)}</div>
                        <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном.</p>
                      </div>
                   </>}
@@ -512,8 +659,8 @@ export default function PhotoPage() {
             {photoMeta && <div className="bottom-action-bar">
                 <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
                 {hasPhotoPassAccess && (
-                  <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
-                    {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
+                  <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
+                    {photoExportBusy ? 'Проверяем и формируем…' : photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
                   </button>
                 )}
             </div>}
