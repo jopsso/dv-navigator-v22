@@ -45,6 +45,7 @@ function extractOnnxModel(zip) {
   }
 
   const candidates = [];
+  const archiveEntries = [];
   let cursor = centralOffset;
   for (let index = 0; index < entries; index += 1) {
     if (cursor + 46 > zip.length || zip.readUInt32LE(cursor) !== 0x02014b50) {
@@ -60,6 +61,7 @@ function extractOnnxModel(zip) {
     const localOffset = zip.readUInt32LE(cursor + 42);
     const nameStart = cursor + 46;
     const name = zip.toString('utf8', nameStart, nameStart + nameLength);
+    archiveEntries.push({ name, compressedSize, uncompressedSize, method });
     cursor = nameStart + nameLength + extraLength + commentLength;
 
     if (!name.toLowerCase().endsWith('.onnx')) continue;
@@ -144,7 +146,9 @@ async function prepareAssets() {
     if (digest !== MODEL_SHA256) throw new Error('FaceAttribNet model SHA-256 mismatch; refusing to publish.');
     await mkdir(path.dirname(MODEL_OUTPUT), { recursive: true });
     await writeFile(MODEL_OUTPUT, extracted.model);
-    console.log('Verified FaceAttribNet W8A8 model. bytes=' + extracted.model.length + ' sha256=' + digest);
+    console.log('FaceAttribNet W8A8 archive bytes=' + archive.length);
+    console.log('FaceAttribNet archive entries=' + JSON.stringify(extracted.archiveEntries));
+    console.log('FaceAttribNet ONNX graph bytes=' + extracted.model.length + ' sha256=' + digest);
   }
 
   let runtimeErrors = [];
