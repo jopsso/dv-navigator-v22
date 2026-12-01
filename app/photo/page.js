@@ -368,7 +368,7 @@ export default function PhotoPage() {
                             <span><small>AI-анализ</small><strong>{item.visualPassed} <em>OK</em></strong></span>
                           </div>
                           {item.note && <p className="photo-family-note">{item.note}</p>}
-                          {hasIssues && <div className="photo-family-issues"><strong>Технические замечания</strong>{item.technicalIssues.map((detail, idx) => <p key={`tech-${idx}`}>{detail}</p>)}</div>}
+                          {hasIssues && <div className="photo-family-issues"><strong>Технические замечания</strong>{item.technicalIssues?.map((detail, idx) => <p key={`tech-${idx}`}>{detail}</p>)}</div>}
                           {item.checks.length > 0 && <div className="photo-family-checks">
                             <h4>Результаты AI-проверки</h4>
                             {item.checks.map(check => <div className={`photo-family-check status-${check.status}`} key={check.id}>
