@@ -763,7 +763,7 @@ export default function PhotoPage() {
                                   height: `${(photoMeta.height / photoCropPlan.size) * 100}%`,
                                 }}
                               >
-                                <img src={photoPreviewUrl} alt="Точный предпросмотр итогового кадра" />
+                                <img src={photoPreviewUrl} alt={photoCropPlan.previewOnly ? 'Предварительный центральный квадрат для ручной оценки' : 'Точный предпросмотр итогового кадра'} />
                                 {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
                                   <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="none" aria-hidden="true">
                                     {photoGuideVisibility.eye && <line className={photoIssueFocus === 'eye-line' || photoIssueFocus === 'eyes' ? 'photo-eye-landmark-line photo-highlight-line' : 'photo-eye-landmark-line'} x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height} />}
