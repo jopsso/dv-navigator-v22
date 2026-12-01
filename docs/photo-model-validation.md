@@ -35,9 +35,9 @@ A cohort gap is meaningful only when the groups have comparable gold-label defin
 
 Run the evaluator with:
 
-\`npm run evaluate:photo-model -- ./consented-photo-evaluation.json\`
+`npm run evaluate:photo-model -- ./consented-photo-evaluation.json`
 
-For every rule/algorithm it reports TP, FP, FN, TN, positive and negative denominators, false-positive rate (\`FP / (FP + TN)\`), false-negative rate (\`FN / (FN + TP)\`), and 95% Wilson confidence intervals.
+For every rule/algorithm it reports TP, FP, FN, TN, positive and negative denominators, false-positive rate (`FP / (FP + TN)`), false-negative rate (`FN / (FN + TP)`), 95% Wilson confidence intervals, gold-label exclusions, unavailable model predictions, and model coverage. Rates are calculated only where both the gold label and model output are available; low coverage is separately visible and should not be hidden by a good error rate.
 
 The default minimum is 100 labeled cases per cohort, including at least 30 positive and 30 negative gold labels for the criterion. A group below these minimums is descriptive only; do not describe its rate as reliable or comparable. Evaluate each criterion separately, because a single aggregate score can hide a weak sub-algorithm.
 
@@ -45,11 +45,11 @@ Proposed internal pilot gate (not a U.S. Department of State rule or published g
 
 ## Input format
 
-Use JSON with \`schemaVersion: 1\`, a dataset version, explicit top-level consent attestations, exact \`modelVersions\`, and a list of cases. Each case requires a pseudonymous ID, \`consent: true\`, all cohort dimensions listed by the evaluator, and matching boolean \`labels\` and \`predictions\` maps. Do not include photo bytes, image URLs, file paths, names, account IDs, or other direct identifiers.
+Use JSON with `schemaVersion: 1`, a dataset version, explicit top-level consent attestations, exact `modelVersions`, and a list of cases. Each case requires a pseudonymous ID, `consent: true`, all cohort dimensions listed by the evaluator, and matching `labels` and `predictions` maps. Gold labels may be `true`, `false`, or `null` (`null` means not assessable); predictions may be `true`, `false`, or `null` (`null` means the model did not produce an output). Do not include photo bytes, image URLs, file paths, names, account IDs, or other direct identifiers.
 
 Example shape (placeholders only, not a real dataset):
 
-\`\`\`json
+```json
 {
   "schemaVersion": 1,
   "datasetVersion": "consented-pilot-001",
@@ -82,11 +82,11 @@ Example shape (placeholders only, not a real dataset):
     }
   ]
 }
-\`\`\`
+```
 
 ## Runtime, offline behavior and privacy
 
-The browser loads exact MediaPipe Tasks Vision \`1.2.3\`, fixed version-1 model URLs, and verifies SHA-256 before model initialization. Model downloads prefer the browser HTTP cache (\`force-cache\`) so repeat visits can reuse already cached resources. This is best-effort cache-assisted behavior, not a guarantee that the complete AI pipeline works offline: the JavaScript/WebAssembly runtime and models must already be cached. If the CDN or a model is unavailable, the available pixel heuristics still run and unavailable model-dependent criteria remain unknown. On devices reporting at most four CPU cores or at most 2 GB device memory, hair/background segmentation is skipped to avoid excess memory and CPU usage; those checks require manual review.
+The browser loads exact MediaPipe Tasks Vision `1.2.3`, fixed version-1 model URLs, and verifies SHA-256 before model initialization. Model downloads prefer the browser HTTP cache (`force-cache`) so repeat visits can reuse already cached resources. This is best-effort cache-assisted behavior, not a guarantee that the complete AI pipeline works offline: the JavaScript/WebAssembly runtime and models must already be cached. If the CDN or a model is unavailable, the available pixel heuristics still run and unavailable model-dependent criteria remain unknown. On devices reporting at most four CPU cores or at most 2 GB device memory, hair/background segmentation is skipped to avoid excess memory and CPU usage; those checks require manual review.
 
 Synchronous MediaPipe IMAGE-mode inference can block the browser's UI thread. This release reduces peak memory by running segmentation stages sequentially and downscaling pixel analysis, but it does not yet move all inference into a Web Worker. A dedicated worker and device-level timing/heap benchmarks remain follow-up engineering work before describing this as a fully optimized mobile inference pipeline.
 
