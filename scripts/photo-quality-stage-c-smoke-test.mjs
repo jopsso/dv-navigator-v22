@@ -194,10 +194,17 @@ const withRawPhoto = structuredClone(syntheticDataset);
 withRawPhoto.cases[0].photoUrl = 'https://example.invalid/photo.jpg';
 assert.throws(() => validatePhotoModelEvaluationDataset(withRawPhoto), /Raw photos/i);
 
+const validatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
+assert.ok(validatorSource.includes('allowMediaPipeMetrics = false'));
+assert.ok(validatorSource.includes('metrics-consent-not-granted'));
+assert.ok(validatorSource.includes("? 'pixel-only'"));
+
 const photoPage = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
 assert.ok(photoPage.includes('Фото обрабатывается на вашем устройстве'));
 assert.ok(photoPage.includes('role="progressbar"'));
 assert.ok(photoPage.includes('photoAnalysisProgress'));
+assert.ok(photoPage.includes('photoTelemetryConsent'));
+assert.ok(photoPage.includes('Разрешаю запуск моделей MediaPipe'));
 
 const privacyPage = readFileSync(new URL('../app/privacy/page.js', import.meta.url), 'utf8');
 assert.ok(privacyPage.includes('метрики производительности и использования API'));
