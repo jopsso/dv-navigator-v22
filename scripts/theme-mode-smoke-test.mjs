@@ -41,3 +41,18 @@ assert.match(css, /--brand-blue:\s*#0A84FF/);
 assert.match(css, /\.service-workspace--assistant \.dv-assistant-composer/);
 
 console.log('Theme mode checks passed (Telegram priority, system fallback, chrome sync, OLED tokens).');
+
+
+// Regression guard: the shell has its own legacy light token scope. Dark mode
+// must override it locally, and the fixed dock must defeat its light !important.
+const nativeDarkTokens = css.match(/html\\[data-dv-theme="dark"\\]\\s+\\.native-app-shell\\s*\\{([\\s\\S]*?)\\}/);
+assert.ok(nativeDarkTokens, 'Native shell must declare its own OLED token scope');
+assert.match(nativeDarkTokens[1], /--surface:\\s*#1C1C1E/);
+assert.match(nativeDarkTokens[1], /--ink:\\s*#FFFFFF/);
+assert.match(nativeDarkTokens[1], /--bg:\\s*#000000/);
+assert.match(css, /html\\[data-dv-theme="dark"\\]\\s+\\.native-app-shell\\s+\\.mobile-nav\\s*\\{[\\s\\S]*?background:\\s*rgba\\(28, 28, 30, 0\\.88\\)\\s*!important/);
+assert.match(css, /hero-card\\.personal-journey-card\\s*\\{[\\s\\S]*?background:\\s*#1C1C1E\\s*!important/);
+assert.match(css, /native-check-row\\s*\\{[\\s\\S]*?background:\\s*#1C1C1E\\s*!important/);
+assert.match(css, /native-premium-center\\s*\\{[\\s\\S]*?--surface:\\s*#1C1C1E/);
+
+console.log('Native OLED override checks passed (shell tokens, grouped surfaces, journey card, glass dock, checklist).');

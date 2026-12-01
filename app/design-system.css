@@ -6579,3 +6579,224 @@ html[data-dv-theme="dark"] .native-app-shell :is(
 ) {
   color: var(--muted);
 }
+
+
+/* OLED correction — the native shell owns a second, light token scope.
+   Rebind the full palette on the shell itself so nested components inherit
+   dark values instead of the legacy #FFFFFF / black-text defaults. */
+html[data-dv-theme="dark"] .native-app-shell {
+  color-scheme: dark;
+  --bg: #000000;
+  --canvas: #000000;
+  --surface: #1C1C1E;
+  --ink: #FFFFFF;
+  --ink-soft: rgba(235, 235, 245, 0.88);
+  --muted: rgba(235, 235, 245, 0.62);
+  --muted-2: rgba(235, 235, 245, 0.42);
+  --line: rgba(84, 84, 88, 0.65);
+  --line-strong: rgba(99, 99, 102, 0.82);
+  --brand-blue: #0A84FF;
+  --accent: #0058DD;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --green: #0A84FF;
+  --green-2: #0A84FF;
+  --green-3: #409CFF;
+  --mint: rgba(10, 132, 255, 0.14);
+  --mint-2: #1C1C1E;
+  --sand: #292522;
+  --success: #32D74B;
+  --warning: #FF9F0A;
+  --danger: #FF453A;
+  --success-soft: rgba(50, 215, 75, 0.14);
+  --focus-ring: rgba(10, 132, 255, 0.42);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.48);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.42);
+  --shadow-float: 0 16px 32px rgba(0, 0, 0, 0.62);
+  --border: var(--line);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-premium-center {
+  --brand-blue: #0A84FF;
+  --accent: #0058DD;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --line: rgba(84, 84, 88, 0.65);
+  --line-strong: rgba(99, 99, 102, 0.82);
+  --surface: #1C1C1E;
+  --bg: #000000;
+  --ink: #FFFFFF;
+  --ink-soft: rgba(235, 235, 245, 0.88);
+  --muted: rgba(235, 235, 245, 0.62);
+  --success: #32D74B;
+}
+
+/* Native grouped surfaces, list rows and feature panels. */
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-list-group, .native-checklist-group, .tools-service-list,
+  .tools-service-item, .native-list-group > .native-list-item,
+  .native-tools-list-item, .native-guide-card, .native-check-row,
+  .native-profile-page .native-list-group, .native-profile-name-group,
+  .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group,
+  .native-news-card, .news-card, .apple-home-info, .native-info-box,
+  .panel-card, .tool-card, .form-card, .upload-card, .checklist-card,
+  .profile-card, .side-info-card, .eligibility-wizard-card,
+  .eligibility-aside-card, .eligibility-history-card,
+  .document-checker-card, .document-checklist-card,
+  .passport-checker-card, .passport-checklist-card, .passport-official-links,
+  .service-step-panel, .updates-official-panel, .profile-subscription-card,
+  .reader-settings-card, .telegram-connection-card, .profile-side-note,
+  .library-access-banner, .tools-hub-card, .photo-batch-card,
+  .quick-purchase-panel, .quick-purchase-products, .quick-purchase-product,
+  .native-premium-center .native-product-card, .winner-profile-card,
+  .winner-task-list, .privacy-contact-card, .library-current-notice,
+  .library-reader-note, .library-reader-sources, .guide-reader-article,
+  .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card
+) {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-list-item {
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-list-item:active,
+html[data-dv-theme="dark"] .native-app-shell .tools-service-item:hover,
+html[data-dv-theme="dark"] .native-app-shell .tools-service-item:active {
+  background: #242426 !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  h1, h2, h3, h4, .wizard-header-native h2, .apple-home-title,
+  .native-preparation-checklist-heading, .tools-service-item .list-body strong,
+  .native-check-copy strong, .native-list-item .list-body strong,
+  .native-tools-list-item .list-body strong, .apple-info-copy strong
+) {
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .wizard-header-native p, .apple-home-subtitle, .tools-service-note,
+  .tools-service-item .list-body span, .native-check-copy small,
+  .native-info-box p, .apple-info-copy small, .native-profile-page p,
+  .native-preparation-reminder .list-body span, .native-task-tag
+) {
+  color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-task-tag, .native-preparation-reminder .list-icon,
+  .native-profile-page .native-profile-section-label,
+  .native-list-item .list-icon
+) {
+  background-color: #2C2C2E;
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+/* The actionable journey card stays a compact dark surface, not a white card
+   or an oversized light panel; the primary action remains Telegram blue. */
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card {
+  min-height: 225px;
+  background: #1C1C1E !important;
+  border: 1px solid var(--line) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card h2 {
+  color: #FFFFFF !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card > p,
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-overline,
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-meta,
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-footnote {
+  color: var(--muted) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-stage,
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-icon {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--ink-soft) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-meta strong {
+  color: var(--brand-blue) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-track {
+  background: #2C2C2E !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-track > span {
+  background: var(--brand-blue) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-button {
+  background: var(--brand-blue) !important;
+  border-color: var(--brand-blue) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-button:hover {
+  background: #006FE6 !important;
+}
+
+/* Telegram's floating dock had a light background marked !important.
+   Match the dark glass shell and keep the active state in system blue. */
+@media (max-width: 700px) {
+  html[data-dv-theme="dark"] .native-app-shell .mobile-nav {
+    background: rgba(28, 28, 30, 0.88) !important;
+    border: 1px solid rgba(84, 84, 88, 0.78) !important;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.68), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+  }
+
+  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button {
+    background: transparent !important;
+    color: #8E8E93 !important;
+  }
+
+  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
+    background: rgba(10, 132, 255, 0.14) !important;
+    color: #0A84FF !important;
+  }
+
+  html[data-dv-theme="dark"] .native-app-shell .bottom-action-bar {
+    background: rgba(28, 28, 30, 0.96) !important;
+    border-top-color: var(--line) !important;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.48) !important;
+  }
+}
+
+html[data-dv-theme="dark"] .native-app-shell .topbar,
+html[data-dv-theme="dark"] .native-app-shell .sidebar {
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .main-area,
+html[data-dv-theme="dark"] .native-app-shell .content-wrap {
+  background: #000000 !important;
+  color: #FFFFFF;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-check-row {
+  background: #1C1C1E !important;
+  border-bottom-color: var(--line) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-check-row.checked {
+  background: rgba(50, 215, 75, 0.08) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-check-row .native-task-tag {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--muted) !important;
+}
