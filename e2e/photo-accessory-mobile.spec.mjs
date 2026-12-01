@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { isPhotoAccessoryDeviceConstrained } from '../lib/photo-vision.mjs';
+import { isPhotoAccessoryDeviceConstrained, isPhotoSegmentationDeviceConstrained } from '../lib/photo-vision.mjs';
 
 test.skip(
   process.env.NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED !== 'true',
@@ -61,7 +61,11 @@ test('FaceAttribNet runs locally in the mobile browser profile', async ({ page }
   expect(isPhotoAccessoryDeviceConstrained({
     hardwareConcurrency: result.browser.hardwareConcurrency,
     deviceMemory: result.browser.deviceMemory,
-  })).toBe(false, 'the browser profile must pass the same resource gate used by the app analysis path');
+  })).toBe(false, 'the browser profile must pass the accessory model resource gate');
+  expect(isPhotoSegmentationDeviceConstrained({
+    hardwareConcurrency: result.browser.hardwareConcurrency,
+    deviceMemory: result.browser.deviceMemory,
+  })).toBe(false, 'modern mobile browser profiles must also pass the hair/background segmentation resource gate');
   expect(Object.keys(result.attributes || {}).sort()).toEqual([
     'eyeglasses', 'left_eye_open', 'mask', 'right_eye_open', 'sunglasses',
   ]);

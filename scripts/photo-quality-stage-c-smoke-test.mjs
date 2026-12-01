@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual, getPhotoCropPlan } from '../lib/photo-checker.mjs';
 import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
-import { isPhotoAccessoryDeviceConstrained, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
+import { isPhotoAccessoryDeviceConstrained, isPhotoSegmentationDeviceConstrained, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
 import { DV_SMART_PHOTO_ENGINE_VERSION } from '../lib/dv-smart-photo-validator.mjs';
 import {
   buildPhotoModelEvaluationReport,
@@ -21,8 +21,17 @@ assert.ok(!visionSource.includes('/latest/'), 'Model URLs must not use mutable l
 assert.ok(visionSource.includes('crypto.subtle.digest'), 'Downloaded models must be integrity-checked before loading.');
 assert.ok(visionSource.includes("cache: 'force-cache'"), 'Browser cache must be preferred for repeat/intermittent-offline use.');
 assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers must be passed to the MediaPipe runtime.');
-assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
-assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
+assert.ok(visionSource.includes('isPhotoSegmentationDeviceConstrained'), 'segmentation must use an explicit CPU/memory budget.');
+assert.equal(isPhotoSegmentationDeviceConstrained({ hardwareConcurrency: 4, deviceMemory: 0 }), false,
+  'modern iPhone Safari with four reported cores and no deviceMemory API should run segmentation');
+assert.equal(isPhotoSegmentationDeviceConstrained({ hardwareConcurrency: 2, deviceMemory: 8 }), false,
+  'Pixel-class Android with a sufficient reported memory budget should run segmentation');
+assert.equal(isPhotoSegmentationDeviceConstrained({ hardwareConcurrency: 8, deviceMemory: 2 }), true,
+  'devices with at most 2 GB of reported memory must keep manual segmentation review');
+assert.equal(isPhotoSegmentationDeviceConstrained({ hardwareConcurrency: 3, deviceMemory: 0 }), true,
+  'low-core devices without a memory estimate must fail closed');
+assert.equal(isPhotoSegmentationDeviceConstrained({}), true,
+  'unknown resource budgets must retain manual review');
 assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 4, deviceMemory: 0 }), false,
   'modern iPhone Safari profiles with four reported cores and unknown deviceMemory should be eligible');
 assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 2, deviceMemory: 8 }), false,
