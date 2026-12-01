@@ -131,19 +131,36 @@ for (let y = 0; y < 40; y += 1) {
     whiteConfidence[index] = 0.2;
   }
 }
+// SelfieSegmenter returns a one-channel person probability. Its category mask
+// can be byte-encoded as 0/255; those bytes must not be compared directly to
+// class indexes 0/1. Confidence must select the true background pixels.
+const selfieCategoryMask = new Uint8Array(40 * 40).fill(255);
+const selfieForegroundConfidence = new Float32Array(40 * 40).fill(0.01);
+const selfieBackgroundConfidence = new Float32Array(40 * 40).fill(0.99);
+for (let y = 0; y < 40; y += 1) {
+  for (let x = 0; x < 8; x += 1) {
+    const index = y * 40 + x;
+    selfieCategoryMask[index] = 0;
+    selfieForegroundConfidence[index] = 0.96;
+    selfieBackgroundConfidence[index] = 0.04;
+  }
+}
 const whiteBackgroundResult = evaluatePhotoSegmentationMasks({
   hairMask: { width: 40, height: 40, data: whiteCategoryMask },
   personMask: {
-    width: 40, height: 40, data: whiteCategoryMask,
+    width: 40, height: 40, data: selfieCategoryMask,
     foregroundCategory: 1, backgroundCategory: 0,
-    backgroundConfidenceData: whiteConfidence,
+    foregroundConfidenceData: selfieForegroundConfidence,
+    backgroundConfidenceData: selfieBackgroundConfidence,
   },
   pixelData: whitePixels,
   pixelWidth: 40,
   pixelHeight: 40,
 });
 assert.ok(whiteBackgroundResult.backgroundMetrics.brightness > 240,
-  'low-confidence dark subject-edge pixels must not pollute a white background sample');
+  'SelfieSegmenter confidence must select the white background, not dark person pixels, even when its category mask is byte-encoded 0/255');
+assert.ok(whiteBackgroundResult.backgroundMetrics.coverage > 0.75);
+assert.equal(whiteBackgroundResult.backgroundMetrics.confidenceFiltered, true);
 
 const syntheticLandmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
 syntheticLandmarks[10] = { x: 0.5, y: 0.25, z: 0 };
