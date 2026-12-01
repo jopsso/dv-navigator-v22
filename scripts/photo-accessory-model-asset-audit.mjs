@@ -96,7 +96,12 @@ async function main() {
   const required = process.env.PHOTO_ACCESSORY_MODEL_REQUIRED === 'true';
   const enabled = process.env.NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED === 'true';
   if (!required && !enabled) {
-    console.log('FaceAttribNet assets skipped: experimental model flag is disabled.');
+    await Promise.all([
+      rm(MODEL_PATH, { force: true }),
+      rm(MANIFEST_PATH, { force: true }),
+      rm(ORT_DIR, { recursive: true, force: true }),
+    ]);
+    console.log('FaceAttribNet assets skipped; stale generated assets removed because the experimental model flag is disabled.');
     return;
   }
 
