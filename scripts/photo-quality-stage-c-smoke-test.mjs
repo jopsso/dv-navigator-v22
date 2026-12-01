@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { evaluatePhotoVisual } from '../lib/photo-checker.mjs';
+import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual } from '../lib/photo-checker.mjs';
+import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
 import { PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
 import {
   buildPhotoModelEvaluationReport,
@@ -21,6 +22,66 @@ assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers mus
 assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
 assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
 
+// Regional blur diagnostics are scale-dependent and intentionally remain
+// advisory until calibrated on independently labelled real DV portraits.
+const sharpLuma = new Float32Array(96 * 96);
+const flatLuma = new Float32Array(96 * 96).fill(128);
+for (let y = 0; y < 96; y += 1) {
+  for (let x = 0; x < 96; x += 1) {
+    sharpLuma[y * 96 + x] = (x + y) % 2 ? 238 : 18;
+  }
+}
+const region = { left: 5, top: 5, right: 91, bottom: 91 };
+assert.equal(measureLaplacianSharpness(flatLuma, 96, 96, region).value, 0);
+assert.ok(measureLaplacianSharpness(sharpLuma, 96, 96, region).value > 0);
+
+const diagnosticLandmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+diagnosticLandmarks[10] = { x: 0.5, y: 0.2, z: 0 };
+diagnosticLandmarks[152] = { x: 0.5, y: 0.8, z: 0 };
+diagnosticLandmarks[234] = { x: 0.3, y: 0.5, z: 0 };
+diagnosticLandmarks[454] = { x: 0.7, y: 0.5, z: 0 };
+diagnosticLandmarks[33] = { x: 0.4, y: 0.4, z: 0 };
+diagnosticLandmarks[133] = { x: 0.47, y: 0.4, z: 0 };
+diagnosticLandmarks[159] = { x: 0.435, y: 0.38, z: 0 };
+diagnosticLandmarks[145] = { x: 0.435, y: 0.42, z: 0 };
+diagnosticLandmarks[263] = { x: 0.53, y: 0.4, z: 0 };
+diagnosticLandmarks[362] = { x: 0.6, y: 0.4, z: 0 };
+diagnosticLandmarks[386] = { x: 0.565, y: 0.38, z: 0 };
+diagnosticLandmarks[374] = { x: 0.565, y: 0.42, z: 0 };
+const regionalSharpness = measurePhotoRegionSharpness({
+  luma: sharpLuma,
+  width: 96,
+  height: 96,
+  landmarks: diagnosticLandmarks,
+});
+assert.equal(regionalSharpness.available, true);
+assert.equal(regionalSharpness.leftEye.available, true);
+assert.equal(regionalSharpness.rightEye.available, true);
+assert.equal(regionalSharpness.calibrated, false);
+assert.equal(measurePhotoRegionSharpness({ luma: sharpLuma, width: 96, height: 96 }).available, false);
+
+const backgroundPixels = new Uint8ClampedArray(20 * 20 * 4);
+for (let y = 0; y < 20; y += 1) {
+  for (let x = 0; x < 20; x += 1) {
+    const offset = (y * 20 + x) * 4;
+    const value = 90 + x * 7;
+    backgroundPixels[offset] = value;
+    backgroundPixels[offset + 1] = value;
+    backgroundPixels[offset + 2] = value;
+    backgroundPixels[offset + 3] = 255;
+  }
+}
+const backgroundMask = new Uint8Array(20 * 20);
+const segmentedBackground = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 20, height: 20, data: backgroundMask },
+  personMask: { width: 20, height: 20, data: backgroundMask },
+  pixelData: backgroundPixels,
+  pixelWidth: 20,
+  pixelHeight: 20,
+});
+assert.equal(segmentedBackground.available, true);
+assert.ok(segmentedBackground.backgroundMetrics.regionalBrightnessSpread > 80,
+  'the spatial background diagnostic must detect a broad left-to-right luminance gradient');
 const basePixels = {
   brightness: 165,
   contrast: 48,
