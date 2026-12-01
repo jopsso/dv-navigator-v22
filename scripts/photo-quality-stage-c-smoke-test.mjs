@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual } from '../lib/photo-checker.mjs';
 import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
-import { PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
+import { isPhotoAccessoryDeviceConstrained, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
 import { DV_SMART_PHOTO_ENGINE_VERSION } from '../lib/dv-smart-photo-validator.mjs';
 import {
   buildPhotoModelEvaluationReport,
   validatePhotoModelEvaluationDataset,
 } from './photo-model-evaluation.mjs';
 
-assert.equal(DV_SMART_PHOTO_ENGINE_VERSION, '2.2.0-stage-d');
+assert.equal(DV_SMART_PHOTO_ENGINE_VERSION, '2.3.0-stage-e');
 assert.equal(PHOTO_MODEL_MANIFEST.tasksVision.version, '1.2.3');
 assert.match(PHOTO_MODEL_MANIFEST.faceLandmarker.sha256, /^[a-f0-9]{64}$/);
 assert.match(PHOTO_MODEL_MANIFEST.hairSegmenter.sha256, /^[a-f0-9]{64}$/);
@@ -23,6 +23,14 @@ assert.ok(visionSource.includes("cache: 'force-cache'"), 'Browser cache must be 
 assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers must be passed to the MediaPipe runtime.');
 assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
 assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 8, deviceMemory: 6 }), false,
+  'modern iPhone/Pixel-class hardware budgets should be eligible for the opt-in model');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 4, deviceMemory: 8 }), true,
+  'four-core devices must skip the optional 41 MB model');
+assert.equal(isPhotoAccessoryDeviceConstrained({ hardwareConcurrency: 8, deviceMemory: 2 }), true,
+  'two-gigabyte devices must skip the optional 41 MB model');
+assert.equal(isPhotoAccessoryDeviceConstrained({}), true,
+  'unknown resource budgets must fail closed for optional model loading');
 // Regional blur diagnostics are scale-dependent and intentionally remain
 // advisory until calibrated on independently labelled real DV portraits.
 const sharpLuma = new Float32Array(96 * 96);
