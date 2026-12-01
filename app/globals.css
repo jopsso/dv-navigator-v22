@@ -2979,6 +2979,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .photo-preview-wrap { cursor:grab; touch-action:none; }
 .photo-preview-wrap:active { cursor:grabbing; }
+.photo-preview-wrap.is-original { cursor:default; touch-action:pan-y; user-select:auto; }
+.photo-preview-wrap.is-original:active { cursor:default; }
+.photo-preview-wrap.is-draggable { cursor:grab; touch-action:none; user-select:none; }
 .photo-guide-head.is-focused { border-color:#f2c66e; border-width:3px; box-shadow:0 0 0 999px rgba(20,32,25,.2),0 0 0 4px rgba(242,198,110,.22); }
 .photo-zoom-previews { display:flex; justify-content:center; gap:12px; margin:10px auto 16px; }
 .photo-zoom-previews figure { display:grid; gap:5px; width:112px; margin:0; }
