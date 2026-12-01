@@ -2985,3 +2985,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-zoom-previews figure>div { width:112px; height:112px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#f3f5f1; }
 .photo-zoom-previews img { display:block; width:100%; height:100%; }
 .photo-zoom-previews figcaption { color:var(--muted); font-size:9px; text-align:center; }
+
+.photo-landmark-overlay .photo-highlight-line { stroke:#f2bd58; stroke-width:5; filter:drop-shadow(0 0 4px rgba(0,0,0,.55)); }
