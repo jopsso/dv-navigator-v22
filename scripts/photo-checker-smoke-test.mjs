@@ -513,7 +513,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
-assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file\)/g) || []).length, 4,
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file\)/g) || []).length, 6,
   'single upload, family batch, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
@@ -574,3 +574,10 @@ const unevenFace = evaluatePhotoVisual({
 assert.equal(unevenFace.checks.find(item => item.id === 'face-light').status, 'warning', 'uneven light is still flagged regardless of average face luminance');
 
 console.log('All Photo Checker tests passed.');
+
+assert.match(photoPageSource, /photoCropShift/);
+assert.match(photoPageSource, /onPointerMove/);
+assert.match(photoPageSource, /photo-family-manual-review/);
+assert.match(photoPageSource, /Скачать все готовые фотографии/);
+assert.match(photoPageSource, /replaceFamilyPhoto/);
+assert.match(photoPageSource, /removeFamilyPhoto/);
