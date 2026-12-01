@@ -41,10 +41,16 @@ test('State Department acceptable examples do not trigger a false white-backgrou
   test.setTimeout(180_000);
 
   const response = await fetch(OFFICIAL_EXAMPLES_URL, {
-    headers: { 'user-agent': 'DV-Navigator-Photo-Quality-Validation/1.0' },
+    headers: {
+      'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
+      'accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+      'referer': 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-examples.html',
+    },
     signal: AbortSignal.timeout(30_000),
   });
-  expect(response.ok, 'The official State Department photo-example image must be reachable.').toBe(true);
+  if (!response.ok) {
+    throw new Error('Official State Department photo examples returned HTTP ' + response.status + ' ' + response.statusText + '.');
+  }
   expect(response.headers.get('content-type') || '').toMatch(/image\/jpeg/i);
   const imageBytes = Buffer.from(await response.arrayBuffer());
   expect(imageBytes.length).toBeGreaterThan(4_000);
