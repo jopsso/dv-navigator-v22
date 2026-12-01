@@ -54,7 +54,8 @@
     "evaluate:photo-model": "node scripts/photo-model-evaluation.mjs",
     "prepare:photo-model": "node scripts/photo-accessory-model-asset-audit.mjs",
     "prebuild": "npm run prepare:photo-model",
-    "test:photo-accessories": "node scripts/photo-accessories-smoke-test.mjs"
+    "test:photo-accessories": "node scripts/photo-accessories-smoke-test.mjs",
+    "predev": "npm run prepare:photo-model"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
