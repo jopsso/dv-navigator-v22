@@ -346,23 +346,40 @@ export default function PhotoPage() {
                   {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />}
                   {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
-                  {photoBatchResults.length > 0 && <div style={{ marginTop: '24px' }}>
-                    <h3 style={{ fontSize: '20px', margin: '0 0 16px', color: 'var(--ink)' }}>Результаты семьи</h3>
-                    {photoBatchResults.map((item, index) => (
-                      <div className="batch-item-native" key={item.id}>
-                        <div className="batch-item-head">
-                          <div><span style={{ fontSize: '11px', color: 'var(--brand-blue)', fontWeight: '700' }}>ЗАЯВИТЕЛЬ {index + 1}</span><strong>{item.name}</strong></div>
-                          <span className={`batch-status-badge ${item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'pass' : 'review'}`}>{item.technicalStatus === 'pass' && item.visualStatus === 'pass' ? 'Без замечаний' : 'Проверить'}</span>
-                        </div>
-                        <div style={{ display: 'flex', gap: '12px', fontSize: '12px', marginBottom: '8px' }}>
-                          <span>Техника: <b>{item.technicalPassed}/{item.technicalTotal}</b></span><span>AI: <b>{item.visualPassed} ok</b></span>
-                        </div>
-                        <p style={{ fontSize: '13px', color: 'var(--muted)', margin: '0 0 8px' }}>{item.note}</p>
-                        {item.technicalIssues?.map((detail, idx) => <p style={{ margin: '2px 0', fontSize: '12px', color: 'var(--danger)' }} key={'tech-' + idx}>Техника: {detail}</p>)}
-                        {item.checks.map(check => <p className={`batch-check-line status-${check.status}`} key={check.id}><b>{check.status === 'pass' ? 'Без замечаний' : check.status === 'warning' ? 'Предупреждение' : 'Нужна ручная проверка'}</b> · {check.label}: {check.detail}</p>)}
-                      </div>
-                    ))}
-                  </div>}
+                  {photoBatchResults.length > 0 && <section className="photo-family-results" aria-labelledby="photo-family-results-title">
+                    <div className="photo-family-results-heading">
+                      <div><span className="photo-family-eyebrow">DV SMART PHOTO VALIDATOR</span><h3 id="photo-family-results-title">Результаты семьи</h3></div>
+                      <span className="photo-family-count">{photoBatchResults.length} / {photoBatchTotal}</span>
+                    </div>
+                    <div className="photo-family-result-list">
+                      {photoBatchResults.map((item, index) => {
+                        const passed = item.technicalStatus === 'pass' && item.visualStatus === 'pass';
+                        const hasIssues = (item.technicalIssues?.length || 0) > 0;
+                        return <article className={`photo-family-result-card ${passed ? 'is-pass' : 'needs-review'}`} key={item.id}>
+                          <div className="photo-family-result-top">
+                            <div className="photo-family-person">
+                              <span className="photo-family-avatar">{index + 1}</span>
+                              <div><span className="photo-family-person-label">ЗАЯВИТЕЛЬ {index + 1}</span><strong>{item.name}</strong></div>
+                            </div>
+                            <span className={`photo-family-status ${passed ? 'is-pass' : 'needs-review'}`}><i aria-hidden="true"/>{passed ? 'Готово' : 'Проверить'}</span>
+                          </div>
+                          <div className="photo-family-metrics">
+                            <span><small>Техника</small><strong>{item.technicalPassed}/{item.technicalTotal}</strong></span>
+                            <span><small>AI-анализ</small><strong>{item.visualPassed} <em>OK</em></strong></span>
+                          </div>
+                          {item.note && <p className="photo-family-note">{item.note}</p>}
+                          {hasIssues && <div className="photo-family-issues"><strong>Технические замечания</strong>{item.technicalIssues.map((detail, idx) => <p key={`tech-${idx}`}>{detail}</p>)}</div>}
+                          {item.checks.length > 0 && <div className="photo-family-checks">
+                            <h4>Результаты AI-проверки</h4>
+                            {item.checks.map(check => <div className={`photo-family-check status-${check.status}`} key={check.id}>
+                              <span className="photo-family-check-icon" aria-hidden="true">{check.status === 'pass' ? '✓' : check.status === 'warning' ? '!' : 'i'}</span>
+                              <div><strong>{check.status === 'pass' ? 'Без замечаний' : check.status === 'warning' ? 'Предупреждение' : 'Нужна ручная проверка'}</strong><p>{check.label}</p><small>{check.detail}</small></div>
+                            </div>)}
+                          </div>}
+                        </article>;
+                      })}
+                    </div>
+                  </section>}
                 </>
               ) : (
                 <>
