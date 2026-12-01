@@ -9,7 +9,7 @@ import {
   validatePhotoModelEvaluationDataset,
 } from './photo-model-evaluation.mjs';
 
-assert.equal(DV_SMART_PHOTO_ENGINE_VERSION, '2.2.0-stage-d');
+assert.equal(DV_SMART_PHOTO_ENGINE_VERSION, '2.3.0-stage-e');
 assert.equal(PHOTO_MODEL_MANIFEST.tasksVision.version, '1.2.3');
 assert.match(PHOTO_MODEL_MANIFEST.faceLandmarker.sha256, /^[a-f0-9]{64}$/);
 assert.match(PHOTO_MODEL_MANIFEST.hairSegmenter.sha256, /^[a-f0-9]{64}$/);
