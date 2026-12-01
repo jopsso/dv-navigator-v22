@@ -31,6 +31,44 @@ function NativeSpinner({ label }) {
   );
 }
 
+function createCenteredPhotoPreviewBasePlan(width, height) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
+  const size = Math.min(width, height);
+  return {
+    x: (width - size) / 2,
+    y: (height - size) / 2,
+    size,
+    previewOnly: true,
+  };
+}
+
+function getAdjustedCenteredPhotoPreviewPlan(baseCrop, width, height, zoom = 1, shift = {}) {
+  if (!baseCrop || !Number.isFinite(baseCrop.size) || baseCrop.size <= 0) return null;
+  const maxSquare = Math.min(width, height);
+  const maxZoom = Math.max(1, Math.min(1.25, maxSquare / Math.min(600, maxSquare)));
+  const appliedZoom = Math.max(1, Math.min(maxZoom, Number.isFinite(zoom) ? zoom : 1));
+  const cropSize = Math.min(maxSquare, baseCrop.size / appliedZoom);
+  const shiftX = Math.max(-10, Math.min(10, Number.isFinite(shift?.x) ? shift.x : 0));
+  const shiftY = Math.max(-10, Math.min(10, Number.isFinite(shift?.y) ? shift.y : 0));
+  const centeredX = baseCrop.x + (baseCrop.size - cropSize) / 2;
+  const centeredY = baseCrop.y + (baseCrop.size - cropSize) / 2;
+  const x = Math.max(0, Math.min(width - cropSize, centeredX + shiftX * baseCrop.size / 100));
+  const y = Math.max(0, Math.min(height - cropSize, centeredY + shiftY * baseCrop.size / 100));
+  return {
+    ...baseCrop,
+    x,
+    y,
+    size: cropSize,
+    zoom: baseCrop.size / cropSize,
+    minZoom: 1,
+    maxZoom,
+    shift: {
+      x: ((x - centeredX) / baseCrop.size) * 100,
+      y: ((y - centeredY) / baseCrop.size) * 100,
+    },
+  };
+}
+
 async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMediaPipeMetrics = false } = {}) {
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
@@ -539,12 +577,16 @@ export default function PhotoPage() {
 
 
   const photoLandmarks = photoVisualReport?.landmarks;
-  const photoCropBasePlan = photoMeta?.width && photoMeta?.height && photoLandmarks
+  const photoDetectedCropPlan = photoMeta?.width && photoMeta?.height && photoLandmarks
     ? getPhotoCropPlan(photoLandmarks, photoMeta.width, photoMeta.height, photoVisualReport?.segmentation)
     : null;
-  const photoCropPlan = photoCropBasePlan
-    ? getAdjustedPhotoCropPlan(photoCropBasePlan, photoMeta.width, photoMeta.height, photoCropZoom, photoCropShift)
-    : null;
+  const photoCropBasePlan = photoDetectedCropPlan
+    || (photoMeta?.width && photoMeta?.height ? createCenteredPhotoPreviewBasePlan(photoMeta.width, photoMeta.height) : null);
+  const photoCropPlan = photoCropBasePlan?.previewOnly
+    ? getAdjustedCenteredPhotoPreviewPlan(photoCropBasePlan, photoMeta.width, photoMeta.height, photoCropZoom, photoCropShift)
+    : photoCropBasePlan
+      ? getAdjustedPhotoCropPlan(photoCropBasePlan, photoMeta.width, photoMeta.height, photoCropZoom, photoCropShift)
+      : null;
   const photoCropMetrics = photoCropPlan
     ? getPhotoCropMetrics(photoLandmarks, photoCropPlan, photoMeta.width, photoMeta.height)
     : null;
@@ -679,7 +721,7 @@ export default function PhotoPage() {
                       <>
                         <div className="photo-preview-mode-toggle" role="group" aria-label="Режим предпросмотра фотографии">
                           <button type="button" className={photoPreviewMode === 'original' ? 'is-active' : ''} aria-pressed={photoPreviewMode === 'original'} onClick={() => setPhotoPreviewMode('original')}>Исходник</button>
-                          <button type="button" className={photoPreviewMode === 'crop' ? 'is-active' : ''} aria-pressed={photoPreviewMode === 'crop'} disabled={!photoCropPlan} onClick={() => setPhotoPreviewMode('crop')}>Итоговый квадрат</button>
+                          <button type="button" className={photoPreviewMode === 'crop' ? 'is-active' : ''} aria-pressed={photoPreviewMode === 'crop'} onClick={() => setPhotoPreviewMode('crop')}>Итоговый квадрат</button>
                         </div>
                         <div
                           className={`photo-preview-wrap ${photoPreviewMode === 'crop' ? 'is-draggable' : 'is-original'}`}
@@ -762,6 +804,7 @@ export default function PhotoPage() {
                       </div>
                     )}
                     {photoPreviewUrl && <p className="photo-crop-instruction">{photoPreviewMode === 'crop' ? 'На экране показан именно тот квадрат, который попадёт в JPEG. Перетаскивайте фото внутри рамки или используйте точные настройки ниже.' : 'Показан исходный снимок целиком. Переключитесь на «Итоговый квадрат», чтобы проверить будущий JPEG.'}</p>}
+                    {photoCropPlan?.previewOnly && <p className="photo-crop-review-note" role="note">ИИ не определил надёжные ориентиры лица. Показан центральный квадрат для ручного кадрирования. Это только предпросмотр: автоматическая проверка и разрешение на экспорт не меняются.</p>}
                     {photoLandmarks?.length >= 455 && <div className="photo-landmark-legend" aria-label="Обозначения направляющих">
                       <span>Бирюзовая линия — фактический уровень глаз</span>
                       <span>Золотые пунктирные линии — допустимый диапазон глаз</span>
