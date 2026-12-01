@@ -183,6 +183,37 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
       const match = labels.findIndex(value => String(value || '').toLowerCase().includes(term));
       return match >= 0 ? match : fallback;
     };
+    const inferMaskCategories = ({ data, width, height, landmarks }) => {
+      const modeAt = (x, y) => {
+        const centerX = Math.max(0, Math.min(width - 1, Math.round(x * (width - 1))));
+        const centerY = Math.max(0, Math.min(height - 1, Math.round(y * (height - 1))));
+        const radiusX = Math.max(1, Math.round(width * 0.012));
+        const radiusY = Math.max(1, Math.round(height * 0.012));
+        const counts = new Map();
+        for (let yy = Math.max(0, centerY - radiusY); yy <= Math.min(height - 1, centerY + radiusY); yy += 1) {
+          for (let xx = Math.max(0, centerX - radiusX); xx <= Math.min(width - 1, centerX + radiusX); xx += 1) {
+            const value = Number(data[yy * width + xx]);
+            counts.set(value, (counts.get(value) || 0) + 1);
+          }
+        }
+        return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      };
+      const nose = Array.isArray(landmarks) && landmarks[1]
+        ? landmarks[1]
+        : { x: 0.5, y: 0.5 };
+      const foregroundCategory = modeAt(nose.x, nose.y);
+      const cornerSamples = [
+        modeAt(0.025, 0.025), modeAt(0.975, 0.025),
+        modeAt(0.025, 0.975), modeAt(0.975, 0.975),
+      ].filter(value => value !== null);
+      const counts = new Map();
+      for (const value of cornerSamples) counts.set(value, (counts.get(value) || 0) + 1);
+      const backgroundCategory = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (foregroundCategory === null || backgroundCategory === undefined || foregroundCategory === backgroundCategory) {
+        throw new Error('Cannot distinguish person and background mask classes from landmarks and corners.');
+      }
+      return { foregroundCategory, backgroundCategory, source: 'face-landmark-and-corner-samples' };
+    };
     const segment = (segmenter, image) => new Promise((resolve, reject) => {
       let settled = false;
       const finish = result => {
@@ -267,7 +298,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
       const personConfidenceMasks = Array.isArray(personResult.confidenceMasks) ? personResult.confidenceMasks : [];
       const personMaskData = new Uint8Array(personMask.getAsUint8Array());
       const maskCategories = personLabels.length === 1 && String(personLabels[0]).toLowerCase() === 'selfie'
-        ? inferPhotoSegmentationMaskCategories({ data: personMaskData, width: personMask.width, height: personMask.height, landmarks })
+        ? inferMaskCategories({ data: personMaskData, width: personMask.width, height: personMask.height, landmarks })
         : { foregroundCategory: personCategory, backgroundCategory };
       const resolvedPersonCategory = maskCategories.foregroundCategory;
       const resolvedBackgroundCategory = maskCategories.backgroundCategory;
