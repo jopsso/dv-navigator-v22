@@ -92,9 +92,19 @@ self.addEventListener('message', async event => {
     };
     const outputs = await session.run(feeds);
     const output = outputs[outputName];
-    const values = output && output.data ? Array.from(output.data, Number) : [];
-    if (values.length !== 5 || !values.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
-      throw new Error('Accessory model returned an unexpected five-attribute probability vector.');
+    const rawValues = output && output.data ? Array.from(output.data, Number) : [];
+    const modelInfo = manifest.archive?.metadata?.model_files?.find(item => item.outputs?.some(spec => spec.name === outputName));
+    const outputSpec = modelInfo?.outputs?.find(item => item.name === outputName);
+    const quantizationScale = Number(outputSpec?.quantization_parameters?.scale);
+    const zeroPoint = Number(outputSpec?.quantization_parameters?.zero_point ?? 0);
+    if (output?.type !== 'uint8' || rawValues.length !== 5
+      || !Number.isFinite(quantizationScale) || quantizationScale <= 0
+      || !rawValues.every(value => Number.isInteger(value) && value >= 0 && value <= 255)) {
+      throw new Error('Accessory model returned an unexpected quantized five-attribute output.');
+    }
+    const values = rawValues.map(value => (value - zeroPoint) * quantizationScale);
+    if (!values.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
+      throw new Error('Accessory model output dequantization is outside the probability range.');
     }
 
     const attributes = Object.fromEntries(MODEL_ATTRIBUTES.map((name, index) => [name, values[index]]));
