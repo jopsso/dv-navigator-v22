@@ -479,6 +479,42 @@ const exportAudit = buildPhotoExportAudit({
   visualReport: clean,
   compressionRatio: 10,
 });
+
+const regionalSharpnessVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: {
+    ...pixels,
+    regionSharpness: {
+      available: true,
+      face: { available: true, value: 42 },
+      leftEye: { available: true, value: 31 },
+      rightEye: { available: true, value: 28 },
+      meanEyeSharpness: 29.5,
+      calibrated: false,
+    },
+  },
+});
+const eyeSharpnessCheck = regionalSharpnessVisual.checks.find(item => item.id === 'eye-sharpness');
+assert.equal(eyeSharpnessCheck.status, 'unknown',
+  'regional eye sharpness stays advisory until a representative validation set calibrates its threshold');
+assert.match(eyeSharpnessCheck.detail, /без калиброванного порога допуска/);
+const eyeSharpnessAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: regionalSharpnessVisual,
+  compressionRatio: 10,
+  manualChecks: ['quality'],
+});
+const eyeSharpnessAuditCheck = eyeSharpnessAudit.checks.find(item => item.id === 'eye-sharpness');
+assert.equal(eyeSharpnessAuditCheck.status, 'unknown');
+assert.equal(eyeSharpnessAuditCheck.manuallyConfirmed, true,
+  'the existing quality manual review resolves only this new diagnostic unknown');
+assert.equal(eyeSharpnessAudit.warningCount, 0);
+assert.equal(eyeSharpnessAudit.technicalStatus, 'pass');
+assert.equal(canDownloadPhotoExport({ audit: eyeSharpnessAudit, compressionRatio: 10 }), false,
+  'one manual quality confirmation cannot bypass the remaining photo/export review');
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'manual review is required until all checks are confirmed');
 assert.equal(exportAudit.unknownCount, 15, 'five AI unknowns and ten unconfirmed manual checklist items are explicit');
