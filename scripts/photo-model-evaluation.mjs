@@ -30,6 +30,7 @@ export function validatePhotoModelEvaluationDataset(dataset) {
   assert(Array.isArray(dataset.cases) && dataset.cases.length > 0, 'At least one labeled case is required.');
 
   for (const [index, item] of dataset.cases.entries()) {
+    const expectedAlgorithmKeys = dataset.cases[0] && dataset.cases[0].labels ? Object.keys(dataset.cases[0].labels).sort() : []; 
     assert(item && typeof item === 'object' && !Array.isArray(item), 'Case ' + (index + 1) + ' must be an object.');
     assert(Object.keys(item).every((key) => CASE_KEYS.has(key)), 'Case ' + (index + 1) + ' contains unsupported fields. Raw photos, paths and URLs are not accepted.');
     assert(typeof item.id === 'string' && /^[A-Za-z0-9._-]{1,80}$/.test(item.id), 'Case ' + (index + 1) + ' needs a pseudonymous ID.');
@@ -42,6 +43,7 @@ export function validatePhotoModelEvaluationDataset(dataset) {
     assert(item.predictions && typeof item.predictions === 'object' && !Array.isArray(item.predictions), 'Case ' + item.id + ' is missing model predictions.');
     const labelKeys = Object.keys(item.labels).sort();
     const predictionKeys = Object.keys(item.predictions).sort();
+    assert(JSON.stringify(labelKeys) === JSON.stringify(expectedAlgorithmKeys), 'Every case must include the same algorithm keys; use null when a label or prediction is unavailable.');
     assert(labelKeys.length > 0 && JSON.stringify(labelKeys) === JSON.stringify(predictionKeys), 'Case ' + item.id + ' must have matching label and prediction keys.');
     for (const key of labelKeys) {
       assert(item.labels[key] === null || typeof item.labels[key] === 'boolean', 'Case ' + item.id + ': gold label "' + key + '" must be boolean or null (not assessable).');
