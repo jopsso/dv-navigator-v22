@@ -553,7 +553,7 @@ export default function PhotoPage() {
             <section aria-label="Согласие на использование MediaPipe" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', lineHeight: 1.5, cursor: 'pointer' }}>
                 <input type="checkbox" checked={photoTelemetryConsent} onChange={event => setPhotoTelemetryConsent(event.target.checked)} style={{ marginTop: '3px', flex: '0 0 auto' }}/>
-                <span><strong style={{ display: 'block' }}>Включить AI-модели MediaPipe</strong>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google.</span>
+                <span><strong style={{ display: 'block' }}>Включить AI-модели MediaPipe</strong>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google. <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>Уведомление MediaPipe</a>.</span>
               </label>
               <p style={{ margin: '8px 0 0 26px', fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)' }}>{photoTelemetryConsent ? 'Модели лица и сегментации будут запущены локально с описанной технической телеметрией.' : 'Без согласия MediaPipe не запускается: останутся только локальные пиксельные проверки, а модельные критерии будут отмечены как требующие ручной сверки.'}</p>
             </section>
