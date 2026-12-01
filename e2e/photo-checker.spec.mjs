@@ -37,6 +37,16 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
   const sourceBounds = await page.locator('.photo-original-stage').boundingBox();
   expect(sourceBounds.width / sourceBounds.height).toBeCloseTo(0.75, 2);
+  const cropToggle = page.getByRole('button', { name: 'Итоговый квадрат' });
+  await expect(cropToggle).toBeEnabled();
+  await cropToggle.click();
+  await expect(cropToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.photo-crop-stage')).toBeVisible();
+  await expect(page.locator('.photo-crop-review-note[role="note"]')).toContainText('центральный квадрат');
+  const cropBounds = await page.locator('.photo-crop-stage').boundingBox();
+  expect(cropBounds.width / cropBounds.height).toBeCloseTo(1, 2);
+  await page.getByRole('button', { name: 'Исходник' }).click();
+  await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
   const technicalDetails = page.locator('.photo-technical-details');
   await expect(technicalDetails).toHaveJSProperty('open', false);
   await technicalDetails.locator('summary').click();
