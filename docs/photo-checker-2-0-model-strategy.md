@@ -13,7 +13,7 @@ Build a modular, on-device preflight validator for U.S. Diversity Visa photograp
 | Person/background | MediaPipe Selfie Segmenter plus local pixel statistics | Add spatial background-uniformity diagnostics; calibrate before changing PASS/WARNING thresholds |
 | Blur/sharpness | Whole-frame Laplacian variance | Add face-ROI and separate left/right eye-ROI Laplacian diagnostics |
 | Exposure/lighting | Clipping ratios, face-side luminance difference, contrast | Preserve skin-tone-neutral decisions; add regional diagnostics, not absolute face-brightness rules |
-| Accessories | Eye-glare heuristic only; glasses/headwear remain manual review | Evaluate a local glasses classifier and a separate headwear detector. Do not treat "not detected" as "not present" |
+| Accessories | Eye-glare heuristic plus optional, feature-flagged FaceAttribNet diagnostic; manual glasses check remains required | Calibrate only after representative DV evaluation. Headwear remains manual/research-only. Do not treat "not detected" as "not present" |
 | Export | Independent final-JPEG audit and explicit manual review | Preserve all technical, visual-warning and manual-review gates |
 
 ## Phase 1 implemented in this branch
@@ -114,7 +114,7 @@ The existing evaluation harness is in `scripts/photo-model-evaluation.mjs`; its 
 
 ## Next implementation stages
 
-- **Stage 2 — accessory inference prototype:** add an opt-in, local glasses-model adapter behind a feature gate; no automatic PASS until the evaluation gates above are met.
+- **Stage 2 — accessory inference prototype:** implemented on this branch and CI-verified with ONNX Runtime Web/WASM. It is feature-flagged and unknown-only; next step is reference-preprocessing validation, controlled device benchmarks and a consented/adjudicated DV-photo dataset. No automatic PASS/FAIL until the evaluation gates above are met.
 - **Stage 3 — headwear and face-occlusion research:** establish weights licence, browser export, model taxonomy and religious-exception UX. Prefer a model with explicit "unknown" handling.
 - **Stage 4 — quality calibration:** collect a consented, independently labelled dataset; calibrate blur/lighting/background thresholds and evaluate demographic and device cohorts.
 - **Stage 5 — mobile performance:** move expensive inference off the main thread where supported, use resource budgets, sequential model execution and graceful fallback.
