@@ -568,16 +568,17 @@ export default function PhotoPage() {
                         </div>
                         <p style={{ fontSize: '14px', color: 'var(--ink-soft)', marginTop: '20px' }}>{(photoExportMeta.size / 1000).toFixed(1)} Кб • JPEG • Качество {Math.round(photoExportMeta.quality * 100)}%</p>
                         
-                        {photoExportMeta.downloadAllowed ? (
+                        {photoExportDownloadAllowed ? (
                            <button className="btn-primary" style={{ width: '100%', marginTop: '20px', minHeight: '52px', borderRadius: '14px', background: 'var(--brand-blue)', color: '#fff', border: 'none', fontWeight: '600' }} onClick={downloadDvPhoto}>Сохранить фото</button>
-                        ) : <p style={{ fontSize: '13px', color: 'var(--danger)', marginTop: '16px' }}>Сохранение заблокировано: проверьте технические предупреждения в аудите.</p>}
+                        ) : <p style={{ fontSize: '13px', color: 'var(--warning)', marginTop: '16px' }}>Сохранение пока закрыто: завершите ручную сверку и устраните автоматические предупреждения.</p>}
                         {photoDownloadMessage && <p style={{ fontSize: '13px', color: 'var(--success)', marginTop: '12px' }}>{photoDownloadMessage}</p>}
                      </div>
 
                      <div className="photo-export-audit" style={{ marginTop: '24px' }}>
-                       <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportMeta.finalStatus}`}>{photoExportMeta.finalStatus === 'pass' ? 'Автопроверка без замечаний' : photoExportMeta.finalStatus === 'warning' ? 'Есть предупреждения' : 'Нужна ручная проверка'}</strong></div>
-                       <div className="photo-audit-summary"><span><b>{photoExportMeta.passedCount}</b> без замечаний</span><span><b>{photoExportMeta.warningCount}</b> предупреждений</span><span><b>{photoExportMeta.unknownCount}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
-                       <div className="native-list-group">{photoExportMeta.checks.map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.status}`}><Icon name={item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div>
+                       <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportAudit?.finalStatus || 'review'}`}>{photoExportAudit?.finalStatus === 'pass' ? 'Все проверки завершены' : photoExportAudit?.finalStatus === 'warning' ? 'Есть автоматические замечания' : 'Нужна ручная сверка'}</strong></div>
+                       <div className="photo-audit-summary"><span><b>{photoExportAudit?.passedCount ?? 0}</b> без замечаний</span><span><b>{photoExportAudit?.warningCount ?? 0}</b> предупреждений</span><span><b>{photoExportAudit?.unknownCount ?? 0}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
+                       <p className="photo-audit-note">Ручная сверка: <strong>{photoExportAudit?.manualReview.completedCount ?? 0}/{photoExportAudit?.manualReview.totalCount ?? PHOTO_SELF_CHECKS.length}</strong>. Отметки пересчитываются сразу; статус выше обновляется без повторного AI-анализа.</p>
+                       <div className="native-list-group">{(photoExportAudit?.checks || []).map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.manuallyConfirmed ? 'pass' : item.status}`}><Icon name={item.manuallyConfirmed || item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}{item.manuallyConfirmed ? ' · Сверено вручную' : ''}</strong><span>{item.detail}</span></div></div>)}</div>}
                        <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном.</p>
                      </div>
                   </>}
