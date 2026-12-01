@@ -663,6 +663,10 @@ assert.match(photoStylesSource, /\.photo-disclosure>summary/,
   'collapsed report sections must have clear tap targets');
 assert.match(photoStylesSource, /\.photo-preview-wrap \{ display:block;/,
   'the single-photo preview wrapper must override the legacy thumbnail grid layout');
+assert.match(photoPageSource, /photoPreviewMode === 'crop' \? 'is-draggable' : 'is-original'/,
+  'only the square crop preview should enable image dragging');
+assert.match(photoStylesSource, /\.photo-preview-wrap\.is-original[^\n]*touch-action:pan-y/,
+  'scrolling remains enabled over the original photo preview');
 
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
