@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual } from '../lib/photo-checker.mjs';
+import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual, getPhotoCropPlan } from '../lib/photo-checker.mjs';
 import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
 import { isPhotoAccessoryDeviceConstrained, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
 import { DV_SMART_PHOTO_ENGINE_VERSION } from '../lib/dv-smart-photo-validator.mjs';
@@ -95,6 +95,87 @@ const segmentedBackground = evaluatePhotoSegmentationMasks({
 assert.equal(segmentedBackground.available, true);
 assert.ok(segmentedBackground.backgroundMetrics.regionalBrightnessSpread > 80,
   'the spatial background diagnostic must detect a broad left-to-right luminance gradient');
+
+const whitePixels = new Uint8ClampedArray(40 * 40 * 4);
+const whiteCategoryMask = new Uint8Array(40 * 40);
+const whiteConfidence = new Float32Array(40 * 40).fill(0.99);
+for (let index = 0; index < 40 * 40; index += 1) {
+  const offset = index * 4;
+  whitePixels[offset] = 248;
+  whitePixels[offset + 1] = 247;
+  whitePixels[offset + 2] = 244;
+  whitePixels[offset + 3] = 255;
+}
+// A few uncertain dark edge pixels are foreground hair/shoulder leakage, not background.
+for (let y = 0; y < 40; y += 1) {
+  for (let x = 0; x < 8; x += 1) {
+    const index = y * 40 + x;
+    whitePixels[index * 4] = 20;
+    whitePixels[index * 4 + 1] = 20;
+    whitePixels[index * 4 + 2] = 20;
+    whiteConfidence[index] = 0.2;
+  }
+}
+const whiteBackgroundResult = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 40, height: 40, data: whiteCategoryMask },
+  personMask: {
+    width: 40, height: 40, data: whiteCategoryMask,
+    foregroundCategory: 1, backgroundCategory: 0,
+    backgroundConfidenceData: whiteConfidence,
+  },
+  pixelData: whitePixels,
+  pixelWidth: 40,
+  pixelHeight: 40,
+});
+assert.ok(whiteBackgroundResult.backgroundMetrics.brightness > 240,
+  'low-confidence dark subject-edge pixels must not pollute a white background sample');
+
+const syntheticLandmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+syntheticLandmarks[10] = { x: 0.5, y: 0.25, z: 0 };
+syntheticLandmarks[152] = { x: 0.5, y: 0.78, z: 0 };
+syntheticLandmarks[234] = { x: 0.34, y: 0.5, z: 0 };
+syntheticLandmarks[454] = { x: 0.66, y: 0.5, z: 0 };
+const syntheticHair = new Uint8Array(100 * 100);
+const syntheticPerson = new Uint8Array(100 * 100);
+for (let y = 10; y < 30; y += 1) {
+  for (let x = 32; x < 68; x += 1) {
+    syntheticHair[y * 100 + x] = 1;
+    syntheticPerson[y * 100 + x] = 1;
+  }
+}
+const detectedHairTop = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 100, height: 100, data: syntheticHair },
+  personMask: { width: 100, height: 100, data: syntheticPerson },
+  landmarks: syntheticLandmarks,
+});
+assert.equal(detectedHairTop.headTopDetected, true, 'a stable hair region above the forehead must yield a head-top estimate');
+assert.equal(detectedHairTop.headTopSource, 'hair-mask');
+assert.ok(detectedHairTop.headHeightPct > 50 && detectedHairTop.headHeightPct < 60);
+
+const missedHair = new Uint8Array(100 * 100);
+const personSilhouette = new Uint8Array(100 * 100);
+for (let y = 10; y < 30; y += 1) {
+  for (let x = 32; x < 68; x += 1) personSilhouette[y * 100 + x] = 1;
+}
+const silhouetteTop = evaluatePhotoSegmentationMasks({
+  hairMask: { width: 100, height: 100, data: missedHair },
+  personMask: { width: 100, height: 100, data: personSilhouette },
+  landmarks: syntheticLandmarks,
+});
+assert.equal(silhouetteTop.hairDetected, false);
+assert.equal(silhouetteTop.headTopDetected, true, 'the person silhouette must back up hair-mask misses');
+assert.equal(silhouetteTop.headTopSource, 'person-silhouette');
+
+const fallbackPixels = {
+  ...basePixels,
+  backgroundCornerMetrics: { cleanCount: 3, clearlyBadCount: 1, meanBrightness: 242, spread: 18 },
+  edgeBackgroundBrightness: 150,
+  edgeBackgroundSpread: 72,
+  edgeBackgroundDarkRatio: 0.35,
+};
+const cornerBackground = evaluatePhotoVisual({ faceDetectionAvailable: false, pixelMetrics: fallbackPixels });
+assert.equal(cornerBackground.checks.find(item => item.id === 'background')?.status, 'pass',
+  'bright clean corners must not be rejected because dark hair/clothing touches the image border');
 const basePixels = {
   brightness: 165,
   contrast: 48,
@@ -159,6 +240,33 @@ assert.equal(
   coveredHead.checks.find(item => item.id === 'head-size')?.status,
   'unknown',
   'a covered or unsegmented hairline must lead to manual measurement, not a rejection warning'
+);
+const personTopVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes: [],
+  pixelMetrics: basePixels,
+  segmentation: {
+    available: true,
+    hairDetected: false,
+    headTopDetected: true,
+    headTopSource: 'person-silhouette',
+    headHeightPct: 61,
+    backgroundMetrics: { sampleCount: 200, brightness: 245, spread: 8, saturation: 2, darkRatio: 0, coverage: 0.4 },
+  },
+  facePose: { available: true, yawDegrees: 0, pitchDegrees: 0, rollDegrees: 0 },
+});
+assert.equal(personTopVisual.measurements.headHeightPct, 61);
+assert.equal(personTopVisual.checks.find(item => item.id === 'head-size')?.status, 'unknown',
+  'person silhouette crown estimates must remain manual-review signals');
+assert.equal(
+  getPhotoCropPlan(landmarks, 600, 600, {
+    available: true, hairDetected: false, headTopDetected: true,
+    headTopSource: 'person-silhouette', headHeightPct: 61,
+  })?.hairlineEstimateApplied,
+  true,
+  'person-silhouette crown estimates may guide crop but must remain visually marked as approximate'
 );
 
 const syntheticDataset = {

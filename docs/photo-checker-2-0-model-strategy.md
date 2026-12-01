@@ -19,7 +19,8 @@ Build a modular, on-device preflight validator for U.S. Diversity Visa photograp
 ## Phase 1 implemented in this branch
 
 - Added local Laplacian-variance measurements for the face, left-eye and right-eye regions.
-- Added a 3×3 spatial background luminance spread derived only from pixels classified as background by the existing person mask.
+- Added a 3×3 spatial background luminance spread derived only from background pixels. When confidence masks are available, uncertain person/background boundary pixels are excluded; pixel-only fallback samples the four corners rather than treating hair and clothing along the entire border as background.
+- Added a person-silhouette fallback for the top-of-head estimate when the dedicated hair mask misses fine, light or textured strands. This fallback is explicitly marked approximate and remains manual-review only.
 - Exposes the new eye sharpness signal as **unknown/manual review**, not an automatic pass or rejection. Its scale depends on input resolution, downsampling, camera sharpening and image content.
 - Includes synthetic arithmetic fixtures for flat-vs-sharp regions and a broad background luminance gradient.
 - No photo bytes, face crops, landmarks or derived measurements are sent to a remote inference service by these changes.
