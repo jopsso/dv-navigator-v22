@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { getFacePoseMetrics } from '../lib/dv-smart-photo-validator.mjs';
 import {
   analyzePhotoPixels,
@@ -454,6 +455,7 @@ assert.equal(completedExportAudit.finalStatus, 'pass', 'all mapped AI unknowns a
 assert.equal(completedExportAudit.manualReview.complete, true);
 assert.equal(completedExportAudit.manualReview.completedCount, PHOTO_MANUAL_CHECKS.length);
 assert.equal(completedExportAudit.unresolvedUnknownCount, 0);
+assert.equal(completedExportAudit.unknownCount, 0, 'manual confirmations resolve unknown counts without pretending they were AI passes');
 assert.ok(completedExportAudit.checks.filter(item => item.manuallyConfirmed).length >= 5);
 assert.equal(canDownloadPhotoExport({ audit: completedExportAudit, compressionRatio: 10 }), true,
   'download becomes available only when all manual and technical checks pass');
@@ -507,6 +509,29 @@ const faceShadow = evaluatePhotoVisual({
   pixelMetrics: { ...pixels, faceBrightness: 62, faceLightDifference: 58 },
 });
 assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'warning');
+
+// Integration guards ensure single-photo and family-photo mode do not drift
+// into separate file sniffing or analysis pipelines again.
+const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file\)/g) || []).length, 3,
+  'single upload, family batch, and family retry use the same inspection pipeline');
+assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
+  'file extensions must not determine whether bytes are JPEG');
+assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
+assert.match(photoPageSource, /getPhotoResultStatus\(/);
+assert.match(photoPageSource, /accept="image\/\*" multiple disabled=\{photoBatchBusy\}/,
+  'family mode offers the same diagnostic image types as single upload');
+assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
+  'family analysis can be stopped after the current file');
+assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
+  'failed family images can be rechecked individually');
+assert.match(photoPageSource, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
+assert.match(photoPageSource, /photoExportRunRef\.current/,
+  'export generation is guarded against concurrent clicks');
+assert.match(photoPageSource, /Ручная сверка итогового файла/,
+  'manual review is positioned with the final cropped photo');
+assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
+  'the UI must always derive export status from current manual-check state');
 
 const glareWarning = evaluatePhotoVisual({
   faceDetectionAvailable: true,
