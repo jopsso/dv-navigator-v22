@@ -1,0 +1,55 @@
+name: Photo Model Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/photo-checker-2-0-quality-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: photo-model-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  face-attribnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: true
+      NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED: 'true'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked app dependencies
+        run: npm ci
+
+      - name: Download and audit BSD-3-Clause model plus local runtime assets
+        run: npm run prepare:photo-model
+        env:
+          PHOTO_ACCESSORY_MODEL_REQUIRED: 'true'
+
+      - name: Execute FaceAttribNet with ONNX Runtime WASM CPU
+        run: npm run test:photo-accessories
+
+      - name: Build app with optional accessory model enabled
+        run: npm run build
+
+      - name: Install pinned Playwright without changing project manifests
+        run: npm install --no-save --no-audit --no-fund @playwright/test@1.65.1
+
+      - name: Install Chromium and WebKit for mobile browser profiles
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Test ONNX worker in iPhone Safari and Pixel Chromium emulation
+        run: npx playwright test --config=playwright.photo-model.config.mjs e2e/photo-accessory-mobile.spec.mjs
