@@ -277,7 +277,8 @@ export default function PhotoPage() {
     try {
       inspection = await inspectBrowserPhotoFile(file);
       const nextResult = buildFamilyPhotoResult(file, index, inspection);
-      setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
+      setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); if (previous?.finalUrl) URL.revokeObjectURL(previous.finalUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
+      setFamilyManualChecks(current => ({ ...current, [index]: [] }));
       setPhotoBatchMessage('Повторная проверка завершена: ' + (file.name || 'фото') + '.');
     } catch (error) {
       setPhotoBatchMessage(error?.message || 'Не удалось повторить проверку этого фото.');
