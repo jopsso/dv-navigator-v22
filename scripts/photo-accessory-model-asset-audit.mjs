@@ -7,7 +7,9 @@ const MODEL_ZIP_URL = 'https://qaihub-public-assets.s3.us-west-2.amazonaws.com/q
 const MODEL_OUTPUT = path.resolve('public/models/face_attrib_net_w8a8.onnx');
 const MODEL_MANIFEST_OUTPUT = path.resolve('public/models/face-attrib-net-manifest.json');
 const EXTERNAL_DATA_ROOT = path.resolve('public/models/face-attrib-net-external');
+const MODEL_ARCHIVE_SHA256 = 'd260a841e31008e46a0d0c33353ae15ab0bf16030ea4b01a902ee7d536c56860';
 const MODEL_SHA256 = '438a3692c4cb1a5756053bc5d6991f56a7038a081d780b853faf8b069fa1392f';
+const EXTERNAL_DATA_SHA256 = '6c1bdb0339a3533b329de28c719b9e50cfa92724727312d36a3a441ce6014830';
 const MAX_ZIP_BYTES = 64 * 1024 * 1024;
 const MAX_MODEL_BYTES = 32 * 1024 * 1024;
 const MAX_ARCHIVE_EXPANDED_BYTES = 64 * 1024 * 1024;
@@ -145,7 +147,13 @@ function extractModelArchive(zip) {
     companionNames.add(base);
   }
 
-  return { modelFile, companionFiles, archiveEntries };
+  const metadataFile = extractedFiles.find(file => path.posix.basename(file.name) === 'metadata.json');
+  let releaseMetadata = null;
+  if (metadataFile) {
+    try { releaseMetadata = JSON.parse(metadataFile.data.toString('utf8')); }
+    catch { throw new Error('Qualcomm archive metadata.json is not valid JSON.'); }
+  }
+  return { modelFile, companionFiles, archiveEntries, releaseMetadata };
 }
 
 async function fetchBuffer(url, maxBytes, label) {
@@ -184,6 +192,8 @@ async function writeVerifiedAsset({ url, filePath, expectedSha256, maxBytes, lab
 
 async function prepareAssets() {
   const { bytes: archive, finalUrl } = await fetchBuffer(MODEL_ZIP_URL, MAX_ZIP_BYTES, 'FaceAttribNet W8A8 archive');
+  const archiveHash = sha256(archive);
+  if (archiveHash !== MODEL_ARCHIVE_SHA256) throw new Error('Qualcomm model archive SHA-256 mismatch; refusing to publish.');
   const modelArchive = extractModelArchive(archive);
   const graphHash = sha256(modelArchive.modelFile.data);
   if (graphHash !== MODEL_SHA256) throw new Error('FaceAttribNet ONNX graph SHA-256 mismatch; refusing to publish.');
@@ -197,12 +207,16 @@ async function prepareAssets() {
     const outputPath = path.join(EXTERNAL_DATA_ROOT, name);
     await mkdir(path.dirname(outputPath), { recursive: true });
     await writeFile(outputPath, file.data);
+    const externalHash = sha256(file.data);
+    if (path.posix.basename(name) === 'face_attrib_net.data' && externalHash !== EXTERNAL_DATA_SHA256) {
+      throw new Error('Qualcomm external tensor SHA-256 mismatch; refusing to publish.');
+    }
     externalData.push({
       path: path.posix.basename(name),
       archivePath: name,
       url: '/models/face-attrib-net-external/' + name.split('/').map(encodeURIComponent).join('/'),
       bytes: file.data.length,
-      sha256: sha256(file.data),
+      sha256: externalHash,
     });
   }
 
@@ -216,8 +230,9 @@ async function prepareAssets() {
     archive: {
       url: finalUrl,
       bytes: archive.length,
-      sha256: sha256(archive),
+      sha256: archiveHash,
       entries: modelArchive.archiveEntries,
+      metadata: modelArchive.releaseMetadata,
     },
     externalData,
     runtime: { version: ORT_VERSION, sha256: Object.fromEntries(ORT_ASSETS.map(asset => [asset.file, asset.sha256])) },
@@ -232,6 +247,7 @@ async function prepareAssets() {
   console.log('model_graph_sha256=' + graphHash);
   console.log('archive_entries=' + JSON.stringify(modelArchive.archiveEntries));
   console.log('external_data=' + JSON.stringify(externalData.map(({ path: itemPath, archivePath, bytes, sha256: digest }) => ({ path: itemPath, archivePath, bytes, sha256: digest }))));
+  console.log('release_metadata=' + JSON.stringify(modelArchive.releaseMetadata));
 
   for (const asset of ORT_ASSETS) {
     const result = await writeVerifiedAsset({
