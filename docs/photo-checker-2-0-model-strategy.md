@@ -29,27 +29,42 @@ Synthetic fixtures prove implementation and metric arithmetic only. They do not 
 
 ## Accessories: model candidates and decision
 
-### Glasses candidate — FrameFind
+### Eyewear candidate — Qualcomm Facial-Attribute-Detection
 
-Project documentation describes an eye-region ONNX classifier (112×112 input, approximately 6.1 MiB) with a browser WASM path. Its published timing is model-only on a Linux x86_64 CPU; it is not end-to-end browser timing. The public material does not provide a sufficiently described, independently adjudicated DV-photo test set or false-positive/false-negative rates by cohort.
+The strongest documented glasses candidate found so far is Qualcomm's **Facial-Attribute-Detection**:
+- The model card declares a BSD-3-Clause model licence.
+- It exposes five face attributes: left-eye openness, right-eye openness, eyeglasses, face mask and sunglasses.
+- The documented input is a 128×128 face crop with pixel values normalized to [0, 1].
+- A universal ONNX export is available; the published quantized w8a8 package is approximately 12.3 MB.
+- Qualcomm reports sub-millisecond NPU timings on supported Snapdragon/Qualcomm devices. Those measurements are not browser-WASM, iPhone Safari, generic Android CPU or end-to-end photo-checker timings.
+- The training set is proprietary, and the public materials do not provide the representative DV-photo false-positive/false-negative and demographic-cohort evaluation needed for an automatic verdict.
 
-Decision: treat it as an experimental candidate. Before enabling it in the user-facing verdict:
-1. Pin the package/runtime and model asset to immutable versions.
-2. Record a SHA-256 checksum and verify it before inference.
-3. Verify the model-weight licence and redistribution terms separately from the SDK source licence.
-4. Benchmark Safari/iOS, mid-range Android and desktop WASM paths.
-5. Evaluate transparent prescription glasses, sunglasses, glare, reflections, eye makeup, shadows, different frames, hair occlusion and varied skin tones.
-6. Until validation gates are met, a low score or unavailable model must remain **unknown/manual**, never "no glasses".
+Decision: preferred prototype candidate for a local glasses/sunglasses signal, behind a feature flag. Pin the immutable release URL and archive checksum, verify the binary licence and all third-party notices, benchmark ONNX Runtime Web/WASM on iOS/Android/desktop, and evaluate transparent lenses, glare, sunglasses, frame styles, small faces, occlusion and demographic cohorts. Until independent validation is complete, the result remains **unknown/manual review**. It must never infer "no glasses" from a low score.
+
+References:
+- Model card and licence: https://huggingface.co/qualcomm/Facial-Attribute-Detection
+- Architecture, tensor preprocessing and five-output order: https://github.com/qualcomm/ai-hub-models/blob/main/src/qai_hub_models/models/face_attrib_net/model.py
+- ONNX Runtime/Web export and chipset timing caveats: https://aihub.qualcomm.com/models/face_attrib_net
+
+### Smaller alternative — FrameFind
+
+FrameFind is a community ONNX glasses classifier for a 112×112 eye crop (roughly 6.1 MiB). It is worth keeping as a lightweight comparison baseline, but the public material does not provide a well-described, independently adjudicated DV-photo test set or false-positive/false-negative rates by cohort. Its published timing is model-only on Linux x86_64, not browser end-to-end timing.
+
+Decision: benchmark only; do not make its output an automatic production verdict.
 
 Candidate reference: https://github.com/moraxh/FrameFind
 
-### Headwear candidate — YOLOS headwear fine-tune
+### Headwear candidate — LwDETR Objects365 and YOLOS headwear
 
-A public Hugging Face model card describes classes for face, glasses, hat, mask, headband and head covering, based on YOLOS-small and Fashionpedia. The inspected model card does not declare a model licence, does not describe a DV-specific validation set and does not provide an inference-provider deployment.
+Two research options are documented:
 
-Decision: research-only. Do not ship its weights or make production verdicts until the licence is clear, an efficient browser-compatible export is reproducible, and the model is evaluated on portraits rather than fashion/product imagery. A detected head covering is not an automatic failure: the DV rules include a narrow daily religious-use exception. The tool must explain the exception and route uncertain cases to manual review.
+1. **LwDETR tiny (Objects365)** — Apache-2.0 model card with generic classes including `Hat`, `Glasses`, `Head Phone` and `Mask`. This is a generic object detector, not a specialized portrait/headwear model. Its config uses a 1024-pixel image size, and the public card does not provide DV-photo validation or browser/WASM performance data. It can serve as a permissively licensed baseline for experiments, not a production decision.
+   - https://huggingface.co/stevenbucaille/lwdetr_tiny_30e_objects365
 
-Candidate reference: https://huggingface.co/Genereux-akotenou/yolos-headwear
+2. **YOLOS headwear fine-tune** — a public model card describes classes for face, glasses, hat, mask, headband and head covering, based on YOLOS-small/Fashionpedia. The inspected model card does not declare a model-weights licence, does not describe an independently adjudicated DV-photo validation set and does not provide browser-ready ONNX assets.
+   - https://huggingface.co/Genereux-akotenou/yolos-headwear
+
+Decision: LwDETR is a possible research baseline if its full weight files and preprocessing path can be pinned and benchmarked. YOLOS headwear is research-only until the weights licence is explicit. Neither model can decide that religious headwear is disallowed; a detected head covering must be routed to the daily-religious-use/face-visibility/shadow exception review.
 
 ## DV policy logic
 
