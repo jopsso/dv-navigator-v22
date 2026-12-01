@@ -20,7 +20,7 @@ const checks = [
   ['Privacy explains opt-in storage of eligibility answers', privacy.includes('сохраняются в облачной истории только когда пользователь сам включает сохранение')],
   ['Privacy discloses Winner Center profile data', privacy.includes('страна и город интервью') && privacy.includes('количество заявителей')],
   ['Privacy describes payment-order data and Telegram Stars', privacy.includes('платёжный идентификатор Telegram') && privacy.includes('Telegram Stars')],
-  ['Privacy accurately describes local photo processing and external model delivery', privacy.includes('не загружается на сервер DV Navigator') && privacy.includes('Google Cloud Storage')],
+  ['Privacy accurately describes local photo processing, external model delivery and telemetry', privacy.includes('не отправляются на серверы DV Navigator') && privacy.includes('Google Cloud Storage') && privacy.includes('метрики производительности и использования API')],
   ['Privacy identifies the core hosting and data providers', privacy.includes('Supabase') && privacy.includes('Vercel') && privacy.includes('Telegram')],
   ['Privacy distinguishes local settings from server-side records', privacy.includes('хранилище браузера') && privacy.includes('не удаляет сохранённые серверные записи')],
   ['Privacy gives an honest conditional route for data requests', privacy.includes('SUPPORT_TELEGRAM_USERNAME') && privacy.includes('Прямой контакт оператора')],

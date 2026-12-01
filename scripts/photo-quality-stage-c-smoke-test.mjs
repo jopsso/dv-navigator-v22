@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { evaluatePhotoVisual } from '../lib/photo-checker.mjs';
+import { PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
+import {
+  buildPhotoModelEvaluationReport,
+  validatePhotoModelEvaluationDataset,
+} from './photo-model-evaluation.mjs';
+
+assert.equal(PHOTO_MODEL_MANIFEST.tasksVision.version, '1.2.3');
+assert.match(PHOTO_MODEL_MANIFEST.faceLandmarker.sha256, /^[a-f0-9]{64}$/);
+assert.match(PHOTO_MODEL_MANIFEST.hairSegmenter.sha256, /^[a-f0-9]{64}$/);
+assert.match(PHOTO_MODEL_MANIFEST.selfieSegmenter.sha256, /^[a-f0-9]{64}$/);
+
+const visionSource = readFileSync(new URL('../lib/photo-vision.mjs', import.meta.url), 'utf8');
+assert.ok(visionSource.includes('@mediapipe/tasks-vision@1.2.3'), 'MediaPipe runtime must use an exact version.');
+assert.ok(!visionSource.includes('/latest/'), 'Model URLs must not use mutable latest aliases.');
+assert.ok(visionSource.includes('crypto.subtle.digest'), 'Downloaded models must be integrity-checked before loading.');
+assert.ok(visionSource.includes("cache: 'force-cache'"), 'Browser cache must be preferred for repeat/intermittent-offline use.');
+assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers must be passed to the MediaPipe runtime.');
+assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
+assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
+
+const basePixels = {
+  brightness: 165,
+  contrast: 48,
+  sharpness: 50,
+  backgroundBrightness: 232,
+  backgroundSpread: 8,
+  backgroundSaturation: 12,
+  edgeBackgroundBrightness: 232,
+  edgeBackgroundSpread: 8,
+  edgeBackgroundDarkRatio: 0,
+  clippedDarkRatio: 0.01,
+  clippedLightRatio: 0.01,
+  faceLightDifference: 8,
+  eyeGlare: { available: false },
+};
+const lighterFace = evaluatePhotoVisual({
+  faceDetectionAvailable: false,
+  pixelMetrics: { ...basePixels, faceBrightness: 220 },
+});
+const darkerFace = evaluatePhotoVisual({
+  faceDetectionAvailable: false,
+  pixelMetrics: { ...basePixels, faceBrightness: 24 },
+});
+const statuses = report => Object.fromEntries(report.checks.map(item => [item.id, item.status]));
+assert.deepEqual(statuses(lighterFace), statuses(darkerFace), 'absolute skin/face luminance must not change warning decisions');
+assert.equal(
+  darkerFace.checks.find(item => item.id === 'exposure')?.status,
+  'pass',
+  'exposure must use clipping, not an absolute face brightness threshold'
+);
+
+const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+landmarks[10] = { x: 0.5, y: 0.2, z: 0 };
+landmarks[152] = { x: 0.5, y: 0.705, z: 0 };
+landmarks[33] = { x: 0.4, y: 0.42, z: 0 };
+landmarks[263] = { x: 0.6, y: 0.42, z: 0 };
+landmarks[234] = { x: 0.34, y: 0.5, z: 0 };
+landmarks[454] = { x: 0.66, y: 0.5, z: 0 };
+landmarks[1] = { x: 0.5, y: 0.55, z: 0 };
+const coveredHead = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes: [],
+  pixelMetrics: basePixels,
+  segmentation: {
+    available: true,
+    hairDetected: false,
+    headHeightPct: null,
+    backgroundMetrics: {
+      sampleCount: 200,
+      brightness: 232,
+      spread: 8,
+      saturation: 12,
+      darkRatio: 0.01,
+      coverage: 0.4,
+    },
+  },
+  facePose: { available: true, yawDegrees: 0, pitchDegrees: 0, rollDegrees: 0 },
+});
+assert.equal(
+  coveredHead.checks.find(item => item.id === 'head-size')?.status,
+  'unknown',
+  'a covered or unsegmented hairline must lead to manual measurement, not a rejection warning'
+);
+
+const syntheticDataset = {
+  schemaVersion: 1,
+  datasetVersion: 'synthetic-smoke-only',
+  consent: { allParticipantsConsented: true, guardianConsentForMinors: true },
+  modelVersions: {
+    tasksVision: '1.2.3',
+    faceLandmarker: '1',
+    hairSegmenter: '1',
+    selfieSegmenter: '1',
+  },
+  cases: [
+    {
+      id: 'synthetic-001',
+      consent: true,
+      cohorts: {
+        lighting: 'low',
+        camera: 'older-phone',
+        skinToneSelfReported: 'deep',
+        hairStyle: 'coily',
+        headCovering: 'religious-allowed',
+        ageBand: 'adult',
+        faceOcclusion: 'none',
+        jpegQuality: 'strong',
+      },
+      labels: { background: true, eyewear: false, headwear: true },
+      predictions: { background: true, eyewear: true, headwear: null },
+    },
+    {
+      id: 'synthetic-002',
+      consent: true,
+      cohorts: {
+        lighting: 'backlit',
+        camera: 'modern-phone',
+        skinToneSelfReported: 'light',
+        hairStyle: 'straight',
+        headCovering: 'none',
+        ageBand: 'infant',
+        faceOcclusion: 'none',
+        jpegQuality: 'medium',
+      },
+      labels: { background: true, eyewear: true, headwear: null },
+      predictions: { background: false, eyewear: true, headwear: null },
+    },
+    {
+      id: 'synthetic-003',
+      consent: true,
+      cohorts: {
+        lighting: 'even',
+        camera: 'webcam',
+        skinToneSelfReported: 'medium',
+        hairStyle: 'curly',
+        headCovering: 'none',
+        ageBand: 'child',
+        faceOcclusion: 'glasses-glare',
+        jpegQuality: 'low',
+      },
+      labels: { background: false, eyewear: true, headwear: null },
+      predictions: { background: true, eyewear: false, headwear: null },
+    },
+    {
+      id: 'synthetic-004',
+      consent: true,
+      cohorts: {
+        lighting: 'uneven',
+        camera: 'older-phone',
+        skinToneSelfReported: 'not-reported',
+        hairStyle: 'covered',
+        headCovering: 'religious-allowed',
+        ageBand: 'adult',
+        faceOcclusion: 'partial',
+        jpegQuality: 'strong',
+      },
+      labels: { background: false, eyewear: false, headwear: null },
+      predictions: { background: false, eyewear: false, headwear: null },
+    },
+  ],
+};
+
+assert.equal(validatePhotoModelEvaluationDataset(syntheticDataset), true);
+const report = buildPhotoModelEvaluationReport(syntheticDataset, {
+  minCohortSize: 2,
+  minPositiveCases: 1,
+  minNegativeCases: 1,
+});
+assert.equal(report.totalCases, 4);
+assert.equal(report.algorithms.background.overall.tp, 1);
+assert.equal(report.algorithms.background.overall.fp, 1);
+assert.equal(report.algorithms.background.overall.fn, 1);
+assert.equal(report.algorithms.background.overall.tn, 1);
+assert.equal(report.algorithms.background.overall.falsePositiveRate, 0.5);
+assert.equal(report.algorithms.background.overall.falseNegativeRate, 0.5);
+assert.equal(report.algorithms.background.overall.adequateSample, true);
+assert.ok(report.algorithms.background.cohorts.skinToneSelfReported.deep);
+assert.ok(report.algorithms.background.overall.fpr95Wilson);
+assert.ok(report.algorithms.background.overall.fnr95Wilson);
+assert.equal(report.algorithms.headwear.overall.notAssessableGold, 3);
+assert.equal(report.algorithms.headwear.overall.unavailablePredictions, 1);
+assert.equal(report.algorithms.headwear.overall.modelCoverage, 0);
+assert.equal(report.algorithms.headwear.overall.falseNegativeRate, null);
+
+const withoutConsent = structuredClone(syntheticDataset);
+withoutConsent.cases[0].consent = false;
+assert.throws(() => validatePhotoModelEvaluationDataset(withoutConsent), /individual consent/i);
+const withRawPhoto = structuredClone(syntheticDataset);
+withRawPhoto.cases[0].photoUrl = 'https://example.invalid/photo.jpg';
+assert.throws(() => validatePhotoModelEvaluationDataset(withRawPhoto), /Raw photos/i);
+
+const validatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
+assert.ok(validatorSource.includes('allowMediaPipeMetrics = false'));
+assert.ok(validatorSource.includes('metrics-consent-not-granted'));
+assert.ok(validatorSource.includes("? 'pixel-only'"));
+
+const photoPage = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
+assert.ok(photoPage.includes('Фото обрабатывается на вашем устройстве'));
+assert.ok(photoPage.includes('role="progressbar"'));
+assert.ok(photoPage.includes('photoAnalysisProgress'));
+assert.ok(photoPage.includes('photoTelemetryConsent'));
+assert.ok(photoPage.includes('Разрешаю запуск моделей MediaPipe'));
+
+const privacyPage = readFileSync(new URL('../app/privacy/page.js', import.meta.url), 'utf8');
+assert.ok(privacyPage.includes('метрики производительности и использования API'));
+assert.ok(privacyPage.includes('Сам файл фотографии и пиксели изображения не отправляются'));
+
+console.log('Stage C photo-quality, privacy, model-integrity and fairness smoke tests passed.');
