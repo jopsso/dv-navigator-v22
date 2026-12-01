@@ -94,6 +94,7 @@ function summarize(rows, minSampleSize, minPositive, minNegative) {
     fnr95Wilson: wilson(fn, positive),
     adequateSample: scored.length >= minSampleSize && positive >= minPositive && negative >= minNegative,
   };
+}
 
 export function buildPhotoModelEvaluationReport(dataset, {
   minCohortSize = 100,
