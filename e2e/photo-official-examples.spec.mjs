@@ -16,7 +16,7 @@ const OFFICIAL_EXAMPLES = [
     id: 'acceptable-off-white-background-man',
     label: 'Acceptable — plain off-white background',
     expectedBackground: 'pass',
-    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item5/image.coreimg.jpeg/1787882997598/us-passport-photo-background-example-6.jpeg',
+    url: 'https://travel.state.gov/en/passports/apply/help/photos/_jcr_content/root/container-sn-outer/container-main/container-content/container/accordion/item_1774360388110/photocarousel/carouselItems/item4/image.coreimg.jpeg/1787882992977/us-passport-photo-background-example-5.jpeg',
   },
   {
     id: 'acceptable-even-lit-man',
@@ -150,12 +150,14 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
   const blockedDownloads = downloads.filter(sample => !sample.bytesBase64);
   const accessiblePositive = accessibleDownloads.filter(sample => sample.expectedBackground === 'pass');
   const accessibleNegative = accessibleDownloads.filter(sample => sample.expectedBackground === 'warning');
+  const accessibleExceptions = accessibleDownloads.filter(sample => sample.expectedBackground === 'exception');
   console.log('State Department photo-example source availability:', JSON.stringify({
     accessible: accessibleDownloads.map(sample => ({ id: sample.id, source: sample.sourceUsed, sha256: sample.sha256 })),
     blocked: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
   }));
   expect(accessiblePositive.length, 'At least three State Department examples labelled ACCEPTABLE must be downloadable. Blocked sources are reported explicitly.').toBeGreaterThanOrEqual(3);
   expect(accessibleNegative.length, 'At least one State Department example labelled UNACCEPTABLE must be downloadable as a negative control.').toBeGreaterThanOrEqual(1);
+  expect(accessibleExceptions.length, 'The wheelchair/headrest exception must be tested separately from ordinary plain-background examples.').toBe(1);
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const rawResults = await page.evaluate(async ({ examples, models, visionModule, visionWasm }) => {
@@ -394,6 +396,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
     samples: evaluated,
     deliveredSources: accessibleDownloads.map(sample => ({ id: sample.id, source: sample.sourceUsed, sha256: sample.sha256 })),
     blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
+    exceptionExamples: evaluated.filter(item => item.expectedBackground === 'exception'),
     modelLabels: rawResults.modelLabels,
   }));
 
@@ -410,6 +413,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
       sources: evaluated.map(item => ({ id: item.id, faceCount: item.faceCount, backgroundStatus: item.backgroundStatus, headTopSource: item.headTopSource || null })),
       deliveredSources: accessibleDownloads.map(sample => ({ id: sample.id, source: sample.sourceUsed, sha256: sample.sha256 })),
       blockedSources: blockedDownloads.map(sample => ({ id: sample.id, status: sample.blockedStatus, reason: sample.blockedReason })),
+      exceptionExamples: evaluated.filter(item => item.expectedBackground === 'exception').map(item => ({ id: item.id, faceCount: item.faceCount, backgroundStatus: item.backgroundStatus, headTopSource: item.headTopSource || null })),
       cleanPositive: cleanPositive.length,
       falseWarnings: falseWarnings.length,
       negativeWarningsDetected: detectedNegativeWarnings.length,
