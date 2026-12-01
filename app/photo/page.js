@@ -9,6 +9,7 @@ import {
   canDownloadPhotoExport,
   evaluatePhotoMetadata,
   getPhotoCropPlan,
+  getPhotoCropComposition,
   PHOTO_MAX_BYTES,
   PHOTO_MANUAL_CHECKS as PHOTO_SELF_CHECKS,
   getPhotoFileAssessment,
@@ -127,6 +128,9 @@ export default function PhotoPage() {
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoCropShift, setPhotoCropShift] = useState({ x: 0, y: 0 });
   const [photoCropZoom, setPhotoCropZoom] = useState(1);
+  const [photoGuideVisibility, setPhotoGuideVisibility] = useState({
+    eyeLine: true, eyeZone: true, centerAxis: true, headHeight: true, faceOutline: true,
+  });
   const [photoIssueFocus, setPhotoIssueFocus] = useState('');
   const [familyNames, setFamilyNames] = useState({});
   const [familyRoles, setFamilyRoles] = useState({});
@@ -537,7 +541,45 @@ export default function PhotoPage() {
 
 
   const photoLandmarks = photoVisualReport?.landmarks;
+  const photoCropComposition = photoLandmarks && photoMeta?.width && photoMeta?.height
+    ? getPhotoCropComposition(
+      photoLandmarks,
+      photoMeta.width,
+      photoMeta.height,
+      photoVisualReport?.segmentation,
+      photoCropZoom,
+      photoCropShift,
+    )
+    : null;
+  const photoLandmarkGeometryReliable = photoVisualReport?.measurements?.landmarkQuality?.level === 'high';
+  const photoCropMetrics = photoCropComposition?.metrics || null;
+  const photoCropGuidance = !photoCropMetrics
+    ? ''
+    : [
+      !photoLandmarkGeometryReliable
+        ? 'Геометрия ориентиров не подтверждена: используйте измерения только как подсказку и проверьте кадр вручную.'
+        : '',
+      photoCropMetrics.headHeightEstimated
+        ? 'Верх волос не удалось измерить: высота головы показана приблизительно. Проверьте макушку вручную.'
+        : !photoCropMetrics.headHeightInRange
+          ? 'Высота головы выходит за ориентир 50–69%. Подстройте масштаб кадра.'
+          : '',
+      !photoCropMetrics.eyeLineInRange
+        ? 'Уровень глаз вне диапазона 56–69% от нижнего края. Подстройте вертикальное положение рамки.'
+        : '',
+      !photoCropMetrics.centered
+        ? 'Центр лица смещён относительно рамки. Подстройте горизонтальное положение.'
+        : '',
+    ].filter(Boolean).join(' ') || 'Измеряемые ориентиры находятся в целевых диапазонах. Всё равно осмотрите итоговый кадр вручную.';
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
+
+  function applyRecommendedPhotoCrop() {
+    if (!photoCropComposition || !photoLandmarkGeometryReliable) return;
+    triggerHaptic();
+    setPhotoCropShift({ x: 0, y: 0 });
+    setPhotoCropZoom(1);
+    setPhotoIssueFocus('');
+  }
 
   return (
 <div className="fullscreen-wizard service-workspace service-workspace--photo">
@@ -690,18 +732,20 @@ export default function PhotoPage() {
                           <img src={photoPreviewUrl} alt="Предпросмотр загруженной фотографии" style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', minWidth: 0, borderRadius: '16px', objectFit: 'contain', boxShadow: 'var(--shadow-sm)' }} />
                           {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
                             <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                              <line className={photoIssueFocus === 'eye-line' || photoIssueFocus === 'eyes' ? 'photo-eye-landmark-line photo-highlight-line' : 'photo-eye-landmark-line'} x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
-                              <line className={photoIssueFocus === 'centering' ? 'photo-face-axis-line photo-highlight-line' : 'photo-face-axis-line'} x1={((photoLandmarks[234].x + photoLandmarks[454].x) / 2) * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={((photoLandmarks[234].x + photoLandmarks[454].x) / 2) * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
-                              <line className={photoIssueFocus === 'head-size' || photoIssueFocus === 'frontal' ? 'photo-head-height-line photo-highlight-line' : 'photo-head-height-line'} x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
-                              {Number.isFinite(photoVisualReport?.segmentation?.hairTopY) && <line className="photo-hair-top-line" x1={(photoVisualReport.segmentation.hairBandLeft ?? 0.2) * photoMeta.width} y1={photoVisualReport.segmentation.hairTopY * photoMeta.height} x2={(photoVisualReport.segmentation.hairBandRight ?? 0.8) * photoMeta.width} y2={photoVisualReport.segmentation.hairTopY * photoMeta.height}/>}
-                              {[10, 152, 33, 263, 1].map(idx => <circle key={idx} cx={photoLandmarks[idx].x * photoMeta.width} cy={photoLandmarks[idx].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}
+                              {photoGuideVisibility.eyeLine && <line className={photoIssueFocus === 'eye-line' || photoIssueFocus === 'eyes' ? 'photo-eye-landmark-line photo-highlight-line' : 'photo-eye-landmark-line'} x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>} 
+                              {photoGuideVisibility.centerAxis && <line className={photoIssueFocus === 'centering' ? 'photo-face-axis-line photo-highlight-line' : 'photo-face-axis-line'} x1={((photoLandmarks[234].x + photoLandmarks[454].x) / 2) * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={((photoLandmarks[234].x + photoLandmarks[454].x) / 2) * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>} 
+                              {photoGuideVisibility.headHeight && <>
+                                <line className={photoIssueFocus === 'head-size' || photoIssueFocus === 'frontal' ? 'photo-head-height-line photo-highlight-line' : 'photo-head-height-line'} x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
+                                {Number.isFinite(photoVisualReport?.segmentation?.hairTopY) && <line className="photo-hair-top-line" x1={(photoVisualReport.segmentation.hairBandLeft ?? 0.2) * photoMeta.width} y1={photoVisualReport.segmentation.hairTopY * photoMeta.height} x2={(photoVisualReport.segmentation.hairBandRight ?? 0.8) * photoMeta.width} y2={photoVisualReport.segmentation.hairTopY * photoMeta.height}/>}
+                                {[10, 152, 33, 263, 1].map(idx => <circle key={idx} cx={photoLandmarks[idx].x * photoMeta.width} cy={photoLandmarks[idx].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}
+                              </>}
                             </svg>
                           )}
                         </div>
-                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} style={{ transform: `translate(${photoCropShift.x}%, ${photoCropShift.y}%) scale(${1 / photoCropZoom})` }} aria-hidden="true">
-                          <span className="photo-guide-eye-zone"/>
-                          <span className="photo-guide-center-line"/>
-                          <span className="photo-guide-eye-line"/>
+                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''} ${photoGuideVisibility.faceOutline ? '' : 'is-outline-hidden'}`} style={{ transform: `translate(${photoCropShift.x}%, ${photoCropShift.y}%) scale(${1 / photoCropZoom})` }} aria-hidden="true">
+                          {photoGuideVisibility.eyeZone && <span className="photo-guide-eye-zone"/>}
+                          {photoGuideVisibility.centerAxis && <span className="photo-guide-center-line"/>}
+                          {photoGuideVisibility.eyeLine && <span className="photo-guide-eye-line"/>}
                         </div>
                       </div>
                     ) : (
@@ -716,7 +760,46 @@ export default function PhotoPage() {
                       <span>Верх и низ лица</span>
                     </div>}
                     {photoLandmarks?.length >= 264 && <div className="photo-zoom-previews"><figure><div><img src={photoPreviewUrl} alt="Увеличенное лицо" style={{ objectFit: 'cover', transform: 'scale(2.5)', transformOrigin: `${photoLandmarks[1].x * 100}% ${photoLandmarks[1].y * 100}%` }} /></div><figcaption>Лицо · увеличение 2.5×</figcaption></figure><figure><div><img src={photoPreviewUrl} alt="Увеличенные глаза" style={{ objectFit: 'cover', transform: 'scale(5)', transformOrigin: `${((photoLandmarks[33].x + photoLandmarks[263].x) / 2) * 100}% ${((photoLandmarks[33].y + photoLandmarks[263].y) / 2) * 100}%` }} /></div><figcaption>Линия глаз · увеличение 5×</figcaption></figure></div>}
-                    <div className="photo-crop-controls"><div className="photo-crop-control"><label htmlFor="photo-crop-zoom">Масштаб кадра</label><input id="photo-crop-zoom" type="range" min="0.85" max="1.25" step="0.01" value={photoCropZoom} onChange={event => setPhotoCropZoom(Number(event.target.value))} /><output>{Math.round(photoCropZoom * 100)}%</output></div><div className="photo-crop-control"><label htmlFor="photo-crop-x">Сдвиг по горизонтали</label><input id="photo-crop-x" type="range" min="-10" max="10" step="0.5" value={photoCropShift.x} onChange={event => setPhotoCropShift(current => ({ ...current, x: Number(event.target.value) }))} /></div><div className="photo-crop-control"><label htmlFor="photo-crop-y">Сдвиг по вертикали</label><input id="photo-crop-y" type="range" min="-10" max="10" step="0.5" value={photoCropShift.y} onChange={event => setPhotoCropShift(current => ({ ...current, y: Number(event.target.value) }))} /></div><button type="button" className="btn-secondary" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); }}>Сбросить кадр</button></div>
+                    {photoCropComposition && photoCropMetrics && <section className="photo-crop-composition" aria-label="Композиция итогового кадра">
+                      <div className="photo-crop-composition-heading">
+                        <div><strong>Композиция итогового кадра</strong><p>Измерения пересчитываются при каждом изменении масштаба и положения рамки.</p></div>
+                        <button type="button" className="btn-secondary" disabled={!photoLandmarkGeometryReliable} onClick={applyRecommendedPhotoCrop}>Рекомендуемое кадрирование</button>
+                      </div>
+                      <div className="photo-crop-metric-grid">
+                        <div className="photo-crop-metric" data-status={photoLandmarkGeometryReliable && !photoCropMetrics.headHeightEstimated ? (photoCropMetrics.headHeightInRange ? 'pass' : 'warning') : 'manual'}>
+                          <small>Высота головы</small>
+                          <strong>{photoCropMetrics.headHeightPct.toFixed(1)}%</strong>
+                          <span>{photoCropMetrics.headHeightEstimated ? 'Оценка · проверьте макушку' : 'Ориентир 50–69%'}</span>
+                        </div>
+                        <div className="photo-crop-metric" data-status={photoLandmarkGeometryReliable ? (photoCropMetrics.eyeLineInRange ? 'pass' : 'warning') : 'manual'}>
+                          <small>Уровень глаз от нижнего края</small>
+                          <strong>{photoCropMetrics.eyeLineFromBottomPct.toFixed(1)}%</strong>
+                          <span>Ориентир 56–69%</span>
+                        </div>
+                        <div className="photo-crop-metric" data-status={photoLandmarkGeometryReliable ? (photoCropMetrics.centered ? 'pass' : 'warning') : 'manual'}>
+                          <small>Смещение центра лица</small>
+                          <strong>{photoCropMetrics.centerOffsetSignedPct >= 0 ? '+' : ''}{photoCropMetrics.centerOffsetSignedPct.toFixed(1)}%</strong>
+                          <span>Относительно центра кадра</span>
+                        </div>
+                        <div className="photo-crop-metric" data-status={photoLandmarkGeometryReliable ? 'pass' : 'manual'}>
+                          <small>Наклон линии глаз</small>
+                          <strong>{Math.abs(photoCropMetrics.eyeTiltDegrees).toFixed(1)}°</strong>
+                          <span>{photoLandmarkGeometryReliable ? 'Геометрический ориентир' : 'Требует ручной сверки'}</span>
+                        </div>
+                      </div>
+                      <p className="photo-crop-composition-note" aria-live="polite">{photoCropGuidance}</p>
+                    </section>}
+                    <div className="photo-guide-controls" aria-label="Отображение направляющих">
+                      <strong>Направляющие</strong>
+                      {[
+                        ['eyeLine', 'Линия глаз'],
+                        ['eyeZone', 'Зона глаз'],
+                        ['centerAxis', 'Ось центра'],
+                        ['headHeight', 'Высота головы'],
+                        ['faceOutline', 'Контур кадра'],
+                      ].map(([key, label]) => <button key={key} type="button" className={photoGuideVisibility[key] ? 'is-active' : ''} aria-pressed={photoGuideVisibility[key]} onClick={() => setPhotoGuideVisibility(current => ({ ...current, [key]: !current[key] }))}>{label}</button>)}
+                    </div>
+                    <div className="photo-crop-controls"><div className="photo-crop-control"><label htmlFor="photo-crop-zoom">Масштаб кадра</label><input id="photo-crop-zoom" type="range" min="0.85" max={photoCropComposition?.maxZoom ?? 1.25} step="0.01" value={Math.min(photoCropZoom, photoCropComposition?.maxZoom ?? 1.25)} onChange={event => setPhotoCropZoom(Math.min(Number(event.target.value), photoCropComposition?.maxZoom ?? 1.25))} /><output>{Math.round(photoCropZoom * 100)}%</output></div><div className="photo-crop-control"><label htmlFor="photo-crop-x">Сдвиг по горизонтали</label><input id="photo-crop-x" type="range" min="-10" max="10" step="0.5" value={photoCropShift.x} onChange={event => setPhotoCropShift(current => ({ ...current, x: Number(event.target.value) }))} /></div><div className="photo-crop-control"><label htmlFor="photo-crop-y">Сдвиг по вертикали</label><input id="photo-crop-y" type="range" min="-10" max="10" step="0.5" value={photoCropShift.y} onChange={event => setPhotoCropShift(current => ({ ...current, y: Number(event.target.value) }))} /></div><button type="button" className="btn-secondary" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); }}>Сбросить кадр</button></div>
                     <div style={{ marginTop: '12px' }}>
                        <strong style={{ display: 'block', fontSize: '16px' }}>{photoMeta.name}</strong>
                        <span style={{ fontSize: '13px', color: 'var(--muted)' }}>{(photoMeta.size / 1000).toFixed(1)} kB • {photoMeta.formatLabel || 'Формат не определён'} • {photoMeta.width || '?'}×{photoMeta.height || '?'} px</span>

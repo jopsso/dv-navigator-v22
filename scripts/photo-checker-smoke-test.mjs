@@ -12,6 +12,7 @@ import {
   evaluatePhotoVisual,
   evaluatePhotoLandmarkQuality,
   getPhotoCropPlan,
+  getPhotoCropComposition,
   PHOTO_MAX_BYTES,
   PHOTO_MAX_DECODE_BYTES,
   PHOTO_MANUAL_CHECKS,
@@ -409,6 +410,39 @@ const measuredCrop = getPhotoCropPlan(segmentationLandmarks, 1200, 1200, segment
 assert.ok(measuredCrop && Math.abs(measuredCrop.size - 1200) < 5, 'crop uses detected full-head height');
 assert.equal(measuredCrop.hairlineEstimateApplied, false);
 
+const recommendedComposition = getPhotoCropComposition(landmarks, 1200, 1200);
+assert.ok(recommendedComposition, 'single-photo editor exposes a composition from the recommended crop');
+assert.ok(Math.abs(recommendedComposition.metrics.headHeightPct - 60) < 0.2,
+  'recommended crop targets a 60% full-head height estimate');
+assert.equal(recommendedComposition.metrics.headHeightEstimated, true,
+  'a forehead-based head-top estimate is never presented as a confirmed hairline measurement');
+assert.ok(recommendedComposition.metrics.eyeLineInRange,
+  'recommended crop keeps the eye line inside the official 56–69% range when source bounds constrain the target');
+assert.ok(recommendedComposition.metrics.centerOffsetPct < 0.2,
+  'recommended crop centers the face horizontally');
+
+const measuredComposition = getPhotoCropComposition(
+  segmentationLandmarks, 1200, 1200, segmentationReport,
+);
+assert.ok(measuredComposition);
+assert.equal(measuredComposition.metrics.headHeightEstimated, false,
+  'a detected hairline is distinguished from the conservative fallback estimate');
+assert.ok(Math.abs(measuredComposition.metrics.headHeightPct - 60) < 1,
+  'composition measurements use the detected hairline');
+assert.ok(measuredComposition.metrics.eyeLineInRange);
+assert.ok(measuredComposition.metrics.centered);
+
+const zoomedComposition = getPhotoCropComposition(landmarks, 1200, 1200, null, 1.1);
+assert.ok(zoomedComposition.crop.size < recommendedComposition.crop.size,
+  'zoom changes the actual crop size, not just the preview');
+assert.ok(zoomedComposition.maxZoom <= 1.25);
+const shiftedComposition = getPhotoCropComposition(landmarks, 1200, 1200, null, 1, { x: 5, y: -5 });
+assert.notEqual(shiftedComposition.crop.x, recommendedComposition.crop.x,
+  'horizontal shift updates the measured export crop');
+assert.notEqual(shiftedComposition.crop.y, recommendedComposition.crop.y,
+  'vertical shift updates the measured export crop');
+assert.equal(getPhotoCropComposition(landmarks, 400, 300), null);
+
 assert.equal(getPhotoCropPlan(landmarks, 400, 300), null);
 assert.equal(getPhotoCropPlan(null, 1000, 1000), null);
 assert.throws(() => analyzePhotoPixels(null), /браузер/);
@@ -597,6 +631,16 @@ assert.match(photoPageSource, /photo-crop-image-layer/,
   'the photo and landmark SVG must share one zoom transform to stay aligned');
 assert.match(photoPageSource, /photo-guide-eye-zone/,
   'the composition guide must show the official eye-height band');
+assert.match(photoPageSource, /getPhotoCropComposition/,
+  'the crop workbench measurements must use the same crop geometry as export');
+assert.match(photoPageSource, /photoGuideVisibility/,
+  'the photo guide controls must independently toggle overlay layers');
+assert.match(photoPageSource, /aria-pressed/,
+  'overlay toggles expose their state to assistive technology');
+assert.match(photoPageSource, /Рекомендуемое кадрирование/,
+  'the editor exposes a one-tap return to the recommended crop');
+assert.match(photoPageSource, /Композиция итогового кадра/,
+  'users can inspect measured composition before export');
 assert.match(photoPageSource, /photo-landmark-legend/,
   'the overlay must explain each guide to the user');
 assert.match(photoPageSource, /measurements\.landmarkQuality/,
@@ -606,6 +650,10 @@ assert.match(photoStylesSource, /\.photo-crop-image-layer[\s\S]*transform-origin
   'the image and landmark layer must scale as a single surface');
 assert.match(photoStylesSource, /\.photo-guide-eye-zone/,
   'the official eye-position range must be visible in the overlay');
+assert.match(photoStylesSource, /\.photo-crop-composition/,
+  'the crop measurement panel has dedicated responsive styles');
+assert.match(photoStylesSource, /\.photo-guide-controls/,
+  'each overlay layer has a visible control');
 
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
