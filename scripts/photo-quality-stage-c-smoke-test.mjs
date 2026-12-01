@@ -109,8 +109,8 @@ const syntheticDataset = {
         faceOcclusion: 'none',
         jpegQuality: 'strong',
       },
-      labels: { background: true, eyewear: false },
-      predictions: { background: true, eyewear: true },
+      labels: { background: true, eyewear: false, headwear: true },
+      predictions: { background: true, eyewear: true, headwear: null },
     },
     {
       id: 'synthetic-002',
@@ -125,8 +125,8 @@ const syntheticDataset = {
         faceOcclusion: 'none',
         jpegQuality: 'medium',
       },
-      labels: { background: true, eyewear: true },
-      predictions: { background: false, eyewear: true },
+      labels: { background: true, eyewear: true, headwear: null },
+      predictions: { background: false, eyewear: true, headwear: null },
     },
     {
       id: 'synthetic-003',
@@ -141,8 +141,8 @@ const syntheticDataset = {
         faceOcclusion: 'glasses-glare',
         jpegQuality: 'low',
       },
-      labels: { background: false, eyewear: true },
-      predictions: { background: true, eyewear: false },
+      labels: { background: false, eyewear: true, headwear: null },
+      predictions: { background: true, eyewear: false, headwear: null },
     },
     {
       id: 'synthetic-004',
@@ -157,8 +157,8 @@ const syntheticDataset = {
         faceOcclusion: 'partial',
         jpegQuality: 'strong',
       },
-      labels: { background: false, eyewear: false },
-      predictions: { background: false, eyewear: false },
+      labels: { background: false, eyewear: false, headwear: null },
+      predictions: { background: false, eyewear: false, headwear: null },
     },
   ],
 };
@@ -180,6 +180,10 @@ assert.equal(report.algorithms.background.overall.adequateSample, true);
 assert.ok(report.algorithms.background.cohorts.skinToneSelfReported.deep);
 assert.ok(report.algorithms.background.overall.fpr95Wilson);
 assert.ok(report.algorithms.background.overall.fnr95Wilson);
+assert.equal(report.algorithms.headwear.overall.notAssessableGold, 3);
+assert.equal(report.algorithms.headwear.overall.unavailablePredictions, 1);
+assert.equal(report.algorithms.headwear.overall.modelCoverage, 0);
+assert.equal(report.algorithms.headwear.overall.falseNegativeRate, null);
 
 const withoutConsent = structuredClone(syntheticDataset);
 withoutConsent.cases[0].consent = false;
