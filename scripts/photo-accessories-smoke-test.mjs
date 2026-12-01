@@ -1,22 +1,48 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const modelPath = path.resolve('public/models/face_attrib_net_w8a8.onnx');
+const manifestPath = path.resolve('public/models/face-attrib-net-manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+const modelPath = path.resolve('public', manifest.model.url.replace(/^\//, ''));
 const runtimeDir = path.resolve('public/models/onnxruntime');
 const runtimeEntry = path.join(runtimeDir, 'ort.wasm.min.mjs');
 const runtimeWasm = path.join(runtimeDir, 'ort-wasm-simd-threaded.wasm');
 const runtimeGlue = path.join(runtimeDir, 'ort-wasm-simd-threaded.mjs');
 
-const model = new Uint8Array(await readFile(modelPath));
-assert.equal(model.byteLength, 211871, 'pinned FaceAttribNet model must have the expected byte length');
-const runtimeBytes = await Promise.all([runtimeEntry, runtimeWasm, runtimeGlue].map(file => readFile(file)));
-assert.ok(runtimeBytes.every(item => item.length > 0), 'the self-hosted ONNX Runtime WASM assets must exist');
-assert.match(runtimeBytes[0].toString('utf8', 0, 500), /onnxruntime|WASM|wasm/i, 'the runtime entry must be a JavaScript module');
+function sha256(buffer) {
+  return createHash('sha256').update(buffer).digest('hex');
+}
 
-const moduleUrl = pathToFileURL(runtimeEntry).href;
-const ort = await import(moduleUrl);
+const modelBuffer = await readFile(modelPath);
+assert.equal(modelBuffer.length, manifest.model.bytes, 'model graph size must match the generated manifest');
+assert.equal(sha256(modelBuffer), manifest.model.sha256, 'model graph SHA-256 must match the generated manifest');
+const model = new Uint8Array(modelBuffer);
+
+const externalData = [];
+for (const entry of manifest.externalData) {
+  const localPath = path.resolve('public', entry.url.replace(/^\//, ''));
+  const data = await readFile(localPath);
+  assert.equal(data.length, entry.bytes, 'external weight size must match the generated manifest: ' + entry.archivePath);
+  assert.equal(sha256(data), entry.sha256, 'external weight SHA-256 must match the generated manifest: ' + entry.archivePath);
+  externalData.push({ path: entry.path, data: new Uint8Array(data) });
+}
+const runtimeFiles = [
+  { file: runtimeEntry, name: 'ort.wasm.min.mjs' },
+  { file: runtimeGlue, name: 'ort-wasm-simd-threaded.mjs' },
+  { file: runtimeWasm, name: 'ort-wasm-simd-threaded.wasm' },
+];
+for (const item of runtimeFiles) {
+  const bytes = await readFile(item.file);
+  assert.ok(bytes.length > 0, item.name + ' must exist in the generated static assets');
+  assert.equal(sha256(bytes), manifest.runtime.sha256[item.name], item.name + ' must match the pinned SHA-256');
+}
+assert.match((await readFile(runtimeEntry, 'utf8')).slice(0, 800), /onnxruntime|WASM|wasm/i,
+  'the ONNX Runtime entry must be a valid JavaScript module');
+
+const ort = await import(pathToFileURL(runtimeEntry).href);
 assert.ok(ort.InferenceSession && ort.Tensor && ort.env?.wasm, 'ONNX Runtime Web WASM API must load');
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
@@ -27,6 +53,7 @@ ort.env.wasm.wasmPaths = {
 
 const session = await ort.InferenceSession.create(model, {
   executionProviders: ['wasm'],
+  externalData,
   graphOptimizationLevel: 'all',
   executionMode: 'sequential',
   intraOpNumThreads: 1,
@@ -44,6 +71,7 @@ try {
   assert.ok(values.every(value => Number.isFinite(value) && value >= 0 && value <= 1),
     'model outputs must be finite probabilities in [0, 1]');
   console.log('FaceAttribNet ONNX/WASM inference passed:', JSON.stringify(values.map(value => Number(value.toFixed(4)))));
+  console.log('External weight assets loaded:', externalData.length);
 } finally {
   if (typeof session.release === 'function') await session.release();
 }
