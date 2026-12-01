@@ -56,3 +56,21 @@ assert.match(css, /native-check-row\s*\{[\s\S]*?background:\s*#1C1C1E\s*!importa
 assert.match(css, /native-premium-center\s*\{[\s\S]*?--surface:\s*#1C1C1E/);
 
 console.log('Native OLED override checks passed (shell tokens, grouped surfaces, journey card, glass dock, checklist).');
+
+
+// Full-scope regression guard for public sections, legal content and the bundled admin screens.
+const premiumCss = read('app/monetization-native.css');
+const analyticsCss = read('app/admin/analytics/analytics.css');
+const refundsCss = read('app/admin/refunds/refunds.css');
+const paymentsCss = read('app/admin/payments/header-links.css');
+
+assert.match(css, /home-focus-card\\.personal-journey-card\\s*>\\s*button\\.home-focus-button[\\s\\S]*?background-color:\\s*#0A84FF\\s*!important/);
+assert.match(css, /terms-page-card[\\s\\S]*?background:\\s*#1C1C1E\\s*!important/);
+assert.match(css, /native-preparation-reminder \\.list-icon[\\s\\S]*?background:\\s*#2C2C2E\\s*!important/);
+assert.match(css, /native-library-locked-panel \\.bento-icon[\\s\\S]*?background:\\s*#2C2C2E\\s*!important/);
+assert.match(premiumCss, /html\\[data-dv-theme="dark"\\][\\s\\S]*?quick-purchase-products[\\s\\S]*?background: #1C1C1E !important/);
+assert.match(analyticsCss, /html\\[data-dv-theme="dark"\\][\\s\\S]*?\\.aa-section[\\s\\S]*?background:#1C1C1E !important/);
+assert.match(refundsCss, /html\\[data-dv-theme="dark"\\][\\s\\S]*?\\.rc-workspace[\\s\\S]*?background:#1C1C1E !important/);
+assert.match(paymentsCss, /html\\[data-dv-theme="dark"\\]/);
+
+console.log('All-section OLED regression checks passed (public pages, legal, admin, Premium and native inline surfaces).');

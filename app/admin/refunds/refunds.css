@@ -27,3 +27,27 @@
 .rc-tabs{display:flex;gap:6px;flex-wrap:wrap}.rc-customer-card{grid-template-columns:minmax(220px,1.2fr) auto}.rc-customer-grants{justify-content:flex-end;flex-direction:row}
 @media(max-width:900px){.rc-customer-card{grid-template-columns:minmax(0,1fr)}.rc-customer-grants{grid-column:auto;grid-row:auto;justify-content:flex-start;flex-direction:row}}
 @media(max-width:640px){.rc-customer-grants{display:grid;grid-template-columns:1fr 1fr}.rc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Refund Center includes tables, filters and a destructive-action dialog. */
+html[data-dv-theme="dark"] .native-app-shell .rc-page { color:#FFFFFF !important; background:#000000 !important; }
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(.rc-workspace,.rc-stat-grid article,.rc-toolbar,.rc-user-card,.rc-modal) {
+  background:#1C1C1E !important; border-color:rgba(84,84,88,.65) !important; color:#FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(h1,h2,h3,strong,b,td,label) { color:#FFFFFF !important; }
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(p,span,small,th,.rc-footnote,.rc-empty,.rc-eyebrow) { color:rgba(235,235,245,.68) !important; }
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(.rc-search input,.rc-modal input,.rc-modal textarea) {
+  background:#2C2C2E !important; border-color:rgba(84,84,88,.65) !important; color:#FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(.rc-tabs button,.rc-secondary) {
+  background:#2C2C2E !important; border-color:rgba(84,84,88,.65) !important; color:rgba(235,235,245,.88) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(.rc-tabs button.active,.rc-primary) {
+  background:#0A84FF !important; border-color:#0A84FF !important; color:#FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .rc-page .rc-danger {
+  background:rgba(255,69,58,.14) !important; border-color:rgba(255,69,58,.34) !important; color:#FF8C85 !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .rc-page :is(.rc-tier,.rc-state,.rc-status,.rc-audit-action) {
+  background:#2C2C2E !important; color:rgba(235,235,245,.88) !important; border-color:rgba(84,84,88,.65) !important;
+}

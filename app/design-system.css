@@ -6800,3 +6800,171 @@ html[data-dv-theme="dark"] .native-app-shell .native-check-row .native-task-tag 
   border-color: var(--line) !important;
   color: var(--muted) !important;
 }
+
+
+/* OLED coverage expansion — screens with their own light-only components. */
+html[data-dv-theme="dark"] .native-app-shell .apple-home .home-focus-card.personal-journey-card > button.home-focus-button,
+html[data-dv-theme="dark"] .native-app-shell .native-preparation-page .home-focus-card.personal-journey-card > button.home-focus-button {
+  background-color: #0A84FF !important;
+  background-image: none !important;
+  border-color: #0A84FF !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home .home-focus-card.personal-journey-card > button.home-focus-button:hover,
+html[data-dv-theme="dark"] .native-app-shell .native-preparation-page .home-focus-card.personal-journey-card > button.home-focus-button:hover {
+  background-color: #006FE6 !important;
+  border-color: #006FE6 !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .photo-dropzone, .photo-manual-review, .photo-export-audit,
+  .photo-batch-card, .batch-item-native, .photo-before-after-grid,
+  .document-file-result, .native-profile-identity-group,
+  .native-profile-name-group, .native-profile-reader-row,
+  .native-library-locked-panel, .native-guide-empty,
+  .native-transactions-empty, .native-transactions-section,
+  .native-premium-center .native-product-card,
+  .native-premium-center .native-product-list,
+  .winner-profile-form, .winner-task-list, .winner-message
+) {
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .photo-dropzone strong, .photo-batch-card-heading strong,
+  .batch-item-native strong, .document-file-result strong,
+  .document-checklist-heading strong, .native-profile-identity-group strong,
+  .native-profile-name-group strong, .native-transactions-heading h3,
+  .native-premium-center .native-product-title,
+  .native-premium-center .native-product-price strong,
+  .winner-profile-form label, .winner-section-heading h2
+) {
+  color: var(--ink) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .photo-dropzone p, .photo-batch-card-heading small,
+  .batch-check-line, .document-file-result p, .document-file-result small,
+  .document-checklist-heading p, .native-profile-identity-group small,
+  .native-profile-name-group p, .native-transactions-empty,
+  .native-premium-center .native-product-desc,
+  .native-premium-center .native-product-duration,
+  .winner-profile-form small, .winner-section-heading p
+) {
+  color: var(--muted) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .photo-dropzone-icon,
+html[data-dv-theme="dark"] .native-app-shell .native-document-wrapper .document-checker-icon,
+html[data-dv-theme="dark"] .native-app-shell .native-preparation-reminder .list-icon {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--brand-blue) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .native-library-locked-panel .bento-icon {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--warning) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .photo-export-audit-note, .document-security-note, .dv-assistant-trust,
+  .dv-assistant-privacy, .dv-assistant-quota-wall,
+  .eligibility-spouse-tip, .native-premium-terms,
+  .native-payments-notice, .native-preparation-reminder
+) {
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: var(--muted) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .photo-export-audit .audit-status, .batch-status-badge,
+  .document-file-result.is-warning, .native-inline-message,
+  .native-preparation-feedback, .winner-message
+) {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--ink-soft) !important;
+}
+
+/* Legal, privacy and payment-support pages share the same reading surface. */
+html[data-dv-theme="dark"] .native-app-shell .terms-page-card {
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .terms-page-card :is(h1, h2, h3, strong) {
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .terms-page-card :is(p, li, small) {
+  color: var(--ink-soft) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .terms-page-card .terms-page-note,
+html[data-dv-theme="dark"] .native-app-shell .privacy-contact-card {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--muted) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .terms-page-card .terms-page-footer {
+  border-top-color: var(--line) !important;
+}
+
+/* Shared administration shell (the page-specific dashboards are styled below). */
+html[data-dv-theme="dark"] .native-app-shell .admin-shell {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-top {
+  background: rgba(28, 28, 30, 0.94) !important;
+  border-color: var(--line) !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
+  .admin-login, .admin-form, .admin-list, .admin-userbar,
+  .admin-item, .admin-editing-banner
+) {
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
+  .admin-title, .admin-brand, .admin-brand b, .admin-login h2,
+  .admin-form h2, .admin-list h2, .admin-item strong
+) {
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
+  .admin-intro, .admin-brand small, .admin-login p,
+  .admin-item small, .admin-field-note, .muted
+) {
+  color: var(--muted) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
+  .admin-tabs button, .secondary-button, .admin-item button
+) {
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--ink-soft) !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell .admin-tabs button.active,
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(.primary-button, .primary-link) {
+  background: var(--brand-blue) !important;
+  border-color: var(--brand-blue) !important;
+  color: #FFFFFF !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell .admin-alert {
+  background: rgba(255, 159, 10, 0.12) !important;
+  border-color: rgba(255, 159, 10, 0.28) !important;
+  color: #FFCF85 !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .admin-shell .admin-message {
+  background: rgba(50, 215, 75, 0.12) !important;
+  border-color: rgba(50, 215, 75, 0.25) !important;
+  color: #8BE99A !important;
+}
