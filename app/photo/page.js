@@ -563,7 +563,7 @@ export default function PhotoPage() {
                         }}
                       >
                         <img src={photoPreviewUrl} alt="Предпросмотр загруженной фотографии" style={{ display: 'block', width: '100%', height: '100%', minWidth: 0, borderRadius: '16px', objectFit: 'contain', boxShadow: 'var(--shadow-sm)', transform: `scale(${photoCropZoom})`, transition: 'transform .15s ease' }} />
-                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} aria-hidden="true"><span className="photo-guide-eye-line" /></div>
+                        <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} style={{ transform: `translate(${photoCropShift.x}%, ${photoCropShift.y}%) scale(${1 / photoCropZoom})` }} aria-hidden="true"><span className="photo-guide-eye-line" /></div>
                         {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
                           <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                             <line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
