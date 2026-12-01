@@ -4,12 +4,12 @@ async function makeImageFile(page, mimeType) {
   return page.evaluate(async (type) => {
     const canvas = document.createElement('canvas');
     canvas.width = 600;
-    canvas.height = 600;
+    canvas.height = 800;
     const context = canvas.getContext('2d');
     context.fillStyle = '#f4f4f4';
     context.fillRect(0, 0, 600, 600);
     context.fillStyle = '#111111';
-    context.fillRect(270, 210, 60, 180);
+    context.fillRect(270, 290, 60, 220);
     const blob = await new Promise((resolve, reject) => {
       canvas.toBlob(value => value ? resolve(value) : reject(new Error('Canvas export failed')), type, 0.92);
     });
@@ -33,6 +33,14 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   });
 
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
+  await expect(page.locator('.photo-original-stage')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
+  const sourceBounds = await page.locator('.photo-original-stage').boundingBox();
+  expect(sourceBounds.width / sourceBounds.height).toBeCloseTo(0.75, 2);
+  const technicalDetails = page.locator('.photo-technical-details');
+  await expect(technicalDetails).toHaveJSProperty('open', false);
+  await technicalDetails.locator('summary').click();
+  await expect(technicalDetails).toHaveJSProperty('open', true);
   await expect(page.locator('.wizard-step-container')).toContainText('PNG');
   const formatCheck = page.locator('.native-list-group .native-list-item').filter({ hasText: 'Формат JPEG' }).first();
   await expect(formatCheck).toContainText('Нужен настоящий JPEG-файл');
