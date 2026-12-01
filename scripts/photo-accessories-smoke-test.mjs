@@ -67,12 +67,23 @@ try {
   console.log('FaceAttribNet input metadata:', JSON.stringify(inputMetadata));
   const input = new ort.Tensor('uint8', new Uint8Array(3 * 128 * 128).fill(128), [1, 3, 128, 128]);
   const outputs = await session.run({ [inputName]: input });
-  const output = outputs[session.outputNames[0]];
-  const values = output?.data ? Array.from(output.data, Number) : [];
-  assert.equal(values.length, 5, 'the accessory model must return five independent face attributes');
-  assert.ok(values.every(Number.isFinite), 'model outputs must be finite numeric values');
+  const outputName = session.outputNames[0];
+  const output = outputs[outputName];
+  const rawValues = output?.data ? Array.from(output.data, Number) : [];
+  const modelInfo = manifest.archive.metadata.model_files.find(item => item.outputs?.some(spec => spec.name === outputName));
+  const outputSpec = modelInfo?.outputs?.find(item => item.name === outputName);
+  const quantizationScale = Number(outputSpec?.quantization_parameters?.scale);
+  const zeroPoint = Number(outputSpec?.quantization_parameters?.zero_point ?? 0);
+  assert.equal(output?.type, 'uint8', 'W8A8 output tensor must match the release uint8 type');
+  assert.equal(rawValues.length, 5, 'the accessory model must return five independent face attributes');
+  assert.ok(Number.isFinite(quantizationScale) && quantizationScale > 0,
+    'release metadata must provide the quantized output scale');
+  const probabilities = rawValues.map(value => (value - zeroPoint) * quantizationScale);
+  assert.ok(probabilities.every(value => Number.isFinite(value) && value >= 0 && value <= 1),
+    'dequantized model outputs must be finite probabilities in [0, 1]');
+  console.log('FaceAttribNet input metadata:', JSON.stringify(inputMetadata));
   console.log('FaceAttribNet output metadata:', JSON.stringify(session.outputMetadata));
-  console.log('FaceAttribNet ONNX/WASM inference produced five outputs:', JSON.stringify(values.map(value => Number(value.toFixed(4)))));
+  console.log('FaceAttribNet ONNX/WASM probabilities:', JSON.stringify(probabilities.map(value => Number(value.toFixed(4)))));
   console.log('External weight assets loaded:', externalData.length);
 } finally {
   if (typeof session.release === 'function') await session.release();
