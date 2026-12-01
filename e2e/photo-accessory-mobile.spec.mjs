@@ -65,21 +65,27 @@ test('FaceAttribNet runs locally in the mobile browser profile', async ({ page }
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(1);
   }
+  expect(result.modelLoadMs).toBeGreaterThan(0);
   expect(result.inferenceMs).toBeGreaterThan(0);
+  expect(result.requestMs).toBeGreaterThan(0);
   expect(result.browser.secureContext).toBe(true);
 
   testInfo.annotations.push({
     type: 'device-profile',
     description: JSON.stringify({
       browser: result.browser,
+      modelLoadMs: result.modelLoadMs,
       inferenceMs: result.inferenceMs,
+      requestMs: result.requestMs,
       totalWorkerMs: result.totalWorkerMs,
     }),
   });
   console.log('FaceAttribNet browser device profile:', JSON.stringify({
     project: testInfo.project.name,
     browser: result.browser,
+    modelLoadMs: result.modelLoadMs,
     inferenceMs: result.inferenceMs,
+    requestMs: result.requestMs,
     totalWorkerMs: result.totalWorkerMs,
   }));
 });
