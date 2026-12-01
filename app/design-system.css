@@ -6319,6 +6319,8 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   .passport-file-result, .passport-security-note, .passport-official-links,
   .dv-assistant-welcome, .dv-assistant-message, .dv-assistant-composer,
   .dv-assistant-starters button, .native-source-item, .news-details-native,
+  .native-tools-list-item, .native-checklist-group, .native-check-row,
+  .native-profile-page .native-list-group, .native-preparation-page .native-checklist-group,
   .native-app-shell .service-workspace .native-input, .native-app-shell .service-workspace .native-select
 ) {
   border-color: var(--line);
@@ -6326,7 +6328,7 @@ html[data-dv-theme="dark"] .native-app-shell :is(
 
 html[data-dv-theme="dark"] .native-app-shell :is(
   .native-input, .native-select, .native-search-bar, .native-search-bar input,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
   select, textarea, .dv-assistant-form select, .dv-assistant-form textarea,
   .native-field .native-input, .native-field .native-select
 ) {
@@ -6359,8 +6361,7 @@ html[data-dv-theme="dark"] .native-app-shell :is(
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(
-  a, .text-link, .panel-action, .tool-card-link, .native-source-links a,
-  .native-app-shell .service-workspace a
+  a, .text-link, .panel-action, .tool-card-link, .native-source-links a
 ) {
   color: var(--brand-blue);
 }
@@ -6524,7 +6525,7 @@ html[data-dv-theme="dark"] .native-app-shell .journey-card-bottom {
   color: var(--muted);
 }
 
-html[data-dv-theme="dark"] .native-app-shell .native-app-shell .mobile-nav button.active {
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
   color: var(--brand-blue);
 }
 
@@ -6552,7 +6553,7 @@ html[data-dv-theme="dark"] .guide-reader-page .guide-reader-article :is(h1, h2, 
   color: var(--ink);
 }
 
-html[data-dv-theme="dark"] .native-app-shell .native-app-shell .mobile-nav button.active {
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
   background: rgba(10, 132, 255, 0.14);
 }
 
@@ -6561,4 +6562,20 @@ html[data-dv-theme="dark"] .native-app-shell .native-app-shell .mobile-nav butto
   html:not([data-dv-theme]) {
     color-scheme: dark;
   }
+}
+
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .news-row strong, .home-next-step-card strong, .home-next-step-button,
+  .service-workspace .field-label, .service-workspace .native-label
+) {
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .news-row-meta, .news-row small, .news-empty p, .home-next-step-card p,
+  .native-library-page .native-guide-card p, .native-profile-page .native-list-group small,
+  .service-workspace .field-hint
+) {
+  color: var(--muted);
 }
