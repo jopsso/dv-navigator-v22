@@ -316,7 +316,6 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
         : personConfidence?.getAsFloat32Array && isSingleSelfieConfidence
           ? Float32Array.from(personConfidence.getAsFloat32Array(), value => 1 - value)
           : null;
-      const personMaskData = new Uint8Array(personMask.getAsUint8Array());
       const personValueCounts = new Map();
       for (const value of personMaskData) personValueCounts.set(value, (personValueCounts.get(value) || 0) + 1);
       const sampleMaskPoint = (mask, nx, ny) => {
