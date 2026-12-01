@@ -191,6 +191,12 @@ async function writeVerifiedAsset({ url, filePath, expectedSha256, maxBytes, lab
 }
 
 async function prepareAssets() {
+  if (process.env.PHOTO_ACCESSORY_MODEL_REQUIRED !== 'true'
+    && process.env.NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED !== 'true') {
+    console.log('PHOTO accessory model assets skipped: feature flag is disabled.');
+    return;
+  }
+
   const { bytes: archive, finalUrl } = await fetchBuffer(MODEL_ZIP_URL, MAX_ZIP_BYTES, 'FaceAttribNet W8A8 archive');
   const archiveHash = sha256(archive);
   if (archiveHash !== MODEL_ARCHIVE_SHA256) throw new Error('Qualcomm model archive SHA-256 mismatch; refusing to publish.');
