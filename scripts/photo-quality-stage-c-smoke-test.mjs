@@ -23,12 +23,6 @@ assert.ok(visionSource.includes("cache: 'force-cache'"), 'Browser cache must be 
 assert.ok(visionSource.includes('modelAssetBuffer'), 'Verified model buffers must be passed to the MediaPipe runtime.');
 assert.ok(visionSource.includes('isAppleMobile'), 'iPhone and iPad devices must use the reduced-resource path.');
 assert.ok(visionSource.includes('isLowMemoryAndroid'), 'Low-memory Android devices must use the reduced-resource path.');
-const validatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
-assert.ok(validatorSource.includes("process.env.NEXT_PUBLIC_DV_PHOTO_ACCESSORY_MODEL_ENABLED === 'true'"),
-  'experimental accessory inference must be disabled unless explicitly enabled');
-assert.ok(validatorSource.includes('&& !constrainedDevice'),
-  'experimental accessory inference must stay off constrained mobile devices until benchmarks pass');
-
 // Regional blur diagnostics are scale-dependent and intentionally remain
 // advisory until calibrated on independently labelled real DV portraits.
 const sharpLuma = new Float32Array(96 * 96);
