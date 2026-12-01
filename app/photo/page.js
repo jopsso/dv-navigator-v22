@@ -342,7 +342,7 @@ export default function PhotoPage() {
       });
       const baseCrop = getPhotoCropPlan(photoVisualReport.landmarks, image.naturalWidth, image.naturalHeight, photoVisualReport.segmentation);
       if (!baseCrop) throw new Error('Не хватает фона вокруг головы.');
-      const cropSize = baseCrop.size / photoCropZoom;
+      const cropSize = Math.min(Math.min(image.naturalWidth, image.naturalHeight), baseCrop.size / photoCropZoom);
       const crop = { ...baseCrop, size: cropSize,
         x: Math.max(0, Math.min(image.naturalWidth - cropSize, baseCrop.x + (baseCrop.size - cropSize) / 2 + photoCropShift.x * baseCrop.size / 100)),
         y: Math.max(0, Math.min(image.naturalHeight - cropSize, baseCrop.y + (baseCrop.size - cropSize) / 2 + photoCropShift.y * baseCrop.size / 100)),
@@ -566,8 +566,8 @@ export default function PhotoPage() {
                         <div className={`photo-guide-head ${photoIssueFocus ? 'is-focused' : ''}`} style={{ transform: `translate(${photoCropShift.x}%, ${photoCropShift.y}%) scale(${1 / photoCropZoom})` }} aria-hidden="true"><span className="photo-guide-eye-line" /></div>
                         {photoLandmarks?.length >= 455 && photoMeta?.width && photoMeta?.height && (
                           <svg className="photo-landmark-overlay" viewBox={`0 0 ${photoMeta.width} ${photoMeta.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                            <line x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
-                            <line x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
+                            <line className={photoIssueFocus === 'eye-line' || photoIssueFocus === 'eyes' ? 'photo-highlight-line' : ''} x1={photoLandmarks[33].x * photoMeta.width} y1={photoLandmarks[33].y * photoMeta.height} x2={photoLandmarks[263].x * photoMeta.width} y2={photoLandmarks[263].y * photoMeta.height}/>
+                            <line className={photoIssueFocus === 'head-size' || photoIssueFocus === 'frontal' ? 'photo-highlight-line' : ''} x1={photoLandmarks[10].x * photoMeta.width} y1={photoLandmarks[10].y * photoMeta.height} x2={photoLandmarks[152].x * photoMeta.width} y2={photoLandmarks[152].y * photoMeta.height}/>
                             {Number.isFinite(photoVisualReport?.segmentation?.hairTopY) && <line className="photo-hair-top-line" x1={(photoVisualReport.segmentation.hairBandLeft ?? 0.2) * photoMeta.width} y1={photoVisualReport.segmentation.hairTopY * photoMeta.height} x2={(photoVisualReport.segmentation.hairBandRight ?? 0.8) * photoMeta.width} y2={photoVisualReport.segmentation.hairTopY * photoMeta.height}/>}
                             {[10, 152, 33, 263, 1].map(idx => <circle key={idx} cx={photoLandmarks[idx].x * photoMeta.width} cy={photoLandmarks[idx].y * photoMeta.height} r={Math.max(photoMeta.width * 0.009, 3)}/>)}
                           </svg>
