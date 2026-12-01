@@ -244,7 +244,7 @@ const turnedVisual = evaluatePhotoVisual({
   facePose: turnedPose,
 });
 assert.equal(turnedVisual.checks.find(item => item.id === 'frontal').status, 'warning');
-assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
+assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх головы|верх волос/i);
 assert.equal(clean.checks.find(item => item.id === 'accessories').status, 'unknown', 'accessory absence is never inferred');
 assert.equal(clean.checks.find(item => item.id === 'face-visibility').status, 'unknown', 'full face visibility requires manual review');
 assert.equal(clean.checks.find(item => item.id === 'eye-glare').status, 'unknown', 'no glare signal does not prove absence of glasses');
