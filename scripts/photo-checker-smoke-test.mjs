@@ -643,6 +643,30 @@ assert.match(photoStylesSource, /\.photo-crop-image-layer[\s\S]*transform-origin
   'the image and landmark layer must scale as a single surface');
 assert.match(photoStylesSource, /\.photo-guide-eye-zone/,
   'the official eye-position range must be visible in the overlay');
+assert.match(photoPageSource, /\[photoPreviewMode, setPhotoPreviewMode\] = useState\('original'\)/,
+  'the original photo is the default preview after upload');
+assert.match(photoPageSource, /photo-original-stage/,
+  'the original image preview preserves its natural aspect ratio');
+assert.match(photoPageSource, /photo-preview-mode-toggle/,
+  'the user can switch between the original and final square crop');
+assert.match(photoPageSource, /photo-disclosure photo-technical-details/,
+  'technical checks are collapsed by default');
+assert.match(photoPageSource, /photo-disclosure photo-source-measurements/,
+  'source-image measurements are collapsed by default');
+assert.match(photoPageSource, /photo-disclosure photo-crop-metrics-disclosure/,
+  'final crop metrics are collapsed by default');
+assert.match(photoPageSource, /photo-disclosure photo-ai-details/,
+  'detailed AI checks and recommendations are collapsed by default');
+assert.match(photoStylesSource, /\.photo-crop-guide-layer \.photo-guide-eye-zone[^\n]*background:transparent/,
+  'the eye-height guide must not render as a filled horizontal banner');
+assert.match(photoStylesSource, /\.photo-disclosure>summary/,
+  'collapsed report sections must have clear tap targets');
+assert.match(photoStylesSource, /\.photo-preview-wrap \{ display:block;/,
+  'the single-photo preview wrapper must override the legacy thumbnail grid layout');
+assert.match(photoPageSource, /photoPreviewMode === 'crop' \? 'is-draggable' : 'is-original'/,
+  'only the square crop preview should enable image dragging');
+assert.match(photoStylesSource, /\.photo-preview-wrap\.is-original[^\n]*touch-action:pan-y/,
+  'scrolling remains enabled over the original photo preview');
 
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);

@@ -2979,6 +2979,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .photo-preview-wrap { cursor:grab; touch-action:none; }
 .photo-preview-wrap:active { cursor:grabbing; }
+.photo-preview-wrap.is-original { cursor:default; touch-action:pan-y; user-select:auto; }
+.photo-preview-wrap.is-original:active { cursor:default; }
+.photo-preview-wrap.is-draggable { cursor:grab; touch-action:none; user-select:none; }
 .photo-guide-head.is-focused { border-color:#f2c66e; border-width:3px; box-shadow:0 0 0 999px rgba(20,32,25,.2),0 0 0 4px rgba(242,198,110,.22); }
 .photo-zoom-previews { display:flex; justify-content:center; gap:12px; margin:10px auto 16px; }
 .photo-zoom-previews figure { display:grid; gap:5px; width:112px; margin:0; }
@@ -3061,7 +3064,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* Stage E — WYSIWYG square crop workbench */
-.photo-preview-wrap { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:#e9edf0; cursor:grab; touch-action:none; user-select:none; }
+.photo-preview-wrap { display:block; position:relative; overflow:hidden; padding:0; border:1px solid var(--line); border-radius:18px; background:#e9edf0; cursor:grab; touch-action:none; user-select:none; }
 .photo-preview-wrap:active { cursor:grabbing; }
 .photo-crop-stage { position:relative; width:100%; aspect-ratio:1 / 1; overflow:hidden; border-radius:16px; background:#eef1f3; }
 .photo-crop-image-layer { position:absolute; inset:auto; z-index:1; transform:none !important; transform-origin:top left; transition:none; pointer-events:none; }
@@ -3069,7 +3072,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-crop-image-layer .photo-landmark-overlay { position:absolute; inset:0; display:block; width:100%; height:100%; overflow:visible; }
 .photo-crop-guide-layer { position:absolute; inset:0; z-index:3; overflow:hidden; pointer-events:none; }
 .photo-crop-guide-layer .photo-guide-head { width:48%; height:66%; left:26%; top:14%; border-radius:48% 48% 44% 44%; box-shadow:0 0 0 999px rgba(20,32,25,.08); }
-.photo-crop-guide-layer .photo-guide-eye-zone { left:-54%; top:31%; width:208%; height:13%; border-top:1px dashed rgba(255,255,255,.9); border-bottom:1px dashed rgba(255,255,255,.9); background:rgba(226,197,133,.1); }
+.photo-crop-guide-layer .photo-guide-eye-zone { left:-54%; top:31%; width:208%; height:13%; border-top:1px dashed rgba(230,199,125,.76); border-bottom:1px dashed rgba(230,199,125,.76); background:transparent; }
 .photo-crop-guide-layer .photo-guide-eye-line { top:37.5%; left:-12%; width:124%; border-top:1.5px dashed #e6c77d; }
 .photo-crop-guide-layer .photo-guide-center-line { left:50%; top:0; height:100%; border-left:1px dashed rgba(255,255,255,.85); }
 .photo-crop-fallback { display:block; width:100%; height:100%; object-fit:contain; }
@@ -3104,4 +3107,135 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .photo-crop-metric { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
   .photo-crop-metric-top { grid-column:1 / -1; }
   .photo-crop-metric .photo-crop-meter,.photo-crop-metric>small { grid-column:1 / -1; }
+}
+
+
+/* Photo preview mode: show the complete source before switching to the exact DV crop. */
+.photo-preview-mode-toggle {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  width:min(100%,480px);
+  margin:14px auto 6px;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+}
+.photo-preview-mode-toggle button {
+  flex:1 1 0;
+  min-width:0;
+  min-height:38px;
+  padding:8px 12px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.photo-preview-mode-toggle button.is-active {
+  border-color:var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.photo-preview-mode-toggle button:disabled {
+  opacity:.42;
+  cursor:not-allowed;
+}
+.photo-original-stage {
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  border-radius:16px;
+  background:#121820;
+}
+.photo-source-image {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  object-fit:fill;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.photo-source-overlay {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+}
+.photo-disclosure {
+  margin:12px 0;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface);
+}
+.photo-disclosure>summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:50px;
+  padding:12px 14px;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  list-style:none;
+}
+.photo-disclosure>summary::-webkit-details-marker { display:none; }
+.photo-disclosure>summary::after {
+  content:"+";
+  display:grid;
+  width:25px;
+  height:25px;
+  flex:0 0 25px;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:50%;
+  color:var(--muted);
+  font-size:18px;
+  line-height:1;
+}
+.photo-disclosure[open]>summary::after { content:"−"; }
+.photo-disclosure-summary {
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.photo-disclosure-summary strong {
+  color:var(--ink);
+  font-size:13px;
+}
+.photo-disclosure-summary small {
+  color:var(--muted);
+  font-size:10px;
+  font-weight:500;
+  line-height:1.4;
+}
+.photo-disclosure-content {
+  padding:0 12px 12px;
+  border-top:1px solid var(--line);
+}
+.photo-disclosure-content>.photo-crop-metrics {
+  margin-top:12px;
+}
+.photo-disclosure-content>.native-list-group {
+  margin-top:10px;
+}
+.photo-ai-details .photo-ai-advice {
+  margin-top:12px;
+}
+@media(max-width:560px) {
+  .photo-preview-mode-toggle button { min-height:40px; padding:8px 6px; font-size:11px; }
+  .photo-disclosure>summary { padding:11px 12px; }
 }
