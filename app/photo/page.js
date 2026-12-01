@@ -112,6 +112,8 @@ export default function PhotoPage() {
   const [photoDownloadMessage, setPhotoDownloadMessage] = useState('');
   const [photoExportMeta, setPhotoExportMeta] = useState(null);
   const [photoExportMessage, setPhotoExportMessage] = useState('');
+  const [photoExportBusy, setPhotoExportBusy] = useState(false);
+  const photoExportRunRef = useRef(false);
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
@@ -288,38 +290,89 @@ export default function PhotoPage() {
   }
 
   async function exportDvPhoto() {
-    if (!hasPhotoPassAccess) { setPhotoExportMessage('Формирование файла доступно в тарифе Photo Pass или выше.'); return; }
-    setPhotoExportMessage(''); setPhotoExportUrl(''); setPhotoExportMeta(null);
-    if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) { setPhotoExportMessage('Нужно распознать одно лицо.'); return; }
-    if (photoMeta.width < 600 || photoMeta.height < 600) { setPhotoExportMessage('Исходник меньше 600 px.'); return; }
+    if (!hasPhotoPassAccess) {
+      setPhotoExportMessage('Формирование файла доступно в тарифе Photo Pass или выше.');
+      return;
+    }
+    if (photoExportRunRef.current) return;
+
+    photoExportRunRef.current = true;
+    setPhotoExportBusy(true);
+    setPhotoExportMessage('');
+    setPhotoExportUrl('');
+    setPhotoExportBlob(null);
+    setPhotoDownloadMessage('');
+    setPhotoExportMeta(null);
+    setPhotoSelfChecks([]);
 
     try {
-      const image = await new Promise((resolve, reject) => { const loaded = new Image(); loaded.onload = () => resolve(loaded); loaded.onerror = () => reject(new Error('Не удалось переоткрыть фото.')); loaded.src = photoPreviewUrl; });
-      const crop = getPhotoCropPlan(photoVisualReport.landmarks, image.naturalWidth, image.naturalHeight, photoVisualReport.segmentation);
-      if (!crop) { setPhotoExportMessage('Не хватает фона вокруг головы.'); return; }
+      if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
+        throw new Error('Нужно распознать одно лицо.');
+      }
+      if (photoMeta.width < 600 || photoMeta.height < 600) {
+        throw new Error('Исходник меньше 600 px.');
+      }
 
-      const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 600;
+      const image = await new Promise((resolve, reject) => {
+        const loaded = new Image();
+        loaded.onload = () => resolve(loaded);
+        loaded.onerror = () => reject(new Error('Не удалось переоткрыть фото.'));
+        loaded.src = photoPreviewUrl;
+      });
+      const crop = getPhotoCropPlan(
+        photoVisualReport.landmarks,
+        image.naturalWidth,
+        image.naturalHeight,
+        photoVisualReport.segmentation
+      );
+      if (!crop) throw new Error('Не хватает фона вокруг головы.');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
       const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
       if (!context) throw new Error('Браузер не поддерживает JPEG.');
-      context.fillStyle = '#ffffff'; context.fillRect(0, 0, 600, 600);
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, 600, 600);
       context.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, 600, 600);
 
-      let outputBlob = null; let outputQuality = 0.94;
+      let outputBlob = null;
+      let outputQuality = 0.94;
       for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
         outputBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
         outputQuality = quality;
         if (outputBlob && outputBlob.size <= PHOTO_MAX_BYTES) break;
       }
-      if (!outputBlob || outputBlob.size > PHOTO_MAX_BYTES) { setPhotoExportMessage('Не удалось сжать до 240 kB.'); return; }
+      if (!outputBlob || outputBlob.size > PHOTO_MAX_BYTES) {
+        throw new Error('Не удалось сжать до 240 kB.');
+      }
 
       const header = new Uint8Array(await outputBlob.slice(0, 3).arrayBuffer());
-      const jpegSignature = header.length === 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
-      const technicalReport = evaluatePhotoMetadata({ jpegSignature, sizeBytes: outputBlob.size, width: 600, height: 600, readable: true });
-      if (technicalReport.technicalStatus !== 'pass') { setPhotoExportMessage('Файл не прошёл финальную автопроверку.'); return; }
+      const jpegSignature = header.length === 3
+        && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+      const technicalReport = evaluatePhotoMetadata({
+        jpegSignature,
+        sizeBytes: outputBlob.size,
+        width: 600,
+        height: 600,
+        readable: true,
+      });
+      if (technicalReport.technicalStatus !== 'pass') {
+        throw new Error('Файл не прошёл финальную техническую автопроверку.');
+      }
 
       const auditUrl = URL.createObjectURL(outputBlob);
       let exportedImage;
-      try { exportedImage = await new Promise((resolve, reject) => { const loaded = new Image(); loaded.onload = () => resolve(loaded); loaded.onerror = () => reject(new Error('Ошибка аудита.')); loaded.src = auditUrl; }); } finally { URL.revokeObjectURL(auditUrl); }
+      try {
+        exportedImage = await new Promise((resolve, reject) => {
+          const loaded = new Image();
+          loaded.onload = () => resolve(loaded);
+          loaded.onerror = () => reject(new Error('Ошибка чтения готового JPEG при повторном аудите.'));
+          loaded.src = auditUrl;
+        });
+      } finally {
+        URL.revokeObjectURL(auditUrl);
+      }
 
       const outputAnalysis = await analyzeDvSmartPhoto({
         image: exportedImage,
@@ -328,9 +381,9 @@ export default function PhotoPage() {
         jpegSignature: true,
       });
       const compressionRatio = (600 * 600 * 3) / outputBlob.size;
+      const nextPreviewUrl = URL.createObjectURL(outputBlob);
       setPhotoExportBlob(outputBlob);
-      setPhotoDownloadMessage('');
-      setPhotoExportUrl(URL.createObjectURL(outputBlob));
+      setPhotoExportUrl(nextPreviewUrl);
       setPhotoExportMeta({
         size: outputBlob.size,
         quality: outputQuality,
@@ -341,7 +394,12 @@ export default function PhotoPage() {
         visualReport: outputAnalysis.visualReport,
       });
       setPhotoExportMessage('');
-    } catch (error) { setPhotoExportMessage(error?.message || 'Ошибка обработки.'); }
+    } catch (error) {
+      setPhotoExportMessage(error?.message || 'Ошибка обработки.');
+    } finally {
+      setPhotoExportBusy(false);
+      photoExportRunRef.current = false;
+    }
   }
 
   function togglePhotoSelfCheck(checkId) { triggerHaptic(); setPhotoSelfChecks(current => current.includes(checkId) ? current.filter(item => item !== checkId) : [...current, checkId]); }
@@ -548,16 +606,16 @@ export default function PhotoPage() {
                     />
                   )}
 
-                  <div className="photo-manual-review" style={{ marginTop: '32px' }}>
+                  {!hasPhotoPassAccess && <div className="photo-manual-review" style={{ marginTop: '32px' }}>
                     <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Ручная сверка ({PHOTO_SELF_CHECKS.length} пунктов)</h3>
-                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Отмечайте пункты только после личной проверки. Эти отметки участвуют в итоговом аудите и открывают сохранение только при отсутствии автоматических предупреждений.</p>
+                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Отмечайте пункты после личной проверки оригинала. Для итогового файла потребуется отдельная сверка после кадрирования.</p>
                     {PHOTO_SELF_CHECKS.map(item => (
                       <label className="native-checkbox-label" key={item.id}>
                         <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
                         <span><b>{item.title}</b><small>{item.detail}</small></span>
                       </label>
                     ))}
-                  </div>
+                  </div>}
 
                   {photoExportUrl && photoExportMeta && <>
                      <div style={{ marginTop: '32px', padding: '24px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--success)', textAlign: 'center' }}>
@@ -567,6 +625,17 @@ export default function PhotoPage() {
                           <figure><img src={photoExportUrl} alt="Кадрировано"/><figcaption>DV Формат (600x600)</figcaption></figure>
                         </div>
                         <p style={{ fontSize: '14px', color: 'var(--ink-soft)', marginTop: '20px' }}>{(photoExportMeta.size / 1000).toFixed(1)} Кб • JPEG • Качество {Math.round(photoExportMeta.quality * 100)}%</p>
+
+                        <div className="photo-manual-review" style={{ marginTop: '24px', textAlign: 'left' }}>
+                          <h3 style={{ fontSize: '20px', margin: '0 0 12px 0', color: 'var(--ink)' }}>Ручная сверка итогового файла ({PHOTO_SELF_CHECKS.length} пунктов)</h3>
+                          <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Проверьте именно кадрированную фотографию справа, а не только оригинал. Сверяйте каждое условие и отмечайте его только после осмотра.</p>
+                          {PHOTO_SELF_CHECKS.map(item => (
+                            <label className="native-checkbox-label" key={item.id}>
+                              <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
+                              <span><b>{item.title}</b><small>{item.detail}</small></span>
+                            </label>
+                          ))}
+                        </div>
                         
                         {photoExportDownloadAllowed ? (
                            <button className="btn-primary" style={{ width: '100%', marginTop: '20px', minHeight: '52px', borderRadius: '14px', background: 'var(--brand-blue)', color: '#fff', border: 'none', fontWeight: '600' }} onClick={downloadDvPhoto}>Сохранить фото</button>
@@ -590,8 +659,8 @@ export default function PhotoPage() {
             {photoMeta && <div className="bottom-action-bar">
                 <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
                 {hasPhotoPassAccess && (
-                  <button className="btn-primary" onClick={exportDvPhoto} disabled={!photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
-                    {photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
+                  <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
+                    {photoExportBusy ? 'Проверяем и формируем…' : photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
                   </button>
                 )}
             </div>}
