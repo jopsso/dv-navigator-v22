@@ -809,7 +809,8 @@ export default function PhotoPage() {
                   </>}
 
                   {photoVisualReport && <>
-                    <h3 style={{ fontSize: '20px', margin: '32px 0 12px 16px', color: 'var(--ink)' }}>DV Smart — анализ композиции</h3>
+                    <h3 style={{ fontSize: '20px', margin: '32px 0 12px 16px', color: 'var(--ink)' }}>DV Smart — анализ исходного снимка</h3>
+                    <p className="photo-crop-instruction">Эти результаты относятся к исходному фото до кадрирования. Точные измерения итогового квадратного кадра показаны выше.</p>
                     <div className={`result-banner ${photoVisualReport.visualStatus === 'pass' ? 'success' : 'warning'}`}>
                       <div className="result-icon"><Icon name={photoVisualReport.visualStatus === 'pass' ? 'check' : 'info'} size={24}/></div>
                       <div className="result-content"><h3>{photoVisualReport.warningCount > 0 ? 'Есть замечания' : photoVisualReport.unknownCount > 0 ? 'Нужна ручная сверка' : 'Композиция в норме'}</h3><p>{photoVisionMessage || 'Проверьте предупреждения ниже'}</p></div>
