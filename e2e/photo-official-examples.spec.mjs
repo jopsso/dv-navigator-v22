@@ -91,12 +91,12 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
       { source: 'official-direct', url: sample.url, headers: browserHeaders },
       {
         source: 'official-image-proxy',
-        url: 'https://images.weserv.nl/?url=' + encodeURIComponent(sample.url.replace(/^https?:\\/\\//i, '')),
+        url: 'https://images.weserv.nl/?url=' + encodeURIComponent((new URL(sample.url).host + new URL(sample.url).pathname)),
         headers: { 'user-agent': browserHeaders['user-agent'], accept: 'image/*,*/*;q=0.8' },
       },
       {
         source: 'official-image-proxy-fallback',
-        url: 'https://wsrv.nl/?url=' + encodeURIComponent(sample.url.replace(/^https?:\\/\\//i, '')),
+        url: 'https://wsrv.nl/?url=' + encodeURIComponent((new URL(sample.url).host + new URL(sample.url).pathname)),
         headers: { 'user-agent': browserHeaders['user-agent'], accept: 'image/*,*/*;q=0.8' },
       },
     ];
@@ -112,7 +112,7 @@ test('U.S. State Department labelled passport examples distinguish plain backgro
           continue;
         }
         const contentType = response.headers.get('content-type') || '';
-        if (!/^image\\//i.test(contentType)) {
+        if (!contentType.toLowerCase().startsWith('image/')) {
           failures.push({ source: attempt.source, status: response.status, reason: 'unexpected content-type: ' + contentType });
           continue;
         }
