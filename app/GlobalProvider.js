@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { deriveDvAccess } from '../lib/access-control.mjs';
+import { getThemeChromeColors, resolveThemeMode } from '../lib/theme-mode.mjs';
 
 const GlobalContext = createContext({});
 export const useGlobal = () => useContext(GlobalContext);
@@ -46,8 +47,37 @@ export function GlobalProvider({ children }) {
     try {
       telegramApp?.ready?.();
       telegramApp?.expand?.();
-      telegramApp?.setHeaderColor?.('#F2F2F7');
     } catch {}
+
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    const previousTheme = html.getAttribute('data-dv-theme');
+    const previousColorScheme = html.style.colorScheme;
+    const previousThemeColor = themeColorMeta?.getAttribute('content');
+
+    const syncTheme = () => {
+      const mode = resolveThemeMode(telegramApp?.colorScheme, Boolean(mediaQuery?.matches));
+      const chrome = getThemeChromeColors(mode);
+
+      html.setAttribute('data-dv-theme', mode);
+      html.style.colorScheme = mode;
+      themeColorMeta?.setAttribute('content', chrome.header);
+
+      try { telegramApp?.setBackgroundColor?.(chrome.background); } catch {}
+      try { telegramApp?.setHeaderColor?.(chrome.header); } catch {}
+      try { telegramApp?.setBottomBarColor?.(chrome.bottomBar); } catch {}
+    };
+
+    const handleSystemThemeChange = () => syncTheme();
+    syncTheme();
+
+    try {
+      telegramApp?.onEvent?.('themeChanged', syncTheme);
+    } catch {}
+    mediaQuery?.addEventListener?.('change', handleSystemThemeChange);
+    if (mediaQuery && !mediaQuery.addEventListener) {
+      mediaQuery.addListener?.(handleSystemThemeChange);
+    }
 
     const syncViewportHeight = () => {
       const visualHeight = Number(window.visualViewport?.height);
@@ -97,6 +127,18 @@ export function GlobalProvider({ children }) {
       try {
         telegramApp?.offEvent?.('viewportChanged', syncViewportHeight);
       } catch {}
+      try {
+        telegramApp?.offEvent?.('themeChanged', syncTheme);
+      } catch {}
+      mediaQuery?.removeEventListener?.('change', handleSystemThemeChange);
+      if (mediaQuery && !mediaQuery.removeEventListener) {
+        mediaQuery.removeListener?.(handleSystemThemeChange);
+      }
+      if (previousTheme === null) html.removeAttribute('data-dv-theme');
+      else html.setAttribute('data-dv-theme', previousTheme);
+      html.style.colorScheme = previousColorScheme;
+      if (previousThemeColor === null) themeColorMeta?.removeAttribute('content');
+      else themeColorMeta?.setAttribute('content', previousThemeColor);
       if (!hadHtmlLock) html.classList.remove('tma-scroll-locked');
       if (!hadBodyLock) body.classList.remove('tma-scroll-locked');
       if (previousViewportHeight) html.style.setProperty('--dv-app-viewport-height', previousViewportHeight);

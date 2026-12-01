@@ -6179,3 +6179,403 @@ body.tma-scroll-locked {
   animation: none !important;
   transform: none !important;
 }
+
+
+/* ==========================================================
+   DV NAVIGATOR — OLED DARK MODE
+   Telegram's explicit color scheme takes precedence; system
+   preference is used when the app is opened outside Telegram.
+   ========================================================== */
+html[data-dv-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --canvas: #000000;
+  --surface: #1C1C1E;
+  --ink: #FFFFFF;
+  --ink-soft: rgba(235, 235, 245, 0.88);
+  --muted: rgba(235, 235, 245, 0.62);
+  --muted-2: rgba(235, 235, 245, 0.42);
+  --line: rgba(84, 84, 88, 0.65);
+  --line-strong: rgba(99, 99, 102, 0.82);
+
+  --brand-blue: #0A84FF;
+  --accent: #0058DD;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --green: #0A84FF;
+  --green-2: #0A84FF;
+  --green-3: #409CFF;
+  --mint: rgba(10, 132, 255, 0.14);
+  --mint-2: #1C1C1E;
+  --sand: #292522;
+  --gold: #E6C98F;
+
+  --success: #32D74B;
+  --warning: #FF9F0A;
+  --danger: #FF453A;
+  --success-soft: rgba(50, 215, 75, 0.14);
+  --focus-ring: rgba(10, 132, 255, 0.42);
+
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.48);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.42);
+  --shadow-float: 0 16px 32px rgba(0, 0, 0, 0.62);
+  --border: var(--line);
+}
+
+html[data-dv-theme="dark"] body,
+html[data-dv-theme="dark"] .app-shell,
+html[data-dv-theme="dark"] .native-app-shell,
+html[data-dv-theme="dark"] .main-area,
+html[data-dv-theme="dark"] .content-wrap {
+  background: #000000 !important;
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .topbar {
+  background: rgba(18, 18, 20, 0.88);
+  border-bottom-color: var(--line);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .sidebar {
+  background: linear-gradient(180deg, #101012 0%, #09090B 100%);
+  border-right-color: var(--line);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top-color: rgba(255, 255, 255, 0.14);
+  background: rgba(28, 28, 30, 0.84);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.34);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav button {
+  color: #8E8E93;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
+  color: var(--brand-blue);
+  background: rgba(10, 132, 255, 0.14);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .cycle-card, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card,
+  .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card,
+  .eligibility-history-card, .news-card, .home-focus-card, .journey-card,
+  .bento-item, .native-list-group, .native-guide-card, .native-document-wrapper .document-checker-card,
+  .native-document-wrapper .document-checklist-card, .native-news-card, .native-assistant-wrapper .dv-assistant-panel,
+  .native-profile-page .native-list-group, .native-library-page .native-guide-card,
+  .native-preparation-page .native-checklist-group, .native-app-shell .native-tools-list-item,
+  .service-step-panel, .service-workspace .native-info-box, .service-workspace .native-source-links,
+  .passport-checker-hero, .passport-checker-card, .passport-official-links, .dv-assistant-panel--modern,
+  .profile-subscription-card, .reader-settings-card, .telegram-connection-card,
+  .profile-side-note, .library-access-banner, .updates-official-panel,
+  .tools-hub-card, .photo-batch-card, .quick-purchase, .quick-purchase-products,
+  .native-premium-center .native-product-card, .winner-profile-card, .winner-task-list,
+  .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources,
+  .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card
+) {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .cycle-main h2, .section-title-row h2, .page-heading h1, .page-heading h2,
+  .panel-head h2, .tool-card > strong, .home-focus-card h2, .journey-card strong,
+  .native-list-group strong, .native-guide-card strong, .native-tools-list-item strong,
+  .native-news-card strong, .passport-checker-hero h2, .passport-card-heading strong,
+  .passport-checklist-heading h2, .passport-checklist-copy strong,
+  .profile-subscription-main strong, .quick-purchase-heading h3,
+  .quick-purchase-product-copy strong, .native-product-card strong,
+  .guide-reader-article h1, .guide-reader-article h2, .guide-reader-article h3,
+  .guide-reader-article strong, .native-app-shell .service-workspace h1,
+  .native-app-shell .service-workspace h2, .native-app-shell .service-workspace h3,
+  .native-app-shell .service-workspace strong, .native-app-shell .service-workspace label
+) {
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .cycle-main p, .tool-card > p, .page-heading p, .section-title-row p,
+  .panel-description, .news-row-meta, .news-row small, .news-empty,
+  .passport-checker-hero p, .passport-card-heading small, .passport-checklist-heading p,
+  .passport-file-limit, .passport-local-note, .passport-security-note,
+  .dv-assistant-panel--modern .dv-assistant-welcome > p,
+  .native-app-shell .service-workspace p, .native-app-shell .service-workspace small,
+  .native-app-shell .service-workspace .field-hint, .native-app-shell .service-workspace .helper-text
+) {
+  color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .cycle-card, .tool-card, .panel-card, .form-card, .profile-card, .news-card,
+  .native-list-group, .native-guide-card, .native-document-wrapper .document-checklist-item,
+  .native-document-wrapper .document-file-result, .native-document-wrapper .document-security-note,
+  .service-step-panel, .native-info-box, .passport-checklist-item, .passport-expiry-result,
+  .passport-file-result, .passport-security-note, .passport-official-links,
+  .dv-assistant-welcome, .dv-assistant-message, .dv-assistant-composer,
+  .dv-assistant-starters button, .native-source-item, .news-details-native,
+  .native-tools-list-item, .native-checklist-group, .native-check-row,
+  .native-profile-page .native-list-group, .native-preparation-page .native-checklist-group,
+  .native-app-shell .service-workspace .native-input, .native-app-shell .service-workspace .native-select
+) {
+  border-color: var(--line);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-input, .native-select, .native-search-bar, .native-search-bar input,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  select, textarea, .dv-assistant-form select, .dv-assistant-form textarea,
+  .native-field .native-input, .native-field .native-select
+) {
+  background: #2C2C2E !important;
+  border-color: rgba(84, 84, 88, 0.72) !important;
+  color: #FFFFFF !important;
+  caret-color: var(--brand-blue);
+}
+
+html[data-dv-theme="dark"] .native-app-shell input::placeholder,
+html[data-dv-theme="dark"] .native-app-shell textarea::placeholder {
+  color: rgba(235, 235, 245, 0.46);
+  opacity: 1;
+}
+
+html[data-dv-theme="dark"] .native-app-shell select option {
+  background: #2C2C2E;
+  color: #FFFFFF;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .button-secondary, .btn-secondary, .service-workspace .button-secondary,
+  .service-workspace .btn-secondary, .bottom-action-bar .btn-secondary,
+  .guide-bookmark-button, .guide-print-button, .guide-toc-trigger,
+  .guide-font-controls button, .guide-reader-back, .guide-continue-button
+) {
+  background: #2C2C2E;
+  border-color: var(--line);
+  color: var(--brand-blue);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  a, .text-link, .panel-action, .tool-card-link, .native-source-links a
+) {
+  color: var(--brand-blue);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .disclaimer-strip, .sidebar-note, .native-info-box, .document-security-note,
+  .passport-security-note, .dv-assistant-trust, .dv-assistant-privacy,
+  .tools-hub-note, .updates-official-panel, .native-library-notice,
+  .library-reader-note, .privacy-contact-card, .profile-inline-message
+) {
+  background: #1C1C1E;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .status-badge, .profile-account-status, .profile-connection-pill,
+  .native-task-tag, .document-checklist-item em, .passport-local-badge,
+  .dv-assistant-source-badge, .dv-assistant-remaining, .profile-progress-card
+) {
+  background: #2C2C2E;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .status-badge.positive, .profile-account-status.is-connected,
+  .profile-connection-pill.is-connected, .passport-local-badge,
+  .document-checklist-item em.is-complete, .native-task-tag.is-done
+) {
+  background: rgba(50, 215, 75, 0.12);
+  border-color: rgba(50, 215, 75, 0.28);
+  color: var(--success);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .status-badge.warning, .profile-connection-pill.is-guest,
+  .native-task-tag.is-warning
+) {
+  background: rgba(255, 159, 10, 0.12);
+  border-color: rgba(255, 159, 10, 0.28);
+  color: var(--warning);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .status-badge.danger, .native-task-tag.is-danger
+) {
+  background: rgba(255, 69, 58, 0.12);
+  border-color: rgba(255, 69, 58, 0.28);
+  color: var(--danger);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-checklist-group, .native-check-row, .guide-checklist--modern .guide-checklist-item,
+  .document-checklist-item, .passport-checklist-item, .winner-task-list, .winner-profile-form,
+  .quick-purchase-product, .native-profile-name-group, .native-profile-reader-row,
+  .native-app-shell .service-workspace .native-list-item
+) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-check-row:active, .native-list-item:active, .native-tools-list-item:active,
+  .native-guide-card:active, .native-profile-reader-row:active, .quick-purchase-product:hover
+) {
+  background: #242426;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .progress-track, .progress-bar, .native-checklist-progress, .passport-checklist-progress,
+  .guide-checklist--modern .guide-checklist-track, .profile-progress-track,
+  .home-focus-track, .journey-progress-ring > div
+) {
+  background-color: #2C2C2E;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .dv-assistant-panel--modern .dv-assistant-source-badge,
+  .dv-assistant-panel--modern .dv-assistant-trust,
+  .dv-assistant-panel--modern .dv-assistant-login,
+  .dv-assistant-panel--modern .dv-assistant-welcome,
+  .dv-assistant-panel--modern .dv-assistant-starters button,
+  .dv-assistant-panel--modern .dv-assistant-message.is-assistant,
+  .dv-assistant-panel--modern .dv-assistant-composer,
+  .service-workspace--assistant .dv-assistant-trust,
+  .service-workspace--assistant .dv-assistant-starters button,
+  .service-workspace--assistant .dv-assistant-message:not(.is-user),
+  .service-workspace--assistant .dv-assistant-composer
+) {
+  background: #1C1C1E;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--assistant .dv-assistant-composer {
+  background: rgba(28, 28, 30, 0.92) !important;
+  border-color: rgba(84, 84, 88, 0.8) !important;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--assistant .dv-assistant-composer-main textarea {
+  background: #2C2C2E !important;
+  color: #FFFFFF !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--assistant .dv-assistant-cycle-control select {
+  background: rgba(10, 132, 255, 0.16) !important;
+  color: var(--brand-blue) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--assistant .dv-assistant-message.is-assistant {
+  background: #1C1C1E;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--assistant .dv-assistant-message.is-user {
+  background: linear-gradient(135deg, #0A84FF, #0058DD);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-premium-center .native-product-card.featured,
+  .quick-purchase-product.is-featured, .eligibility-spouse-tip
+) {
+  background: rgba(10, 132, 255, 0.12);
+  border-color: rgba(10, 132, 255, 0.36);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-product-action, .quick-purchase-button, .button-primary,
+  .primary-button, .primary-link, .eligibility-spouse-tip button
+) {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #FFFFFF;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .native-product-action:hover, .quick-purchase-button:hover
+) {
+  background: #006FE6;
+  color: #FFFFFF;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .apple-home .hero-panel {
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.65);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .journey-card {
+  background: #1C1C1E;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .journey-progress-ring > div {
+  background: #1C1C1E;
+}
+
+html[data-dv-theme="dark"] .native-app-shell .journey-card-bottom {
+  border-top-color: var(--line);
+  color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
+  color: var(--brand-blue);
+}
+
+/* Keep the original green hero as the brand accent; all surrounding chrome is OLED black. */
+html[data-dv-theme="dark"] .native-app-shell .hero-panel {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Reader content can be long-form; preserve contrast inside article callouts and tables. */
+html[data-dv-theme="dark"] .guide-reader-page :is(
+  .guide-reader-article, .guide-reader-callout, .guide-reader-notice,
+  .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card,
+  .guide-checklist--modern .guide-checklist-item
+) {
+  background: #1C1C1E;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .guide-reader-page .guide-reader-article :is(p, li, td, th, blockquote) {
+  color: var(--ink-soft);
+}
+
+html[data-dv-theme="dark"] .guide-reader-page .guide-reader-article :is(h1, h2, h3, h4, strong, th) {
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
+  background: rgba(10, 132, 255, 0.14);
+}
+
+/* Fallback when the Mini App is opened outside Telegram before React initializes. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-dv-theme]) {
+    color-scheme: dark;
+  }
+}
+
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .news-row strong, .home-next-step-card strong, .home-next-step-button,
+  .service-workspace .field-label, .service-workspace .native-label
+) {
+  color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(
+  .news-row-meta, .news-row small, .news-empty p, .home-next-step-card p,
+  .native-library-page .native-guide-card p, .native-profile-page .native-list-group small,
+  .service-workspace .field-hint
+) {
+  color: var(--muted);
+}
