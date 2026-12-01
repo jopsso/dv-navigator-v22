@@ -803,8 +803,8 @@ export default function PhotoPage() {
                         <Icon name="info" size={32} />
                       </div>
                     )}
-                    {photoPreviewUrl && <p className="photo-crop-instruction">{photoPreviewMode === 'crop' ? 'На экране показан именно тот квадрат, который попадёт в JPEG. Перетаскивайте фото внутри рамки или используйте точные настройки ниже.' : 'Показан исходный снимок целиком. Переключитесь на «Итоговый квадрат», чтобы проверить будущий JPEG.'}</p>}
-                    {photoCropPlan?.previewOnly && <p className="photo-crop-review-note" role="note">ИИ не определил надёжные ориентиры лица. Показан центральный квадрат для ручного кадрирования. Это только предпросмотр: автоматическая проверка и разрешение на экспорт не меняются.</p>}
+                    {photoPreviewUrl && <p className="photo-crop-instruction">{photoPreviewMode === 'crop' ? (photoCropPlan?.previewOnly ? 'Показан центральный квадрат для ручной оценки. Перетаскивайте фото внутри рамки или используйте настройки ниже.' : 'На экране показан именно тот квадрат, который попадёт в JPEG. Перетаскивайте фото внутри рамки или используйте точные настройки ниже.') : 'Показан исходный снимок целиком. Переключитесь на «Итоговый квадрат», чтобы проверить кадр.'}</p>}
+                    {photoCropPlan?.previewOnly && <p className="photo-crop-review-note" role="note">Для этого снимка не рассчитано интеллектуальное кадрирование. Показан центральный квадрат для ручной оценки; проверка фото и требования к экспорту не меняются.</p>}
                     {photoLandmarks?.length >= 455 && <div className="photo-landmark-legend" aria-label="Обозначения направляющих">
                       <span>Бирюзовая линия — фактический уровень глаз</span>
                       <span>Золотые пунктирные линии — допустимый диапазон глаз</span>
@@ -813,8 +813,8 @@ export default function PhotoPage() {
                     </div>}
                     {photoPreviewUrl && photoCropPlan && <section className="photo-crop-workbench" aria-label="Умное кадрирование">
                       <div className="photo-crop-workbench-heading">
-                        <div><strong>Положение итогового кадра</strong><small>Автокадрирование ориентируется на размер головы 60% и линию глаз 62% от нижнего края.</small></div>
-                        <button type="button" className="btn-secondary photo-crop-auto-button" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); setPhotoPreviewMode('crop'); setPhotoIssueFocus(''); triggerHaptic(); }}>Автокадрирование</button>
+                        <div><strong>Положение итогового кадра</strong><small>{photoCropPlan.previewOnly ? 'Нет надёжных ориентиров лица: настройте квадрат вручную.' : 'Автокадрирование ориентируется на размер головы 60% и линию глаз 62% от нижнего края.'}</small></div>
+                        <button type="button" className="btn-secondary photo-crop-auto-button" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); setPhotoPreviewMode('crop'); setPhotoIssueFocus(''); triggerHaptic(); }}>{photoCropPlan.previewOnly ? 'Вернуть по центру' : 'Автокадрирование'}</button>
                       </div>
                       <div className="photo-guide-toggles" aria-label="Показывать направляющие">
                         <label><input type="checkbox" checked={photoGuideVisibility.eye} onChange={event => setPhotoGuideVisibility(current => ({ ...current, eye: event.target.checked }))} /><span>Уровень глаз</span></label>
