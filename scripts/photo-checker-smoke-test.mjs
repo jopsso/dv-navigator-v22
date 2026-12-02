@@ -765,6 +765,10 @@ assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.map\(action/,
   'the UI renders every prioritized manual-review action instead of hiding the fourth item');
 assert.doesNotMatch(photoPageSource, /photoAnalysisInsights\?\.actions\?\.slice\(0,\s*3\)/,
   'the UI must not truncate the manual-review action list to three items');
+assert.match(photoPageSource, /className="bottom-action-bar"/,
+  'the standard bottom action bar remains unchanged');
+assert.doesNotMatch(photoPageSource, /is-replace-only/,
+  'Photo Checker must not apply a special replace-only bottom-bar layout');
 assert.match(photoPageSource, /Ручная сверка итогового файла/,
   'manual review is positioned with the final cropped photo');
 assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
