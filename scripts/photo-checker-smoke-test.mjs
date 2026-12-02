@@ -1131,3 +1131,6 @@ assert.ok(photoPageSource.includes('photo-result-sticky-action-bar'));
 assert.ok(photoPageSource.includes('photo-result-settings-panel'));
 assert.ok(!photoPageSource.includes('Что можно улучшить'));
 assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
+
+assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar"/);
+assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVisualReport\) && <div className="bottom-action-bar">/);

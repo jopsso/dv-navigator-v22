@@ -1619,7 +1619,7 @@ export default function PhotoPage() {
             </div>
             )}
 
-{photoMeta && photoMode === "single" && <div className="bottom-action-bar photo-result-sticky-action-bar">
+{photoMeta && photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar">
   <button className="btn-secondary" type="button" onClick={resetPhotoCheck}>Заменить</button>
   <button className="btn-primary" type="button" onClick={() => {
     if (photoExportUrl) { downloadDvPhoto(); return; }
@@ -1631,13 +1631,14 @@ export default function PhotoPage() {
     {photoExportBusy ? "Формируем…" : photoExportUrl ? "Сохранить фото" : hasPhotoPassAccess ? "Подготовить файл" : "Получить файл · 129 ★"}
   </button>
 </div>}
-                <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
-                {hasPhotoPassAccess && (
-                  <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
-                    {photoExportBusy ? 'Проверяем и формируем…' : photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
-                  </button>
-                )}
-            </div>}
+{photoMeta && !(photoMode === "single" && photoVisualReport) && <div className="bottom-action-bar">
+  <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
+  {hasPhotoPassAccess && (
+    <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
+      {photoExportBusy ? 'Проверяем и формируем…' : photoExportUrl ? 'Готово' : 'Кадрировать для DV'}
+    </button>
+  )}
+</div>}
           </div>
   );
 }
