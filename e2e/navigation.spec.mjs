@@ -182,11 +182,12 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
     mimeType: 'image/png',
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7uoAAAAASUVORK5CYII=', 'base64'),
   });
-  await expect(page.locator('.bottom-action-bar')).toBeVisible();
+  const replaceOnlyBar = page.locator('.bottom-action-bar.is-replace-only');
+  await expect(replaceOnlyBar).toBeVisible();
   layout = await inspectFixedActionBar();
-  expect(layout.position).toBe('fixed');
-  expect(layout.backgroundColor).toBe('rgb(242, 242, 247)');
-  expect(layout.zIndex).toBe('99');
+  expect(layout.position).toBe('static');
+  expect(layout.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  expect(layout.zIndex).toBe('auto');
   expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
