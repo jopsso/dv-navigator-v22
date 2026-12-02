@@ -433,6 +433,7 @@ export default function PhotoPage() {
   const cropPointerPointsRef = useRef(new Map());
   const cropPinchRef = useRef(null);
   const [photoCleanView, setPhotoCleanView] = useState(false);
+  const [photoPurchaseInView, setPhotoPurchaseInView] = useState(false);
   const [photoSelfChecks, setPhotoSelfChecks] = useState([]);
   const [photoCropShift, setPhotoCropShift] = useState({ x: 0, y: 0 });
   const [photoCropZoom, setPhotoCropZoom] = useState(1);
@@ -501,6 +502,15 @@ export default function PhotoPage() {
     if (!photoPreviewUrl) return undefined;
     return () => URL.revokeObjectURL(photoPreviewUrl);
   }, [photoPreviewUrl]);
+
+  useEffect(() => {
+    if (!photoMeta || photoMode !== 'single' || !photoVisualReport) { setPhotoPurchaseInView(false); return undefined; }
+    const target = document.getElementById('photo-purchase-card');
+    if (!target || typeof IntersectionObserver === 'undefined') { setPhotoPurchaseInView(false); return undefined; }
+    const observer = new IntersectionObserver(([entry]) => setPhotoPurchaseInView(entry.isIntersecting && entry.intersectionRatio >= 0.12), { threshold: [0, 0.12, 0.25] });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [photoMeta, photoMode, photoVisualReport]);
 
   useEffect(() => {
     if (!photoExportUrl) return undefined;
@@ -998,12 +1008,12 @@ export default function PhotoPage() {
 
   const photoWarningCount = photoVisualReport?.warningCount || 0;
   const photoUnknownCount = photoVisualReport?.unknownCount || 0;
-  const photoResultTone = photoWarningCount > 0 ? 'warning' : photoUnknownCount > 0 ? 'review' : 'clear';
+  const photoResultTone = photoWarningCount > 0 || photoUnknownCount > 0 ? 'warning' : 'clear';
   const photoResultHeadline = photoWarningCount > 0 ? 'Требуется правка кадра' : photoUnknownCount > 0 ? 'Кадр подходит · проверьте детали' : 'Кадр подходит · завершите сверку';
   const photoResultSummary = photoWarningCount > 0
     ? 'AI отметил параметр, который стоит исправить или внимательно сверить перед подготовкой файла.'
     : 'Автоматическая проверка оценила композицию. Дату съёмки и отсутствие ретуши подтвердите самостоятельно.';
-  const photoPrimaryManualIds = ['recent', 'glasses', 'unaltered', 'attire', 'quality'];
+  const photoPrimaryManualIds = ['recent', 'glasses', 'unaltered', 'quality'];
   const photoPrimaryManualChecks = PHOTO_SELF_CHECKS.filter(item => photoPrimaryManualIds.includes(item.id));
   const photoSecondaryManualChecks = PHOTO_SELF_CHECKS.filter(item => !photoPrimaryManualIds.includes(item.id));
   const photoAutomatedPassedChecks = (photoVisualReport?.checks || []).filter(item => item.status === 'pass');
@@ -1410,7 +1420,7 @@ export default function PhotoPage() {
 
                     <section className="photo-result-preview-card" id="photo-result-preview-card">
                       <div className="photo-result-preview-heading">
-                        <div><h3>Предпросмотр фотографии</h3><p>Квадрат, который будет подготовлен для анкеты DV.</p></div>
+                        <div className="photo-result-preview-heading-copy"><h3>Предпросмотр фотографии</h3><p>Квадрат, который будет подготовлен для анкеты DV.</p></div>
                         <span className="photo-result-preview-size">600 × 600 px</span>
                       </div>
                       {photoPreviewUrl ? <>
@@ -1502,7 +1512,7 @@ export default function PhotoPage() {
                         </div>}
                         <div className="photo-result-preview-actions">
                           <button type="button" className="photo-result-auto-crop" onClick={()=>{setPhotoCropShift({x:0,y:0});setPhotoCropZoom(1);setPhotoPreviewMode('crop');setPhotoCleanView(false);setPhotoIssueFocus('');triggerHaptic();}}><Icon name="camera" size={16}/> Автокадрирование</button>
-                          <details className="photo-crop-workbench photo-crop-workbench--disclosure">
+                          <details className="photo-crop-workbench photo-crop-workbench--disclosure photo-result-precision-panel">
                             <summary className="photo-crop-summary"><span><strong>Точная подстройка</strong><small>Масштаб и положение</small></span><Icon name="arrow" size={16}/></summary>
                             <div className="photo-crop-workbench-body">
                               <div className="photo-guide-toggles">
@@ -1532,7 +1542,7 @@ export default function PhotoPage() {
                         {photoPrimaryManualChecks.map(item=><label className="photo-result-manual-row" key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={()=>togglePhotoSelfCheck(item.id)}/><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}
                       </div>
                       {photoSecondaryManualChecks.length>0&&<details className="photo-result-more-checks"><summary>Ещё {formatRussianCount(photoSecondaryManualChecks.length,'пункт','пункта','пунктов')}</summary><div className="photo-result-checklist-rows">{photoSecondaryManualChecks.map(item=><label className="photo-result-manual-row" key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={()=>togglePhotoSelfCheck(item.id)}/><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}</div></details>}
-                      <details className="photo-result-automated-checks"><summary>Проверено автоматически ({formatRussianCount(photoAutomatedPassedChecks.length,'параметр','параметра','параметров')})</summary><div className="photo-result-report-list">{photoAutomatedPassedChecks.map(item=><div className="photo-result-report-row is-pass" key={item.id}><Icon name="check" size={17}/><div><strong>{item.label}</strong><span>{getPhotoFriendlyCheckDetail(item)}</span></div></div>)}</div></details>
+                      <details className="photo-result-automated-checks"><summary><span>Проверено автоматически ({formatRussianCount(photoAutomatedPassedChecks.length,'параметр','параметра','параметров')})</span><Icon name="plus" size={16}/></summary><div className="photo-result-report-list">{photoAutomatedPassedChecks.map(item=><div className="photo-result-report-row is-pass" key={item.id}><Icon name="check" size={17}/><div><strong>{item.label}</strong><span>{getPhotoFriendlyCheckDetail(item)}</span></div></div>)}</div></details>
                       <details className="photo-disclosure photo-result-full-report">
                         <summary><span className="photo-disclosure-summary"><strong>Подробный отчёт AI</strong><small>{photoVisualReport.checks.length} проверок · метрики · параметры исходника</small></span></summary>
                         <div className="photo-disclosure-content">
@@ -1564,7 +1574,6 @@ export default function PhotoPage() {
                             {photoVisualReport.measurements.facePose&&<div className="photo-result-report-row"><Icon name="user" size={16}/><div><strong>3D-положение головы</strong><span>Поворот {Math.abs(photoVisualReport.measurements.facePose.yawDegrees).toFixed(1)}° · наклон вперёд/назад {Math.abs(photoVisualReport.measurements.facePose.pitchDegrees).toFixed(1)}° · наклон вбок {Math.abs(photoVisualReport.measurements.facePose.rollDegrees).toFixed(1)}°.</span></div></div>}
                             {photoVisualReport.measurements.landmarkQuality&&<div className="photo-result-report-row"><Icon name="search" size={16}/><div><strong>Качество ориентиров · {photoVisualReport.measurements.landmarkQuality.label}</strong><span>{photoVisualReport.measurements.landmarkQuality.detail}</span></div></div>}
                           </div></div></details>}
-                          <details className="photo-disclosure photo-ai-details"><summary><span className="photo-disclosure-summary"><strong>Все проверки AI</strong><small>{photoWarningCount} замечаний · {photoUnknownCount} требуют ручной сверки</small></span></summary><div className="photo-disclosure-content"><div className="photo-result-report-list">{photoVisualReport.checks.map(item=><div className={'photo-result-report-row is-'+(item.status||'unknown')} key={item.id}><Icon name={item.status==='pass'?'check':item.status==='warning'?'info':'help-circle'} size={16}/><div><strong>{item.label}</strong><span>{getPhotoFriendlyCheckDetail(item)}</span></div></div>)}</div></div></details>
                           <p className="photo-audit-note">Источник правил: Госдепартамент США · сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)}. Автоматическая проверка не подтверждает дату съёмки и отсутствие ретуши.</p>
                         </div>
                       </details>
@@ -1574,7 +1583,7 @@ export default function PhotoPage() {
                       <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
                       <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
                       {(!hasPhotoPassAccess || !hasPremiumAccess) && <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
-                        ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Сформировать 1 фото · 129 ★'}] : []),
+                        ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
                         ...(!hasPremiumAccess ? [{productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}] : [])
                       ]}/>}
                       {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>{photoExportBusy ? 'Формируем файл…' : photoExportUrl ? 'Файл подготовлен' : 'Подготовить готовый JPEG'}</button>}
@@ -1703,15 +1712,15 @@ export default function PhotoPage() {
 
 {photoMeta && photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar">
   <button className="btn-secondary" type="button" onClick={resetPhotoCheck}>Заменить</button>
-  <button className="btn-primary" type="button" onClick={() => {
+  {!photoPurchaseInView && <button className="btn-primary" type="button" onClick={() => {
     if (photoExportUrl) { downloadDvPhoto(); return; }
     if (hasPhotoPassAccess) { exportDvPhoto(); return; }
     const target = document.getElementById("photo-purchase-card");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target?.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"center"});
   }} disabled={photoExportBusy || (hasPhotoPassAccess && !photoExportUrl && (!photoVisualReport?.landmarks || photoMeta.width<600 || photoMeta.height<600))}>
-    {photoExportBusy ? "Формируем…" : photoExportUrl ? "Сохранить фото" : hasPhotoPassAccess ? "Подготовить файл" : "Получить файл · 129 ★"}
-  </button>
+    {photoExportBusy ? "Формируем…" : photoExportUrl ? "Сохранить фото" : hasPhotoPassAccess ? "Подготовить файл" : "Подготовить файл · 129 ★"}
+  </button>}
 </div>}
 {photoMeta && !(photoMode === "single" && photoVisualReport) && <div className="bottom-action-bar">
   <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
