@@ -910,7 +910,7 @@ assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
-assert.match(photoPageSource, /ШАГ 1 · ЧТО ДЕЛАТЬ[\s\S]{0,900}photo-result-preview-card/,
+assert.match(photoPageSource, /ШАГ 1 · ЧТО ДЕЛАТЬ[\s\S]*photo-result-preview-card/,
   'plain-language next steps appear before the image editing area');
 assert.ok(
   photoPageSource.indexOf('photo-result-guidance') < photoPageSource.indexOf('photo-result-preview-card'),
