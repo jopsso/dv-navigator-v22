@@ -719,6 +719,16 @@ const fourManualItems = buildPhotoAnalysisInsights({ checks: [
 assert.equal(fourManualItems.unknownCount, 4);
 assert.equal(fourManualItems.actions.length, 4,
   'all four prioritized manual-review items are included in the recommendation plan');
+const fiveManualItems = buildPhotoAnalysisInsights({ checks: [
+  { id: 'face-visibility', label: 'Видимость лица', status: 'unknown' },
+  { id: 'accessories', label: 'Аксессуары', status: 'unknown' },
+  { id: 'eye-glare', label: 'Блики на глазах', status: 'unknown' },
+  { id: 'head-size', label: 'Размер головы', status: 'unknown' },
+  { id: 'background', label: 'Фон', status: 'unknown' },
+] });
+assert.equal(fiveManualItems.unknownCount, 5);
+assert.equal(fiveManualItems.actions.length, 5,
+  'the recommendation list must never hide manual-review items when there are more than four');
 assert.equal(buildPhotoAnalysisInsights({ checks: [{ id: 'ok', status: 'pass' }] }).priority, 'low');
 assert.equal(buildPhotoAnalysisInsights({ checks: [] }).priority, 'manual');
 
@@ -761,10 +771,18 @@ assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMet
   'changing MediaPipe consent after a family batch re-runs the family photos');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
-assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.map\(action/,
-  'the UI renders every prioritized manual-review action instead of hiding the fourth item');
-assert.doesNotMatch(photoPageSource, /photoAnalysisInsights\?\.actions\?\.slice\(0,\s*3\)/,
-  'the UI must not truncate the manual-review action list to three items');
+assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
+  'the redesigned UI renders every prioritized manual-review action');
+assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
+  'the UI must not truncate the manual-review action list');
+assert.match(photoPageSource, /photo-result-overview/,
+  'the results screen starts with a clear human-readable status summary');
+assert.match(photoPageSource, /photo-result-guidance/,
+  'the results screen presents the next steps before technical details');
+assert.match(photoPageSource, /photo-result-full-report/,
+  'technical and detailed AI diagnostics are hidden in a collapsed report');
+assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
+  'advanced crop controls are collapsed until requested');
 assert.match(photoPageSource, /className="bottom-action-bar"/,
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
