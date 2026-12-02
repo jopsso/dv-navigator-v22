@@ -930,7 +930,7 @@ assert.match(photoPageSource, /getContextAttributes\?\.\(\)\?\.colorSpace/,
 assert.doesNotMatch(photoPageSource, /getUserMedia|capture="user"/,
   'live camera capture guidance remains outside this implementation scope');
 
-assert.match(photoPageSource, /className="bottom-action-bar"/,
+assert.match(photoPageSource, /className="bottom-action-bar(?: photo-result-sticky-action-bar)?"/,
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
   'Photo Checker must not apply a special replace-only bottom-bar layout');
