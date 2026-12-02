@@ -10516,3 +10516,21 @@ html[data-dv-theme="dark"] .photo-report-grabber span { background:rgba(235,235,
     font-size:12px!important;
   }
 }
+
+.apple-photo-result-screen .photo-result-disclosure-indicator {
+  display:grid;
+  place-items:center;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  color:var(--result-secondary);
+}
+.apple-photo-result-screen .photo-result-disclosure-indicator::before {
+  content:"+";
+  font-size:20px;
+  font-weight:450;
+  line-height:1;
+}
+.apple-photo-result-screen .photo-result-automated-checks[open] .photo-result-disclosure-indicator::before {
+  content:"−";
+}
