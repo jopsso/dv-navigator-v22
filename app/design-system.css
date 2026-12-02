@@ -7737,12 +7737,15 @@ html[data-dv-theme="dark"] .native-app-shell .photo-family-issues {
   font-size: 10px;
   line-height: 1.4;
 }
-.photo-crop-summary > svg {
+.photo-crop-chevron {
+  display: inline-block;
   flex: 0 0 auto;
   color: var(--muted);
+  font-size: 21px;
+  line-height: 1;
   transition: transform .18s ease;
 }
-.photo-crop-workbench--disclosure[open] .photo-crop-summary > svg { transform: rotate(180deg); }
+.photo-crop-workbench--disclosure[open] .photo-crop-chevron { transform: rotate(180deg); }
 .photo-crop-workbench-body {
   display: grid;
   gap: 10px;
