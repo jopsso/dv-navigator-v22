@@ -891,6 +891,8 @@ assert.match(photoPageSource, /replaceFamilyPhoto/);
 assert.match(photoPageSource, /removeFamilyPhoto/);
 
 
+assert.match(photoPageSource, /В обработанных фото явных замечаний не найдено/,
+  'the live family summary never implies that unprocessed files have already been checked');
 assert.match(photoPageSource, /photo-family-overview/,
   'family results start with a clear aggregate status summary');
 assert.match(photoPageSource, /photo-family-member-overview/,
