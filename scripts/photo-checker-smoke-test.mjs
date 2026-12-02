@@ -358,6 +358,9 @@ const borderlineBackgroundCheck = borderlineOffWhiteVisual.checks.find(item => i
 assert.equal(borderlineBackgroundCheck.status, 'unknown',
   'borderline light neutral backgrounds require visual review, not an automatic warning');
 assert.match(borderlineBackgroundCheck.detail, /пограничной зоне/);
+const borderlineBackgroundInsights = buildPhotoAnalysisInsights({ checks: [borderlineBackgroundCheck] });
+assert.equal(borderlineBackgroundInsights.priority, 'manual');
+assert.match(borderlineBackgroundInsights.actions[0].instruction, /не переснимайте фото только из-за пограничного числового показателя/);
 
 // The public negative controls remain clear warnings after introducing the
 // intermediate state: textured brick and strongly coloured blue backgrounds.
