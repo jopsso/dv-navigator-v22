@@ -987,8 +987,8 @@ assert.match(photoPageSource, /photo-guide-eye-zone/,
   'the composition guide must show the official eye-height band');
 assert.match(photoPageSource, /photo-landmark-legend/,
   'the overlay must explain each guide to the user');
-assert.match(photoPageSource, /Точный предпросмотр итогового кадра/,
-  'the editor previews the actual square crop instead of the uncropped source image');
+assert.match(photoPageSource, /Квадрат, который будет подготовлен для анкеты DV/,
+  'the result screen explains that the preview is the exact square photo prepared for DV');
 assert.match(photoPageSource, /getAdjustedPhotoCropPlan\(baseCrop/,
   'the JPEG export uses the same crop adjustment helper as the live preview');
 assert.match(photoPageSource, /photoGuideVisibility\.eye[\s\S]*photoGuideVisibility\.center[\s\S]*photoGuideVisibility\.head/,

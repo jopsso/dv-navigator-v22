@@ -1417,6 +1417,7 @@ export default function PhotoPage() {
                             </div>
                           ):<div className="photo-original-stage" style={{aspectRatio:(photoMeta.width||3)+' / '+(photoMeta.height||4)}}><img className="photo-source-image" src={photoPreviewUrl} alt="Исходное фото целиком"/></div>}
                         </div>
+                        {photoLandmarks?.length >= 455 && <div className="photo-landmark-legend" aria-label="Обозначения направляющих"><span>Направляющие показывают положение глаз, центра и границу головы.</span></div>}
                         {photoCropPlan?.previewOnly&&<p className="photo-crop-review-note">Лицевые ориентиры не определены надёжно. Проверьте центральный квадрат вручную.</p>}
                         {photoCropMetrics?.verticalAnchorConflict&&<p className="photo-crop-review-note">Положение макушки по волосам и линия глаз расходятся. Проверьте верх головы по чистому кадру.</p>}
                         {photoCropMetrics&&<div className="photo-result-gauges">
