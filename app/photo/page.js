@@ -910,15 +910,17 @@ export default function PhotoPage() {
                         <Icon name="info" size={32} />
                       </div>
                     )}
-                    {photoPreviewUrl && <p className="photo-crop-instruction">{photoPreviewMode === 'crop' ? (photoCropPlan?.previewOnly ? 'Показан центральный квадрат для ручной оценки. Перетаскивайте фото внутри рамки или используйте настройки ниже.' : 'На экране показан именно тот квадрат, который попадёт в JPEG. Перетаскивайте фото внутри рамки или используйте точные настройки ниже.') : 'Показан исходный снимок целиком. Переключитесь на «Итоговый квадрат», чтобы проверить кадр.'}</p>}
+                    {photoPreviewUrl && <p className="photo-crop-instruction">{photoPreviewMode === 'crop' ? (photoCropPlan?.previewOnly ? 'Показан центральный квадрат. Откройте настройки кадрирования, чтобы изменить его.' : 'Так будет выглядеть квадратный файл. При необходимости переместите фото пальцем.') : 'Показан оригинал. Переключитесь на «Итоговый квадрат», чтобы проверить кадр для подачи.'}</p>}
                     {photoCropPlan?.previewOnly && <p className="photo-crop-review-note" role="note">Для этого снимка не рассчитано интеллектуальное кадрирование. Показан центральный квадрат для ручной оценки; проверка фото и требования к экспорту не меняются.</p>}
                     {photoLandmarks?.length >= 455 && <div className="photo-landmark-legend" aria-label="Обозначения направляющих">
-                      <span>Бирюзовая линия — фактический уровень глаз</span>
-                      <span>Золотые пунктирные линии — допустимый диапазон глаз</span>
-                      <span>Пунктир — центр лица</span>
-                      <span>Маркеры — верх головы и подбородок</span>
+                      <span>Направляющие показывают положение глаз, центра и границу головы.</span>
                     </div>}
-                    {photoPreviewUrl && photoCropPlan && <section className="photo-crop-workbench" aria-label="Умное кадрирование">
+                    {photoPreviewUrl && photoCropPlan && <details className="photo-crop-workbench photo-crop-workbench--disclosure">
+                      <summary className="photo-crop-summary">
+                        <span><strong>Настроить кадрирование</strong><small>{photoCropPlan.previewOnly ? 'Проверьте центральный квадрат вручную.' : 'Автокадрирование готово. При необходимости измените положение фото.'}</small></span>
+                        <Icon name="chevron-down" size={18}/>
+                      </summary>
+                      <div className="photo-crop-workbench-body">
                       <div className="photo-crop-workbench-heading">
                         <div><strong>Положение итогового кадра</strong><small>{photoCropPlan.previewOnly ? 'Нет надёжных ориентиров лица: настройте квадрат вручную.' : 'Автокадрирование ориентируется на размер головы 60% и линию глаз 62% от нижнего края.'}</small></div>
                         <button type="button" className="btn-secondary photo-crop-auto-button" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); setPhotoPreviewMode('crop'); setPhotoIssueFocus(''); triggerHaptic(); }}>{photoCropPlan.previewOnly ? 'Вернуть по центру' : 'Автокадрирование'}</button>
@@ -957,7 +959,8 @@ export default function PhotoPage() {
                         <div className="photo-crop-control"><label htmlFor="photo-crop-y">Сдвиг по вертикали</label><input id="photo-crop-y" type="range" min="-10" max="10" step="0.5" value={photoCropShift.y} onChange={event => { setPhotoPreviewMode('crop'); setPhotoCropShift(current => ({ ...current, y: Number(event.target.value) })); }} /><output>{photoCropShift.y.toFixed(1)}%</output></div>
                         <button type="button" className="btn-secondary" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); setPhotoIssueFocus(''); }}>Сбросить кадр</button>
                       </div>
-                    </section>}
+                      </div>
+                    </details>}
                     <div className="photo-result-file-meta">
                        <strong>{photoMeta.name}</strong>
                        <span>{(photoMeta.size / 1000).toFixed(1)} kB <i/> {photoMeta.formatLabel || 'Формат не определён'} <i/> {photoMeta.width || '?'}×{photoMeta.height || '?'} px</span>
@@ -1058,8 +1061,6 @@ export default function PhotoPage() {
                     <div className="native-list-group">{photoVisualReport.checks.filter(item => !['head-size','eye-line','centering','landmark-quality','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => <div className={`native-list-item ${photoIssueFocus === item.id ? 'photo-issue-focused' : ''}`} key={item.id}><div className="list-body"><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div>
                       </div>
                     </details>
-                  </>}
-
                       </div>
                     </details>
                   </>
