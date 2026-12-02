@@ -783,6 +783,32 @@ assert.match(photoPageSource, /photo-result-full-report/,
   'technical and detailed AI diagnostics are hidden in a collapsed report');
 assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
   'advanced crop controls are collapsed until requested');
+
+assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', allowMediaPipeMetrics = false \}/,
+  'the final JPEG is decoded from its actual bytes before the second audit');
+assert.match(photoPageSource, /inspectPreparedPhotoBlob\(blob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
+  'family final JPEG audit reuses the current explicit MediaPipe consent');
+assert.match(photoPageSource, /inspectPreparedPhotoBlob\(outputBlob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
+  'single final JPEG audit reuses the current explicit MediaPipe consent');
+assert.match(photoPageSource, /analysisMode: outputAnalysis\.analysisMode/,
+  'the final single-photo report records which analysis mode actually ran');
+assert.match(photoPageSource, /finalAnalysisMode: finalAnalysis\.analysisMode/,
+  'the final family report records which analysis mode actually ran');
+assert.match(photoPageSource, /decodedWidth !== 600 \|\| outputAnalysis\.decodedHeight !== 600/,
+  'the final single-photo audit verifies decoded output dimensions rather than assuming the canvas size');
+assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
+  'family cards retain the final JPEG visual audit instead of discarding its findings');
+assert.match(photoPageSource, /blockedIndex = photoBatchResults\.findIndex\(item => \([\s\S]{0,180}!item\.finalTechnicalReport[\s\S]{0,180}item\.finalTechnicalReport\.technicalStatus !== 'pass'[\s\S]{0,180}!item\.finalVisualReport/,
+  'family ZIP export fails closed if the prepared JPEG audit is missing or has technical errors');
+assert.match(photoPageSource, /item\.finalVisualReport\.warningCount \|\| 0\) > 0/,
+  'family archive export remains blocked while the prepared JPEG has automatic warnings');
+assert.match(photoPageSource, /Архив пока не сформирован: итоговый JPEG/,
+  'family archive gives a specific explanation when final photo audit blocks the ZIP');
+assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
+  'single-photo results show corrective guidance from the final JPEG audit, not only from the source image');
+assert.match(photoPageSource, /photo-family-final-audit/,
+  'family cards show the re-analysis results for each prepared JPEG');
+
 assert.match(photoPageSource, /className="bottom-action-bar"/,
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
@@ -893,6 +919,8 @@ assert.match(photoPageSource, /removeFamilyPhoto/);
 
 assert.match(photoPageSource, /В обработанных фото явных замечаний не найдено/,
   'the live family summary never implies that unprocessed files have already been checked');
+assert.match(photoPageSource, /item\.finalBlob[\s\S]{0,260}getPhotoResultStatus\(/,
+  'the family aggregate summary is derived from final JPEG audits after preparation');
 assert.match(photoPageSource, /photo-family-overview/,
   'family results start with a clear aggregate status summary');
 assert.match(photoPageSource, /photo-family-member-overview/,
