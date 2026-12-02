@@ -151,7 +151,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
       }
     }
     const backgroundColor = getComputedStyle(action).backgroundColor;
-    const colorMatch = backgroundColor.match(/^rgba?\\(([^)]+)\\)$/);
+    const colorMatch = backgroundColor.match(/^rgba?\(([^)]+)\)$/);
     const colorChannels = colorMatch ? colorMatch[1].split(',').map(value => Number.parseFloat(value.trim())) : [];
     return {
       position: getComputedStyle(action).position,
