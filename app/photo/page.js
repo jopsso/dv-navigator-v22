@@ -186,6 +186,7 @@ export default function PhotoPage() {
   const photoBatchRunRef = useRef(false);
   const photoBatchCancelRef = useRef(false);
   const photoBatchFilesRef = useRef([]);
+  const singlePhotoFileRef = useRef(null);
 
   const photoExportAudit = photoExportMeta?.technicalReport
     ? buildPhotoExportAudit({
@@ -213,16 +214,18 @@ export default function PhotoPage() {
     return () => URL.revokeObjectURL(photoExportUrl);
   }, [photoExportUrl]);
 
-  async function inspectPhoto(file) {
+  async function inspectPhoto(file, allowMediaPipeMetrics = photoTelemetryConsent) {
     if (!file || singleInspectionRef.current) return;
     singleInspectionRef.current = true;
+    singlePhotoFileRef.current = file;
+    photoBatchFilesRef.current = [];
     setPhotoResult(null); setPhotoMeta(null); setPhotoVisualReport(null); setPhotoVisionMessage('');
     setPhotoExportUrl(''); setPhotoExportBlob(null); setPhotoDownloadMessage(''); setPhotoExportMeta(null);
     setPhotoExportMessage(''); setPhotoSelfChecks([]); setPhotoPreviewUrl(''); setPhotoPreviewMode('original');
     setPhotoInspectionBusy(true);
     setPhotoAnalysisProgress({ stage: 'start', label: 'Подготавливаем локальный анализ', percent: 2 });
     try {
-      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress, { allowMediaPipeMetrics: photoTelemetryConsent });
+      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress, { allowMediaPipeMetrics });
       setPhotoMeta({
         name: file.name || 'Фотография',
         size: file.size,
@@ -255,7 +258,7 @@ export default function PhotoPage() {
     }
   }
 
-  async function inspectPhotoBatch(files) {
+  async function inspectPhotoBatch(files, allowMediaPipeMetrics = photoTelemetryConsent) {
     if (!hasPremiumAccess || photoBatchRunRef.current) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
@@ -264,6 +267,7 @@ export default function PhotoPage() {
     photoBatchRunRef.current = true;
     photoBatchCancelRef.current = false;
     photoBatchFilesRef.current = limitedFiles;
+    singlePhotoFileRef.current = null;
     setPhotoBatchResults([]);
     setFamilyNames({}); setFamilyRoles({}); setFamilyManualChecks({}); setFamilyExportMessage('');
     setPhotoBatchTotal(limitedFiles.length);
@@ -280,7 +284,7 @@ export default function PhotoPage() {
         try {
           inspection = await inspectBrowserPhotoFile(file, progress => {
             setPhotoBatchMessage('Фото ' + (index + 1) + ' из ' + limitedFiles.length + ': ' + progress.label);
-          }, { allowMediaPipeMetrics: photoTelemetryConsent });
+          }, { allowMediaPipeMetrics });
           results.push(buildFamilyPhotoResult(file, index, inspection));
         } catch (error) {
           results.push({
@@ -313,6 +317,22 @@ export default function PhotoPage() {
       setPhotoBatchBusy(false);
       photoBatchRunRef.current = false;
       photoBatchCancelRef.current = false;
+    }
+  }
+
+  function handlePhotoConsentChange(event) {
+    const allowMediaPipeMetrics = Boolean(event.target.checked);
+    setPhotoTelemetryConsent(allowMediaPipeMetrics);
+    if (photoInspectionBusy || photoBatchBusy) return;
+
+    const familyFiles = photoBatchFilesRef.current;
+    if (familyFiles.length) {
+      inspectPhotoBatch(familyFiles, allowMediaPipeMetrics);
+      return;
+    }
+
+    if (singlePhotoFileRef.current) {
+      inspectPhoto(singlePhotoFileRef.current, allowMediaPipeMetrics);
     }
   }
 
@@ -605,10 +625,10 @@ export default function PhotoPage() {
             </section>
             <section aria-label="Согласие на использование MediaPipe" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', lineHeight: 1.5, cursor: 'pointer' }}>
-                <input type="checkbox" checked={photoTelemetryConsent} onChange={event => setPhotoTelemetryConsent(event.target.checked)} style={{ marginTop: '3px', flex: '0 0 auto' }}/>
+                <input type="checkbox" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy} style={{ marginTop: '3px', flex: '0 0 auto' }}/>
                 <span><strong style={{ display: 'block' }}>Включить AI-модели MediaPipe</strong>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google. <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>Уведомление MediaPipe</a>.</span>
               </label>
-              <p style={{ margin: '8px 0 0 26px', fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)' }}>{photoTelemetryConsent ? 'Модели лица и сегментации будут запущены локально с описанной технической телеметрией.' : 'Без согласия MediaPipe не запускается: останутся только локальные пиксельные проверки, а модельные критерии будут отмечены как требующие ручной сверки.'}</p>
+              <p style={{ margin: '8px 0 0 26px', fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)' }}>{photoTelemetryConsent ? 'Модели лица и сегментации будут запущены локально с описанной технической телеметрией.' : 'Без согласия MediaPipe не запускается: останутся только локальные пиксельные проверки, а модельные критерии будут отмечены как требующие ручной сверки.'} Настройку можно изменить после загрузки: фотография автоматически проверится повторно.</p>
             </section>
             <div className="native-source-links" aria-label="Официальные требования к фотографии">
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
