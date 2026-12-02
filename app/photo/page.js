@@ -150,21 +150,21 @@ function buildFamilyPhotoResult(file, index, inspection) {
 
 
 const PHOTO_RESULT_ACTION_COPY = {
-  'face-visibility': { title: 'Лицо полностью видно', description: 'Убедитесь, что лоб, оба глаза, нос, рот и подбородок ничем не закрыты.', icon: 'user-round' },
-  accessories: { title: 'Очки и аксессуары', description: 'Проверьте, что на фото нет обычных или солнцезащитных очков и наушников. Слуховой аппарат обычно допускается.', icon: 'glasses' },
-  'eye-glare': { title: 'Глаза и отражения', description: 'Увеличьте область глаз: блики и отражения не должны закрывать глаза.', icon: 'eye' },
-  'head-size': { title: 'Размер головы', description: 'Проверьте расстояние от макушки до подбородка. Голова должна занимать 50–69% высоты кадра.', icon: 'scan-face' },
-  background: { title: 'Фон', description: 'Фон должен быть белым или почти белым, ровным и без заметных теней или предметов.', icon: 'image' },
-  'eye-line': { title: 'Положение глаз', description: 'Сверьте положение глаз с официальным шаблоном композиции.', icon: 'eye' },
-  centering: { title: 'Положение лица', description: 'Лицо должно быть расположено по центру кадра и смотреть прямо в камеру.', icon: 'scan' },
-  frontal: { title: 'Положение головы', description: 'Посмотрите прямо в объектив и держите голову ровно.', icon: 'user-round' },
-  eyes: { title: 'Открытые глаза', description: 'Убедитесь, что оба глаза открыты и хорошо видны.', icon: 'eye' },
-  expression: { title: 'Выражение лица', description: 'Нейтральное выражение, рот закрыт, без улыбки.', icon: 'smile' },
-  exposure: { title: 'Освещение', description: 'Проверьте, что на лице нет сильных теней и пересвеченных участков.', icon: 'sun' },
-  sharpness: { title: 'Чёткость фотографии', description: 'Увеличьте фото и убедитесь, что лицо не смазано.', icon: 'focus' },
-  'eye-sharpness': { title: 'Резкость глаз', description: 'Проверьте, что контуры глаз остаются чёткими при увеличении.', icon: 'scan-eye' },
-  contrast: { title: 'Контраст и детали', description: 'Черты лица должны быть отчётливо видны без чрезмерной обработки.', icon: 'contrast' },
-  'face-light': { title: 'Освещение лица', description: 'Обе стороны лица должны быть освещены примерно одинаково.', icon: 'sun' },
+  'face-visibility': { title: 'Лицо полностью видно', description: 'Убедитесь, что лоб, оба глаза, нос, рот и подбородок ничем не закрыты.', icon: 'user' },
+  accessories: { title: 'Очки и аксессуары', description: 'Проверьте, что на фото нет обычных или солнцезащитных очков и наушников. Слуховой аппарат обычно допускается.', icon: 'users' },
+  'eye-glare': { title: 'Глаза и отражения', description: 'Увеличьте область глаз: блики и отражения не должны закрывать глаза.', icon: 'info' },
+  'head-size': { title: 'Размер головы', description: 'Проверьте расстояние от макушки до подбородка. Голова должна занимать 50–69% высоты кадра.', icon: 'camera' },
+  background: { title: 'Фон', description: 'Фон должен быть белым или почти белым, ровным и без заметных теней или предметов.', icon: 'file' },
+  'eye-line': { title: 'Положение глаз', description: 'Сверьте положение глаз с официальным шаблоном композиции.', icon: 'info' },
+  centering: { title: 'Положение лица', description: 'Лицо должно быть расположено по центру кадра и смотреть прямо в камеру.', icon: 'user' },
+  frontal: { title: 'Положение головы', description: 'Посмотрите прямо в объектив и держите голову ровно.', icon: 'user' },
+  eyes: { title: 'Открытые глаза', description: 'Убедитесь, что оба глаза открыты и хорошо видны.', icon: 'info' },
+  expression: { title: 'Выражение лица', description: 'Нейтральное выражение, рот закрыт, без улыбки.', icon: 'user' },
+  exposure: { title: 'Освещение', description: 'Проверьте, что на лице нет сильных теней и пересвеченных участков.', icon: 'spark' },
+  sharpness: { title: 'Чёткость фотографии', description: 'Увеличьте фото и убедитесь, что лицо не смазано.', icon: 'search' },
+  'eye-sharpness': { title: 'Резкость глаз', description: 'Проверьте, что контуры глаз остаются чёткими при увеличении.', icon: 'search' },
+  contrast: { title: 'Контраст и детали', description: 'Черты лица должны быть отчётливо видны без чрезмерной обработки.', icon: 'spark' },
+  'face-light': { title: 'Освещение лица', description: 'Обе стороны лица должны быть освещены примерно одинаково.', icon: 'spark' },
 };
 
 function getPhotoResultActionPresentation(action) {
@@ -809,7 +809,7 @@ export default function PhotoPage() {
                     {photoVisualReport && <section className={"photo-result-overview is-" + photoResultTone} aria-labelledby="photo-result-title">
                       <div className="photo-result-overview-main">
                         <span className="photo-result-status-icon" aria-hidden="true">
-                          <Icon name={photoResultTone === 'warning' ? 'alert-circle' : photoResultTone === 'review' ? 'clipboard-check' : 'check-circle-2'} size={25}/>
+                          <Icon name={photoResultTone === 'warning' ? 'info' : photoResultTone === 'review' ? 'clipboard' : 'check'} size={25}/>
                         </span>
                         <div className="photo-result-overview-copy">
                           <span className="photo-result-eyebrow">DV SMART PHOTO CHECK</span>
@@ -918,7 +918,7 @@ export default function PhotoPage() {
                     {photoPreviewUrl && photoCropPlan && <details className="photo-crop-workbench photo-crop-workbench--disclosure">
                       <summary className="photo-crop-summary">
                         <span><strong>Настроить кадрирование</strong><small>{photoCropPlan.previewOnly ? 'Проверьте центральный квадрат вручную.' : 'Автокадрирование готово. При необходимости измените положение фото.'}</small></span>
-                        <Icon name="chevron-down" size={18}/>
+                        <span className="photo-crop-chevron" aria-hidden="true">⌄</span>
                       </summary>
                       <div className="photo-crop-workbench-body">
                       <div className="photo-crop-workbench-heading">
@@ -969,7 +969,7 @@ export default function PhotoPage() {
 
                   {(photoSourceFileTitle || photoSourceFileDescription) && photoVisualReport && (photoMeta?.format !== 'jpeg' || photoMeta?.size > PHOTO_MAX_BYTES || photoMeta?.width !== 600 || photoMeta?.height !== 600 || !photoMeta?.readable || photoTechnicalIssues.length > 0) && (
                     <section className="photo-result-file-note" aria-label="Параметры исходного файла">
-                      <span className="photo-result-file-icon"><Icon name="file-image" size={18}/></span>
+                      <span className="photo-result-file-icon"><Icon name="file" size={18}/></span>
                       <div><strong>{photoSourceFileTitle || 'Исходный файл'}</strong><p>{photoSourceFileDescription}</p></div>
                     </section>
                   )}
@@ -1012,7 +1012,7 @@ export default function PhotoPage() {
                                 <strong>{presentation.title}</strong>
                                 <small>{presentation.description}</small>
                               </span>
-                              <Icon name="chevron-right" size={17} className="photo-result-action-chevron"/>
+                              <Icon name="arrow" size={17} className="photo-result-action-chevron"/>
                             </button>;
                           })}
                         </div>
