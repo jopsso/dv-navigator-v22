@@ -649,6 +649,18 @@ assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
 assert.match(photoPageSource, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
 assert.match(photoPageSource, /photoExportRunRef\.current/,
   'export generation is guarded against concurrent clicks');
+assert.match(photoPageSource, /singlePhotoFileRef/,
+  'the single-photo file remains available for an explicit re-analysis');
+assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+  'single-photo inspection accepts the newly selected consent state immediately');
+assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+  'family-photo inspection accepts the newly selected consent state immediately');
+assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
+  'changing MediaPipe consent after upload re-runs the current single photo');
+assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics\)/,
+  'changing MediaPipe consent after a family batch re-runs the family photos');
+assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
+  'consent cannot change midway through an active photo analysis');
 assert.match(photoPageSource, /Ручная сверка итогового файла/,
   'manual review is positioned with the final cropped photo');
 assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
