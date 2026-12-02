@@ -10399,3 +10399,120 @@ html[data-dv-theme="dark"] .photo-report-grabber span { background:rgba(235,235,
     padding-bottom:11px !important;
   }
 }
+
+
+/* Focused mobile fixes from the single-photo result review. */
+.apple-photo-result-screen .photo-result-preview-actions {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  align-items:start;
+}
+.apple-photo-result-screen .photo-result-preview-actions .photo-result-precision-panel {
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+}
+.apple-photo-result-screen .photo-result-precision-panel > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-width:0;
+}
+.apple-photo-result-screen .photo-result-precision-panel[open] .photo-crop-workbench-body {
+  width:100%;
+  min-width:0;
+}
+.apple-photo-result-screen .photo-result-overview {
+  position:relative;
+}
+.apple-photo-result-screen .photo-result-settings {
+  position:relative;
+  align-self:center;
+  flex:0 0 38px;
+}
+.apple-photo-result-screen .photo-result-settings-panel {
+  position:fixed!important;
+  z-index:1400!important;
+  left:16px!important;
+  right:16px!important;
+  top:auto!important;
+  bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  width:auto!important;
+  max-width:560px!important;
+  max-height:min(68dvh,560px)!important;
+  margin:0 auto!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+.apple-photo-result-screen .photo-result-preview-heading {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  width:100%;
+  min-width:0;
+}
+.apple-photo-result-screen .photo-result-preview-heading-copy {
+  flex:1 1 auto;
+  min-width:0;
+}
+.apple-photo-result-screen .photo-result-preview-heading-copy h3,
+.apple-photo-result-screen .photo-result-preview-heading-copy p {
+  overflow-wrap:anywhere;
+}
+.apple-photo-result-screen .photo-result-preview-size {
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums;
+}
+.apple-photo-result-screen .photo-preview-mode-toggle {
+  display:flex!important;
+  width:max-content;
+  max-width:100%;
+  min-height:36px!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+}
+.apple-photo-result-screen .photo-preview-mode-toggle button {
+  flex:0 0 auto!important;
+  min-height:30px!important;
+  padding:6px 12px!important;
+  white-space:nowrap!important;
+  font-size:13px!important;
+  line-height:1!important;
+}
+.apple-photo-result-screen .photo-result-automated-checks > summary svg {
+  flex:0 0 16px;
+  color:var(--result-secondary);
+}
+@media(max-width:700px) {
+  .apple-photo-result-screen .photo-result-preview-actions {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  }
+  .apple-photo-result-screen .photo-result-precision-panel {
+    grid-column:1 / -1!important;
+  }
+  .apple-photo-result-screen .photo-result-preview-heading-copy h3 {
+    font-size:17px!important;
+  }
+  .apple-photo-result-screen .photo-result-preview-size {
+    font-size:10px!important;
+    padding:5px 7px!important;
+  }
+  .apple-photo-result-screen .photo-preview-mode-toggle {
+    min-height:36px!important;
+    height:36px!important;
+  }
+  .apple-photo-result-screen .photo-preview-mode-toggle button {
+    min-height:30px!important;
+    padding:6px 10px!important;
+    font-size:13px!important;
+  }
+}
+@media(max-width:360px) {
+  .apple-photo-result-screen .photo-preview-mode-toggle button {
+    padding-left:8px!important;
+    padding-right:8px!important;
+    font-size:12px!important;
+  }
+}
