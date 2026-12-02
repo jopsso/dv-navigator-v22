@@ -59,7 +59,8 @@ assert.match(accessSql, /p_required_tier = 'photo_pass'/);
 assert.match(refundSql, /tier in \('photo_pass', 'premium', 'winner_plus'\)/);
 
 assert.match(photoPage, /technicalIssues:\s*\(technical\?\.checks \|\| \[\]\)\.filter/);
-assert.match(photoPage, /item\.technicalIssues\?\.map/);
+assert.match(photoPage, /const technicalIssues = item\.technicalIssues \|\| \[\]/);
+assert.match(photoPage, /technicalIssues\.map/);
 assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current\) return/);
 assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
 assert.match(photoPage, /Подготовить файл для DV/);

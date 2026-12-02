@@ -29,7 +29,8 @@ assert.match(photo, /className="bottom-action-bar"/);
 assert.doesNotMatch(photo, /is-replace-only/,
   'Photo Checker keeps the original bottom action bar and does not apply a special replace-only layout');
 assert.match(photo, /photo-family-result-card/);
-assert.match(photo, /photo-family-checks/);
+assert.match(photo, /photo-family-full-report/,
+  'family photo results keep the full AI diagnostics in a collapsed details section');
 assert.ok(css.includes('background: transparent !important;'));
 assert.ok(css.includes('max-width: none;'));
 assert.ok(css.includes('border-radius: 16px;'));
