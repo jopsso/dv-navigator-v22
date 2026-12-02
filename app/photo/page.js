@@ -1473,7 +1473,20 @@ export default function PhotoPage() {
                       <details className="photo-disclosure photo-result-full-report">
                         <summary><span className="photo-disclosure-summary"><strong>Подробный отчёт AI</strong><small>{photoVisualReport.checks.length} проверок · метрики · параметры исходника</small></span></summary>
                         <div className="photo-disclosure-content">
+                          <div className="photo-report-grabber" aria-hidden="true"><span/></div>
                           <p className="photo-result-report-disclaimer">Это предварительная автоматическая оценка. Она не является решением Госдепартамента США.</p>
+                          {photoAnalysisInsights?.actions?.length > 0 && <details className="photo-disclosure photo-report-ai-recommendations">
+                            <summary><span className="photo-disclosure-summary"><strong>Все рекомендации AI</strong><small>{photoAnalysisInsights.actions.length} пунктов для внимания</small></span></summary>
+                            <div className="photo-disclosure-content"><div className="photo-result-report-list">
+                              {photoAnalysisInsights.actions.map(action => {
+                                const presentation = getPhotoResultActionPresentation(action);
+                                return <div className={'photo-result-report-row is-' + presentation.status} key={action.id}>
+                                  <Icon name={presentation.icon} size={16}/>
+                                  <div><strong>{presentation.title}</strong><span>{action.instruction || presentation.description}</span></div>
+                                </div>;
+                              })}
+                            </div></div>
+                          </details>}
                           {photoResult?.checks?.length>0&&<details className="photo-disclosure photo-technical-details"><summary><span className="photo-disclosure-summary"><strong>Параметры исходного файла</strong><small>Сведения об оригинале до экспорта</small></span></summary><div className="photo-disclosure-content"><p className="photo-result-source-note">Эти сведения описывают только загруженный оригинал и не означают, что готовый файл не соответствует требованиям. При подготовке создаётся JPEG 600 × 600 px, до 240 КБ.</p><div className="photo-result-report-list">{photoResult.checks.map(item=><div className="photo-result-report-row" key={item.id}><Icon name="info" size={16}/><div><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div></div></details>}
                           {photoVisualReport.measurements&&<details className="photo-disclosure photo-source-measurements"><summary><span className="photo-disclosure-summary"><strong>Геометрия исходного снимка</strong><small>Пропорции, положение лица и 3D-поза</small></span></summary><div className="photo-disclosure-content"><div className="photo-result-report-list">
                             {Number.isFinite(photoVisualReport.measurements.headHeightPct)&&<div className="photo-result-report-row"><Icon name="camera" size={16}/><div><strong>Высота головы · {photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><span>Официальный диапазон 50–69%.</span></div></div>}

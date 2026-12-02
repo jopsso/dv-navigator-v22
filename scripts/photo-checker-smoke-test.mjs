@@ -1138,3 +1138,8 @@ assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVi
 assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-preview-card { order:1;'));
 assert.ok(photoDesignSystemSource.includes('.photo-result-primary-warning { order:2;'));
 assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-purchase { order:4;'));
+
+assert.ok(photoPageSource.includes('Все рекомендации AI'));
+assert.ok(photoPageSource.includes('photo-report-grabber'));
+assert.ok(photoDesignSystemSource.includes('.photo-result-full-report[open]'));
+assert.ok(photoDesignSystemSource.includes('max-height:88dvh'));
