@@ -798,6 +798,8 @@ assert.match(photoPageSource, /decodedWidth !== 600 \|\| outputAnalysis\.decoded
   'the final single-photo audit verifies decoded output dimensions rather than assuming the canvas size');
 assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
   'family cards retain the final JPEG visual audit instead of discarding its findings');
+assert.match(photoPageSource, /!item\.finalTechnicalReport \|\| item\.finalTechnicalReport\.technicalStatus !== 'pass' \|\| !item\.finalVisualReport/,
+  'family ZIP export fails closed if the prepared JPEG audit is missing or has technical errors');
 assert.match(photoPageSource, /finalVisualReport\?\.warningCount[\s\S]*Архив пока не сформирован/,
   'family archive export remains blocked while the prepared JPEG has automatic warnings');
 assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
