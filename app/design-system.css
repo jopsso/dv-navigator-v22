@@ -9327,3 +9327,12 @@ html[data-dv-theme="dark"] .native-app-shell .apple-photo-result-screen .photo-c
 .apple-photo-result-screen .apple-photo-export-success { order:10; }
 .apple-photo-result-screen .photo-export-audit { order:11; }
 .apple-photo-result-screen .native-inline-error { order:12; }
+
+
+/* Keep explanatory result copy comfortably readable on narrow phones. */
+@media(max-width:700px) {
+  .apple-photo-result-screen .photo-result-overview-copy p {
+    font-size:14px !important;
+    line-height:1.5 !important;
+  }
+}
