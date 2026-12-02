@@ -1576,8 +1576,8 @@ export default function PhotoPage() {
                      </div>
                   </>}
                   {photoExportMessage && !photoExportUrl && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{photoExportMessage}</p></div>}
-                  </div>
                 </>
+                  </div>
               )}
             </div>
 
