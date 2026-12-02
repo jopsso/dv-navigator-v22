@@ -1555,7 +1555,7 @@ export default function PhotoPage() {
                                 <span>Формат: {photoMeta.formatLabel || 'не определён'}</span>
                                 <span>{photoMeta.width} × {photoMeta.height} px</span>
                                 <span>{photoMeta.size ? (photoMeta.size / 1000).toFixed(1) + ' КБ' : 'Размер неизвестен'}</span>
-                                {analysisResolution?.downscaled && <span>AI-анализ: {analysisResolution.width} × {analysisResolution.height} px · уменьшенная копия</span>}
+                                {photoMeta.analysisResolution?.downscaled && <span>AI-анализ: {photoMeta.analysisResolution.width} × {photoMeta.analysisResolution.height} px · уменьшенная копия</span>}
                               </p><div className="photo-result-report-list">{photoResult.checks.map(item=><div className="photo-result-report-row" key={item.id}><Icon name="info" size={16}/><div><strong>{item.label}</strong><span>{item.detail}</span></div></div>)}</div></div></details>}
                           {photoVisualReport.measurements&&<details className="photo-disclosure photo-source-measurements"><summary><span className="photo-disclosure-summary"><strong>Геометрия исходного снимка</strong><small>Пропорции, положение лица и 3D-поза</small></span></summary><div className="photo-disclosure-content"><div className="photo-result-report-list">
                             {Number.isFinite(photoVisualReport.measurements.headHeightPct)&&<div className="photo-result-report-row"><Icon name="camera" size={16}/><div><strong>Высота головы · {photoVisualReport.measurements.headHeightPct.toFixed(1)}%</strong><span>Официальный диапазон 50–69%.</span></div></div>}
