@@ -1015,6 +1015,7 @@ export default function PhotoPage() {
     : 'Автоматическая проверка оценила композицию. Дату съёмки и отсутствие ретуши подтвердите самостоятельно.';
   const photoPrimaryManualIds = ['recent', 'glasses', 'unaltered', 'quality'];
   const photoPrimaryManualChecks = PHOTO_SELF_CHECKS.filter(item => photoPrimaryManualIds.includes(item.id));
+  const photoPrimaryManualCompleted = photoPrimaryManualChecks.filter(item => photoSelfChecks.includes(item.id)).length;
   const photoSecondaryManualChecks = PHOTO_SELF_CHECKS.filter(item => !photoPrimaryManualIds.includes(item.id));
   const photoAutomatedPassedChecks = (photoVisualReport?.checks || []).filter(item => item.status === 'pass');
   const photoTechnicalIssues = (photoResult?.checks || []).filter(item => !item.passed);
@@ -1537,7 +1538,7 @@ export default function PhotoPage() {
                     {photoWarningCount>0&&photoAnalysisInsights?.actions?.[0]&&<section className="photo-result-primary-warning" role="status"><Icon name="info" size={18}/><div><strong>{getPhotoResultActionPresentation(photoAnalysisInsights.actions[0]).title}</strong><span>{getPhotoResultActionPresentation(photoAnalysisInsights.actions[0]).description}</span></div></section>}
 
                     {photoVisualReport&&<section className="photo-result-guidance photo-result-checklist" aria-labelledby="photo-result-guidance-title">
-                      <div className="photo-result-section-heading"><div><h3 id="photo-result-guidance-title">Что проверить глазами</h3><p>Отметьте только то, что вы действительно проверили.</p></div><span className="photo-result-action-count">{photoSelfChecks.length}/{PHOTO_SELF_CHECKS.length}</span></div>
+                      <div className="photo-result-section-heading"><div><h3 id="photo-result-guidance-title">Что проверить глазами</h3><p>Отметьте только то, что вы действительно проверили.</p></div><span className="photo-result-action-count">{photoPrimaryManualCompleted}/{photoPrimaryManualChecks.length}</span></div>
                       <div className="photo-result-checklist-rows">
                         {photoPrimaryManualChecks.map(item=><label className="photo-result-manual-row" key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={()=>togglePhotoSelfCheck(item.id)}/><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}
                       </div>
