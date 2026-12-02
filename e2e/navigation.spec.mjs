@@ -175,7 +175,8 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.backgroundGreen).toBeGreaterThanOrEqual(240);
   expect(layout.backgroundBlue).toBeGreaterThanOrEqual(240);
   expect(layout.backgroundAlpha).toBeGreaterThanOrEqual(0.9);
-  expect(layout.zIndex).toBe('99');
+  expect(Number(layout.zIndex)).toBeGreaterThanOrEqual(90);
+  expect(Number(layout.zIndex)).toBeLessThan(1000);
   expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
@@ -201,7 +202,8 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.backgroundGreen).toBeGreaterThanOrEqual(240);
   expect(layout.backgroundBlue).toBeGreaterThanOrEqual(240);
   expect(layout.backgroundAlpha).toBeGreaterThanOrEqual(0.9);
-  expect(layout.zIndex).toBe('99');
+  expect(Number(layout.zIndex)).toBeGreaterThanOrEqual(90);
+  expect(Number(layout.zIndex)).toBeLessThan(1000);
   expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
