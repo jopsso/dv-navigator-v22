@@ -141,7 +141,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   const fullReport = page.locator('.photo-result-full-report');
   await expect(fullReport).toHaveJSProperty('open', false);
   await expect(page.locator('.photo-result-full-report .photo-result-file-meta')).toBeHidden();
-  await fullReport.locator('summary').click();
+  await fullReport.locator(':scope > summary').click();
   await expect(fullReport).toHaveJSProperty('open', true);
   await expect(page.locator('.photo-report-grabber')).toBeVisible();
   const technicalDetails = page.locator('.photo-technical-details');
