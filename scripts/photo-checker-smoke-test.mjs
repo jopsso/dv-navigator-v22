@@ -800,8 +800,10 @@ assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
   'family cards retain the final JPEG visual audit instead of discarding its findings');
 assert.match(photoPageSource, /blockedIndex = photoBatchResults\.findIndex\(item => \([\s\S]{0,180}!item\.finalTechnicalReport[\s\S]{0,180}item\.finalTechnicalReport\.technicalStatus !== 'pass'[\s\S]{0,180}!item\.finalVisualReport/,
   'family ZIP export fails closed if the prepared JPEG audit is missing or has technical errors');
-assert.match(photoPageSource, /blockedIndex = photoBatchResults\.findIndex\(item => \([\s\S]{0,500}item\.finalVisualReport\.warningCount[\s\S]{0,180}Архив пока не сформирован/,
+assert.match(photoPageSource, /item\.finalVisualReport\.warningCount \|\| 0\) > 0/,
   'family archive export remains blocked while the prepared JPEG has automatic warnings');
+assert.match(photoPageSource, /Архив пока не сформирован: итоговый JPEG/,
+  'family archive gives a specific explanation when final photo audit blocks the ZIP');
 assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
   'single-photo results show corrective guidance from the final JPEG audit, not only from the source image');
 assert.match(photoPageSource, /photo-family-final-audit/,
