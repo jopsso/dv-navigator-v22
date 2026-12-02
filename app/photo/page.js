@@ -855,7 +855,7 @@ export default function PhotoPage() {
   return (
 <div className="fullscreen-wizard service-workspace service-workspace--photo photo-workspace">
   <div className="wizard-header-native service-page-heading photo-page-heading">
-    <h2>Проверка фото</h2>
+    <h2 aria-label="Проверка фото · DV Smart Photo Validator">Проверка фото</h2>
     <p>Подготовьте фотографию для заявки DV — свою или всей семьи.</p>
   </div>
   {!photoMeta && (
