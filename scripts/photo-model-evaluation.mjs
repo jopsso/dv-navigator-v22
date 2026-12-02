@@ -78,6 +78,12 @@ function summarize(rows, minSampleSize, minPositive, minNegative) {
   }
   const positive = tp + fn;
   const negative = fp + tn;
+  const sensitivity = positive ? tp / positive : null;
+  const specificity = negative ? tn / negative : null;
+  const precision = tp + fp ? tp / (tp + fp) : null;
+  const balancedAccuracy = sensitivity !== null && specificity !== null
+    ? (sensitivity + specificity) / 2
+    : null;
   return {
     n: scored.length,
     eligibleCases: eligible.length,
@@ -90,6 +96,11 @@ function summarize(rows, minSampleSize, minPositive, minNegative) {
     tn,
     positiveCases: positive,
     negativeCases: negative,
+    precision,
+    recall: sensitivity,
+    sensitivity,
+    specificity,
+    balancedAccuracy,
     falsePositiveRate: negative ? fp / negative : null,
     falseNegativeRate: positive ? fn / positive : null,
     fpr95Wilson: wilson(fp, negative),
@@ -124,8 +135,26 @@ export function buildPhotoModelEvaluationReport(dataset, {
         summarize(rows.filter((row) => row.cohorts[dimension] === value), minCohortSize, minPositiveCases, minNegativeCases),
       ]));
     }
-    algorithms[algorithm] = { overall, cohorts };
+    const cohortAdequacy = Object.fromEntries(
+      Object.entries(cohorts).map(([dimension, groups]) => [
+        dimension,
+        Object.values(groups).every(group => group.adequateSample),
+      ])
+    );
+    algorithms[algorithm] = {
+      overall,
+      cohorts,
+      readiness: {
+        overallAdequate: overall.adequateSample,
+        cohortAdequacy,
+        allCohortsAdequate: Object.values(cohortAdequacy).every(Boolean),
+      },
+    };
   }
+
+  const overallAdequate = Object.values(algorithms).every(item => item.readiness.overallAdequate);
+  const allCohortsAdequate = Object.values(algorithms).every(item => item.readiness.allCohortsAdequate);
+  const calibrationReady = overallAdequate && allCohortsAdequate;
 
   return {
     schemaVersion: 1,
@@ -138,7 +167,16 @@ export function buildPhotoModelEvaluationReport(dataset, {
       negativeCases: minNegativeCases,
     },
     algorithms,
-    interpretation: 'Rates are proportions, not percentages. A null rate means its denominator is zero. Groups below sample minimums are descriptive only and must not be used to claim comparable accuracy.',
+    calibrationReadiness: {
+      ready: calibrationReady,
+      overallAdequate,
+      allCohortsAdequate,
+      status: calibrationReady ? 'eligible-for-human-review' : 'insufficient-representative-sample',
+      reason: calibrationReady
+        ? 'All configured overall and cohort sample minimums are met. This only permits a documented human calibration review; it does not automatically change production thresholds.'
+        : 'At least one overall model sample or cohort is below the minimum. Keep production thresholds unchanged and treat subgroup rates as descriptive only.',
+    },
+    interpretation: 'Rates are proportions, not percentages. A null rate means its denominator is zero. Groups below sample minimums are descriptive only and must not be used to claim comparable accuracy. Adequate sample size permits human review only; it never automatically updates production thresholds.',
   };
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual, getPhotoCropPlan } from '../lib/photo-checker.mjs';
+import { evaluatePhotoSegmentationMasks, evaluatePhotoVisual, getPhotoCropPlan, PHOTO_DV_REQUIREMENTS } from '../lib/photo-checker.mjs';
 import { measureLaplacianSharpness, measurePhotoRegionSharpness } from '../lib/photo-quality-diagnostics.mjs';
 import { inferPhotoSegmentationMaskCategories, isPhotoAccessoryDeviceConstrained, isPhotoSegmentationDeviceConstrained, resolvePhotoSegmentationCategoryIndex, PHOTO_MODEL_MANIFEST } from '../lib/photo-vision.mjs';
 import { DV_SMART_PHOTO_ENGINE_VERSION } from '../lib/dv-smart-photo-validator.mjs';
@@ -10,6 +10,7 @@ import {
 } from './photo-model-evaluation.mjs';
 
 assert.equal(DV_SMART_PHOTO_ENGINE_VERSION, '2.3.0-stage-e');
+assert.equal(PHOTO_DV_REQUIREMENTS.version, 'DV-ENTRY-PHOTO-2026-12-02');
 assert.equal(PHOTO_MODEL_MANIFEST.tasksVision.version, '1.2.3');
 assert.match(PHOTO_MODEL_MANIFEST.faceLandmarker.sha256, /^[a-f0-9]{64}$/);
 assert.match(PHOTO_MODEL_MANIFEST.hairSegmenter.sha256, /^[a-f0-9]{64}$/);
@@ -458,7 +459,17 @@ assert.equal(report.algorithms.background.overall.fn, 1);
 assert.equal(report.algorithms.background.overall.tn, 1);
 assert.equal(report.algorithms.background.overall.falsePositiveRate, 0.5);
 assert.equal(report.algorithms.background.overall.falseNegativeRate, 0.5);
+assert.equal(report.algorithms.background.overall.precision, 0.5);
+assert.equal(report.algorithms.background.overall.recall, 0.5);
+assert.equal(report.algorithms.background.overall.sensitivity, 0.5);
+assert.equal(report.algorithms.background.overall.specificity, 0.5);
+assert.equal(report.algorithms.background.overall.balancedAccuracy, 0.5);
 assert.equal(report.algorithms.background.overall.adequateSample, true);
+assert.equal(report.algorithms.background.readiness.overallAdequate, true);
+assert.equal(report.algorithms.background.readiness.allCohortsAdequate, false);
+assert.equal(report.calibrationReadiness.ready, false,
+  'four synthetic fixtures can validate metrics but cannot calibrate production thresholds');
+assert.equal(report.calibrationReadiness.status, 'insufficient-representative-sample');
 assert.ok(report.algorithms.background.cohorts.skinToneSelfReported.deep);
 assert.ok(report.algorithms.background.overall.fpr95Wilson);
 assert.ok(report.algorithms.background.overall.fnr95Wilson);
