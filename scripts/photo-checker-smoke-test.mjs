@@ -1147,3 +1147,8 @@ assert.ok(photoDesignSystemSource.includes('max-height:88dvh'));
 assert.match(photoPageSource, /let analysisError = ''/);
 assert.match(photoPageSource, /A temporary model\/network failure must not discard a valid local image or its preview/);
 assert.match(photoPageSource, /analysisError[\s\S]{0,240}Фотография загружена и доступна для ручной сверки/);
+
+assert.match(photoPageSource, /PHOTO_CANONICAL_MIME_TYPES/);
+assert.match(photoPageSource, /new Blob\(\[file\], \{ type: canonicalMime \}\)/);
+assert.match(photoPageSource, /createImageBitmap\(previewBlob\)/);
+assert.match(photoPageSource, /imageBitmapFallback\?\.close\?\.\(\)/);

@@ -76,6 +76,16 @@ function formatPhotoVerificationDate(value) {
 }
 
 const PHOTO_ANALYSIS_MAX_DIMENSION = 2400;
+const PHOTO_CANONICAL_MIME_TYPES = Object.freeze({
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  tiff: 'image/tiff',
+  avif: 'image/avif',
+  heif: 'image/heif',
+});
 
 function createPhotoAnalysisSource(image) {
   const width = image?.naturalWidth || image?.width || 0;
@@ -110,8 +120,13 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
   let image = null;
   let analysisCanvas = null;
   try {
+    let imageBitmapFallback = null;
     if (assessment.canDecode) {
-      objectUrl = URL.createObjectURL(file);
+      const canonicalMime = PHOTO_CANONICAL_MIME_TYPES[assessment.format];
+      const previewBlob = canonicalMime && file.type !== canonicalMime
+        ? new Blob([file], { type: canonicalMime })
+        : file;
+      objectUrl = URL.createObjectURL(previewBlob);
       image = await new Promise(resolve => {
         const candidate = new Image();
         candidate.decoding = 'async';
@@ -119,13 +134,40 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
         candidate.onerror = () => resolve(null);
         candidate.src = objectUrl;
       });
+
+      // Some browsers trust a Blob URL's declared MIME more than its byte signature.
+      // Decode the real bytes locally when the browser's <img> decoder rejects them.
+      if (!image && typeof createImageBitmap === 'function') {
+        try {
+          imageBitmapFallback = await createImageBitmap(previewBlob);
+          image = imageBitmapFallback;
+          const canvas = document.createElement('canvas');
+          canvas.width = imageBitmapFallback.width;
+          canvas.height = imageBitmapFallback.height;
+          const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+          if (context) {
+            context.drawImage(imageBitmapFallback, 0, 0);
+            const normalizedBlob = await new Promise(resolve => canvas.toBlob(resolve, canonicalMime || 'image/png'));
+            if (normalizedBlob) {
+              URL.revokeObjectURL(objectUrl);
+              objectUrl = URL.createObjectURL(normalizedBlob);
+            }
+          }
+          canvas.width = 0;
+          canvas.height = 0;
+        } catch {
+          image = null;
+        }
+      }
       if (!image) { URL.revokeObjectURL(objectUrl); objectUrl = ''; }
     }
+    const decodedWidth = image?.naturalWidth || image?.width || null;
+    const decodedHeight = image?.naturalHeight || image?.height || null;
     const technicalReport = evaluatePhotoMetadata({
       jpegSignature: assessment.isJpeg,
       sizeBytes: file.size,
-      width: image?.naturalWidth || null,
-      height: image?.naturalHeight || null,
+      width: decodedWidth,
+      height: decodedHeight,
       readable: Boolean(image),
     });
     onProgress({ stage: 'decode', label: 'Изображение прочитано; готовим анализ', percent: 6 });
@@ -138,8 +180,8 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
       analysisResolution = {
         width: analysisInput.width,
         height: analysisInput.height,
-        originalWidth: image.naturalWidth,
-        originalHeight: image.naturalHeight,
+        originalWidth: decodedWidth,
+        originalHeight: decodedHeight,
         downscaled: analysisInput.downscaled,
         maxDimension: PHOTO_ANALYSIS_MAX_DIMENSION,
         scale: Number.isFinite(analysisInput.scale) ? analysisInput.scale : 1,
@@ -190,6 +232,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
       analysisCanvas.width = 0;
       analysisCanvas.height = 0;
     }
+    imageBitmapFallback?.close?.();
   }
 }
 
@@ -470,8 +513,8 @@ export default function PhotoPage() {
         type: file.type || 'не определён',
         format: inspection.assessment.format,
         formatLabel: inspection.assessment.formatLabel,
-        width: inspection.image?.naturalWidth || null,
-        height: inspection.image?.naturalHeight || null,
+        width: inspection.image?.naturalWidth || inspection.image?.width || null,
+        height: inspection.image?.naturalHeight || inspection.image?.height || null,
         analysisResolution: inspection.analysisResolution || null,
         readable: Boolean(inspection.image),
       });
