@@ -226,7 +226,7 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
 
   const fullReport = page.locator('.photo-result-full-report');
   await expect(fullReport).toHaveJSProperty('open', false);
-  await fullReport.locator('summary').click();
+  await fullReport.locator(':scope > summary').click();
   const technicalDetails = page.locator('.photo-technical-details');
   await technicalDetails.locator('summary').click();
   const fileMeta = page.locator('.photo-result-file-meta');
