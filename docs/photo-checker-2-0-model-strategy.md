@@ -19,14 +19,27 @@ Build a modular, on-device preflight validator for U.S. Diversity Visa photograp
 ## Phase 1 implemented in this branch
 
 - Added local Laplacian-variance measurements for the face, left-eye and right-eye regions.
-- Added a 3×3 spatial background luminance spread derived only from background pixels. When confidence masks are available, uncertain person/background boundary pixels are excluded; pixel-only fallback samples the four corners rather than treating hair and clothing along the entire border as background.
-- Added a person-silhouette fallback for the top-of-head estimate when the dedicated hair mask misses fine, light or textured strands. This fallback is explicitly marked approximate and remains manual-review only.
+- Added a 3×3 spatial background luminance spread derived only from background pixels. Confidence masks take priority over category-mask bytes; this is required for MediaPipe SelfieSegmenter, whose one-channel mask may be byte-encoded as 0/255 rather than class indexes 0/1. For the one-label `selfie` model, mask polarity is inferred from the face landmark and the four corner samples, and background confidence is derived as `1 - personConfidence`.
+- Tightened segmented-background diagnostics to require brightness ≥195/255, p90–p10 luminance spread ≤28, mean saturation ≤10/255 and dark-pixel ratio ≤0.10. These are preflight warning thresholds based on the public State Department passport-photo examples below, not a calibrated DV acceptance classifier.
+- Pixel-only fallback samples the four corners rather than treating hair and clothing along the entire border as background.
+- Added a person-silhouette fallback for the top-of-head estimate when the dedicated hair mask misses fine, light or textured strands. This fallback is explicitly marked approximate, shown as a dotted crop guide, and remains manual-review only.
+- Added a Playwright regression against eight public images labelled acceptable/unacceptable by the U.S. Department of State Passport Photos page. The images are fetched from the official source or an image mirror, with source URL and SHA-256 recorded; the images are not committed to the repository. This is a passport photo-quality test set, **not a DV-specific acceptance dataset**.
 - Exposes the new eye sharpness signal as **unknown/manual review**, not an automatic pass or rejection. Its scale depends on input resolution, downsampling, camera sharpening and image content.
 - Includes synthetic arithmetic fixtures for flat-vs-sharp regions and a broad background luminance gradient.
 - No photo bytes, face crops, landmarks or derived measurements are sent to a remote inference service by these changes.
 - Existing export eligibility and model-consent behavior remain unchanged.
 
 Synthetic fixtures prove implementation and metric arithmetic only. They do not establish model accuracy, photo acceptance rates, or demographic parity.
+
+### Official public-image regression results (CI run #46774693027, 2026-12-02)
+
+- 5/5 ordinary State Department examples labelled acceptable (plain white, off-white, even lighting and head-size/position) passed the background check.
+- 2/2 examples labelled unacceptable (textured brick and blue background) produced background warnings.
+- The wheelchair headrest example is explicitly treated as a separate official exception; it currently triggers a background warning and therefore stays in manual review rather than being auto-passed.
+- HairSegmenter identified the top of the head in all 8/8 samples. Measured head height was 53.97–62.53% of image height; all eight measurements fell within the configured 50–69% range.
+- The selfie-mask diagnostic now resolves the observed 0/255 byte polarity using the nose region and frame corners, instead of assuming that byte values equal the metadata class indexes.
+- Mobile browser emulation passed 2/2 (iPhone Safari and Pixel 7 Chromium profiles). Regular Browser E2E passed 32 tests; one optional accessory-model profile is skipped there because it runs in the dedicated model workflow.
+- These checks were executed with Playwright emulation on hosted Linux runners, not physical iPhone/Android devices. The State Department samples are passport-photo quality examples and do not establish DV-specific accuracy, demographic parity, or acceptance guarantees.
 
 ## Accessories: licensing gate and model candidates
 
