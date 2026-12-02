@@ -34,6 +34,10 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
 
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
   await expect(page.locator('.photo-original-stage')).toBeVisible();
+  await expect(page.locator('.photo-result-overview')).toBeVisible();
+  await expect(page.locator('.photo-result-guidance')).toBeVisible();
+  await expect(page.locator('.photo-result-full-report')).toHaveJSProperty('open', false);
+  await expect(page.locator('.photo-crop-workbench--disclosure')).toHaveJSProperty('open', false);
   await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
   const sourceBounds = await page.locator('.photo-original-stage').boundingBox();
   expect(sourceBounds.width / sourceBounds.height).toBeCloseTo(0.75, 2);
@@ -54,7 +58,7 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   await expect(page.locator('.wizard-step-container')).toContainText('PNG');
   const formatCheck = page.locator('.native-list-group .native-list-item').filter({ hasText: 'Формат JPEG' }).first();
   await expect(formatCheck).toContainText('Нужен настоящий JPEG-файл');
-  await expect(page.getByRole('heading', { name: /Ручная сверка \(10 пунктов\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Проверьте перед подачей' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Заменить' }).click();
   const jpegBytes = await makeImageFile(page, 'image/jpeg');

@@ -6,3 +6,6 @@ out/
 !.env.example
 .DS_Store
 npm-debug.log*
+public/models/face_attrib_net_float32.onnx
+public/models/face-attribnet-manifest.json
+public/models/onnxruntime/

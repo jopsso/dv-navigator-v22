@@ -119,6 +119,8 @@ const pixels = {
   backgroundSaturation: 12,
   clippedDarkRatio: 0.01,
   clippedLightRatio: 0.01,
+  faceClippedDarkRatio: 0,
+  faceClippedLightRatio: 0,
 };
 
 const eyeLandmarks = landmarks.map(point => ({ ...point }));
@@ -244,7 +246,7 @@ const turnedVisual = evaluatePhotoVisual({
   facePose: turnedPose,
 });
 assert.equal(turnedVisual.checks.find(item => item.id === 'frontal').status, 'warning');
-assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх волос/);
+assert.match(clean.checks.find(item => item.id === 'head-size').detail, /верх головы|верх волос/i);
 assert.equal(clean.checks.find(item => item.id === 'accessories').status, 'unknown', 'accessory absence is never inferred');
 assert.equal(clean.checks.find(item => item.id === 'face-visibility').status, 'unknown', 'full face visibility requires manual review');
 assert.equal(clean.checks.find(item => item.id === 'eye-glare').status, 'unknown', 'no glare signal does not prove absence of glasses');
@@ -333,6 +335,62 @@ const segmentedVisual = evaluatePhotoVisual({
 });
 assert.equal(segmentedVisual.checks.find(item => item.id === 'head-size').status, 'pass');
 assert.equal(segmentedVisual.checks.find(item => item.id === 'background').status, 'pass');
+
+// White/off-white does not have a government-published luminance threshold.
+// Keep a light, neutral sample near the implementation cutoff in manual review,
+// rather than telling the applicant that the background is definitely wrong.
+const borderlineOffWhiteVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks: segmentationLandmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  segmentation: {
+    ...segmentationReport,
+    backgroundMetrics: {
+      ...segmentationReport.backgroundMetrics,
+      brightness: 190,
+      spread: 16,
+      saturation: 3,
+      darkRatio: 0.002,
+    },
+  },
+});
+const borderlineBackgroundCheck = borderlineOffWhiteVisual.checks.find(item => item.id === 'background');
+assert.equal(borderlineBackgroundCheck.status, 'unknown',
+  'borderline light neutral backgrounds require visual review, not an automatic warning');
+assert.match(borderlineBackgroundCheck.detail, /пограничной зоне/);
+const borderlineBackgroundInsights = buildPhotoAnalysisInsights({ checks: [borderlineBackgroundCheck] });
+assert.equal(borderlineBackgroundInsights.priority, 'manual');
+assert.match(borderlineBackgroundInsights.actions[0].instruction, /не переснимайте фото только из-за пограничного числового показателя/);
+
+// The public negative controls remain clear warnings after introducing the
+// intermediate state: textured brick and strongly coloured blue backgrounds.
+const negativeBackgrounds = [
+  { label: 'textured brick', brightness: 239.6, spread: 32, saturation: 12.5, darkRatio: 0 },
+  { label: 'blue background', brightness: 194.2, spread: 18, saturation: 64, darkRatio: 0 },
+];
+for (const sample of negativeBackgrounds) {
+  const visual = evaluatePhotoVisual({
+    faceDetectionAvailable: true,
+    faceCount: 1,
+    landmarks: segmentationLandmarks,
+    blendshapes,
+    pixelMetrics: pixels,
+    segmentation: {
+      ...segmentationReport,
+      backgroundMetrics: {
+        ...segmentationReport.backgroundMetrics,
+        brightness: sample.brightness,
+        spread: sample.spread,
+        saturation: sample.saturation,
+        darkRatio: sample.darkRatio,
+      },
+    },
+  });
+  assert.equal(visual.checks.find(item => item.id === 'background').status, 'warning',
+    sample.label + ' remains a clear background warning');
+}
 const noHair = evaluatePhotoSegmentationMasks({
   hairMask: { width: 100, height: 100, data: new Uint8Array(100 * 100) },
   personMask: { width: 20, height: 20, data: personMaskData },
@@ -479,6 +537,82 @@ const exportAudit = buildPhotoExportAudit({
   visualReport: clean,
   compressionRatio: 10,
 });
+
+const regionalSharpnessVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: {
+    ...pixels,
+    regionSharpness: {
+      available: true,
+      face: { available: true, value: 42 },
+      leftEye: { available: true, value: 31 },
+      rightEye: { available: true, value: 28 },
+      meanEyeSharpness: 29.5,
+      calibrated: false,
+    },
+  },
+});
+const eyeSharpnessCheck = regionalSharpnessVisual.checks.find(item => item.id === 'eye-sharpness');
+assert.equal(eyeSharpnessCheck.status, 'unknown',
+  'regional eye sharpness stays advisory until a representative validation set calibrates its threshold');
+assert.match(eyeSharpnessCheck.detail, /без калиброванного порога допуска/);
+const eyeSharpnessAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: regionalSharpnessVisual,
+  compressionRatio: 10,
+  manualChecks: ['quality'],
+});
+const eyeSharpnessAuditCheck = eyeSharpnessAudit.checks.find(item => item.id === 'eye-sharpness');
+assert.equal(eyeSharpnessAuditCheck.status, 'unknown');
+assert.equal(eyeSharpnessAuditCheck.manuallyConfirmed, true,
+  'the existing quality manual review resolves only this new diagnostic unknown');
+assert.equal(eyeSharpnessAudit.warningCount, 0);
+assert.equal(eyeSharpnessAudit.technicalStatus, 'pass');
+assert.equal(canDownloadPhotoExport({ audit: eyeSharpnessAudit, compressionRatio: 10 }), false,
+  'one manual quality confirmation cannot bypass the remaining photo/export review');
+
+const accessoryModelVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  accessoryAnalysis: {
+    available: true,
+    calibrated: false,
+    inferenceMs: 13.4,
+    attributes: {
+      left_eye_open: 0.96,
+      right_eye_open: 0.93,
+      eyeglasses: 0.88,
+      mask: 0.04,
+      sunglasses: 0.11,
+    },
+  },
+});
+const accessoryModelCheck = accessoryModelVisual.checks.find(item => item.id === 'accessories');
+assert.equal(accessoryModelCheck.status, 'unknown',
+  'FaceAttribNet must remain advisory and cannot auto-reject eyeglasses');
+assert.match(accessoryModelCheck.detail, /обычные очки — 88%/);
+assert.match(accessoryModelCheck.detail, /не калиброванные на DV-фотографиях/);
+assert.equal(accessoryModelVisual.measurements.accessorySignals.eyeglasses, 0.88);
+const accessoryModelAudit = buildPhotoExportAudit({
+  technicalReport: passingFileReport,
+  visualReport: accessoryModelVisual,
+  compressionRatio: 10,
+  manualChecks: ['glasses'],
+});
+const accessoryAuditCheck = accessoryModelAudit.checks.find(item => item.id === 'accessories');
+assert.equal(accessoryAuditCheck.status, 'unknown');
+assert.equal(accessoryAuditCheck.manuallyConfirmed, true,
+  'the existing manual glasses check resolves only the accessory unknown');
+assert.equal(canDownloadPhotoExport({ audit: accessoryModelAudit, compressionRatio: 10 }), false,
+  'manual accessory confirmation cannot bypass remaining export review');
+
+
 assert.equal(exportAudit.technicalStatus, 'pass');
 assert.equal(exportAudit.finalStatus, 'review', 'manual review is required until all checks are confirmed');
 assert.equal(exportAudit.unknownCount, 15, 'five AI unknowns and ten unconfirmed manual checklist items are explicit');
@@ -545,6 +679,56 @@ const darkBackground = evaluatePhotoVisual({
 });
 assert.equal(darkBackground.checks.find(item => item.id === 'background').status, 'warning');
 assert.equal(buildPhotoAnalysisInsights(darkBackground).priority, 'medium');
+
+// Whole-frame black clipping can come from dark hair or clothing. It must not
+// trigger a face-exposure warning when the detected face itself is well exposed.
+const darkClothingPhoto = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes,
+  pixelMetrics: {
+    ...pixels,
+    clippedDarkRatio: 0.22,
+    clippedLightRatio: 0.01,
+    faceClippedDarkRatio: 0.002,
+    faceClippedLightRatio: 0.001,
+  },
+});
+assert.equal(darkClothingPhoto.checks.find(item => item.id === 'exposure').status, 'pass',
+  'dark clothing outside the face must not create an exposure warning');
+
+const clippedFacePhoto = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes,
+  pixelMetrics: { ...pixels, faceClippedDarkRatio: 0.09, faceClippedLightRatio: 0 },
+});
+assert.equal(clippedFacePhoto.checks.find(item => item.id === 'exposure').status, 'warning',
+  'real clipping inside the face region remains a warning');
+
+const unknownAccessories = buildPhotoAnalysisInsights({
+  checks: [
+    { id: 'accessories', label: 'Аксессуары', status: 'unknown', detail: 'Модель не смогла надёжно определить наличие аксессуаров.' },
+    { id: 'face-visibility', label: 'Видимость лица', status: 'unknown', detail: 'Визуальная сверка требуется вручную.' },
+  ],
+});
+assert.doesNotMatch(unknownAccessories.actions.find(item => item.id === 'accessories').instruction, /Снимите очки/);
+assert.match(unknownAccessories.actions.find(item => item.id === 'accessories').instruction, /Проверьте вручную/);
+const fourManualItems = buildPhotoAnalysisInsights({ checks: [
+  { id: 'face-visibility', label: 'Видимость лица', status: 'unknown' },
+  { id: 'accessories', label: 'Аксессуары', status: 'unknown' },
+  { id: 'eye-glare', label: 'Блики на глазах', status: 'unknown' },
+  { id: 'head-size', label: 'Размер головы', status: 'unknown' },
+] });
+assert.equal(fourManualItems.unknownCount, 4);
+assert.equal(fourManualItems.actions.length, 4,
+  'all four prioritized manual-review items are included in the recommendation plan');
+const fiveManualItems = buildPhotoAnalysisInsights({ checks: [
+  { id: 'face-visibility', label: 'Видимость лица', status: 'unknown' },
+  { id: 'accessories', label: 'Аксессуары', status: 'unknown' },
+  { id: 'eye-glare', label: 'Блики на глазах', status: 'unknown' },
+  { id: 'head-size', label: 'Размер головы', status: 'unknown' },
+  { id: 'background', label: 'Фон', status: 'unknown' },
+] });
+assert.equal(fiveManualItems.unknownCount, 5);
+assert.equal(fiveManualItems.actions.length, 5,
+  'the recommendation list must never hide manual-review items when there are more than four');
 assert.equal(buildPhotoAnalysisInsights({ checks: [{ id: 'ok', status: 'pass' }] }).priority, 'low');
 assert.equal(buildPhotoAnalysisInsights({ checks: [] }).priority, 'manual');
 
@@ -573,6 +757,36 @@ assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
 assert.match(photoPageSource, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
 assert.match(photoPageSource, /photoExportRunRef\.current/,
   'export generation is guarded against concurrent clicks');
+assert.match(photoPageSource, /singlePhotoFileRef/,
+  'the single-photo file remains available for an explicit re-analysis');
+assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+  'single-photo inspection accepts the newly selected consent state immediately');
+assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+  'family-photo inspection accepts the newly selected consent state immediately');
+assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
+  'changing MediaPipe consent after upload re-runs the current single photo');
+assert.match(photoPageSource, /function resetPhotoCheck\(\) \{[\s\S]*singlePhotoFileRef\.current = null;[\s\S]*photoBatchFilesRef\.current = \[\];/,
+  'resetting the checker releases retained single and family photo references');
+assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics\)/,
+  'changing MediaPipe consent after a family batch re-runs the family photos');
+assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
+  'consent cannot change midway through an active photo analysis');
+assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
+  'the redesigned UI renders every prioritized manual-review action');
+assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
+  'the UI must not truncate the manual-review action list');
+assert.match(photoPageSource, /photo-result-overview/,
+  'the results screen starts with a clear human-readable status summary');
+assert.match(photoPageSource, /photo-result-guidance/,
+  'the results screen presents the next steps before technical details');
+assert.match(photoPageSource, /photo-result-full-report/,
+  'technical and detailed AI diagnostics are hidden in a collapsed report');
+assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
+  'advanced crop controls are collapsed until requested');
+assert.match(photoPageSource, /className="bottom-action-bar"/,
+  'the standard bottom action bar remains unchanged');
+assert.doesNotMatch(photoPageSource, /is-replace-only/,
+  'Photo Checker must not apply a special replace-only bottom-bar layout');
 assert.match(photoPageSource, /Ручная сверка итогового файла/,
   'manual review is positioned with the final cropped photo');
 assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
