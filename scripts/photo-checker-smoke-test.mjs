@@ -119,6 +119,8 @@ const pixels = {
   backgroundSaturation: 12,
   clippedDarkRatio: 0.01,
   clippedLightRatio: 0.01,
+  faceClippedDarkRatio: 0,
+  faceClippedLightRatio: 0,
 };
 
 const eyeLandmarks = landmarks.map(point => ({ ...point }));
@@ -677,6 +679,37 @@ const darkBackground = evaluatePhotoVisual({
 });
 assert.equal(darkBackground.checks.find(item => item.id === 'background').status, 'warning');
 assert.equal(buildPhotoAnalysisInsights(darkBackground).priority, 'medium');
+
+// Whole-frame black clipping can come from dark hair or clothing. It must not
+// trigger a face-exposure warning when the detected face itself is well exposed.
+const darkClothingPhoto = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes,
+  pixelMetrics: {
+    ...pixels,
+    clippedDarkRatio: 0.22,
+    clippedLightRatio: 0.01,
+    faceClippedDarkRatio: 0.002,
+    faceClippedLightRatio: 0.001,
+  },
+});
+assert.equal(darkClothingPhoto.checks.find(item => item.id === 'exposure').status, 'pass',
+  'dark clothing outside the face must not create an exposure warning');
+
+const clippedFacePhoto = evaluatePhotoVisual({
+  faceDetectionAvailable: true, faceCount: 1, landmarks, blendshapes,
+  pixelMetrics: { ...pixels, faceClippedDarkRatio: 0.09, faceClippedLightRatio: 0 },
+});
+assert.equal(clippedFacePhoto.checks.find(item => item.id === 'exposure').status, 'warning',
+  'real clipping inside the face region remains a warning');
+
+const unknownAccessories = buildPhotoAnalysisInsights({
+  checks: [
+    { id: 'accessories', label: 'Аксессуары', status: 'unknown', detail: 'Модель не смогла надёжно определить наличие аксессуаров.' },
+    { id: 'face-visibility', label: 'Видимость лица', status: 'unknown', detail: 'Визуальная сверка требуется вручную.' },
+  ],
+});
+assert.doesNotMatch(unknownAccessories.actions.find(item => item.id === 'accessories').instruction, /Снимите очки/);
+assert.match(unknownAccessories.actions.find(item => item.id === 'accessories').instruction, /Проверьте вручную/);
 assert.equal(buildPhotoAnalysisInsights({ checks: [{ id: 'ok', status: 'pass' }] }).priority, 'low');
 assert.equal(buildPhotoAnalysisInsights({ checks: [] }).priority, 'manual');
 
