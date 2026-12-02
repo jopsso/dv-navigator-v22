@@ -590,6 +590,8 @@ export default function PhotoPage() {
   function togglePhotoSelfCheck(checkId) { triggerHaptic(); setPhotoSelfChecks(current => current.includes(checkId) ? current.filter(item => item !== checkId) : [...current, checkId]); }
   function resetPhotoCheck() {
     triggerHaptic();
+    singlePhotoFileRef.current = null;
+    photoBatchFilesRef.current = [];
     setPhotoResult(null); setPhotoMeta(null); setPhotoPreviewUrl(''); setPhotoPreviewMode('original'); setPhotoVisualReport(null); setPhotoVisionMessage('');
     setPhotoExportUrl(''); setPhotoExportBlob(null); setPhotoDownloadMessage(''); setPhotoExportMeta(null);
     setPhotoExportMessage(''); setPhotoSelfChecks([]); setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); setPhotoIssueFocus('');
