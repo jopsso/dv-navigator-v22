@@ -462,10 +462,11 @@ export default function PhotoPage() {
     const alreadyPrepared = photoBatchResults.every(item => item.finalBlob && item.finalUrl);
     if (alreadyPrepared) {
       const blockedIndex = photoBatchResults.findIndex(item => (
-        item.finalTechnicalReport?.technicalStatus
-          ? item.finalTechnicalReport.technicalStatus !== 'pass'
-          : false
-      ) || (item.finalVisualReport?.warningCount || 0) > 0);
+        !item.finalTechnicalReport
+        || item.finalTechnicalReport.technicalStatus !== 'pass'
+        || !item.finalVisualReport
+        || (item.finalVisualReport.warningCount || 0) > 0
+      ));
       if (blockedIndex >= 0) {
         const blockedItem = photoBatchResults[blockedIndex];
         const warning = blockedItem.finalVisualReport?.checks?.find(check => check.status === 'warning');
@@ -853,9 +854,19 @@ export default function PhotoPage() {
                     <div className="photo-family-result-list">
                       {photoBatchResults.map((item, index) => {
                         const checks = Array.isArray(item.checks) ? item.checks : [];
+                        const isPrepared = Boolean(item.finalUrl && item.finalBlob);
                         const issueChecks = checks.filter(check => check.status !== 'pass');
                         const technicalIssues = item.technicalIssues || [];
-                        const tone = item.overallStatus === 'pass' ? 'clear' : item.overallStatus === 'review' ? 'review' : 'warning';
+                        const finalAuditAvailable = isPrepared && Boolean(item.finalTechnicalReport && item.finalVisualReport);
+                        const effectiveStatus = finalAuditAvailable
+                          ? getPhotoResultStatus({
+                            technicalStatus: item.finalTechnicalReport.technicalStatus,
+                            visualStatus: item.finalVisualReport.visualStatus,
+                            warningCount: item.finalVisualReport.warningCount || 0,
+                            unknownCount: item.finalVisualReport.unknownCount || 0,
+                          })
+                          : isPrepared ? 'review' : item.overallStatus;
+                        const tone = effectiveStatus === 'pass' ? 'clear' : effectiveStatus === 'review' ? 'review' : 'warning';
                         const statusLabels = {
                           pass: 'Без замечаний',
                           'technical-warning': 'Проблема с файлом',
@@ -874,8 +885,7 @@ export default function PhotoPage() {
                           warning: 'Ниже указаны параметры, которые AI отметил как требующие внимания. Исправьте их и проверьте фотографию повторно.',
                           review: 'AI не смог подтвердить часть требований автоматически. Это не означает, что фото неправильное: сверьте отмеченные пункты вручную.',
                         };
-                        const isPrepared = Boolean(item.finalUrl && item.finalBlob);
-                        return <article className={"photo-family-result-card tone-" + tone + " status-" + item.overallStatus} key={item.id}>
+                        return <article className={"photo-family-result-card tone-" + tone + " status-" + effectiveStatus} key={item.id}>
                           <div className="photo-family-result-top">
                             <div className="photo-family-person">
                               {item.thumbnailUrl ? <img className="photo-family-thumb" src={item.thumbnailUrl} alt={"Исходное фото участника " + (index + 1)} /> : <span className="photo-family-avatar">{index + 1}</span>}
@@ -887,7 +897,7 @@ export default function PhotoPage() {
                                 </select>
                               </div>
                             </div>
-                            <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[item.overallStatus] || 'Нужна сверка'}</span>
+                            <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[effectiveStatus] || 'Нужна сверка'}</span>
                           </div>
 
                           <section className={"photo-family-member-overview is-" + tone}>
@@ -896,14 +906,14 @@ export default function PhotoPage() {
                                 <Icon name={tone === 'clear' ? 'check' : tone === 'review' ? 'clipboard' : 'info'} size={19}/>
                               </span>
                               <div>
-                                <h4>{statusHeadlines[item.overallStatus] || 'Нужна дополнительная проверка'}</h4>
-                                <p>{statusSummaries[item.overallStatus] || statusSummaries.review}</p>
+                                <h4>{statusHeadlines[effectiveStatus] || 'Нужна дополнительная проверка'}</h4>
+                                <p>{statusSummaries[effectiveStatus] || statusSummaries.review}</p>
                               </div>
                             </div>
                             <div className="photo-family-metrics">
-                              <span><strong>{item.technicalPassed}/{item.technicalTotal}</strong><small>Технические проверки</small></span>
-                              <span><strong>{item.visualWarnings}</strong><small>Замечания AI</small></span>
-                              <span><strong>{item.visualUnknown}</strong><small>На ручную сверку</small></span>
+                              <span><strong>{finalAuditAvailable ? item.finalTechnicalReport.passedCount : item.technicalPassed}/{finalAuditAvailable ? item.finalTechnicalReport.checks?.length || 0 : item.technicalTotal}</strong><small>{isPrepared ? 'Технические проверки JPEG' : 'Технические проверки'}</small></span>
+                              <span><strong>{finalAuditAvailable ? item.finalVisualReport.warningCount || 0 : item.visualWarnings}</strong><small>Замечания AI</small></span>
+                              <span><strong>{finalAuditAvailable ? item.finalVisualReport.unknownCount || 0 : item.visualUnknown}</strong><small>На ручную сверку</small></span>
                             </div>
                           </section>
 
