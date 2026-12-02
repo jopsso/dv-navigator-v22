@@ -1568,7 +1568,7 @@ export default function PhotoPage() {
               <section className="photo-ai-consent-card" aria-label="Настройка расширенного AI-анализа">
                 <label className="photo-ai-consent-toggle">
                   <input type="checkbox" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
-                  <span><strong>Расширенный AI-анализ (MediaPipe)</strong><small>Разрешить запуск моделей и передачу технических метрик Google</small></span>
+                  <span><strong>Расширенный AI-анализ (MediaPipe)</strong><small>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google.</small></span>
                 </label>
                 <details className="photo-ai-consent-details">
                   <summary>Что это означает</summary>
