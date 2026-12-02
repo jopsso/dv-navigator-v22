@@ -1126,7 +1126,7 @@ assert.ok(photoPageSource.includes('Уровень глаз от нижнего 
 assert.ok(photoPageSource.includes('Проверено автоматически'));
 assert.ok(photoPageSource.includes('Подробный отчёт AI'));
 assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
-assert.ok(photoPageSource.includes('Получить файл · 129 ★'));
+assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
 assert.ok(photoPageSource.includes('photo-result-sticky-action-bar'));
 assert.ok(photoPageSource.includes('photo-result-settings-panel'));
 assert.ok(!photoPageSource.includes('Что можно улучшить'));
