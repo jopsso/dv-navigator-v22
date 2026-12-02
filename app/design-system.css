@@ -10044,60 +10044,68 @@ html[data-dv-theme="dark"] .photo-requirements-icon {
 }
 
 
-/* PHOTO ENTRY — native full-width iOS tab bar and final family paywall composition. */
+/* GLOBAL NATIVE MOBILE NAV — one full-width Apple Glass dock on every app tab. */
 @media (max-width: 700px) {
-  body:has(.photo-mobile-nav) { padding-bottom: 0 !important; }
-  body:has(.photo-mobile-nav)::after { content: none !important; display: none !important; }
-  .photo-entry-shell > .main-area > .content-wrap.has-fixed-action-bar:has(.photo-workspace):not(:has(.bottom-action-bar)) {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
-  }
-  .photo-entry-shell > .main-area > .content-wrap.has-fixed-action-bar:has(.photo-workspace .bottom-action-bar) {
-    padding-bottom: calc(160px + env(safe-area-inset-bottom)) !important;
-  }
-  .native-app-shell .mobile-nav.photo-mobile-nav {
-    position: fixed !important; top: auto !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+  body:has(.native-app-shell .mobile-nav) { padding-bottom: 0 !important; }
+  body:has(.native-app-shell .mobile-nav)::after { content: none !important; display: none !important; }
+
+  .native-app-shell .mobile-nav {
+    position: fixed !important;
+    top: auto !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
     width: 100% !important; max-width: none !important;
-    min-height: calc(72px + env(safe-area-inset-bottom)) !important; height: auto !important;
-    display: flex !important; align-items: center !important; justify-content: space-around !important; gap: 0 !important;
-    margin: 0 !important; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
-    border: 0 !important; border-top: 0.5px solid rgba(60, 60, 67, 0.12) !important; border-radius: 0 !important;
-    background: rgba(255, 255, 255, 0.84) !important; box-shadow: none !important;
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); z-index: 1000 !important;
+    height: calc(72px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(72px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; justify-content: space-around !important;
+    gap: 0 !important; margin: 0 !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
+    border: 0 !important; border-top: 0.5px solid rgba(60, 60, 67, 0.12) !important;
+    border-radius: 0 !important;
+    background: rgba(242, 242, 247, 0.92) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    z-index: 1000 !important;
+    pointer-events: auto;
   }
-  .native-app-shell .mobile-nav.photo-mobile-nav button {
-    position: static !important; display: flex !important; flex: 1 1 20% !important; width: 20% !important;
-    min-width: 0 !important; height: 58px !important; min-height: 58px !important;
+  .native-app-shell .mobile-nav button {
+    position: static !important; display: flex !important;
+    flex: 1 1 20% !important; width: 20% !important; min-width: 0 !important;
+    height: 58px !important; min-height: 58px !important;
     flex-direction: column !important; align-items: center !important; justify-content: center !important;
     gap: 4px !important; margin: 0 !important; padding: 0 2px !important;
     border: 0 !important; border-radius: 0 !important; background: transparent !important;
     color: #8E8E93 !important; transform: none !important;
   }
-  .native-app-shell .mobile-nav.photo-mobile-nav button.active { color: #007AFF !important; }
-  .native-app-shell .mobile-nav.photo-mobile-nav button:active { transform: none !important; }
-  .native-app-shell .mobile-nav.photo-mobile-nav button svg,
-  .native-app-shell .mobile-nav.photo-mobile-nav button.active svg {
+  .native-app-shell .mobile-nav button.active { color: #007AFF !important; background: transparent !important; }
+  .native-app-shell .mobile-nav button:active { transform: none !important; }
+  .native-app-shell .mobile-nav button svg,
+  .native-app-shell .mobile-nav button.active svg {
     display: block !important; width: 22px !important; height: 22px !important;
     margin: 0 !important; transform: none !important; stroke-width: 1.8px;
   }
-  .native-app-shell .mobile-nav.photo-mobile-nav button small,
-  .native-app-shell .mobile-nav.photo-mobile-nav button.active small {
+  .native-app-shell .mobile-nav button small,
+  .native-app-shell .mobile-nav button.active small {
     position: static !important; display: block !important; width: 100% !important; max-width: 100% !important;
     height: auto !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important;
     color: inherit !important; font-size: 9px !important; font-weight: 600 !important; line-height: 1.1 !important;
     text-align: center !important; text-overflow: ellipsis !important; white-space: nowrap !important;
     opacity: 1 !important; transform: none !important; pointer-events: none;
   }
+  .native-app-shell .bottom-action-bar { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
 }
 @media (max-width: 360px) {
-  .native-app-shell .mobile-nav.photo-mobile-nav button small,
-  .native-app-shell .mobile-nav.photo-mobile-nav button.active small { font-size: 8.5px !important; }
+  .native-app-shell .mobile-nav button small,
+  .native-app-shell .mobile-nav button.active small { font-size: 8.5px !important; }
 }
 @media (max-width: 700px) {
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav.photo-mobile-nav {
-    border-top-color: rgba(84, 84, 88, 0.55) !important; background: rgba(28, 28, 30, 0.9) !important;
+  html[data-dv-theme="dark"] .native-app-shell .mobile-nav {
+    border-top-color: rgba(84, 84, 88, 0.55) !important;
+    background: rgba(28, 28, 30, 0.94) !important;
+    box-shadow: none !important;
   }
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav.photo-mobile-nav button { color: #8E8E93 !important; }
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav.photo-mobile-nav button.active { color: #0A84FF !important; }
+  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button { color: #8E8E93 !important; background: transparent !important; }
+  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active { color: #0A84FF !important; background: transparent !important; }
 }
 
 /* Family paywall: 24px outer card, 16px inset checkout capsule. */

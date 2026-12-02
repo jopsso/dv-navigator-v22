@@ -1094,12 +1094,14 @@ assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
   'family export remains available after each member review');
 
 
-// Final entry-screen QA: route-scoped full-width tabs, family paywall geometry,
+// Final entry-screen QA: global full-width tabs, family paywall geometry,
 // isolated AI privacy disclosure, and natural agreement language.
 assert.match(nativeShellSource, /photo-entry-shell/);
 assert.match(nativeShellSource, /photo-mobile-nav/);
-assert.match(photoDesignSource, /\.native-app-shell \.mobile-nav\.photo-mobile-nav[\s\S]{0,900}left: 0 !important[\s\S]{0,900}border-top: 0\.5px solid/);
-assert.match(photoDesignSource, /body:has\(\.photo-mobile-nav\)::after[\s\S]{0,120}display: none !important/);
+assert.match(photoDesignSource, /\\.native-app-shell \\.mobile-nav\\s*\\{[\\s\\S]{0,900}position: fixed !important[\\s\\S]{0,900}border-top: 0\\.5px solid/);
+assert.match(photoDesignSource, /background: rgba\\(242, 242, 247, 0\\.92\\) !important/);
+assert.match(photoDesignSource, /html\\[data-dv-theme="dark"\\] \\.native-app-shell \\.mobile-nav[\\s\\S]{0,240}background: rgba\\(28, 28, 30, 0\\.94\\) !important/);
+assert.match(photoDesignSource, /body:has\\(\\.native-app-shell \\.mobile-nav\\)::after[\\s\\S]{0,120}display: none !important/);
 assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\):not\(:has\(\.bottom-action-bar\)\)[\s\S]{0,180}padding-bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
 assert.doesNotMatch(photoPageSource, /<span className="photo-mode-lock"/);
 assert.match(photoPageSource, /buttonLabel: 'Открыть за 399 ★'/);
