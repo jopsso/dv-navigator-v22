@@ -845,7 +845,7 @@ assert.match(photoPageSource, /photo-requirements-icon/,
   'the official requirements disclosure shares the same trust icon grid');
 assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
-assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 2,
+assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
 assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
   'AI telemetry consent is never enabled automatically');
