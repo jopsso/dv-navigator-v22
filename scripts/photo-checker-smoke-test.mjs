@@ -885,7 +885,8 @@ assert.match(photoStylesSource, /\.photo-preview-wrap\.is-original[^\n]*touch-ac
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
 assert.match(photoPageSource, /photo-family-manual-review/);
-assert.match(photoPageSource, /Скачать все готовые фотографии/);
+assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
+  'the family archive download action remains available after per-member manual review');
 assert.match(photoPageSource, /replaceFamilyPhoto/);
 assert.match(photoPageSource, /removeFamilyPhoto/);
 
