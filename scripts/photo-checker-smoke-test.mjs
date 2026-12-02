@@ -1134,3 +1134,7 @@ assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
 
 assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar"/);
 assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVisualReport\) && <div className="bottom-action-bar">/);
+
+assert.match(photoDesignSystemSource, /photo-result-preview-card \\{ order:1/);
+assert.match(photoDesignSystemSource, /photo-result-primary-warning \\{ order:2/);
+assert.match(photoDesignSystemSource, /photo-result-purchase \\{ order:4/);

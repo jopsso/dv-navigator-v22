@@ -10226,7 +10226,7 @@ html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button:not(:disabl
 .photo-result-ai-setting>div { display:grid;gap:3px;min-width:0; }
 .photo-result-ai-setting strong { color:var(--result-ink);font-size:13px; }
 .photo-result-ai-setting small { color:var(--result-secondary);font-size:11px;line-height:1.35; }
-.apple-photo-result-screen .photo-result-preview-card { order:2;display:flex!important;flex-direction:column;gap:10px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important; }
+.apple-photo-result-screen .photo-result-preview-card { order:1;display:flex!important;flex-direction:column;gap:10px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important; }
 .apple-photo-result-screen .photo-result-preview-heading { align-items:flex-end;padding:0 1px!important; }
 .apple-photo-result-screen .photo-result-preview-heading h3 { margin:0!important;color:var(--result-ink)!important;font-size:18px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.025em!important; }
 .apple-photo-result-screen .photo-result-preview-heading p { margin:4px 0 0!important;color:var(--result-secondary)!important;font-size:12px!important; }
@@ -10264,7 +10264,7 @@ html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button:not(:disabl
 .photo-result-preview-actions .photo-crop-controls { display:grid;gap:10px; }
 .photo-result-preview-actions .photo-crop-control { display:grid;grid-template-columns:1fr auto;gap:6px 10px; }
 .photo-result-preview-actions .photo-crop-control input { grid-column:1/-1;width:100%; }
-.photo-result-primary-warning { display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border-radius:12px;color:#8A5B00;background:rgba(255,159,10,.13); }
+.photo-result-primary-warning { order:2;display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border-radius:12px;color:#8A5B00;background:rgba(255,159,10,.13); }
 .photo-result-primary-warning>svg { flex:0 0 18px;margin-top:1px; }
 .photo-result-primary-warning>div { display:grid;gap:3px; }
 .photo-result-primary-warning strong { color:var(--result-ink);font-size:13px; }
@@ -10300,6 +10300,7 @@ html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button:not(:disabl
 .apple-photo-result-screen .photo-result-full-report details { border-top:1px solid var(--result-line); }
 .apple-photo-result-screen .photo-result-full-report details>summary { min-height:44px;padding:8px 2px;color:var(--result-ink);font-size:12px;font-weight:650; }
 .apple-photo-result-screen .photo-result-full-report .photo-disclosure-content { padding:0 2px 12px!important; }
+.apple-photo-result-screen .photo-result-purchase { order:4; }
 .photo-result-purchase { display:grid;gap:11px;margin:0;padding:16px 14px;border:1px solid var(--result-line);border-radius:18px;background:var(--result-fill); }
 .photo-result-purchase-heading h3 { margin:0;color:var(--result-ink);font-size:18px;line-height:1.2;font-weight:720; }
 .photo-result-purchase-heading p { margin:4px 0 0;color:var(--result-secondary);font-size:11px;line-height:1.4; }
