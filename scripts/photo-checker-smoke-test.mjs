@@ -710,6 +710,15 @@ const unknownAccessories = buildPhotoAnalysisInsights({
 });
 assert.doesNotMatch(unknownAccessories.actions.find(item => item.id === 'accessories').instruction, /Снимите очки/);
 assert.match(unknownAccessories.actions.find(item => item.id === 'accessories').instruction, /Проверьте вручную/);
+const fourManualItems = buildPhotoAnalysisInsights({ checks: [
+  { id: 'face-visibility', label: 'Видимость лица', status: 'unknown' },
+  { id: 'accessories', label: 'Аксессуары', status: 'unknown' },
+  { id: 'eye-glare', label: 'Блики на глазах', status: 'unknown' },
+  { id: 'head-size', label: 'Размер головы', status: 'unknown' },
+] });
+assert.equal(fourManualItems.unknownCount, 4);
+assert.equal(fourManualItems.actions.length, 4,
+  'all four prioritized manual-review items are included in the recommendation plan');
 assert.equal(buildPhotoAnalysisInsights({ checks: [{ id: 'ok', status: 'pass' }] }).priority, 'low');
 assert.equal(buildPhotoAnalysisInsights({ checks: [] }).priority, 'manual');
 
@@ -752,6 +761,10 @@ assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMet
   'changing MediaPipe consent after a family batch re-runs the family photos');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
+assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.map\(action/,
+  'the UI renders every prioritized manual-review action instead of hiding the fourth item');
+assert.doesNotMatch(photoPageSource, /photoAnalysisInsights\?\.actions\?\.slice\(0,\s*3\)/,
+  'the UI must not truncate the manual-review action list to three items');
 assert.match(photoPageSource, /Ручная сверка итогового файла/,
   'manual review is positioned with the final cropped photo');
 assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
