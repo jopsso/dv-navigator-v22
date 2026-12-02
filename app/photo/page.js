@@ -119,8 +119,8 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
   let objectUrl = '';
   let image = null;
   let analysisCanvas = null;
+  let imageBitmapFallback = null;
   try {
-    let imageBitmapFallback = null;
     if (assessment.canDecode) {
       const canonicalMime = PHOTO_CANONICAL_MIME_TYPES[assessment.format];
       const previewBlob = canonicalMime && file.type !== canonicalMime
@@ -130,8 +130,18 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
       image = await new Promise(resolve => {
         const candidate = new Image();
         candidate.decoding = 'async';
-        candidate.onload = () => resolve(candidate);
-        candidate.onerror = () => resolve(null);
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          candidate.onload = null;
+          candidate.onerror = null;
+          resolve(value);
+        };
+        const timeoutId = window.setTimeout(() => finish(null), 12000);
+        candidate.onload = () => finish(candidate);
+        candidate.onerror = () => finish(null);
         candidate.src = objectUrl;
       });
 
@@ -216,6 +226,8 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
     return {
       objectUrl,
       image,
+      width: decodedWidth,
+      height: decodedHeight,
       assessment,
       // File-level checks always use original decoded dimensions and original bytes.
       technicalReport,
@@ -304,8 +316,8 @@ function buildFamilyPhotoResult(file, index, inspection) {
     name: file.name || ('Фото ' + (index + 1)),
     formatLabel: inspection.assessment.formatLabel,
     size: file.size,
-    width: inspection.image?.naturalWidth || null,
-    height: inspection.image?.naturalHeight || null,
+    width: inspection.width || inspection.image?.naturalWidth || inspection.image?.width || null,
+    height: inspection.height || inspection.image?.naturalHeight || inspection.image?.height || null,
     analysisResolution: inspection.analysisResolution || null,
     overallStatus,
     technicalStatus: technical?.technicalStatus || 'fail',
@@ -513,8 +525,8 @@ export default function PhotoPage() {
         type: file.type || 'не определён',
         format: inspection.assessment.format,
         formatLabel: inspection.assessment.formatLabel,
-        width: inspection.image?.naturalWidth || inspection.image?.width || null,
-        height: inspection.image?.naturalHeight || inspection.image?.height || null,
+        width: inspection.width || inspection.image?.naturalWidth || inspection.image?.width || null,
+        height: inspection.height || inspection.image?.naturalHeight || inspection.image?.height || null,
         analysisResolution: inspection.analysisResolution || null,
         readable: Boolean(inspection.image),
       });
