@@ -73,7 +73,10 @@ assert.match(photoPage, /Техническая и визуальная пров
 assert.match(photoPage, /photo_pass_7d/);
 assert.match(photoPage, /photo-batch-card/);
 assert.match(photoPage, /hasPremiumAccess \?/);
-assert.match(photoPage, /photoVisualReport\.checks\.(?:map|filter)/);
+assert.match(photoPage, /photoAutomatedPassedChecks\.map/);
+assert.match(photoPage, /photoAnalysisInsights\.actions\.map/);
+assert.doesNotMatch(photoPage, /photoVisualReport\.checks\.(?:map|filter)/,
+  'the single-photo report avoids duplicating the automated checklist');
 assert.match(photoPage, /photoAnalysisInsights/);
 assert.match(photoPage, /inspectBrowserPhotoFile/);
 assert.match(photoPage, /getPhotoFileAssessment/);

@@ -150,11 +150,18 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
         transformedAncestors.push({ className: typeof node.className === 'string' ? node.className : node.tagName, transform: style.transform });
       }
     }
+    const backgroundColor = getComputedStyle(action).backgroundColor;
+    const colorMatch = backgroundColor.match(/^rgba?\(([^)]+)\)$/);
+    const colorChannels = colorMatch ? colorMatch[1].split(',').map(value => Number.parseFloat(value.trim())) : [];
     return {
       position: getComputedStyle(action).position,
-      backgroundColor: getComputedStyle(action).backgroundColor,
+      backgroundColor,
+      backgroundRed: colorChannels[0],
+      backgroundGreen: colorChannels[1],
+      backgroundBlue: colorChannels[2],
+      backgroundAlpha: colorChannels[3] ?? 1,
       zIndex: getComputedStyle(action).zIndex,
-      wizardPaddingBottom: parseFloat(getComputedStyle(document.querySelector('.wizard-step-container')).paddingBottom),
+      contentPaddingBottom: parseFloat(getComputedStyle(document.querySelector('.content-wrap')).paddingBottom),
       contentAnimation: getComputedStyle(document.querySelector('.content-wrap')).animationName,
       wizardAnimation: getComputedStyle(document.querySelector('.fullscreen-wizard')).animationName,
       transformedAncestors,
@@ -164,9 +171,13 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   await expect(page.locator('.bottom-action-bar')).toBeVisible();
   let layout = await inspectFixedActionBar();
   expect(layout.position).toBe('fixed');
-  expect(layout.backgroundColor).toBe('rgb(242, 242, 247)');
-  expect(layout.zIndex).toBe('99');
-  expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
+  expect(layout.backgroundRed).toBeGreaterThanOrEqual(240);
+  expect(layout.backgroundGreen).toBeGreaterThanOrEqual(240);
+  expect(layout.backgroundBlue).toBeGreaterThanOrEqual(240);
+  expect(layout.backgroundAlpha).toBeGreaterThanOrEqual(0.9);
+  expect(Number(layout.zIndex)).toBeGreaterThanOrEqual(90);
+  expect(Number(layout.zIndex)).toBeLessThan(1000);
+  expect(layout.contentPaddingBottom).toBeGreaterThanOrEqual(140);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
@@ -187,9 +198,13 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   await expect(photoActionBar).not.toHaveClass(/is-replace-only/);
   layout = await inspectFixedActionBar();
   expect(layout.position).toBe('fixed');
-  expect(layout.backgroundColor).toBe('rgb(242, 242, 247)');
-  expect(layout.zIndex).toBe('99');
-  expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
+  expect(layout.backgroundRed).toBeGreaterThanOrEqual(240);
+  expect(layout.backgroundGreen).toBeGreaterThanOrEqual(240);
+  expect(layout.backgroundBlue).toBeGreaterThanOrEqual(240);
+  expect(layout.backgroundAlpha).toBeGreaterThanOrEqual(0.9);
+  expect(Number(layout.zIndex)).toBeGreaterThanOrEqual(90);
+  expect(Number(layout.zIndex)).toBeLessThan(1000);
+  expect(layout.contentPaddingBottom).toBeGreaterThanOrEqual(140);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);

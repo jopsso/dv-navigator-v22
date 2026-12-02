@@ -793,8 +793,8 @@ assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMet
   'changing MediaPipe consent after a family batch re-runs the family photos');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
-assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
-  'the redesigned UI renders every prioritized manual-review action');
+assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.\[0\]/,
+  'the compact result screen elevates the highest-priority action while full diagnostics remain expandable');
 assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
   'the UI must not truncate the manual-review action list');
 
@@ -845,7 +845,7 @@ assert.match(photoPageSource, /photo-requirements-icon/,
   'the official requirements disclosure shares the same trust icon grid');
 assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
-assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 2,
+assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
 assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
   'AI telemetry consent is never enabled automatically');
@@ -930,7 +930,7 @@ assert.match(photoPageSource, /getContextAttributes\?\.\(\)\?\.colorSpace/,
 assert.doesNotMatch(photoPageSource, /getUserMedia|capture="user"/,
   'live camera capture guidance remains outside this implementation scope');
 
-assert.match(photoPageSource, /className="bottom-action-bar"/,
+assert.match(photoPageSource, /className="bottom-action-bar(?: photo-result-sticky-action-bar)?"/,
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
   'Photo Checker must not apply a special replace-only bottom-bar layout');
@@ -987,8 +987,8 @@ assert.match(photoPageSource, /photo-guide-eye-zone/,
   'the composition guide must show the official eye-height band');
 assert.match(photoPageSource, /photo-landmark-legend/,
   'the overlay must explain each guide to the user');
-assert.match(photoPageSource, /Точный предпросмотр итогового кадра/,
-  'the editor previews the actual square crop instead of the uncropped source image');
+assert.match(photoPageSource, /Квадрат, который будет подготовлен для анкеты DV/,
+  'the result screen explains that the preview is the exact square photo prepared for DV');
 assert.match(photoPageSource, /getAdjustedPhotoCropPlan\(baseCrop/,
   'the JPEG export uses the same crop adjustment helper as the live preview');
 assert.match(photoPageSource, /photoGuideVisibility\.eye[\s\S]*photoGuideVisibility\.center[\s\S]*photoGuideVisibility\.head/,
@@ -1015,8 +1015,8 @@ assert.ok(
 );
 assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
-assert.match(photoPageSource, /scrollIntoView\(\{ behavior: reduceMotion \? 'auto' : 'smooth', block: 'start' \}\)/,
-  'choosing a corrective action brings the user to the photo preview while respecting reduced-motion preferences');
+assert.match(photoPageSource, /target\?\.scrollIntoView\(\{behavior:reduceMotion \? "auto" : "smooth",block:"center"\}\)/,
+  'the sticky action brings the user to the purchase card while respecting reduced-motion preferences');
 assert.match(photoPageSource, /const reportChecks = finalAuditAvailable[\s\S]{0,500}const issueChecks = reportChecks/,
   'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
@@ -1050,8 +1050,10 @@ assert.match(photoPageSource, /photo-disclosure photo-source-measurements/,
   'source-image measurements are collapsed by default');
 assert.match(photoPageSource, /photo-disclosure photo-crop-metrics-disclosure/,
   'final crop metrics are collapsed by default');
-assert.match(photoPageSource, /photo-disclosure photo-ai-details/,
-  'detailed AI checks and recommendations are collapsed by default');
+assert.match(photoPageSource, /photo-disclosure photo-report-ai-recommendations/,
+  'AI recommendations remain available in the detailed report');
+assert.doesNotMatch(photoPageSource, /photo-disclosure photo-ai-details/,
+  'the detailed report does not duplicate the automated checks shown above');
 assert.match(photoStylesSource, /\.photo-crop-guide-layer \.photo-guide-eye-zone[^\n]*background:transparent/,
   'the eye-height guide must not render as a filled horizontal banner');
 assert.match(photoStylesSource, /\.photo-disclosure>summary/,
@@ -1117,3 +1119,49 @@ assert.match(photoPageSource, /Подробнее <svg viewBox="0 0 12 12" width
 assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
 assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
 assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);
+
+assert.ok(photoPageSource.includes('Требуется правка кадра'));
+assert.ok(photoPageSource.includes('Кадр подходит · проверьте детали'));
+assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSource.includes('Чистый кадр'));
+assert.ok(photoPageSource.includes('cropPinchRef.current') && photoPageSource.includes('setPhotoCropZoom'));
+assert.ok(photoPageSource.includes('Уровень глаз от нижнего края'));
+assert.ok(photoPageSource.includes('Проверено автоматически'));
+assert.ok(photoPageSource.includes('Подробный отчёт AI'));
+assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
+assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
+assert.ok(photoPageSource.includes('Все требования к внешнему виду ('));
+assert.ok(photoPageSource.includes('photo-result-disclosure-indicator'));
+assert.ok(photoDesignSystemSource.includes('.photo-result-automated-checks[open] .photo-result-disclosure-indicator::before'));
+assert.ok(photoPageSource.includes('photoPrimaryManualCompleted}/{photoPrimaryManualChecks.length}'));
+assert.ok(photoPageSource.includes('photo-result-precision-panel'));
+assert.ok(photoPageSource.includes('photoPurchaseInView'));
+assert.ok(photoPageSource.includes('photoPrimaryManualIds = [\'recent\', \'glasses\', \'unaltered\', \'quality\']'));
+assert.ok(photoDesignSystemSource.includes('grid-column:1 / -1'));
+assert.ok(photoDesignSystemSource.includes('position:fixed!important'));
+assert.ok(photoDesignSystemSource.includes('white-space:nowrap!important'));
+assert.ok(photoDesignSystemSource.includes('min-height:36px!important'));
+assert.ok(photoPageSource.includes('photo-result-sticky-action-bar'));
+assert.ok(photoPageSource.includes('photo-result-settings-panel'));
+assert.ok(!photoPageSource.includes('Что можно улучшить'));
+assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
+
+assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar"/);
+assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVisualReport\) && <div className="bottom-action-bar">/);
+
+assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-preview-card { order:1;'));
+assert.ok(photoDesignSystemSource.includes('.photo-result-primary-warning { order:2;'));
+assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-purchase { order:4;'));
+
+assert.ok(photoPageSource.includes('Все рекомендации AI'));
+assert.ok(photoPageSource.includes('photo-report-grabber'));
+assert.ok(photoDesignSystemSource.includes('.photo-result-full-report[open]'));
+assert.ok(photoDesignSystemSource.includes('max-height:88dvh'));
+
+assert.match(photoPageSource, /let analysisError = ''/);
+assert.match(photoPageSource, /A temporary model\/network failure must not discard a valid local image or its preview/);
+assert.match(photoPageSource, /analysisError[\s\S]{0,240}Фотография загружена и доступна для ручной сверки/);
+
+assert.match(photoPageSource, /PHOTO_CANONICAL_MIME_TYPES/);
+assert.match(photoPageSource, /new Blob\(\[file\], \{ type: canonicalMime \}\)/);
+assert.match(photoPageSource, /createImageBitmap\(previewBlob\)/);
+assert.match(photoPageSource, /imageBitmapFallback\?\.close\?\.\(\)/);

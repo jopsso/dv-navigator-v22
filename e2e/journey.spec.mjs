@@ -68,6 +68,9 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
       bottom: window.innerHeight - rect.bottom,
       left: rect.left,
       right: window.innerWidth - rect.right,
+      width: rect.width,
+      height: rect.height,
+      borderRadius: style.borderRadius,
       blur: style.backdropFilter,
       activeLabelOpacity: getComputedStyle(active.querySelector('small')).opacity,
       inactiveLabelOpacity: getComputedStyle(element.querySelector('button:not(.active) small')).opacity,
@@ -75,13 +78,15 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
     };
   });
   expect(dockLayout.position).toBe('fixed');
-  expect(dockLayout.bottom).toBeGreaterThanOrEqual(8);
-  expect(dockLayout.bottom).toBeLessThanOrEqual(30);
-  expect(dockLayout.left).toBeGreaterThanOrEqual(10);
-  expect(dockLayout.right).toBeGreaterThanOrEqual(10);
+  expect(Math.abs(dockLayout.bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(dockLayout.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(dockLayout.right)).toBeLessThanOrEqual(1);
+  expect(dockLayout.width).toBeGreaterThanOrEqual(388);
+  expect(dockLayout.height).toBeGreaterThanOrEqual(70);
+  expect(dockLayout.borderRadius).toBe('0px');
   expect(dockLayout.blur).toContain('blur');
   expect(dockLayout.activeLabelOpacity).toBe('1');
-  expect(dockLayout.inactiveLabelOpacity).toBe('0');
+  expect(dockLayout.inactiveLabelOpacity).toBe('1');
   expect(dockLayout.activeAriaCurrent).toBe('page');
 
   await apps.filter({ hasText: 'Фото' }).click();
