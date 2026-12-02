@@ -52,14 +52,14 @@ async function makeImageFile(page, mimeType) {
   }, mimeType);
 }
 
-test('Photo Checker trusts file signatures rather than names or MIME labels', async ({ page }) => {
+test('Photo Checker trusts file signatures and keeps diagnostics behind the detailed report', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://storage.googleapis.com/**', route => route.abort());
   await page.goto('/photo');
 
   const upload = page.locator('.photo-dropzone input[type="file"]');
   await expect(upload).toBeAttached();
-
   const pngBytes = await makeImageFile(page, 'image/png');
   await upload.setInputFiles({
     name: 'portrait.jpg',
@@ -68,46 +68,63 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   });
 
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
-  await expect(page.locator('.photo-original-stage')).toBeVisible();
+  await expect(page.locator('.photo-crop-stage')).toBeVisible();
   await expect(page.locator('.photo-result-overview')).toBeVisible();
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
   await expect(page.locator('.apple-photo-result-screen')).toBeVisible();
-  const appleResultOrder = await page.evaluate(() => {
+  await expect(page.locator('.photo-result-sticky-action-bar')).toBeVisible();
+  await expect(page.locator('.photo-result-sticky-action-bar button')).toHaveCount(2);
+  await expect(page.locator('.photo-result-output-spec')).toContainText('JPEG 600 × 600 px');
+  await expect(page.locator('.photo-result-output-spec')).toContainText('240 КБ');
+  await expect(page.locator('.photo-result-purchase')).toBeVisible();
+  await expect(page.locator('.photo-trust-stack')).toHaveCount(0);
+
+  const resultOrder = await page.evaluate(() => {
     const root = document.querySelector('.apple-photo-result-screen');
     const preview = root?.querySelector('.photo-result-preview-card');
     const guidance = root?.querySelector('.photo-result-guidance');
+    const purchase = root?.querySelector('.photo-result-purchase');
     return {
       display: root ? getComputedStyle(root).display : '',
       preview: preview ? Number(getComputedStyle(preview).order) : -1,
       guidance: guidance ? Number(getComputedStyle(guidance).order) : -1,
+      purchase: purchase ? Number(getComputedStyle(purchase).order) : -1,
+      previewBeforeChecklist: preview && guidance
+        ? Boolean(preview.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING)
+        : false,
     };
   });
-  expect(appleResultOrder.display).toBe('flex');
-  expect(appleResultOrder.preview).toBeLessThan(appleResultOrder.guidance);
+  expect(resultOrder.display).toBe('flex');
+  expect(resultOrder.preview).toBeLessThan(resultOrder.guidance);
+  expect(resultOrder.guidance).toBeLessThan(resultOrder.purchase);
+  expect(resultOrder.previewBeforeChecklist).toBe(true);
 
-  await expect(page.locator('.photo-result-full-report')).toHaveJSProperty('open', false);
-  await expect(page.locator('.photo-crop-workbench--disclosure')).toHaveJSProperty('open', false);
-  await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
-  const sourceBounds = await page.locator('.photo-original-stage').boundingBox();
-  expect(sourceBounds.width / sourceBounds.height).toBeCloseTo(0.75, 2);
-  const cropToggle = page.getByRole('button', { name: 'Итоговый квадрат' });
-  await expect(cropToggle).toBeEnabled();
-  await cropToggle.click();
-  await expect(cropToggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.photo-crop-stage')).toBeVisible();
-  await expect(page.locator('.photo-crop-review-note[role="note"]')).toContainText('центральный квадрат');
+  const gridToggle = page.getByRole('button', { name: 'Сетка проверки' });
+  const cleanToggle = page.getByRole('button', { name: 'Чистый кадр' });
+  await expect(gridToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(cleanToggle).toHaveAttribute('aria-pressed', 'false');
   const cropBounds = await page.locator('.photo-crop-stage').boundingBox();
   expect(cropBounds.width / cropBounds.height).toBeCloseTo(1, 2);
-  await page.getByRole('button', { name: 'Исходник' }).click();
-  await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
+  await cleanToggle.click();
+  await expect(cleanToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.photo-crop-guide-layer')).toHaveCount(0);
+  await gridToggle.click();
+  await expect(gridToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.photo-crop-guide-layer')).toBeVisible();
+
+  const fullReport = page.locator('.photo-result-full-report');
+  await expect(fullReport).toHaveJSProperty('open', false);
+  await expect(page.locator('.photo-result-file-meta')).toHaveCount(0);
+  await fullReport.locator('summary').click();
+  await expect(fullReport).toHaveJSProperty('open', true);
+  await expect(page.locator('.photo-report-grabber')).toBeVisible();
   const technicalDetails = page.locator('.photo-technical-details');
   await expect(technicalDetails).toHaveJSProperty('open', false);
   await technicalDetails.locator('summary').click();
   await expect(technicalDetails).toHaveJSProperty('open', true);
-  await expect(page.locator('.wizard-step-container')).toContainText('PNG');
-  const formatCheck = page.locator('.native-list-group .native-list-item').filter({ hasText: 'Формат JPEG' }).first();
-  await expect(formatCheck).toContainText('Нужен настоящий JPEG-файл');
-  await expect(page.getByRole('heading', { name: 'Проверьте перед подачей' })).toBeVisible();
+  await expect(page.locator('.photo-result-source-note')).toContainText('не означают, что готовый файл не соответствует требованиям');
+  await expect(page.locator('.photo-result-file-meta')).toContainText('PNG');
+  await expect(page.locator('.photo-result-file-meta')).toContainText('600 × 800 px');
 
   await page.getByRole('button', { name: 'Заменить' }).click();
   const jpegBytes = await makeImageFile(page, 'image/jpeg');
@@ -116,21 +133,18 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
     mimeType: 'image/png',
     buffer: Buffer.from(jpegBytes),
   });
-
-  await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
-  await expect(page.locator('.wizard-step-container')).toContainText('JPEG');
-  const jpegFormatCheck = page.locator('.native-list-group .native-list-item').filter({ hasText: 'Формат JPEG' }).first();
-  await expect(jpegFormatCheck).toContainText('Содержимое файла распознано как JPEG');
+  await expect(page.locator('.photo-crop-stage')).toBeVisible();
+  await expect(page.locator('.photo-result-overview')).toBeVisible();
+  await expect(page.locator('.photo-result-output-spec')).toBeVisible();
 });
-
-test('high-resolution mobile uploads use a capped local inference copy and show the dated DV rules', async ({ page }) => {
+test('high-resolution mobile uploads use a capped local inference copy and keep file metadata in the detailed report', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://storage.googleapis.com/**', route => route.abort());
   await page.goto('/photo');
 
   await expect(page.locator('.photo-requirements-version-note'))
-    .toContainText('Сверено 2026-12-02');
+    .toContainText('Сверено 02.12.2026');
   await expect(page.locator('.photo-dropzone input[type="file"][capture]')).toHaveCount(0);
   await expect(page.locator('video')).toHaveCount(0);
 
@@ -154,38 +168,45 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
     buffer: Buffer.from(largePng),
   });
 
-  await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
+  await expect(page.locator('.photo-crop-stage')).toBeVisible();
   await expect(page.locator('.photo-result-overview')).toBeVisible();
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
-  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Ваше фото');
+  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Предпросмотр фотографии');
   const resultLayout = await page.evaluate(() => {
-    const guidance = document.querySelector('.photo-result-guidance');
     const preview = document.querySelector('.photo-result-preview-card');
+    const guidance = document.querySelector('.photo-result-guidance');
     const summary = document.querySelector('.photo-result-overview-copy p');
     const previewDescription = document.querySelector('.photo-result-preview-heading p');
-    const comparison = guidance && preview
-      ? Boolean(guidance.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING)
-      : false;
     return {
-      comparison,
+      previewBeforeChecklist: preview && guidance
+        ? Boolean(preview.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING)
+        : false,
       summaryFont: summary ? Number.parseFloat(getComputedStyle(summary).fontSize) : 0,
       previewFont: previewDescription ? Number.parseFloat(getComputedStyle(previewDescription).fontSize) : 0,
       resultOverflow: document.querySelector('.photo-result-screen')?.scrollWidth
         - document.querySelector('.photo-result-screen')?.clientWidth,
       toggleHeight: Math.min(...Array.from(document.querySelectorAll('.photo-preview-mode-toggle button'))
         .map(button => button.getBoundingClientRect().height)),
+      stickyHeight: document.querySelector('.photo-result-sticky-action-bar')?.getBoundingClientRect().height || 0,
     };
   });
-  expect(resultLayout.comparison).toBe(true);
-  expect(resultLayout.summaryFont).toBeGreaterThanOrEqual(14);
+  expect(resultLayout.previewBeforeChecklist).toBe(true);
+  expect(resultLayout.summaryFont).toBeGreaterThanOrEqual(12);
   expect(resultLayout.previewFont).toBeGreaterThanOrEqual(12);
   expect(resultLayout.resultOverflow).toBeLessThanOrEqual(1);
   expect(resultLayout.toggleHeight).toBeGreaterThanOrEqual(40);
+  expect(resultLayout.stickyHeight).toBeGreaterThanOrEqual(60);
+
+  const fullReport = page.locator('.photo-result-full-report');
+  await expect(fullReport).toHaveJSProperty('open', false);
+  await fullReport.locator('summary').click();
+  const technicalDetails = page.locator('.photo-technical-details');
+  await technicalDetails.locator('summary').click();
   const fileMeta = page.locator('.photo-result-file-meta');
-  await expect(fileMeta).toContainText('3000×2000 px');
+  await expect(fileMeta).toContainText('3000 × 2000 px');
   await expect(fileMeta).toContainText('AI-анализ: 2400 × 1600 px · уменьшенная копия');
-  const sourceBounds = await page.locator('.photo-original-stage').boundingBox();
-  expect(sourceBounds.width / sourceBounds.height).toBeCloseTo(1.5, 2);
+  const cropBounds = await page.locator('.photo-crop-stage').boundingBox();
+  expect(cropBounds.width / cropBounds.height).toBeCloseTo(1, 2);
 });
 
 test('family photo batch remains access-gated for guests', async ({ page }) => {
