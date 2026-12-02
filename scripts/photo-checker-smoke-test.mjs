@@ -1050,8 +1050,10 @@ assert.match(photoPageSource, /photo-disclosure photo-source-measurements/,
   'source-image measurements are collapsed by default');
 assert.match(photoPageSource, /photo-disclosure photo-crop-metrics-disclosure/,
   'final crop metrics are collapsed by default');
-assert.match(photoPageSource, /photo-disclosure photo-ai-details/,
-  'detailed AI checks and recommendations are collapsed by default');
+assert.match(photoPageSource, /photo-disclosure photo-report-ai-recommendations/,
+  'AI recommendations remain available in the detailed report');
+assert.doesNotMatch(photoPageSource, /photo-disclosure photo-ai-details/,
+  'the detailed report does not duplicate the automated checks shown above');
 assert.match(photoStylesSource, /\.photo-crop-guide-layer \.photo-guide-eye-zone[^\n]*background:transparent/,
   'the eye-height guide must not render as a filled horizontal banner');
 assert.match(photoStylesSource, /\.photo-disclosure>summary/,
@@ -1127,6 +1129,13 @@ assert.ok(photoPageSource.includes('Проверено автоматическ�
 assert.ok(photoPageSource.includes('Подробный отчёт AI'));
 assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
 assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
+assert.ok(photoPageSource.includes('photo-result-precision-panel'));
+assert.ok(photoPageSource.includes('photoPurchaseInView'));
+assert.ok(photoPageSource.includes('photoPrimaryManualIds = [\'recent\', \'glasses\', \'unaltered\', \'quality\']'));
+assert.ok(photoDesignSystemSource.includes('grid-column:1 / -1'));
+assert.ok(photoDesignSystemSource.includes('position:fixed!important'));
+assert.ok(photoDesignSystemSource.includes('white-space:nowrap!important'));
+assert.ok(photoDesignSystemSource.includes('min-height:36px!important'));
 assert.ok(photoPageSource.includes('photo-result-sticky-action-bar'));
 assert.ok(photoPageSource.includes('photo-result-settings-panel'));
 assert.ok(!photoPageSource.includes('Что можно улучшить'));
