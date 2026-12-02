@@ -34,7 +34,8 @@ assert.match(provider, /viewportChanged/);
 assert.match(provider, /tma-scroll-locked/);
 assert.match(shell, /usePathname\(\)/);
 assert.match(shell, /useRouter\(\)/);
-assert.match(shell, /className="mobile-nav"/);
+assert.match(shell, /className=\{['"]mobile-nav['"] \+/ , 'The mobile tab bar keeps its base class while allowing route-specific modifiers');
+assert.match(shell, /currentRoute === ['"]photo['"] \? ['"] photo-mobile-nav['"] : ['"]['"]/, 'Photo Checker receives its route-scoped iOS tab-bar modifier');
 assert.match(home, /useGlobal\(\)/);
 assert.doesNotMatch(home, /section === ['"](?:tools|documents|assistant|preparation|news)['"]/);
 
