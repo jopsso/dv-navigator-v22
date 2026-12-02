@@ -9336,3 +9336,16 @@ html[data-dv-theme="dark"] .native-app-shell .apple-photo-result-screen .photo-c
     line-height:1.5 !important;
   }
 }
+
+
+/* The segmented original/crop selector retains a true mobile touch target. */
+@media(max-width:700px) {
+  .apple-photo-result-screen .photo-preview-mode-toggle {
+    min-height:50px !important;
+  }
+  .apple-photo-result-screen .photo-preview-mode-toggle button {
+    min-height:44px !important;
+    padding-top:10px !important;
+    padding-bottom:10px !important;
+  }
+}
