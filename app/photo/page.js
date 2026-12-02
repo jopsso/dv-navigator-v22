@@ -1063,7 +1063,7 @@ export default function PhotoPage() {
                     </details>
                       </div>
                     </details>
-                  </>
+                  </>}
                   {!hasPhotoPassAccess && (
                     <QuickPurchasePanel
                       title="Подготовить файл для DV"
