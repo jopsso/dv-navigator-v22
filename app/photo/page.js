@@ -1063,7 +1063,7 @@ export default function PhotoPage() {
           <summary className="photo-result-settings-trigger" aria-label="Настройки проверки">
             <Icon name="settings" size={19}/>
           </summary>
-          <div className="photo-result-settings-panel photo-settings-sheet-content" role="dialog" aria-label="Настройки и справка">
+          <div className="photo-result-settings-panel photo-settings-sheet-content" role="dialog" aria-modal="true" aria-label="Настройки и справка">
             <div className="photo-settings-sheet-header">
               <strong>Настройки и справка</strong>
               <button type="button" aria-label="Закрыть настройки" onClick={event => event.currentTarget.closest('details.photo-page-settings')?.removeAttribute('open')}>Закрыть</button>
