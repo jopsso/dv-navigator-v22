@@ -995,7 +995,7 @@ export default function PhotoPage() {
               )}
             </div>
 
-            {photoMeta && <div className={`bottom-action-bar${hasPhotoPassAccess ? '' : ' is-replace-only'}`}>
+            {photoMeta && <div className="bottom-action-bar">
                 <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
                 {hasPhotoPassAccess && (
                   <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
