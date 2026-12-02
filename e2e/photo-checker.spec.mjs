@@ -106,6 +106,32 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
   });
 
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
+  await expect(page.locator('.photo-result-overview')).toBeVisible();
+  await expect(page.locator('.photo-result-guidance')).toBeVisible();
+  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Проверьте фотографию');
+  const resultLayout = await page.evaluate(() => {
+    const guidance = document.querySelector('.photo-result-guidance');
+    const preview = document.querySelector('.photo-result-preview-card');
+    const summary = document.querySelector('.photo-result-overview-copy p');
+    const previewDescription = document.querySelector('.photo-result-preview-heading p');
+    const comparison = guidance && preview
+      ? Boolean(guidance.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING)
+      : false;
+    return {
+      comparison,
+      summaryFont: summary ? Number.parseFloat(getComputedStyle(summary).fontSize) : 0,
+      previewFont: previewDescription ? Number.parseFloat(getComputedStyle(previewDescription).fontSize) : 0,
+      resultOverflow: document.querySelector('.photo-result-screen')?.scrollWidth
+        - document.querySelector('.photo-result-screen')?.clientWidth,
+      toggleHeight: Math.min(...Array.from(document.querySelectorAll('.photo-preview-mode-toggle button'))
+        .map(button => button.getBoundingClientRect().height)),
+    };
+  });
+  expect(resultLayout.comparison).toBe(true);
+  expect(resultLayout.summaryFont).toBeGreaterThanOrEqual(14);
+  expect(resultLayout.previewFont).toBeGreaterThanOrEqual(12);
+  expect(resultLayout.resultOverflow).toBeLessThanOrEqual(1);
+  expect(resultLayout.toggleHeight).toBeGreaterThanOrEqual(40);
   const fileMeta = page.locator('.photo-result-file-meta');
   await expect(fileMeta).toContainText('3000×2000 px');
   await expect(fileMeta).toContainText('AI-анализ: 2400 × 1600 px · уменьшенная копия');

@@ -929,9 +929,9 @@ export default function PhotoPage() {
                   {photoBatchBusy && <button type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
                   {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
-                  {photoBatchResults.length > 0 && <section className="photo-family-results" aria-labelledby="photo-family-results-title">
+                  {photoBatchResults.length > 0 && <section className="photo-family-results photo-results-v3" aria-labelledby="photo-family-results-title">
                     <div className="photo-family-results-heading">
-                      <div><span className="photo-family-eyebrow">DV SMART PHOTO VALIDATOR</span><h3 id="photo-family-results-title">Результаты семьи</h3></div>
+                      <div><span className="photo-family-eyebrow">СЕМЕЙНАЯ ПРОВЕРКА</span><h3 id="photo-family-results-title">Итоги по каждому фото</h3></div>
                       <span className="photo-family-count">{photoBatchResults.length} из {photoBatchTotal} обработано</span>
                     </div>
 
@@ -941,7 +941,7 @@ export default function PhotoPage() {
                           <Icon name={photoBatchTone === 'clear' ? 'check' : photoBatchTone === 'review' ? 'clipboard' : 'info'} size={22}/>
                         </span>
                         <div>
-                          <span className="photo-result-eyebrow">ОБЩИЙ ИТОГ</span>
+                          <span className="photo-result-eyebrow">ОБЩИЙ РЕЗУЛЬТАТ</span>
                           <h4>{photoBatchHeadline}</h4>
                           <p>{photoBatchSummaryText}</p>
                         </div>
@@ -967,9 +967,15 @@ export default function PhotoPage() {
                       {photoBatchResults.map((item, index) => {
                         const checks = Array.isArray(item.checks) ? item.checks : [];
                         const isPrepared = Boolean(item.finalUrl && item.finalBlob);
-                        const issueChecks = checks.filter(check => check.status !== 'pass');
-                        const technicalIssues = item.technicalIssues || [];
                         const finalAuditAvailable = isPrepared && Boolean(item.finalTechnicalReport && item.finalVisualReport);
+                        const reportChecks = finalAuditAvailable
+                          ? (item.finalVisualReport.checks || [])
+                          : checks;
+                        const issueChecks = reportChecks.filter(check => check.status !== 'pass');
+                        const technicalIssues = finalAuditAvailable
+                          ? (item.finalTechnicalReport.checks || []).filter(check => !check.passed)
+                            .map(check => (check.label ? check.label + ': ' : '') + (check.detail || 'Необходимо проверить параметр файла.'))
+                          : (item.technicalIssues || []);
                         const effectiveStatus = finalAuditAvailable
                           ? getPhotoResultStatus({
                             technicalStatus: item.finalTechnicalReport.technicalStatus,
@@ -1029,6 +1035,11 @@ export default function PhotoPage() {
                             </div>
                           </section>
 
+                          <div className="photo-family-preview-heading">
+                            <span className="photo-result-eyebrow">ШАГ 1 · ПРОСМОТР</span>
+                            <strong>Фотография участника</strong>
+                            <span>{isPrepared ? 'Сравните оригинал и готовый квадрат' : 'Оригинал до подготовки'}</span>
+                          </div>
                           <div className="photo-family-preview-grid">
                             {item.thumbnailUrl && <figure className="photo-family-preview-item">
                               <img src={item.thumbnailUrl} alt={"Исходная фотография " + (familyNames[index] || item.name)} />
@@ -1050,46 +1061,31 @@ export default function PhotoPage() {
                           {item.note && <div className="photo-family-source-note"><strong>Исходный файл</strong><p>{item.note}</p></div>}
 
                           {isPrepared && item.finalVisualReport && (
-                            <section className="photo-family-next-steps photo-family-final-audit" aria-label={'Повторный аудит итогового JPEG: участник ' + (index + 1)}>
+                            <section className="photo-family-next-steps photo-family-final-audit" aria-label={'Проверка готового JPEG: участник ' + (index + 1)}>
                               <div className="photo-family-section-heading">
-                                <div><span className="photo-result-eyebrow">ПОВТОРНЫЙ АУДИТ</span><h4>Проверка готового JPEG</h4></div>
-                                <span className="photo-family-count">{item.finalVisualReport.warningCount || 0} замечаний · {item.finalVisualReport.unknownCount || 0} вручную</span>
+                                <div><span className="photo-result-eyebrow">ШАГ 2 · ФИНАЛЬНЫЙ ФАЙЛ</span><h4>JPEG 600 × 600 px готов</h4></div>
+                                <span className="photo-family-audit-state">
+                                  {item.finalVisualReport.warningCount > 0
+                                    ? 'Есть замечания'
+                                    : item.finalVisualReport.unknownCount > 0
+                                      ? 'Нужна ручная сверка'
+                                      : 'AI не отметил проблем'}
+                                </span>
                               </div>
-                              <p>{getPhotoAnalysisModeLabel(item.finalAnalysisMode)}</p>
                               {item.finalCropMetrics && (
                                 <div className="photo-final-crop-metrics" aria-label="Фактическая композиция итогового JPEG">
                                   <span><strong>{item.finalCropMetrics.headHeightPct.toFixed(1)}%</strong><small>Высота головы {item.finalCropMetrics.headHeightEstimated ? '· оценка' : '· маска волос'}</small></span>
-                                  <span><strong>{item.finalCropMetrics.eyeLineFromTopPct.toFixed(1)}%</strong><small>Глаза от верхнего края</small></span>
+                                  <span><strong>{item.finalCropMetrics.eyeLineFromTopPct.toFixed(1)}%</strong><small>Положение глаз</small></span>
                                   <span><strong>{item.finalCropMetrics.centerOffsetPct.toFixed(1)}%</strong><small>Смещение от центра</small></span>
                                 </div>
                               )}
-                              <p className="photo-audit-note">{item.finalColorSpaceObserved === 'srgb' ? 'Canvas сообщил цветовое пространство sRGB.' : 'Браузер запрашивал sRGB при подготовке; фактический профиль готового JPEG не удалось прочитать автоматически.'}</p>
-                              {(item.finalVisualReport.checks || []).some(check => check.status !== 'pass') ? (
-                                <div className="photo-family-action-list">
-                                  {item.finalVisualReport.checks.filter(check => check.status !== 'pass').map(check => {
-                                    const presentation = getPhotoResultActionPresentation({ id: check.id, label: check.label, instruction: check.detail, status: check.status });
-                                    return <div className={'photo-family-action is-' + presentation.status} key={'final-' + check.id}>
-                                      <span className="photo-family-action-icon"><Icon name={presentation.icon} size={18}/></span>
-                                      <span className="photo-family-action-copy">
-                                        <span className="photo-family-action-status">{presentation.statusLabel}</span>
-                                        <strong>{presentation.title}</strong>
-                                        <small>{check.detail || presentation.description}</small>
-                                      </span>
-                                    </div>;
-                                  })}
-                                </div>
-                              ) : (
-                                <div className="photo-family-all-clear">
-                                  <Icon name="check" size={18}/>
-                                  <div><strong>Повторный AI-аудит не выявил явных замечаний</strong><span>Ручная сверка итогового изображения всё равно обязательна.</span></div>
-                                </div>
-                              )}
+                              <p className="photo-audit-note">{getPhotoAnalysisModeLabel(item.finalAnalysisMode)}</p>
                             </section>
                           )}
 
                           <section className="photo-family-next-steps" aria-label={"Что проверить: участник " + (index + 1)}>
                             <div className="photo-family-section-heading">
-                              <div><span className="photo-result-eyebrow">СЛЕДУЮЩИЙ ШАГ</span><h4>Что проверить</h4></div>
+                              <div><span className="photo-result-eyebrow">ШАГ 3 · ВАШИ ДЕЙСТВИЯ</span><h4>Что сделать дальше</h4></div>
                               <span className="photo-family-count">{issueChecks.length + technicalIssues.length} пунктов</span>
                             </div>
                             {technicalIssues.length > 0 && <div className="photo-family-technical-alert">
@@ -1105,7 +1101,7 @@ export default function PhotoPage() {
                                     <span className="photo-family-action-copy">
                                       <span className="photo-family-action-status">{presentation.statusLabel}</span>
                                       <strong>{presentation.title}</strong>
-                                      <small>{presentation.description}</small>
+                                      <small>{check.detail || presentation.description}</small>
                                     </span>
                                   </div>;
                                 })}
@@ -1124,14 +1120,14 @@ export default function PhotoPage() {
                             </summary>
                             <div className="photo-family-full-report-content">
                               <div className="photo-family-report-group">
-                                <h5>Техническая проверка исходника · {item.technicalPassed}/{item.technicalTotal}</h5>
+                                <h5>Техническая проверка {finalAuditAvailable ? 'готового JPEG' : 'исходника'} · {finalAuditAvailable ? item.finalTechnicalReport.passedCount : item.technicalPassed}/{finalAuditAvailable ? item.finalTechnicalReport.checks?.length || 0 : item.technicalTotal}</h5>
                                 {technicalIssues.length > 0
                                   ? technicalIssues.map((detail, issueIndex) => <p className="photo-family-report-issue" key={"report-tech-" + issueIndex}>{detail}</p>)
-                                  : <p className="photo-family-report-clear">Технические проверки исходного файла не выявили замечаний.</p>}
+                                  : <p className="photo-family-report-clear">Технические проверки {finalAuditAvailable ? 'готового JPEG' : 'исходного файла'} не выявили замечаний.</p>}
                               </div>
                               <div className="photo-family-report-group">
-                                <h5>Полный AI-анализ · {item.visualPassed}/{item.visualTotal}</h5>
-                                {checks.length > 0 ? checks.map(check => (
+                                <h5>Полный AI-анализ {finalAuditAvailable ? 'готового JPEG' : 'исходника'} · {finalAuditAvailable ? item.finalVisualReport.passedCount : item.visualPassed}/{finalAuditAvailable ? item.finalVisualReport.checks?.length || 0 : item.visualTotal}</h5>
+                                {reportChecks.length > 0 ? reportChecks.map(check => (
                                   <div className={"photo-family-check status-" + check.status} key={check.id}>
                                     <span className="photo-family-check-icon" aria-hidden="true">{check.status === 'pass' ? '✓' : check.status === 'warning' ? '!' : 'i'}</span>
                                     <div><strong>{check.status === 'pass' ? 'Без замечаний' : check.status === 'warning' ? 'Предупреждение AI' : 'Нужна ручная проверка'}</strong><p>{check.label}</p><small>{check.detail}</small></div>
@@ -1144,7 +1140,7 @@ export default function PhotoPage() {
                           {isPrepared ? (
                             <section className="photo-family-manual-review">
                               <div className="photo-family-section-heading">
-                                <div><span className="photo-result-eyebrow">ПЕРЕД ПОДАЧЕЙ</span><h4>Ручная сверка итогового JPEG</h4></div>
+                                <div><span className="photo-result-eyebrow">ПОСЛЕДНИЙ ШАГ</span><h4>Проверьте готовое фото</h4></div>
                                 <span className="photo-family-count">{(familyManualChecks[index] || []).length}/{PHOTO_SELF_CHECKS.length}</span>
                               </div>
                               <p>Проверьте именно подготовленный квадрат выше, а не только исходную фотографию.</p>
@@ -1178,25 +1174,71 @@ export default function PhotoPage() {
                 </>
               ) : (
                 <>
-                  <div className="photo-result-screen">
+                  <div className="photo-result-screen photo-results-v3">
                     {photoVisualReport && <section className={"photo-result-overview is-" + photoResultTone} aria-labelledby="photo-result-title">
                       <div className="photo-result-overview-main">
                         <span className="photo-result-status-icon" aria-hidden="true">
                           <Icon name={photoResultTone === 'warning' ? 'info' : photoResultTone === 'review' ? 'clipboard' : 'check'} size={25}/>
                         </span>
                         <div className="photo-result-overview-copy">
-                          <span className="photo-result-eyebrow">DV SMART PHOTO CHECK</span>
+                          <span className="photo-result-eyebrow">РЕЗУЛЬТАТ ПРОВЕРКИ</span>
                           <h3 id="photo-result-title">{photoResultHeadline}</h3>
                           <p>{photoResultSummary}</p>
                         </div>
                       </div>
                       <div className="photo-result-overview-stats" aria-label="Сводка проверки">
-                        <div><strong>{photoWarningCount}</strong><span>замечаний AI</span></div>
-                        <div><strong>{photoUnknownCount}</strong><span>проверить вручную</span></div>
-                        <div><strong>{photoMeta?.formatLabel || '—'}</strong><span>формат исходника</span></div>
+                        <div><strong>{photoWarningCount}</strong><span>замечаний</span></div>
+                        <div><strong>{photoUnknownCount}</strong><span>пунктов для ручной сверки</span></div>
                       </div>
                     </section>}
-                  <div className="photo-result-preview-card">
+                  {photoVisualReport && (
+                    <section className="photo-result-guidance" aria-labelledby="photo-result-guidance-title">
+                      <div className="photo-result-section-heading">
+                        <div><span className="photo-result-eyebrow">ШАГ 1 · ЧТО ДЕЛАТЬ</span><h3 id="photo-result-guidance-title">Следующие действия</h3></div>
+                        <span className="photo-result-action-count">{photoAnalysisInsights?.actions?.length || 0} пунктов</span>
+                      </div>
+                      {photoAnalysisInsights?.actions?.length ? (
+                        <div className="photo-result-action-list">
+                          {photoAnalysisInsights.actions.map(action => {
+                            const presentation = getPhotoResultActionPresentation(action);
+                            return <button type="button" key={action.id}
+                              className={"photo-result-action is-" + presentation.status + (photoIssueFocus === action.id ? ' is-active' : '')}
+                              aria-pressed={photoIssueFocus === action.id}
+                              onClick={() => {
+                                setPhotoIssueFocus(action.id);
+                                setPhotoPreviewMode('crop');
+                                triggerHaptic();
+                                const previewCard = document.getElementById('photo-result-preview-card');
+                                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                previewCard?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+                              }}>
+                              <span className="photo-result-action-icon"><Icon name={presentation.icon} size={19}/></span>
+                              <span className="photo-result-action-copy">
+                                <span className="photo-result-action-status">{presentation.statusLabel}</span>
+                                <strong>{presentation.title}</strong>
+                                <small>{presentation.description}</small>
+                              </span>
+                              <Icon name="arrow" size={17} className="photo-result-action-chevron"/>
+                            </button>;
+                          })}
+                        </div>
+                      ) : (
+                        <div className="photo-result-all-clear">
+                          <Icon name="check" size={20}/>
+                          <div><strong>AI не обнаружил явных замечаний</strong><span>Завершите короткую ручную сверку перед подачей.</span></div>
+                        </div>
+                      )}
+                    </section>
+                  )}
+                  <div className="photo-result-preview-card" id="photo-result-preview-card">
+                    <div className="photo-result-preview-heading">
+                      <div>
+                        <span className="photo-result-eyebrow">ШАГ 2 · ПРОСМОТР</span>
+                        <h3>Проверьте фотографию</h3>
+                        <p>Сравните оригинал и квадрат, который будет подготовлен для DV.</p>
+                      </div>
+                      <span className="photo-result-preview-size">600 × 600</span>
+                    </div>
                     {photoPreviewUrl ? (
                       <>
                         <div className="photo-preview-mode-toggle" role="group" aria-label="Режим предпросмотра фотографии">
@@ -1368,36 +1410,7 @@ export default function PhotoPage() {
                   </>}
 
                   {photoVisualReport && <>
-                    <section className="photo-result-guidance" aria-labelledby="photo-result-guidance-title">
-                      <div className="photo-result-section-heading">
-                        <div><span className="photo-result-eyebrow">ВАШ СЛЕДУЮЩИЙ ШАГ</span><h3 id="photo-result-guidance-title">Что проверить</h3></div>
-                        <span className="photo-result-action-count">{photoAnalysisInsights?.actions?.length || 0} пунктов</span>
-                      </div>
-                      {photoAnalysisInsights?.actions?.length ? (
-                        <div className="photo-result-action-list">
-                          {photoAnalysisInsights.actions.map(action => {
-                            const presentation = getPhotoResultActionPresentation(action);
-                            return <button type="button" key={action.id}
-                              className={"photo-result-action is-" + presentation.status + (photoIssueFocus === action.id ? ' is-active' : '')}
-                              aria-pressed={photoIssueFocus === action.id}
-                              onClick={() => { setPhotoIssueFocus(action.id); setPhotoPreviewMode('crop'); triggerHaptic(); }}>
-                              <span className="photo-result-action-icon"><Icon name={presentation.icon} size={19}/></span>
-                              <span className="photo-result-action-copy">
-                                <span className="photo-result-action-status">{presentation.statusLabel}</span>
-                                <strong>{presentation.title}</strong>
-                                <small>{presentation.description}</small>
-                              </span>
-                              <Icon name="arrow" size={17} className="photo-result-action-chevron"/>
-                            </button>;
-                          })}
-                        </div>
-                      ) : (
-                        <div className="photo-result-all-clear">
-                          <Icon name="check" size={20}/>
-                          <div><strong>AI не обнаружил явных замечаний</strong><span>Завершите короткую ручную сверку перед подачей.</span></div>
-                        </div>
-                      )}
-                    </section>
+
                     <details className="photo-disclosure photo-result-full-report">
                       <summary><span className="photo-disclosure-summary"><strong>Подробности проверки</strong><small>Технические параметры, измерения и полный отчёт AI</small></span></summary>
                       <div className="photo-disclosure-content">

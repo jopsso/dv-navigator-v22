@@ -909,6 +909,34 @@ assert.match(photoPageSource, /getPhotoCropMetrics/,
 assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+assert.match(photoPageSource, /ШАГ 1 · ЧТО ДЕЛАТЬ[\s\S]{0,900}photo-result-preview-card/,
+  'plain-language next steps appear before the image editing area');
+assert.ok(
+  photoPageSource.indexOf('photo-result-guidance') < photoPageSource.indexOf('photo-result-preview-card'),
+  'the result flow guides the user before asking them to inspect crop controls'
+);
+assert.match(photoPageSource, /photo-result-preview-heading/,
+  'the preview has a plain-language heading and explains the original versus DV crop');
+assert.match(photoPageSource, /scrollIntoView\(\{ behavior: reduceMotion \? 'auto' : 'smooth', block: 'start' \}\)/,
+  'choosing a corrective action brings the user to the photo preview while respecting reduced-motion preferences');
+assert.match(photoPageSource, /const reportChecks = finalAuditAvailable[\s\S]{0,500}const issueChecks = reportChecks/,
+  'family next steps use the final JPEG audit after the output has been prepared');
+assert.match(photoPageSource, /photo-family-preview-heading/,
+  'family photo comparisons have a readable title and explanation');
+assert.match(photoPageSource, /photo-family-audit-state/,
+  'the family final-file status is summarized in one compact place');
+assert.match(photoDesignSystemSource, /\.photo-result-action-copy strong \{[\s\S]{0,180}font-size:15px/,
+  'single-photo corrective action titles use comfortably readable text');
+assert.match(photoDesignSystemSource, /\.photo-result-overview-copy p \{[\s\S]{0,180}font-size:15px/,
+  'single-photo result summaries use a readable body size');
+assert.match(photoDesignSystemSource, /\.photo-family-name-input[\s\S]{0,180}font-size:16px/,
+  'family member name inputs are comfortably readable on mobile');
+assert.match(photoDesignSystemSource, /\.photo-family-action-copy small \{[\s\S]{0,180}font-size:13px/,
+  'family corrective descriptions use a readable text size');
+assert.match(photoDesignSystemSource, /@media\(max-width:380px\)[\s\S]*photo-family-result-card/,
+  'family cards have a dedicated narrow-phone layout');
+
 assert.match(photoStylesSource, /\.photo-crop-image-layer[\s\S]*transform-origin:center center/,
   'the image and landmark layer must scale as a single surface');
 assert.match(photoStylesSource, /\.photo-guide-eye-zone/,
