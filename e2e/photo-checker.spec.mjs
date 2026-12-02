@@ -244,6 +244,8 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
     const guidance = document.querySelector('.photo-result-guidance');
     const summary = document.querySelector('.photo-result-overview-copy p');
     const previewDescription = document.querySelector('.photo-result-preview-heading p');
+    const sizeBadge = document.querySelector('.photo-result-preview-size');
+    const modeButtons = Array.from(document.querySelectorAll('.photo-preview-mode-toggle button'));
     return {
       previewBeforeChecklist: preview && guidance
         ? Boolean(preview.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -252,8 +254,11 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
       previewFont: previewDescription ? Number.parseFloat(getComputedStyle(previewDescription).fontSize) : 0,
       resultOverflow: document.querySelector('.photo-result-screen')?.scrollWidth
         - document.querySelector('.photo-result-screen')?.clientWidth,
-      toggleHeight: Math.min(...Array.from(document.querySelectorAll('.photo-preview-mode-toggle button'))
-        .map(button => button.getBoundingClientRect().height)),
+      toggleHeight: Math.min(...modeButtons.map(button => button.getBoundingClientRect().height)),
+      toggleLabelsNoWrap: modeButtons.every(button => getComputedStyle(button).whiteSpace === 'nowrap'),
+      sizeBadgeWhiteSpace: sizeBadge ? getComputedStyle(sizeBadge).whiteSpace : '',
+      sizeBadgeFlexShrink: sizeBadge ? Number(getComputedStyle(sizeBadge).flexShrink) : -1,
+      sizeBadgeNotClipped: sizeBadge ? sizeBadge.scrollWidth <= sizeBadge.clientWidth + 1 : false,
       stickyHeight: document.querySelector('.photo-result-sticky-action-bar')?.getBoundingClientRect().height || 0,
     };
   });
@@ -263,6 +268,10 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
   expect(resultLayout.resultOverflow).toBeLessThanOrEqual(1);
   expect(resultLayout.toggleHeight).toBeGreaterThanOrEqual(28);
   expect(resultLayout.toggleHeight).toBeLessThanOrEqual(36);
+  expect(resultLayout.toggleLabelsNoWrap).toBe(true);
+  expect(resultLayout.sizeBadgeWhiteSpace).toBe('nowrap');
+  expect(resultLayout.sizeBadgeFlexShrink).toBe(0);
+  expect(resultLayout.sizeBadgeNotClipped).toBe(true);
   expect(resultLayout.stickyHeight).toBeGreaterThanOrEqual(60);
 
   const fullReport = page.locator('.photo-result-full-report');
