@@ -89,8 +89,7 @@ function decodeFloat32(value) {
   return new Float32Array(aligned.buffer, aligned.byteOffset, aligned.byteLength / 4);
 }
 
-test('U.S. State Department labelled passport examples distinguish plain backgrounds and detect the crown', async ({ page, browserName }, testInfo) => {
-  test.skip(browserName !== 'chromium', 'Run the government-image model validation once in Chromium.');
+test('U.S. State Department labelled passport examples distinguish plain backgrounds and detect the crown', async ({ page }, testInfo) => {
   test.setTimeout(240_000);
 
   const browserHeaders = {
