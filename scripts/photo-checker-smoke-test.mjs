@@ -758,6 +758,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
+const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 6,
   'single upload, family batch, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
@@ -791,6 +792,20 @@ assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
   'the redesigned UI renders every prioritized manual-review action');
 assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
   'the UI must not truncate the manual-review action list');
+
+assert.match(photoPageSource, /apple-photo-result-screen/,
+  'single-photo results use the Apple Photos experience');
+assert.match(photoPageSource, /apple-family-results/,
+  'family results use the shared Apple Photos visual system');
+assert.match(photoPageSource, /apple-photo-export-success/,
+  'the prepared JPEG panel joins the new visual system');
+assert.match(photoDesignSource, /APPLE PHOTOS RESULT EXPERIENCE/,
+  'Photo Checker has a dedicated replacement design layer');
+assert.match(photoDesignSource, /\\.apple-photo-result-screen \\.photo-result-preview-card\\s*\\{[\\s\\S]{0,150}order:\\s*2/,
+  'the photo preview is prioritized ahead of the recommendation list');
+assert.match(photoDesignSource, /\\.apple-photo-result-screen \\.photo-result-guidance\\s*\\{[\\s\\S]{0,150}order:\\s*3/,
+  'the recommendation list follows the photo preview');
+
 assert.match(photoPageSource, /photo-result-overview/,
   'the results screen starts with a clear human-readable status summary');
 assert.match(photoPageSource, /photo-result-guidance/,

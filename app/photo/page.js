@@ -929,9 +929,9 @@ export default function PhotoPage() {
                   {photoBatchBusy && <button type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
                   {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
-                  {photoBatchResults.length > 0 && <section className="photo-family-results photo-results-v3" aria-labelledby="photo-family-results-title">
+                  {photoBatchResults.length > 0 && <section className="photo-family-results photo-results-v3 apple-family-results" aria-labelledby="photo-family-results-title">
                     <div className="photo-family-results-heading">
-                      <div><span className="photo-family-eyebrow">СЕМЕЙНАЯ ПРОВЕРКА</span><h3 id="photo-family-results-title">Итоги по каждому фото</h3></div>
+                      <div><span className="photo-family-eyebrow">СЕМЕЙНАЯ ПРОВЕРКА</span><h3 id="photo-family-results-title">Фотографии семьи</h3></div>
                       <span className="photo-family-count">{photoBatchResults.length} из {photoBatchTotal} обработано</span>
                     </div>
 
@@ -941,7 +941,7 @@ export default function PhotoPage() {
                           <Icon name={photoBatchTone === 'clear' ? 'check' : photoBatchTone === 'review' ? 'clipboard' : 'info'} size={22}/>
                         </span>
                         <div>
-                          <span className="photo-result-eyebrow">ОБЩИЙ РЕЗУЛЬТАТ</span>
+                          <span className="photo-result-eyebrow">СВОДКА СЕМЬИ</span>
                           <h4>{photoBatchHeadline}</h4>
                           <p>{photoBatchSummaryText}</p>
                         </div>
@@ -1003,7 +1003,7 @@ export default function PhotoPage() {
                           warning: 'Ниже указаны параметры, которые AI отметил как требующие внимания. Исправьте их и проверьте фотографию повторно.',
                           review: 'AI не смог подтвердить часть требований автоматически. Это не означает, что фото неправильное: сверьте отмеченные пункты вручную.',
                         };
-                        return <article className={"photo-family-result-card tone-" + tone + " status-" + effectiveStatus} key={item.id}>
+                        return <article className={"photo-family-result-card apple-family-person-card tone-" + tone + " status-" + effectiveStatus} key={item.id}>
                           <div className="photo-family-result-top">
                             <div className="photo-family-person">
                               {item.thumbnailUrl ? <img className="photo-family-thumb" src={item.thumbnailUrl} alt={"Исходное фото участника " + (index + 1)} /> : <span className="photo-family-avatar">{index + 1}</span>}
@@ -1174,14 +1174,14 @@ export default function PhotoPage() {
                 </>
               ) : (
                 <>
-                  <div className="photo-result-screen photo-results-v3">
+                  <div className="photo-result-screen photo-results-v3 apple-photo-result-screen">
                     {photoVisualReport && <section className={"photo-result-overview is-" + photoResultTone} aria-labelledby="photo-result-title">
                       <div className="photo-result-overview-main">
                         <span className="photo-result-status-icon" aria-hidden="true">
                           <Icon name={photoResultTone === 'warning' ? 'info' : photoResultTone === 'review' ? 'clipboard' : 'check'} size={25}/>
                         </span>
                         <div className="photo-result-overview-copy">
-                          <span className="photo-result-eyebrow">РЕЗУЛЬТАТ ПРОВЕРКИ</span>
+                          <span className="photo-result-eyebrow">ПРОВЕРКА ФОТО</span>
                           <h3 id="photo-result-title">{photoResultHeadline}</h3>
                           <p>{photoResultSummary}</p>
                         </div>
@@ -1194,7 +1194,7 @@ export default function PhotoPage() {
                   {photoVisualReport && (
                     <section className="photo-result-guidance" aria-labelledby="photo-result-guidance-title">
                       <div className="photo-result-section-heading">
-                        <div><span className="photo-result-eyebrow">ШАГ 1 · ЧТО ДЕЛАТЬ</span><h3 id="photo-result-guidance-title">Следующие действия</h3></div>
+                        <div><span className="photo-result-eyebrow">РЕКОМЕНДАЦИИ</span><h3 id="photo-result-guidance-title">Что можно улучшить</h3></div>
                         <span className="photo-result-action-count">{photoAnalysisInsights?.actions?.length || 0} пунктов</span>
                       </div>
                       {photoAnalysisInsights?.actions?.length ? (
@@ -1233,11 +1233,11 @@ export default function PhotoPage() {
                   <div className="photo-result-preview-card" id="photo-result-preview-card">
                     <div className="photo-result-preview-heading">
                       <div>
-                        <span className="photo-result-eyebrow">ШАГ 2 · ПРОСМОТР</span>
-                        <h3>Проверьте фотографию</h3>
-                        <p>Сравните оригинал и квадрат, который будет подготовлен для DV.</p>
+                        <span className="photo-result-eyebrow">ПРЕДПРОСМОТР</span>
+                        <h3>Ваше фото</h3>
+                        <p>Посмотрите исходник и будущий квадрат для заявки DV.</p>
                       </div>
-                      <span className="photo-result-preview-size">600 × 600</span>
+                      <span className="photo-result-preview-size">600 × 600 px</span>
                     </div>
                     {photoPreviewUrl ? (
                       <>
@@ -1475,7 +1475,7 @@ export default function PhotoPage() {
                   </div>}
 
                   {photoExportUrl && photoExportMeta && <>
-                     <div style={{ marginTop: '32px', padding: '24px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--success)', textAlign: 'center' }}>
+                     <div className="apple-photo-export-success" style={{ marginTop: '32px', padding: '24px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--success)', textAlign: 'center' }}>
                         <h3 style={{ margin: '0 0 20px', color: 'var(--success)' }}>Файл DV подготовлен (600x600)</h3>
                         <div className="photo-before-after-grid">
                           <figure><img src={photoPreviewUrl} alt="Исходник"/><figcaption>Оригинал</figcaption></figure>
