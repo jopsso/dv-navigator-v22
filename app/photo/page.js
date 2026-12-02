@@ -281,7 +281,17 @@ export default function PhotoPage() {
     ? canDownloadPhotoExport({ audit: photoExportAudit, compressionRatio: photoExportMeta.compressionRatio })
     : false;
   const photoBatchSummary = photoBatchResults.reduce((summary, item) => {
-    summary[item.overallStatus || 'review'] += 1;
+    const status = item.finalBlob
+      ? item.finalTechnicalReport && item.finalVisualReport
+        ? getPhotoResultStatus({
+          technicalStatus: item.finalTechnicalReport.technicalStatus,
+          visualStatus: item.finalVisualReport.visualStatus,
+          warningCount: item.finalVisualReport.warningCount || 0,
+          unknownCount: item.finalVisualReport.unknownCount || 0,
+        })
+        : 'review'
+      : item.overallStatus || 'review';
+    summary[status] += 1;
     return summary;
   }, { pass: 0, 'technical-warning': 0, warning: 0, review: 0 });
   const photoBatchTone = photoBatchSummary.warning + photoBatchSummary['technical-warning'] > 0
