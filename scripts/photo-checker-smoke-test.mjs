@@ -959,8 +959,10 @@ assert.match(photoPageSource, /className="bottom-action-bar(?: photo-result-stic
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
   'Photo Checker must not apply a special replace-only bottom-bar layout');
-assert.match(photoPageSource, /Ручная сверка итогового файла/,
-  'manual review is positioned with the final cropped photo');
+assert.match(photoPageSource, /photo-result-guidance photo-result-checklist/,
+  'manual visual review stays on the source-photo preview stage before export');
+assert.doesNotMatch(photoPageSource, /Ручная сверка итогового файла/,
+  'the prepared JPEG does not repeat the preview-stage manual checklist');
 assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
   'the UI must always derive export status from current manual-check state');
 
