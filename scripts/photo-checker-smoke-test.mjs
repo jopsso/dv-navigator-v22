@@ -1098,10 +1098,11 @@ assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
 // isolated AI privacy disclosure, and natural agreement language.
 assert.match(nativeShellSource, /photo-entry-shell/);
 assert.match(nativeShellSource, /photo-mobile-nav/);
-assert.match(photoDesignSource, /\\.native-app-shell \\.mobile-nav\\s*\\{[\\s\\S]{0,900}position: fixed !important[\\s\\S]{0,900}border-top: 0\\.5px solid/);
-assert.match(photoDesignSource, /background: rgba\\(242, 242, 247, 0\\.92\\) !important/);
-assert.match(photoDesignSource, /html\\[data-dv-theme="dark"\\] \\.native-app-shell \\.mobile-nav[\\s\\S]{0,240}background: rgba\\(28, 28, 30, 0\\.94\\) !important/);
-assert.match(photoDesignSource, /body:has\\(\\.native-app-shell \\.mobile-nav\\)::after[\\s\\S]{0,120}display: none !important/);
+const globalMobileNavCss = photoDesignSource.slice(photoDesignSource.lastIndexOf('/* GLOBAL NATIVE MOBILE NAV'), photoDesignSource.indexOf('/* Family paywall:'));
+assert.ok(globalMobileNavCss.includes('.native-app-shell .mobile-nav {') && globalMobileNavCss.includes('position: fixed !important') && globalMobileNavCss.includes('border-top: 0.5px solid'), 'the full-width iOS bar is applied to every native app route, not only Photo Checker');
+assert.ok(globalMobileNavCss.includes('background: rgba(242, 242, 247, 0.92) !important'), 'the shared light navigation uses a soft system-grey glass surface rather than a white capsule');
+assert.ok(globalMobileNavCss.includes('html[data-dv-theme="dark"] .native-app-shell .mobile-nav') && globalMobileNavCss.includes('background: rgba(28, 28, 30, 0.94) !important'), 'the shared navigation uses a graphite surface in dark/OLED mode');
+assert.ok(globalMobileNavCss.includes('body:has(.native-app-shell .mobile-nav)::after') && globalMobileNavCss.includes('display: none !important'), 'the global dock is not covered by the floating-dock fade mask');
 assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\):not\(:has\(\.bottom-action-bar\)\)[\s\S]{0,180}padding-bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
 assert.doesNotMatch(photoPageSource, /<span className="photo-mode-lock"/);
 assert.match(photoPageSource, /buttonLabel: 'Открыть за 399 ★'/);
