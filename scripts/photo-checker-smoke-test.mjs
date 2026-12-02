@@ -1135,6 +1135,6 @@ assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
 assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar"/);
 assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVisualReport\) && <div className="bottom-action-bar">/);
 
-assert.match(photoDesignSystemSource, /photo-result-preview-card \\{ order:1/);
-assert.match(photoDesignSystemSource, /photo-result-primary-warning \\{ order:2/);
-assert.match(photoDesignSystemSource, /photo-result-purchase \\{ order:4/);
+assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-preview-card { order:1;'));
+assert.ok(photoDesignSystemSource.includes('.photo-result-primary-warning { order:2;'));
+assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-purchase { order:4;'));
