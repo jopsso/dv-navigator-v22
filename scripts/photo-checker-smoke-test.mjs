@@ -793,6 +793,23 @@ assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
 assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
   'the UI must not truncate the manual-review action list');
 
+assert.match(photoPageSource, /const \[photoMode, setPhotoMode\] = useState\('single'\)/,
+  'the Photo Checker has an explicit single-person and family entry mode');
+assert.match(photoPageSource, /<h2>Проверка фото/,
+  'the Photo Checker heading is localized for the Russian audience');
+assert.match(photoPageSource, /photo-mode-switch/,
+  'single and family upload paths are separated by a compact mode selector');
+assert.match(photoPageSource, /photo-upload-hero/,
+  'the primary upload action is presented as the hero of the initial screen');
+assert.match(photoPageSource, /Фото обрабатывается в браузере/,
+  'the privacy summary describes the actual local processing path');
+assert.match(photoPageSource, /jsDelivr и Google Cloud Storage/,
+  'the expanded privacy disclosure names the external model providers');
+assert.match(photoPageSource, /photo-requirements-version-note/,
+  'the official photo rules are consolidated into one expandable reference row');
+assert.ok(photoDesignSystemSource.includes('.photo-mode-switch') && photoDesignSystemSource.includes('.photo-upload-hero'),
+  'the entry screen has dedicated responsive Apple-inspired styles');
+
 assert.match(photoPageSource, /apple-photo-result-screen/,
   'single-photo results use the Apple Photos experience');
 assert.match(photoPageSource, /apple-family-results/,

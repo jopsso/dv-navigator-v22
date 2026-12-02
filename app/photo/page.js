@@ -347,6 +347,7 @@ export default function PhotoPage() {
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoAnalysisProgress, setPhotoAnalysisProgress] = useState(null);
   const [photoTelemetryConsent, setPhotoTelemetryConsent] = useState(false);
+  const [photoMode, setPhotoMode] = useState('single');
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
   const [photoBatchTotal, setPhotoBatchTotal] = useState(0);
@@ -788,6 +789,7 @@ export default function PhotoPage() {
   function togglePhotoSelfCheck(checkId) { triggerHaptic(); setPhotoSelfChecks(current => current.includes(checkId) ? current.filter(item => item !== checkId) : [...current, checkId]); }
   function resetPhotoCheck() {
     triggerHaptic();
+    setPhotoMode('single');
     singlePhotoFileRef.current = null;
     photoBatchFilesRef.current = [];
     setPhotoResult(null); setPhotoMeta(null); setPhotoPreviewUrl(''); setPhotoPreviewMode('original'); setPhotoVisualReport(null); setPhotoVisionMessage('');
@@ -851,41 +853,43 @@ export default function PhotoPage() {
             : 'Исходный файл соответствует основным техническим параметрам.';
 
   return (
-<div className="fullscreen-wizard service-workspace service-workspace--photo">
-            <div className="wizard-header-native service-page-heading">
-              <h2>DV Smart Photo Validator</h2>
-              <p>Локальный AI-анализ лица, позы, волос, фона и качества фото</p>
-            </div>
-            
-            <section aria-label="Приватность фотографии" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
-              <strong style={{ display: 'block', fontSize: '14px', marginBottom: '4px' }}>Фото обрабатывается на вашем устройстве</strong>
-              <p style={{ fontSize: '12px', lineHeight: 1.5, color: 'var(--muted)', margin: 0 }}>Файл фотографии не отправляется на сервер DV Navigator: анализ выполняется внутри браузера. Если вы включаете MediaPipe, браузер загружает библиотеку и модели с jsDelivr и Google Cloud Storage; эти поставщики видят обычные сетевые и технические сведения. Только если вы отдельно включите модели MediaPipe ниже, SDK может передавать Google технические метрики работы — не фотографию. <a href="/privacy" style={{ textDecoration: 'underline' }}>Подробнее о приватности</a>.</p>
-            </section>
-            <section aria-label="Согласие на использование MediaPipe" style={{ margin: '12px 0 16px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', lineHeight: 1.5, cursor: 'pointer' }}>
-                <input type="checkbox" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy} style={{ marginTop: '3px', flex: '0 0 auto' }}/>
-                <span><strong style={{ display: 'block' }}>Включить AI-модели MediaPipe</strong>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google. <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>Уведомление MediaPipe</a>.</span>
-              </label>
-              <p style={{ margin: '8px 0 0 26px', fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)' }}>{photoTelemetryConsent ? 'Модели лица и сегментации будут запущены локально с описанной технической телеметрией.' : 'Без согласия MediaPipe не запускается: останутся только локальные пиксельные проверки, а модельные критерии будут отмечены как требующие ручной сверки.'} Настройку можно изменить после загрузки: фотография автоматически проверится повторно.</p>
-            </section>
-            <div className="native-source-links" aria-label="Официальные требования к фотографии">
-              <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
-              <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Шаблон композиции и размера головы <Icon name="arrow" size={14}/></a>
-            </div>
-            <section className="photo-requirements-version-note" aria-label="Версия официальных требований">
-              <strong>Требования DV сверены: {PHOTO_DV_REQUIREMENTS.verifiedOn}</strong>
-              <p>Для электронной заявки DV: JPEG 600 × 600 px, не более 240 kB и сжатие не выше 20:1. Высота головы — 50–69%, уровень глаз — 56–69% от нижнего края кадра. Автоматическая проверка не заменяет решение консульства.</p>
-            </section>
-            <div key={photoMeta ? "photo-review" : "photo-upload"} className="wizard-step-container fade-slide-up">
+<div className="fullscreen-wizard service-workspace service-workspace--photo photo-workspace">
+  <div className="wizard-header-native service-page-heading photo-page-heading">
+    <h2>Проверка фото</h2>
+    <p>Подготовьте фотографию для заявки DV — свою или всей семьи.</p>
+  </div>
+  {!photoMeta && (
+    <div className="photo-mode-switch" role="group" aria-label="Режим проверки фотографий">
+      <button type="button" className={photoMode === 'single' ? 'is-active' : ''} aria-pressed={photoMode === 'single'} onClick={() => setPhotoMode('single')}>
+        <Icon name="user" size={17}/><span>Один человек</span>
+      </button>
+      <button type="button" className={photoMode === 'family' ? 'is-active' : ''} aria-pressed={photoMode === 'family'} onClick={() => setPhotoMode('family')}>
+        <Icon name="users" size={17}/><span>Семья до 8</span>
+        {!hasPremiumAccess && <span className="photo-mode-lock" aria-label="Платный доступ"><Icon name="lock" size={12}/></span>}
+      </button>
+    </div>
+  )}
+  <div key={photoMeta ? "photo-review" : "photo-upload"} className="wizard-step-container fade-slide-up">
               {!photoMeta ? (
                 <>
-                  <label className="photo-dropzone">
-                    <div className="photo-dropzone-icon"><Icon name="camera" size={28}/></div>
-                    <strong>Загрузить фотографию</strong>
-                    <p>JPEG, минимум 600x600 px, до 240 Кб</p>
-                    <input type="file" accept="image/*" disabled={photoInspectionBusy} onChange={e => { inspectPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
-                  </label>
-                  {photoInspectionBusy && <section role="status" aria-live="polite" aria-label="Стадия AI-анализа" style={{ margin: '12px 0 18px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
+                  <div className="photo-single-entry" hidden={photoMode !== 'single'}>
+                    <label className="photo-dropzone photo-upload-hero">
+                      <span className="photo-upload-illustration" aria-hidden="true">
+                        <svg viewBox="0 0 120 120" role="presentation">
+                          <rect x="19" y="10" width="82" height="100" rx="19" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 6"/>
+                          <circle cx="60" cy="43" r="15" fill="none" stroke="currentColor" strokeWidth="2.4"/>
+                          <path d="M32 94c3-17 13-25 28-25s25 8 28 25" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/>
+                          <path d="M10 26V16a6 6 0 0 1 6-6h10M110 26V16a6 6 0 0 0-6-6H94M10 94v10a6 6 0 0 0 6 6h10M110 94v10a6 6 0 0 1-6 6H94" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                      </span>
+                      <strong>Загрузите портретное фото</strong>
+                      <p>Начните с обычного снимка. Проверим кадр и подскажем, что можно улучшить.</p>
+                      <span className="photo-upload-action">Выбрать фотографию</span>
+                      <small>Не нужно заранее делать квадрат 600 × 600 px</small>
+                      <input type="file" accept="image/*" disabled={photoInspectionBusy} onChange={e => { inspectPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
+                    </label>
+                  </div>
+                  {photoInspectionBusy && <section hidden={photoMode !== 'single'} role="status" aria-live="polite" aria-label="Стадия AI-анализа" style={{ margin: '12px 0 18px', padding: '13px 15px', border: '1px solid var(--line)', borderRadius: '14px', background: 'var(--surface)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', fontSize: '13px', marginBottom: '9px' }}>
                       <strong>{photoAnalysisProgress?.label || 'Выполняем проверку…'}</strong><span>{Math.max(0, Math.min(100, photoAnalysisProgress?.percent || 0))}%</span>
                     </div>
@@ -895,41 +899,45 @@ export default function PhotoPage() {
                     <p style={{ fontSize: '11px', lineHeight: 1.45, color: 'var(--muted)', margin: '8px 0 0' }}>Изображение остаётся в браузере. Этапы показывают загрузку закреплённых моделей и локальный анализ.</p>
                   </section>}
                   
-                  <section className="photo-batch-card" aria-label="Семейная проверка фото">
-                    <div className="photo-batch-card-heading">
-                      <span className="list-icon"><Icon name="users" size={19}/></span>
-                      <span><strong>Семейный режим</strong><small>До 8 фотографий одновременно · одна локальная проверка на каждого</small></span>
+                  <section className="photo-batch-card photo-family-hero" aria-label="Семейная проверка фото" hidden={photoMode !== 'family'}>
+                    <div className="photo-family-hero-visual" aria-hidden="true">
+                      <span><Icon name="user" size={22}/></span><span><Icon name="user" size={22}/></span><span><Icon name="user" size={22}/></span>
                     </div>
+                    <div className="photo-family-hero-copy">
+                      <span className="photo-family-hero-eyebrow">ДО 8 ФОТОГРАФИЙ</span>
+                      <h3>Проверка всей семьи</h3>
+                      <p>Загрузите снимки заявителя, супруга и детей. Каждая фотография получит отдельный результат и рекомендации.</p>
+                    </div>
+                    <ul className="photo-family-benefits">
+                      <li><Icon name="check" size={16}/> До 8 фотографий в одной очереди</li>
+                      <li><Icon name="check" size={16}/> Отдельная проверка и подсказки для каждого</li>
+                      <li><Icon name="check" size={16}/> Подготовка семейного архива JPEG</li>
+                    </ul>
                     {hasPremiumAccess ? (
-                      <label className="native-list-item">
+                      <label className="native-list-item photo-family-upload-button">
                         <div className="list-icon"><Icon name="upload" size={18}/></div>
-                        <div className="list-body"><strong>Выбрать фотографии семьи</strong><span>Изображения · до 8 файлов · для DV-подачи итоговый файл должен быть JPEG</span></div>
+                        <div className="list-body"><strong>Выбрать фотографии семьи</strong><span>Добавьте до 8 изображений для проверки</span></div>
                         <Icon name="arrow" size={16} className="chevron"/>
                         <input type="file" accept="image/*" multiple disabled={photoBatchBusy} style={{ display: 'none' }} onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
                       </label>
                     ) : (
                       <QuickPurchasePanel
-                        title="Проверка всей семьи"
-                        description="Пакетная проверка до 8 фотографий доступна в тарифе «Семейный и полный доступ»."
+                        title="Семейный и полный доступ"
+                        description="Откройте пакетную проверку до 8 фотографий, подготовку семейного архива и остальные премиум-разделы DV Navigator."
                         products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть за 399 ⭐', featured: true }]}
                       />
                     )}
+                    <p className="photo-family-privacy-note">Фотографии проверяются по отдельности. Итоговые файлы доступны после подготовки и ручной сверки каждого снимка.</p>
                   </section>
-                  <div className="native-list-group">
-                    <a className="native-list-item" href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">
-                      <div className="list-icon"><Icon name="book" size={18}/></div>
-                      <div className="list-body"><strong>Официальные требования</strong><span>Шаблон композиции Госдепартамента</span></div>
-                      <Icon name="arrow" size={16} className="chevron" />
-                    </a>
-                  </div>
 
-                  {familyExportBusy && <NativeSpinner label="Готовим итоговые JPEG для семьи…" />}
-                  {familyExportMessage && <p className="photo-family-export-message" role="status">{familyExportMessage}</p>}
-                  {photoBatchBusy && <NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} />}
-                  {photoBatchBusy && <button type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
-                  {photoBatchMessage && <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
+
+                  {familyExportBusy && <div hidden={photoMode !== 'family'}><NativeSpinner label="Готовим итоговые JPEG для семьи…" /></div>}
+                  {familyExportMessage && <p hidden={photoMode !== 'family'} className="photo-family-export-message" role="status">{familyExportMessage}</p>}
+                  {photoBatchBusy && <div hidden={photoMode !== 'family'}><NativeSpinner label={`Проверяем семейные фотографии… ${photoBatchResults.length} из ${photoBatchTotal}`} /></div>}
+                  {photoBatchBusy && <button hidden={photoMode !== 'family'} type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
+                  {photoBatchMessage && <p hidden={photoMode !== 'family'} style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
-                  {photoBatchResults.length > 0 && <section className="photo-family-results photo-results-v3 apple-family-results" aria-labelledby="photo-family-results-title">
+                  {photoBatchResults.length > 0 && <section hidden={photoMode !== 'family'} className="photo-family-results photo-results-v3 apple-family-results" aria-labelledby="photo-family-results-title">
                     <div className="photo-family-results-heading">
                       <div><span className="photo-family-eyebrow">СЕМЕЙНАЯ ПРОВЕРКА</span><h3 id="photo-family-results-title">Фотографии семьи</h3></div>
                       <span className="photo-family-count">{photoBatchResults.length} из {photoBatchTotal} обработано</span>
@@ -1544,7 +1552,46 @@ export default function PhotoPage() {
               )}
             </div>
 
-            {photoMeta && <div className="bottom-action-bar">
+                        <div className="photo-trust-stack">
+              <details className="photo-privacy-details">
+                <summary>
+                  <span className="photo-trust-icon"><Icon name="lock" size={18}/></span>
+                  <span className="photo-trust-copy"><strong>Фото обрабатывается в браузере</strong><small>Исходный файл не отправляется на серверы DV Navigator</small></span>
+                  <span className="photo-disclosure-chevron" aria-hidden="true">›</span>
+                </summary>
+                <div className="photo-privacy-expanded">
+                  <p>Распознавание лица, измерения и кадрирование выполняются на вашем устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
+                  <p>При согласованном запуске MediaPipe браузер дополнительно загружает библиотеку и модели с jsDelivr и Google Cloud Storage. Эти поставщики могут видеть технические сведения сетевого запроса; SDK может передавать Google метрики производительности и использования — не само изображение.</p>
+                  <a href="/privacy">Политика конфиденциальности</a>
+                </div>
+              </details>
+              <section className="photo-ai-consent-card" aria-label="Настройка расширенного AI-анализа">
+                <label className="photo-ai-consent-toggle">
+                  <input type="checkbox" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
+                  <span><strong>Расширенный AI-анализ (MediaPipe)</strong><small>Разрешить запуск моделей и передачу технических метрик Google</small></span>
+                </label>
+                <details className="photo-ai-consent-details">
+                  <summary>Что это означает</summary>
+                  <p>При включении модели лица и сегментации запускаются локально в браузере, а SDK может передавать Google технические метрики. Фотография при этом не отправляется Google. Без согласия выполняются локальные пиксельные проверки, а модельные критерии требуют ручной сверки.</p>
+                  <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
+                </details>
+              </section>
+              <details className="photo-requirements-details">
+                <summary className="photo-requirements-version-note">
+                  <span><strong>Требования и шаблон Госдепартамента</strong><small>Сверено {PHOTO_DV_REQUIREMENTS.verifiedOn} · {PHOTO_DV_REQUIREMENTS.digitalImage.width} × {PHOTO_DV_REQUIREMENTS.digitalImage.height} px · до {Math.round(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes / 1000)} КБ</small></span>
+                  <span className="photo-disclosure-chevron" aria-hidden="true">›</span>
+                </summary>
+                <div className="photo-requirements-expanded">
+                  <p>Для электронной заявки DV: JPEG 600 × 600 px, не более 240 КБ и сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
+                  <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования к фото</a>
+                  <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции Госдепартамента</a>
+                  <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">Параметры цифрового изображения</a>
+                  <p className="photo-requirements-disclaimer">Автоматическая проверка помогает подготовить снимок, но не заменяет окончательную оценку Госдепартамента США.</p>
+                </div>
+              </details>
+            </div>
+
+{photoMeta && <div className="bottom-action-bar">
                 <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
                 {hasPhotoPassAccess && (
                   <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>

@@ -1,3 +1,25 @@
+test('Photo Checker prioritizes upload and keeps single and family modes distinct on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://storage.googleapis.com/**', route => route.abort());
+  await page.goto('/photo');
+
+  await expect(page.getByRole('heading', { name: 'Проверка фото' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Один человек' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Семья до 8' })).toHaveAttribute('aria-pressed', 'false');
+  const uploadAction = page.getByText('Выбрать фотографию', { exact: true });
+  await expect(uploadAction).toBeVisible();
+  const uploadBounds = await uploadAction.boundingBox();
+  expect(uploadBounds.y + uploadBounds.height).toBeLessThanOrEqual(844);
+  await expect(page.locator('.photo-privacy-details')).toBeVisible();
+  await expect(page.locator('.photo-ai-consent-toggle input')).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Семья до 8' }).click();
+  await expect(page.getByRole('button', { name: 'Семья до 8' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.photo-batch-card')).toBeVisible();
+  await expect(page.locator('.photo-dropzone')).toBeHidden();
+});
+
 import { test, expect } from '@playwright/test';
 
 async function makeImageFile(page, mimeType) {
@@ -155,9 +177,9 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
 
 test('family photo batch remains access-gated for guests', async ({ page }) => {
   await page.goto('/photo');
+  await page.getByRole('button', { name: 'Семья до 8' }).click();
   const familyCard = page.locator('.photo-batch-card');
   await expect(familyCard).toBeVisible();
-  await expect(familyCard).toContainText('Семейный режим');
   await expect(familyCard).toContainText('Проверка всей семьи');
   await expect(familyCard.locator('input[type="file"][multiple]')).toHaveCount(0);
 });
