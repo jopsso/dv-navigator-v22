@@ -888,3 +888,21 @@ assert.match(photoPageSource, /photo-family-manual-review/);
 assert.match(photoPageSource, /Скачать все готовые фотографии/);
 assert.match(photoPageSource, /replaceFamilyPhoto/);
 assert.match(photoPageSource, /removeFamilyPhoto/);
+
+
+assert.match(photoPageSource, /photo-family-overview/,
+  'family results start with a clear aggregate status summary');
+assert.match(photoPageSource, /photo-family-member-overview/,
+  'each family member has a human-readable result summary');
+assert.match(photoPageSource, /photo-family-preview-grid/,
+  'source and prepared family photos receive a visible preview');
+assert.match(photoPageSource, /photo-family-next-steps/,
+  'family results surface actionable warnings before technical details');
+assert.match(photoPageSource, /<details className="photo-family-full-report"/,
+  'full family diagnostics are collapsed by default');
+assert.match(photoPageSource, /getPhotoResultActionPresentation\(\{ id: check\.id/,
+  'family AI warnings and unknowns use the same human-readable action copy as single-photo results');
+assert.match(photoPageSource, /photo-family-manual-review/,
+  'manual verification remains required for each prepared family JPEG');
+assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
+  'family export remains available after each member review');
