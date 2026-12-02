@@ -807,8 +807,6 @@ assert.match(photoPageSource, /jsDelivr и Google Cloud Storage/,
   'the expanded privacy disclosure names the external model providers');
 assert.match(photoPageSource, /photo-requirements-version-note/,
   'the official photo rules are consolidated into one expandable reference row');
-assert.ok(photoDesignSystemSource.includes('.photo-mode-switch') && photoDesignSystemSource.includes('.photo-upload-hero'),
-  'the entry screen has dedicated responsive Apple-inspired styles');
 
 assert.match(photoPageSource, /apple-photo-result-screen/,
   'single-photo results use the Apple Photos experience');
@@ -943,6 +941,9 @@ assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+
+assert.ok(photoDesignSystemSource.includes('.photo-mode-switch') && photoDesignSystemSource.includes('.photo-upload-hero'),
+  'the entry screen has dedicated responsive Apple-inspired styles');
 assert.match(photoPageSource, /apple-photo-result-screen/,
   'single-photo results activate the Apple Photos layout');
 assert.ok(
