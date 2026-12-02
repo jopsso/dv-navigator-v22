@@ -59,7 +59,12 @@ assert.match(accessSql, /p_required_tier = 'photo_pass'/);
 assert.match(refundSql, /tier in \('photo_pass', 'premium', 'winner_plus'\)/);
 
 assert.match(photoPage, /technicalIssues:\s*\(technical\?\.checks \|\| \[\]\)\.filter/);
-assert.match(photoPage, /const technicalIssues = item\.technicalIssues \|\| \[\]/);
+assert.match(photoPage, /const technicalIssues = finalAuditAvailable[\s\S]*item\.technicalIssues \|\| \[\]/,
+  'family photo issues use final JPEG technical findings after export, and source findings before export');
+assert.match(photoPage, /const reportChecks = finalAuditAvailable/);
+assert.match(photoPage, /const issueChecks = reportChecks\.filter/);
+assert.match(photoPage, /item\.finalTechnicalReport\.checks \|\| \[\]/,
+  'family output validation is based on the prepared JPEG, not duplicated source findings');
 assert.match(photoPage, /technicalIssues\.map/);
 assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current\) return/);
 assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
