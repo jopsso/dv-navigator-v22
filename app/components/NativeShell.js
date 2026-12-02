@@ -49,7 +49,7 @@ export default function NativeShell({ children }) {
   };
 
   return (
-    <div className="app-shell native-app-shell">
+    <div className={'app-shell native-app-shell' + (currentRoute === 'photo' ? ' photo-entry-shell' : '')}>
       <aside className="sidebar">
         <div style={{ padding: '24px 16px' }}>
           <a
@@ -106,7 +106,7 @@ export default function NativeShell({ children }) {
         </div>
       </main>
 
-      <nav className="mobile-nav" aria-label="Основная навигация">
+      <nav className={'mobile-nav' + (currentRoute === 'photo' ? ' photo-mobile-nav' : '')} aria-label="Основная навигация">
         {navItems.map((item) => (
           <button
             type="button"

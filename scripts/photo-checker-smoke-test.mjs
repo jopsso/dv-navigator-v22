@@ -758,14 +758,20 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
-assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 6,
-  'single upload, family batch, and family retry use the same inspection pipeline');
+const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
+const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 7,
+  'single upload, family batch, family append, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
 assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
 assert.match(photoPageSource, /getPhotoResultStatus\(/);
-assert.match(photoPageSource, /accept="image\/\*" multiple disabled=\{photoBatchBusy\}/,
-  'family mode offers the same diagnostic image types as single upload');
+assert.match(photoPageSource, /accept="image\/\*" multiple disabled=\{photoBatchBusy \|\| photoBatchResults\.length >= 8\}/,
+  'family upload stays within the eight-photo limit and locks while processing');
+assert.match(photoPageSource, /async function appendFamilyPhotos/);
+assert.match(photoPageSource, /selectedFiles\.slice\(0, availableSlots\)/,
+  'adding a family participant preserves existing results and respects the eight-photo limit');
 assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
   'family analysis can be stopped after the current file');
 assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
@@ -791,6 +797,91 @@ assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
   'the redesigned UI renders every prioritized manual-review action');
 assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
   'the UI must not truncate the manual-review action list');
+
+assert.match(photoPageSource, /const \[photoMode, setPhotoMode\] = useState\('single'\)/,
+  'the Photo Checker has an explicit single-person and family entry mode');
+assert.match(photoPageSource, /<h2>Проверка фото/,
+  'the Photo Checker heading is localized for the Russian audience');
+assert.match(photoPageSource, /photo-mode-switch/,
+  'single and family upload paths are separated by a compact mode selector');
+assert.match(photoPageSource, /photo-upload-hero/,
+  'the primary upload action is presented as the hero of the initial screen');
+assert.match(photoPageSource, /Фото обрабатывается на вашем устройстве/,
+  'the privacy summary describes the actual local processing path');
+assert.match(photoPageSource, /jsDelivr и Google Cloud Storage/,
+  'the expanded privacy disclosure names the external model providers');
+assert.match(photoPageSource, /role="switch" aria-label="Расширенный AI-анализ"/,
+  'the optional MediaPipe consent is presented as an accessible native switch');
+assert.match(photoPageSource, /apple-family-person-details/,
+  'family results use a compact participant list with full details expanded on demand');
+assert.match(photoPageSource, /termsBeforeButton/,
+  'the family purchase flow places legal consent immediately before the purchase action');
+assert.match(photoPageSource, /Разовая оплата · без автопродления/,
+  'the family offer explains the one-time 30-day access period');
+assert.match(purchasePanelSource, /termsBeforeProducts && termsControl/,
+  'the shared purchase panel supports terms-first checkout ordering');
+assert.match(purchasePanelSource, /telegramContextChecked && !isTelegramContext/,
+  'the open-Telegram hint is shown only outside Telegram Mini Apps');
+assert.match(purchasePanelSource, /Для оплаты откройте мини-приложение через меню бота в Telegram/,
+  'browser guidance explains that payment requires launching the bot Mini App');
+assert.match(purchasePanelSource, /termsBeforeButton && index === 0 && termsControl/,
+  'family consent is positioned directly above the payment button');
+assert.match(purchasePanelSource, /HapticFeedback\?\.notificationOccurred\?\.\('warning'\)/,
+  'missing payment consent receives Telegram warning haptics');
+assert.match(purchasePanelSource, /disabled=\{!telegramContextChecked \|\| !isTelegramContext \|\| !session/,
+  'Telegram Stars checkout stays disabled until a verified Mini App context is available');
+assert.match(purchasePanelSource, /Для оплаты откройте мини-приложение через меню бота в Telegram/,
+  'checkout explains how to open the actual bot Mini App when accessed from an embedded browser');
+
+assert.match(photoPageSource, /photo-requirements-version-note/,
+  'the official photo rules are consolidated into one expandable reference row');
+assert.match(photoPageSource, /photo-ai-consent-row/,
+  'the AI consent text and disclosure sit on the left of the native switch');
+assert.match(photoPageSource, /photo-ai-consent-more/,
+  'the AI privacy explanation is opened from the explanatory copy');
+assert.match(photoPageSource, /photo-ai-trust-icon/,
+  'the AI disclosure shares a matching 36px trust icon with the privacy card');
+assert.match(photoPageSource, /photo-requirements-icon/,
+  'the official requirements disclosure shares the same trust icon grid');
+assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
+  'verification dates are localized for Russian UI without changing the source snapshot');
+assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 2,
+  'both visible verification dates use the localized date format');
+assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
+  'AI telemetry consent is never enabled automatically');
+assert.match(photoDesignSource, /\.photo-ai-consent-row[\s\S]{0,180}grid-template-columns: minmax\(0, 1fr\) 51px/,
+  'the AI switch is aligned on the right side of the consent card');
+assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
+  'the Photo Checker does not inherit the generic 90px wizard gap');
+assert.match(photoDesignSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1 !important/,
+  'all five mobile navigation captions remain visible');
+assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\)[\s\S]{0,180}padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom\)\)/,
+  'photo upload content clears the floating tab bar and safe area');
+assert.match(photoDesignSource, /body::after\s*\{[\s\S]{0,500}z-index: 40[\s\S]{0,120}pointer-events: none[\s\S]{0,240}linear-gradient/,
+  'a non-interactive fixed canvas fade protects the floating dock from content bleed');
+assert.match(photoDesignSource, /quick-purchase-button:disabled,[\s\S]{0,500}opacity: 1 !important[\s\S]{0,260}-webkit-text-fill-color: #007AFF !important/,
+  'disabled family checkout buttons retain fully opaque readable text');
+assert.match(photoDesignSource, /html\[data-dv-theme="dark"\] \.photo-family-hero \.quick-purchase-button:disabled[\s\S]{0,220}rgba\(10, 132, 255, \.18\)/,
+  'the family checkout has a distinct high-visibility OLED disabled state');
+assert.match(photoDesignSource, /\.photo-ai-trust-icon,[\s\S]{0,220}width: 36px[\s\S]{0,80}height: 36px/,
+  'the lower privacy cards use matching 36px trust icons');
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product-copy\s*\{[\s\S]{0,100}padding-left: 1px/,
+  'the family tariff heading has a one-pixel optical inset to prevent clipping');
+
+assert.match(photoPageSource, /apple-photo-result-screen/,
+  'single-photo results use the Apple Photos experience');
+assert.match(photoPageSource, /apple-family-results/,
+  'family results use the shared Apple Photos visual system');
+assert.match(photoPageSource, /apple-photo-export-success/,
+  'the prepared JPEG panel joins the new visual system');
+assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-result-preview-card") && /order:2/.test(photoDesignSource),
+  'the photo preview is prioritized ahead of the recommendation list');
+
+assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-export-audit") && /order:11/.test(photoDesignSource),
+  'the final JPEG audit remains below the main photo and guidance');
+assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-result-guidance") && /order:3/.test(photoDesignSource),
+  'the recommendation list follows the photo preview');
+
 assert.match(photoPageSource, /photo-result-overview/,
   'the results screen starts with a clear human-readable status summary');
 assert.match(photoPageSource, /photo-result-guidance/,
@@ -910,11 +1001,17 @@ assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
-assert.match(photoPageSource, /ШАГ 1 · ЧТО ДЕЛАТЬ[\s\S]*photo-result-preview-card/,
-  'plain-language next steps appear before the image editing area');
+
+assert.ok(photoDesignSystemSource.includes('.photo-mode-switch') && photoDesignSystemSource.includes('.photo-upload-hero'),
+  'the entry screen has dedicated responsive Apple-inspired styles');
+assert.match(photoPageSource, /apple-photo-result-screen/,
+  'single-photo results activate the Apple Photos layout');
 assert.ok(
-  photoPageSource.indexOf('photo-result-guidance') < photoPageSource.indexOf('photo-result-preview-card'),
-  'the result flow guides the user before asking them to inspect crop controls'
+  photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-preview-card')
+    && photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-guidance')
+    && /order:2/.test(photoDesignSystemSource)
+    && /order:3/.test(photoDesignSystemSource),
+  'the Apple Photos layout places the main photo before corrective guidance'
 );
 assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
@@ -995,3 +1092,28 @@ assert.match(photoPageSource, /photo-family-manual-review/,
   'manual verification remains required for each prepared family JPEG');
 assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
   'family export remains available after each member review');
+
+
+// Final entry-screen QA: global full-width tabs, family paywall geometry,
+// isolated AI privacy disclosure, and natural agreement language.
+assert.match(nativeShellSource, /photo-entry-shell/);
+assert.match(nativeShellSource, /photo-mobile-nav/);
+const globalMobileNavCss = photoDesignSource.slice(photoDesignSource.lastIndexOf('/* GLOBAL NATIVE MOBILE NAV'), photoDesignSource.indexOf('/* Family paywall:'));
+assert.ok(globalMobileNavCss.includes('.native-app-shell .mobile-nav {') && globalMobileNavCss.includes('position: fixed !important') && globalMobileNavCss.includes('border-top: 0.5px solid'), 'the full-width iOS bar is applied to every native app route, not only Photo Checker');
+assert.ok(globalMobileNavCss.includes('background: rgba(242, 242, 247, 0.92) !important'), 'the shared light navigation uses a soft system-grey glass surface rather than a white capsule');
+assert.ok(globalMobileNavCss.includes('html[data-dv-theme="dark"] .native-app-shell .mobile-nav') && globalMobileNavCss.includes('background: rgba(28, 28, 30, 0.94) !important'), 'the shared navigation uses a graphite surface in dark/OLED mode');
+assert.ok(globalMobileNavCss.includes('body:has(.native-app-shell .mobile-nav)::after') && globalMobileNavCss.includes('display: none !important'), 'the global dock is not covered by the floating-dock fade mask');
+assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\):not\(:has\(\.bottom-action-bar\)\)[\s\S]{0,180}padding-bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
+assert.doesNotMatch(photoPageSource, /<span className="photo-mode-lock"/);
+assert.match(photoPageSource, /buttonLabel: 'Открыть за 399 ★'/);
+assert.match(photoDesignSource, /\.photo-workspace \.photo-batch-card\.photo-family-hero[\s\S]{0,260}padding: 20px 12px 16px !important[\s\S]{0,180}border-radius: 24px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product,[\s\S]{0,300}padding: 16px !important[\s\S]{0,180}border-radius: 16px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product-copy strong[\s\S]{0,220}font-size: 17px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-checkbox[\s\S]{0,220}width: 22px/);
+assert.match(purchasePanelSource, /circularTerms && <span className="quick-purchase-checkbox"/);
+assert.match(photoPageSource, /circularTerms/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-button[\s\S]{0,240}height: 48px !important[\s\S]{0,180}border-radius: 12px/);
+assert.match(photoPageSource, /Подробнее <svg viewBox="0 0 12 12" width="12" height="12"/);
+assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
+assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
+assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);

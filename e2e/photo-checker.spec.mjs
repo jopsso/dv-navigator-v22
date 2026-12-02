@@ -1,3 +1,38 @@
+test('Photo Checker prioritizes upload and keeps single and family modes distinct on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://storage.googleapis.com/**', route => route.abort());
+  await page.goto('/photo');
+
+  await expect(page.getByRole('heading', { name: 'Проверка фото' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Один человек' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Семья до 8' })).toHaveAttribute('aria-pressed', 'false');
+  const uploadAction = page.getByText('Выбрать фотографию', { exact: true });
+  await expect(uploadAction).toBeVisible();
+  const uploadBounds = await uploadAction.boundingBox();
+  expect(uploadBounds.y + uploadBounds.height).toBeLessThanOrEqual(844);
+  await expect(page.locator('.photo-privacy-details')).toBeVisible();
+  const aiSwitch = page.getByRole('switch', { name: 'Расширенный AI-анализ' });
+  await expect(aiSwitch).not.toBeChecked();
+  const switchBounds = await page.locator('.photo-ai-consent-switch').boundingBox();
+  expect(switchBounds.width).toBeGreaterThanOrEqual(50);
+  expect(switchBounds.height).toBeGreaterThanOrEqual(30);
+
+  await page.getByRole('button', { name: 'Семья до 8' }).click();
+  await expect(page.getByRole('button', { name: 'Семья до 8' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.photo-batch-card')).toBeVisible();
+  await expect(page.locator('.photo-dropzone')).toBeHidden();
+  const terms = page.locator('.photo-family-hero .quick-purchase-terms');
+  const purchaseButton = page.locator('.photo-family-hero .quick-purchase-button');
+  await expect(terms).toBeVisible();
+  await expect(purchaseButton).toBeVisible();
+  const termsBounds = await terms.boundingBox();
+  const purchaseBounds = await purchaseButton.boundingBox();
+  expect(termsBounds.y + termsBounds.height).toBeLessThan(purchaseBounds.y);
+  await expect(purchaseButton).toBeDisabled();
+  await expect(page.locator('.photo-family-hero .quick-purchase-product-copy small')).toContainText('Разовая оплата');
+});
+
 import { test, expect } from '@playwright/test';
 
 async function makeImageFile(page, mimeType) {
@@ -36,6 +71,20 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   await expect(page.locator('.photo-original-stage')).toBeVisible();
   await expect(page.locator('.photo-result-overview')).toBeVisible();
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
+  await expect(page.locator('.apple-photo-result-screen')).toBeVisible();
+  const appleResultOrder = await page.evaluate(() => {
+    const root = document.querySelector('.apple-photo-result-screen');
+    const preview = root?.querySelector('.photo-result-preview-card');
+    const guidance = root?.querySelector('.photo-result-guidance');
+    return {
+      display: root ? getComputedStyle(root).display : '',
+      preview: preview ? Number(getComputedStyle(preview).order) : -1,
+      guidance: guidance ? Number(getComputedStyle(guidance).order) : -1,
+    };
+  });
+  expect(appleResultOrder.display).toBe('flex');
+  expect(appleResultOrder.preview).toBeLessThan(appleResultOrder.guidance);
+
   await expect(page.locator('.photo-result-full-report')).toHaveJSProperty('open', false);
   await expect(page.locator('.photo-crop-workbench--disclosure')).toHaveJSProperty('open', false);
   await expect(page.getByRole('button', { name: 'Исходник' })).toHaveAttribute('aria-pressed', 'true');
@@ -81,7 +130,7 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
   await page.goto('/photo');
 
   await expect(page.locator('.photo-requirements-version-note'))
-    .toContainText('Требования DV сверены: 2026-12-02');
+    .toContainText('Сверено 2026-12-02');
   await expect(page.locator('.photo-dropzone input[type="file"][capture]')).toHaveCount(0);
   await expect(page.locator('video')).toHaveCount(0);
 
@@ -108,7 +157,7 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
   await expect(page.locator('.photo-result-overview')).toBeVisible();
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
-  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Проверьте фотографию');
+  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Ваше фото');
   const resultLayout = await page.evaluate(() => {
     const guidance = document.querySelector('.photo-result-guidance');
     const preview = document.querySelector('.photo-result-preview-card');
@@ -141,9 +190,9 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
 
 test('family photo batch remains access-gated for guests', async ({ page }) => {
   await page.goto('/photo');
+  await page.getByRole('button', { name: 'Семья до 8' }).click();
   const familyCard = page.locator('.photo-batch-card');
   await expect(familyCard).toBeVisible();
-  await expect(familyCard).toContainText('Семейный режим');
   await expect(familyCard).toContainText('Проверка всей семьи');
   await expect(familyCard.locator('input[type="file"][multiple]')).toHaveCount(0);
 });

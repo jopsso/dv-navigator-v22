@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { Icon } from './AppUi';
 
@@ -9,22 +9,41 @@ export default function QuickPurchasePanel({
   description = 'Платный инструмент помогает подготовить готовый результат.',
   products = [],
   onPaid,
+  termsBeforeProducts = false,
+  termsBeforeButton = false,
+  hideHeading = false,
+  hideAcceptedTermsNote = false,
+  circularTerms = false,
 }) {
   const { session, refreshAccessData, premiumTermsAccepted, setPremiumTermsAccepted } = useGlobal();
   const [busyKey, setBusyKey] = useState('');
   const [message, setMessage] = useState('');
+  const [telegramContextChecked, setTelegramContextChecked] = useState(false);
+  const [isTelegramContext, setIsTelegramContext] = useState(false);
+  const [termsAttention, setTermsAttention] = useState(false);
+  useEffect(() => {
+    setIsTelegramContext(Boolean(window.Telegram?.WebApp?.initData));
+    setTelegramContextChecked(true);
+  }, []);
   const paymentsUiEnabled = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
 
   async function buyPremiumProduct(productKey) {
-    triggerHaptic();
+    if (!telegramContextChecked || !isTelegramContext) {
+      setMessage('Для оплаты откройте мини-приложение через меню бота в Telegram.');
+      return;
+    }
     if (!session?.access_token) {
       setMessage('Откройте Mini App через Telegram и войдите в аккаунт.');
       return;
     }
     if (!premiumTermsAccepted) {
-      setMessage('Подтвердите согласие с условиями и политикой конфиденциальности.');
+      setTermsAttention(true);
+      window.setTimeout(() => setTermsAttention(false), 460);
+      window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.('warning');
+      setMessage('Отметьте согласие с условиями перед оплатой.');
       return;
     }
+    triggerHaptic();
     if (!paymentsUiEnabled) {
       setMessage('Покупки через Telegram Stars сейчас отключены.');
       return;
@@ -75,29 +94,57 @@ export default function QuickPurchasePanel({
     }
   }
 
+  const termsControl = !premiumTermsAccepted ? (
+    <label className={'quick-purchase-terms' + (termsAttention ? ' is-attention' : '')}>
+      <input
+        type="checkbox"
+        checked={premiumTermsAccepted}
+        onChange={(event) => {
+          triggerHaptic();
+          setPremiumTermsAccepted?.(event.target.checked);
+          if (event.target.checked) {
+            setMessage('');
+            setTermsAttention(false);
+          }
+        }}
+      />
+      {circularTerms && <span className="quick-purchase-checkbox" aria-hidden="true" />}
+      <span>
+        Принимаю <a href="/terms" target="_blank" rel="noreferrer">условия использования</a> и <a href="/privacy" target="_blank" rel="noreferrer">политику конфиденциальности</a>.
+      </span>
+    </label>
+  ) : (
+    hideAcceptedTermsNote ? null : <p className="quick-purchase-note">Согласие с условиями и политикой конфиденциальности подтверждено для текущего аккаунта.</p>
+  );
+
   return (
     <section className="quick-purchase-panel" aria-label={title}>
-      <div className="quick-purchase-heading">
-        <span className="quick-purchase-mark"><Icon name="lock" size={19} /></span>
-        <div>
-          <span className="quick-purchase-eyebrow">DV NAVIGATOR · ДОСТУП</span>
-          <h3>{title}</h3>
-          <p>{description}</p>
+      {!hideHeading && (
+        <div className="quick-purchase-heading">
+          <span className="quick-purchase-mark"><Icon name="lock" size={19} /></span>
+          <div>
+            <span className="quick-purchase-eyebrow">DV NAVIGATOR · ДОСТУП</span>
+            <h3>{title}</h3>
+            {description && <p>{description}</p>}
+          </div>
         </div>
-      </div>
+      )}
+
+      {termsBeforeProducts && termsControl}
 
       <div className="quick-purchase-products">
-        {products.map((product) => (
+        {products.map((product, index) => (
           <article className={'quick-purchase-product' + (product.featured ? ' is-featured' : '')} key={product.productKey}>
             <div className="quick-purchase-product-copy">
               <strong>{product.title}</strong>
               {product.description && <small>{product.description}</small>}
             </div>
+            {termsBeforeButton && index === 0 && termsControl}
             <button
               type="button"
-              className="quick-purchase-button"
+              className={'quick-purchase-button' + (!premiumTermsAccepted ? ' is-terms-required' : '')}
               onClick={() => buyPremiumProduct(product.productKey)}
-              disabled={!session?.access_token || !paymentsUiEnabled || !premiumTermsAccepted || Boolean(busyKey)}
+              disabled={!telegramContextChecked || !isTelegramContext || !session?.access_token || !paymentsUiEnabled || (!termsBeforeButton && !premiumTermsAccepted) || Boolean(busyKey)}
             >
               {busyKey === product.productKey ? 'Создаём счёт…' : product.buttonLabel || (product.price + ' ⭐')}
             </button>
@@ -105,26 +152,9 @@ export default function QuickPurchasePanel({
         ))}
       </div>
 
-      {!premiumTermsAccepted ? (
-        <label className="quick-purchase-terms">
-          <input
-            type="checkbox"
-            checked={premiumTermsAccepted}
-            onChange={(event) => {
-              triggerHaptic();
-              setPremiumTermsAccepted?.(event.target.checked);
-              if (event.target.checked) setMessage('');
-            }}
-          />
-          <span>
-            Подтверждаю, что ознакомился(ась) с <a href="/terms" target="_blank" rel="noreferrer">условиями</a> и <a href="/privacy" target="_blank" rel="noreferrer">политикой конфиденциальности</a>.
-          </span>
-        </label>
-      ) : (
-        <p className="quick-purchase-note">Согласие с условиями и политикой конфиденциальности подтверждено для текущего аккаунта.</p>
-      )}
+      {!termsBeforeProducts && !termsBeforeButton && termsControl}
 
-      {!session?.access_token && <p className="quick-purchase-note">Для покупки откройте приложение через Telegram.</p>}
+      {telegramContextChecked && !isTelegramContext && <p className="quick-purchase-note">Для оплаты откройте мини-приложение через меню бота в Telegram.</p>}
       {session?.access_token && !paymentsUiEnabled && <p className="quick-purchase-note">Оплата Telegram Stars временно отключена.</p>}
       {message && <p className="quick-purchase-message" role="status">{message}</p>}
     </section>
