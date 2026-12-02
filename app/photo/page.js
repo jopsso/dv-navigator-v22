@@ -1018,7 +1018,7 @@ export default function PhotoPage() {
                         </div>
                       ) : (
                         <div className="photo-result-all-clear">
-                          <Icon name="check-circle-2" size={20}/>
+                          <Icon name="check" size={20}/>
                           <div><strong>AI не обнаружил явных замечаний</strong><span>Завершите короткую ручную сверку перед подачей.</span></div>
                         </div>
                       )}
