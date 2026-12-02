@@ -919,6 +919,8 @@ assert.match(photoPageSource, /removeFamilyPhoto/);
 
 assert.match(photoPageSource, /В обработанных фото явных замечаний не найдено/,
   'the live family summary never implies that unprocessed files have already been checked');
+assert.match(photoPageSource, /item\.finalBlob[\s\S]{0,260}getPhotoResultStatus\(/,
+  'the family aggregate summary is derived from final JPEG audits after preparation');
 assert.match(photoPageSource, /photo-family-overview/,
   'family results start with a clear aggregate status summary');
 assert.match(photoPageSource, /photo-family-member-overview/,
