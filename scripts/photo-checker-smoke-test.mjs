@@ -760,8 +760,8 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
-assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 6,
-  'single upload, family batch, and family retry use the same inspection pipeline');
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 7,
+  'single upload, family batch, family append, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
 assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
