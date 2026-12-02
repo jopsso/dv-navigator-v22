@@ -1013,6 +1013,7 @@ export default function PhotoPage() {
                         title="Семейный доступ"
                         hideHeading
                         termsBeforeButton
+                        circularTerms
                         hideAcceptedTermsNote
                         products={[{ productKey: 'premium_30d', title: 'Полный доступ на 30 дней', description: 'Разовая оплата · без автопродления', price: 399, buttonLabel: 'Открыть за 399 ★', featured: true }]}
                       />

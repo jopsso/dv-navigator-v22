@@ -13,6 +13,7 @@ export default function QuickPurchasePanel({
   termsBeforeButton = false,
   hideHeading = false,
   hideAcceptedTermsNote = false,
+  circularTerms = false,
 }) {
   const { session, refreshAccessData, premiumTermsAccepted, setPremiumTermsAccepted } = useGlobal();
   const [busyKey, setBusyKey] = useState('');
@@ -107,6 +108,7 @@ export default function QuickPurchasePanel({
           }
         }}
       />
+      {circularTerms && <span className="quick-purchase-checkbox" aria-hidden="true" />}
       <span>
         Принимаю <a href="/terms" target="_blank" rel="noreferrer">условия использования</a> и <a href="/privacy" target="_blank" rel="noreferrer">политику конфиденциальности</a>.
       </span>

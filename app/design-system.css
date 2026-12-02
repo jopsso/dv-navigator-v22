@@ -10135,18 +10135,29 @@ html[data-dv-theme="dark"] .photo-requirements-icon {
   min-height: 22px !important; margin: 0 0 14px !important; padding: 0 !important;
   color: var(--photo-secondary) !important; font-size: 12px !important; line-height: 1.4 !important;
 }
+.photo-family-hero .quick-purchase-terms { position: relative; }
 .photo-family-hero .quick-purchase-terms input {
-  appearance: none !important; -webkit-appearance: none !important; display: grid !important; place-items: center !important;
-  width: 22px !important; height: 22px !important; min-width: 22px !important; min-height: 22px !important;
-  flex: 0 0 22px !important; margin: 0 !important; border: 1.5px solid #8E8E93 !important;
-  border-radius: 50% !important; background: #FFFFFF !important; cursor: pointer;
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important; border: 0 !important; opacity: 0 !important;
 }
-.photo-family-hero .quick-purchase-terms input::after {
+.photo-family-hero .quick-purchase-checkbox {
+  display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px;
+  border: 1.5px solid #8E8E93; border-radius: 50%; background: #FFFFFF;
+}
+.photo-family-hero .quick-purchase-checkbox::after {
   content: ""; width: 5px; height: 9px; margin-top: -2px;
-  border: solid #FFFFFF; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  border: solid #FFFFFF; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0;
 }
-.photo-family-hero .quick-purchase-terms input:checked { border-color: #007AFF !important; background: #007AFF !important; }
-.photo-family-hero .quick-purchase-terms input:focus-visible { outline: 3px solid rgba(0, 122, 255, 0.28); outline-offset: 3px; }
+.photo-family-hero .quick-purchase-terms input:checked + .quick-purchase-checkbox {
+  border-color: #007AFF; background: #007AFF;
+}
+.photo-family-hero .quick-purchase-terms input:checked + .quick-purchase-checkbox::after { opacity: 1; }
+.photo-family-hero .quick-purchase-terms input:focus-visible + .quick-purchase-checkbox {
+  outline: 3px solid rgba(0, 122, 255, 0.28); outline-offset: 3px;
+}
+.photo-family-hero .quick-purchase-terms > span:last-child { flex: 1 1 auto; min-width: 0; }
 .photo-family-hero .quick-purchase-terms a { color: var(--photo-blue) !important; font-weight: 600 !important; text-decoration: none; }
 .photo-family-hero .quick-purchase-button {
   display: block !important; width: 100% !important; height: 48px !important; min-height: 48px !important;
