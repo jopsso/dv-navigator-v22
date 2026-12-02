@@ -786,8 +786,15 @@ assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
 
 assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', allowMediaPipeMetrics = false \}/,
   'the final JPEG is decoded from its actual bytes before the second audit');
-assert.match(photoPageSource, /allowMediaPipeMetrics: photoTelemetryConsent/,
-  'the final JPEG audit repeats the opted-in MediaPipe checks instead of silently downgrading to pixel-only mode');
+assert.equal(
+  (photoPageSource.match(/allowMediaPipeMetrics: photoTelemetryConsent/g) || []).length,
+  2,
+  'both single and family final JPEG audits must reuse the current explicit MediaPipe consent'
+);
+assert.match(photoPageSource, /analysisMode: outputAnalysis\.analysisMode/,
+  'the final single-photo report records which analysis mode actually ran');
+assert.match(photoPageSource, /finalAnalysisMode: finalAnalysis\.analysisMode/,
+  'the final family report records which analysis mode actually ran');
 assert.match(photoPageSource, /decodedWidth !== 600 \|\| outputAnalysis\.decodedHeight !== 600/,
   'the final single-photo audit verifies decoded output dimensions rather than assuming the canvas size');
 assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
