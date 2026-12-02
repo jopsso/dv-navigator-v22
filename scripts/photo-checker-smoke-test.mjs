@@ -1129,6 +1129,8 @@ assert.ok(photoPageSource.includes('Проверено автоматическ�
 assert.ok(photoPageSource.includes('Подробный отчёт AI'));
 assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
 assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
+assert.ok(photoPageSource.includes('Все требования к внешнему виду ('));
+assert.ok(photoPageSource.includes('photoPrimaryManualCompleted}/{photoPrimaryManualChecks.length}'));
 assert.ok(photoPageSource.includes('photo-result-precision-panel'));
 assert.ok(photoPageSource.includes('photoPurchaseInView'));
 assert.ok(photoPageSource.includes('photoPrimaryManualIds = [\'recent\', \'glasses\', \'unaltered\', \'quality\']'));
