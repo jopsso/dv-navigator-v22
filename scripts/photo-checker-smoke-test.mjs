@@ -783,6 +783,22 @@ assert.match(photoPageSource, /photo-result-full-report/,
   'technical and detailed AI diagnostics are hidden in a collapsed report');
 assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
   'advanced crop controls are collapsed until requested');
+
+assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', allowMediaPipeMetrics = false \}/,
+  'the final JPEG is decoded from its actual bytes before the second audit');
+assert.match(photoPageSource, /allowMediaPipeMetrics: photoTelemetryConsent/,
+  'the final JPEG audit repeats the opted-in MediaPipe checks instead of silently downgrading to pixel-only mode');
+assert.match(photoPageSource, /decodedWidth !== 600 \|\| outputAnalysis\.decodedHeight !== 600/,
+  'the final single-photo audit verifies decoded output dimensions rather than assuming the canvas size');
+assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
+  'family cards retain the final JPEG visual audit instead of discarding its findings');
+assert.match(photoPageSource, /finalVisualReport\?\.warningCount[\s\S]*Архив пока не сформирован/,
+  'family archive export remains blocked while the prepared JPEG has automatic warnings');
+assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
+  'single-photo results show corrective guidance from the final JPEG audit, not only from the source image');
+assert.match(photoPageSource, /photo-family-final-audit/,
+  'family cards show the re-analysis results for each prepared JPEG');
+
 assert.match(photoPageSource, /className="bottom-action-bar"/,
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
