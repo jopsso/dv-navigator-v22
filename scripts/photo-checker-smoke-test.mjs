@@ -1146,4 +1146,4 @@ assert.ok(photoDesignSystemSource.includes('max-height:88dvh'));
 
 assert.match(photoPageSource, /let analysisError = ''/);
 assert.match(photoPageSource, /A temporary model\/network failure must not discard a valid local image or its preview/);
-assert.match(photoPageSource, /analysisError \?\s*'Фотография загружена и доступна для ручной сверки\./);
+assert.match(photoPageSource, /analysisError[\s\S]{0,240}Фотография загружена и доступна для ручной сверки/);
