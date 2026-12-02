@@ -104,6 +104,44 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-result-output-spec')).toContainText('240 КБ');
   await expect(page.locator('.photo-result-purchase')).toBeVisible();
   await expect(page.locator('.photo-trust-stack')).toHaveCount(0);
+  await expect(page.locator('.photo-result-checklist > .photo-result-checklist-rows > .photo-result-manual-row')).toHaveCount(4);
+  await expect(page.locator('.photo-result-action-count')).toHaveText('0/4');
+  await expect(page.locator('.photo-result-more-checks > summary')).toContainText('Все требования к внешнему виду (6)');
+  await expect(page.locator('.photo-result-purchase')).toContainText('Подготовить файл · 129 ★');
+
+  const settings = page.locator('.photo-result-settings');
+  await settings.locator(':scope > summary').click();
+  const settingsPanel = page.locator('.photo-result-settings-panel');
+  await expect(settingsPanel).toBeVisible();
+  const settingsBounds = await settingsPanel.boundingBox();
+  expect(settingsBounds.x).toBeGreaterThanOrEqual(15);
+  expect(settingsBounds.x + settingsBounds.width).toBeLessThanOrEqual(376);
+  await settings.locator(':scope > summary').click();
+
+  const precision = page.locator('.photo-result-precision-panel');
+  await precision.locator(':scope > summary').click();
+  await expect(precision).toHaveJSProperty('open', true);
+  const precisionLayout = await page.evaluate(() => {
+    const actions = document.querySelector('.photo-result-preview-actions')?.getBoundingClientRect();
+    const panel = document.querySelector('.photo-result-precision-panel')?.getBoundingClientRect();
+    return { actionsWidth: actions?.width || 0, panelWidth: panel?.width || 0, offset: Math.abs((actions?.left || 0) - (panel?.left || 0)) };
+  });
+  expect(precisionLayout.panelWidth).toBeGreaterThanOrEqual(precisionLayout.actionsWidth - 1);
+  expect(precisionLayout.offset).toBeLessThanOrEqual(1);
+  await precision.locator(':scope > summary').click();
+
+  const automatedChecks = page.locator('.photo-result-automated-checks');
+  await automatedChecks.locator(':scope > summary').click();
+  await expect(automatedChecks).toHaveJSProperty('open', true);
+  const automatedIndicator = await page.locator('.photo-result-disclosure-indicator').evaluate(
+    element => getComputedStyle(element, '::before').content.replaceAll('"', '')
+  );
+  expect(automatedIndicator).toBe('−');
+  await automatedChecks.locator(':scope > summary').click();
+
+  await page.locator('.photo-result-purchase').scrollIntoViewIfNeeded();
+  await expect(page.locator('.photo-result-sticky-action-bar .btn-primary')).toHaveCount(0);
+  await expect(page.locator('.photo-result-sticky-action-bar .btn-secondary')).toHaveCount(1);
 
   const resultOrder = await page.evaluate(() => {
     const root = document.querySelector('.apple-photo-result-screen');
@@ -144,6 +182,8 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await fullReport.locator(':scope > summary').click();
   await expect(fullReport).toHaveJSProperty('open', true);
   await expect(page.locator('.photo-report-grabber')).toBeVisible();
+  await expect(page.locator('.photo-ai-details')).toHaveCount(0);
+  await expect(page.locator('.photo-report-ai-recommendations')).toHaveCount(1);
   const technicalDetails = page.locator('.photo-technical-details');
   await expect(technicalDetails).toHaveJSProperty('open', false);
   await technicalDetails.locator('summary').click();
@@ -221,7 +261,8 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
   expect(resultLayout.summaryFont).toBeGreaterThanOrEqual(12);
   expect(resultLayout.previewFont).toBeGreaterThanOrEqual(12);
   expect(resultLayout.resultOverflow).toBeLessThanOrEqual(1);
-  expect(resultLayout.toggleHeight).toBeGreaterThanOrEqual(40);
+  expect(resultLayout.toggleHeight).toBeGreaterThanOrEqual(28);
+  expect(resultLayout.toggleHeight).toBeLessThanOrEqual(36);
   expect(resultLayout.stickyHeight).toBeGreaterThanOrEqual(60);
 
   const fullReport = page.locator('.photo-result-full-report');
