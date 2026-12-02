@@ -25,7 +25,7 @@ assert.match(eligibility, /service-workspace--eligibility/);
 assert.match(eligibility, /service-step-panel/);
 assert.doesNotMatch(eligibility, /triggerNativeSelectionHaptic/);
 assert.match(photo, /service-workspace--photo/);
-assert.match(photo, /className="bottom-action-bar"/);
+assert.match(photo, /className="bottom-action-bar(?: photo-result-sticky-action-bar)?"/);
 assert.doesNotMatch(photo, /is-replace-only/,
   'Photo Checker keeps the original bottom action bar and does not apply a special replace-only layout');
 assert.match(photo, /photo-family-result-card/);
