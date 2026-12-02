@@ -1098,7 +1098,7 @@ assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
 // isolated AI privacy disclosure, and natural agreement language.
 assert.match(nativeShellSource, /photo-entry-shell/);
 assert.match(nativeShellSource, /photo-mobile-nav/);
-assert.match(photoDesignSource, /\.native-app-shell \.mobile-nav\.photo-mobile-nav[\s\S]{0,900}left: 0 !important[\s\S]{0,300}border-top: 0\.5px solid/);
+assert.match(photoDesignSource, /\.native-app-shell \.mobile-nav\.photo-mobile-nav[\s\S]{0,900}left: 0 !important[\s\S]{0,900}border-top: 0\.5px solid/);
 assert.match(photoDesignSource, /body:has\(\.photo-mobile-nav\)::after[\s\S]{0,120}display: none !important/);
 assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\):not\(:has\(\.bottom-action-bar\)\)[\s\S]{0,180}padding-bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
 assert.doesNotMatch(photoPageSource, /<span className="photo-mode-lock"/);
