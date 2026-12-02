@@ -7297,3 +7297,38 @@ html[data-dv-theme="dark"] .native-app-shell .photo-family-issues {
   .guide-reader-toolbar { padding: 8px 9px; border-radius: 14px; }
   .photo-family-result-card { padding: 12px; }
 }
+
+
+/* Photo Checker: the replace-only control is part of the document flow.
+   Keep the persistent bottom bar only when it contains the paid export action. */
+.native-app-shell .bottom-action-bar.is-replace-only {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  margin: 20px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.native-app-shell .bottom-action-bar.is-replace-only .btn-secondary {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.photo-ai-advice button .photo-ai-action-status {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--brand-blue);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.photo-ai-advice button.photo-ai-action-warning .photo-ai-action-status {
+  color: var(--warning);
+}
