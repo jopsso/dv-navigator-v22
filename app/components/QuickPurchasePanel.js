@@ -108,7 +108,7 @@ export default function QuickPurchasePanel({
         }}
       />
       <span>
-        Подтверждаю, что ознакомился(ась) с <a href="/terms" target="_blank" rel="noreferrer">условиями</a> и <a href="/privacy" target="_blank" rel="noreferrer">политикой конфиденциальности</a>.
+        Принимаю <a href="/terms" target="_blank" rel="noreferrer">условия использования</a> и <a href="/privacy" target="_blank" rel="noreferrer">политику конфиденциальности</a>.
       </span>
     </label>
   ) : (

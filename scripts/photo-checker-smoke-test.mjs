@@ -760,6 +760,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
+const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
 assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 7,
   'single upload, family batch, family append, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
@@ -1091,3 +1092,23 @@ assert.match(photoPageSource, /photo-family-manual-review/,
   'manual verification remains required for each prepared family JPEG');
 assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
   'family export remains available after each member review');
+
+
+// Final entry-screen QA: route-scoped full-width tabs, family paywall geometry,
+// isolated AI privacy disclosure, and natural agreement language.
+assert.match(nativeShellSource, /photo-entry-shell/);
+assert.match(nativeShellSource, /photo-mobile-nav/);
+assert.match(photoDesignSource, /\.native-app-shell \.mobile-nav\.photo-mobile-nav[\s\S]{0,900}left: 0 !important[\s\S]{0,300}border-top: 0\.5px solid/);
+assert.match(photoDesignSource, /body:has\(\.photo-mobile-nav\)::after[\s\S]{0,120}display: none !important/);
+assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\):not\(:has\(\.bottom-action-bar\)\)[\s\S]{0,180}padding-bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
+assert.doesNotMatch(photoPageSource, /<span className="photo-mode-lock"/);
+assert.match(photoPageSource, /buttonLabel: 'Открыть за 399 ★'/);
+assert.match(photoDesignSource, /\.photo-workspace \.photo-batch-card\.photo-family-hero[\s\S]{0,260}padding: 20px 12px 16px !important[\s\S]{0,180}border-radius: 24px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product,[\s\S]{0,300}padding: 16px !important[\s\S]{0,180}border-radius: 16px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product-copy strong[\s\S]{0,220}font-size: 17px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-terms input[\s\S]{0,360}width: 22px/);
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-button[\s\S]{0,240}height: 48px !important[\s\S]{0,180}border-radius: 12px/);
+assert.match(photoPageSource, /Подробнее <svg viewBox="0 0 12 12" width="12" height="12"/);
+assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
+assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
+assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);

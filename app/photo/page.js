@@ -952,7 +952,6 @@ export default function PhotoPage() {
       </button>
       <button type="button" className={photoMode === 'family' ? 'is-active' : ''} aria-pressed={photoMode === 'family'} onClick={() => setPhotoMode('family')}>
         <Icon name="users" size={17}/><span>Семья до 8</span>
-        {!hasPremiumAccess && <span className="photo-mode-lock" aria-label="Платный доступ"><Icon name="lock" size={12}/></span>}
       </button>
     </div>
   )}
@@ -1015,7 +1014,7 @@ export default function PhotoPage() {
                         hideHeading
                         termsBeforeButton
                         hideAcceptedTermsNote
-                        products={[{ productKey: 'premium_30d', title: 'Полный доступ на 30 дней', description: 'Разовая оплата · без автопродления', price: 399, buttonLabel: 'Открыть за 399 ⭐', featured: true }]}
+                        products={[{ productKey: 'premium_30d', title: 'Полный доступ на 30 дней', description: 'Разовая оплата · без автопродления', price: 399, buttonLabel: 'Открыть за 399 ★', featured: true }]}
                       />
                     )}
                   </section>
@@ -1670,7 +1669,7 @@ export default function PhotoPage() {
                       <span className="photo-trust-icon photo-ai-trust-icon"><Icon name="spark" size={18}/></span>
                       <span className="photo-ai-consent-copy">
                         <strong>Расширенный AI-анализ</strong>
-                        <small>Фото остаётся на устройстве · <span className="photo-ai-consent-more">Подробнее ›</span></small>
+                        <small>Фото остаётся на устройстве · <span className="photo-ai-consent-more">Подробнее <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.25 2.5 7.75 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span></small>
                       </span>
                     </summary>
                     <div className="photo-ai-consent-expanded">
@@ -1678,7 +1677,7 @@ export default function PhotoPage() {
                       <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
                     </div>
                   </details>
-                  <label className="photo-ai-consent-toggle">
+                  <label className="photo-ai-consent-toggle" onClick={(event) => event.stopPropagation()}>
                     <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
                     <span className="photo-ai-consent-switch" aria-hidden="true"/>
                   </label>
