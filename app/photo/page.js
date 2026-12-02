@@ -1556,7 +1556,7 @@ export default function PhotoPage() {
               <details className="photo-privacy-details">
                 <summary>
                   <span className="photo-trust-icon"><Icon name="lock" size={18}/></span>
-                  <span className="photo-trust-copy"><strong>Фото обрабатывается в браузере</strong><small>Исходный файл не отправляется на серверы DV Navigator</small></span>
+                  <span className="photo-trust-copy"><strong>Фото обрабатывается на вашем устройстве</strong><small>Исходный файл не отправляется на серверы DV Navigator</small></span>
                   <span className="photo-disclosure-chevron" aria-hidden="true">›</span>
                 </summary>
                 <div className="photo-privacy-expanded">
