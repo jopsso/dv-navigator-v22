@@ -15,6 +15,7 @@ import {
   getAdjustedPhotoCropPlan,
   getPhotoCropMetrics,
   PHOTO_MAX_BYTES,
+  PHOTO_DV_REQUIREMENTS,
   PHOTO_MAX_DECODE_BYTES,
   PHOTO_MANUAL_CHECKS,
   detectPhotoFormat,
@@ -82,6 +83,17 @@ assert.equal(getPhotoResultStatus({ technicalStatus: 'pass', visualStatus: 'revi
 assert.equal(getPhotoResultStatus({ technicalStatus: 'pass', visualStatus: 'warning', warningCount: 1 }), 'warning');
 assert.equal(getPhotoResultStatus({ technicalStatus: 'pass', visualStatus: 'pass' }), 'pass');
 assert.equal(PHOTO_MANUAL_CHECKS.length, 10, 'shared checklist is used by the UI and final export audit');
+assert.equal(PHOTO_DV_REQUIREMENTS.version, 'DV-ENTRY-PHOTO-2026-12-02');
+assert.equal(PHOTO_DV_REQUIREMENTS.digitalImage.width, 600);
+assert.equal(PHOTO_DV_REQUIREMENTS.digitalImage.height, 600);
+assert.equal(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes, PHOTO_MAX_BYTES);
+assert.equal(PHOTO_DV_REQUIREMENTS.digitalImage.maxCompressionRatio, 20);
+assert.equal(PHOTO_DV_REQUIREMENTS.composition.headHeightMinPct, 50);
+assert.equal(PHOTO_DV_REQUIREMENTS.composition.headHeightMaxPct, 69);
+assert.equal(PHOTO_DV_REQUIREMENTS.composition.eyeLineFromBottomMinPct, 56);
+assert.equal(PHOTO_DV_REQUIREMENTS.composition.eyeLineFromBottomMaxPct, 69);
+assert.equal(PHOTO_DV_REQUIREMENTS.composition.targetEyeLineFromTopPct, 38);
+assert.ok(PHOTO_DV_REQUIREMENTS.sourceUrls.every(url => url.startsWith('https://travel.state.gov/')));
 
 const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
 landmarks[10] = { x: 0.5, y: 0.2, z: 0 };
@@ -491,8 +503,12 @@ assert.ok(cropMetrics.eyeLineFromTopPct >= 31 && cropMetrics.eyeLineFromTopPct <
   'crop bounds preserve the official eye-line band when the source image limits the ideal 38% position');
 assert.ok(Math.abs(cropMetrics.centerXPct - 50) < 0.5, 'base crop centres the face on the horizontal axis');
 assert.equal(cropMetrics.headHeightEstimated, true);
+assert.equal(cropMetrics.headHeightStatus, 'unknown', 'estimated hairline measurements never become an automatic pass');
+assert.equal(cropMetrics.eyeLineStatus, 'pass', 'eye line uses the official 31–44% top-edge band');
+assert.equal(cropMetrics.centeringStatus, 'pass');
 const cropMetricsWithMeasuredHair = getPhotoCropMetrics(segmentationLandmarks, measuredCrop, 1200, 1200);
 assert.equal(cropMetricsWithMeasuredHair.headHeightEstimated, false, 'measured hair segmentation is distinguished from an estimate');
+assert.equal(cropMetricsWithMeasuredHair.headHeightStatus, 'pass', 'a measured hair mask can be assessed against the official head-height band');
 
 assert.equal(getPhotoCropPlan(landmarks, 400, 300), null);
 assert.equal(getPhotoCropPlan(null, 1000, 1000), null);
@@ -808,6 +824,20 @@ assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
   'single-photo results show corrective guidance from the final JPEG audit, not only from the source image');
 assert.match(photoPageSource, /photo-family-final-audit/,
   'family cards show the re-analysis results for each prepared JPEG');
+assert.match(photoPageSource, /PHOTO_ANALYSIS_MAX_DIMENSION = 2400/,
+  'high-resolution uploads are reduced for model inference while the original remains available for export');
+assert.match(photoPageSource, /analysisResolution/,
+  'the selected model input resolution is surfaced for diagnostics');
+assert.match(photoPageSource, /getPreparedPhotoCropMetrics\(outputAnalysis\.visualReport\)/,
+  'the final single JPEG is measured from its own decoded output, not only from the source photo');
+assert.match(photoPageSource, /getPreparedPhotoCropMetrics\(finalAnalysis\.visualReport\)/,
+  'each family JPEG receives crop metrics from its own final decoded output');
+assert.match(photoPageSource, /PHOTO_DV_REQUIREMENTS\.version/,
+  'the UI shows the versioned official DV rules used for the audit');
+assert.match(photoPageSource, /getContextAttributes\?\.\(\)\?\.colorSpace/,
+  'the export reports actual canvas color-space evidence instead of assuming sRGB');
+assert.doesNotMatch(photoPageSource, /getUserMedia|capture="user"/,
+  'live camera capture guidance remains outside this implementation scope');
 
 assert.match(photoPageSource, /className="bottom-action-bar"/,
   'the standard bottom action bar remains unchanged');

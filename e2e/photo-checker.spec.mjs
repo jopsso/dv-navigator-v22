@@ -74,6 +74,45 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   await expect(jpegFormatCheck).toContainText('Содержимое файла распознано как JPEG');
 });
 
+test('high-resolution mobile uploads use a capped local inference copy and show the dated DV rules', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://storage.googleapis.com/**', route => route.abort());
+  await page.goto('/photo');
+
+  await expect(page.locator('.photo-requirements-version-note'))
+    .toContainText('Требования DV сверены: 2026-12-02');
+  await expect(page.locator('.photo-dropzone input[type="file"][capture]')).toHaveCount(0);
+  await expect(page.locator('video')).toHaveCount(0);
+
+  const largePng = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 3000;
+    canvas.height = 2000;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#f4f4f4';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#111111';
+    context.fillRect(1400, 600, 200, 700);
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(value => value ? resolve(value) : reject(new Error('Canvas export failed')), 'image/png');
+    });
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page.locator('.photo-dropzone input[type="file"]').setInputFiles({
+    name: 'large-portrait.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(largePng),
+  });
+
+  await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
+  const fileMeta = page.locator('.photo-result-file-meta');
+  await expect(fileMeta).toContainText('3000×2000 px');
+  await expect(fileMeta).toContainText('AI-анализ: 2400 × 1600 px · уменьшенная копия');
+  const sourceBounds = await page.locator('.photo-original-stage').boundingBox();
+  expect(sourceBounds.width / sourceBounds.height).toBeCloseTo(1.5, 2);
+});
+
 test('family photo batch remains access-gated for guests', async ({ page }) => {
   await page.goto('/photo');
   const familyCard = page.locator('.photo-batch-card');

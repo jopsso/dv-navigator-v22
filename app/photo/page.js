@@ -12,6 +12,7 @@ import {
   getAdjustedPhotoCropPlan,
   getPhotoCropMetrics,
   PHOTO_MAX_BYTES,
+  PHOTO_DV_REQUIREMENTS,
   PHOTO_MANUAL_CHECKS as PHOTO_SELF_CHECKS,
   getPhotoFileAssessment,
   getPhotoResultStatus,
@@ -69,16 +70,46 @@ function getAdjustedCenteredPhotoPreviewPlan(baseCrop, width, height, zoom = 1, 
   };
 }
 
+const PHOTO_ANALYSIS_MAX_DIMENSION = 2400;
+
+function createPhotoAnalysisSource(image) {
+  const width = image?.naturalWidth || image?.width || 0;
+  const height = image?.naturalHeight || image?.height || 0;
+  if (!width || !height) throw new Error('Не удалось определить размеры изображения для анализа.');
+  const longestEdge = Math.max(width, height);
+  if (longestEdge <= PHOTO_ANALYSIS_MAX_DIMENSION) {
+    return { source: image, canvas: null, width, height, downscaled: false };
+  }
+
+  const scale = PHOTO_ANALYSIS_MAX_DIMENSION / longestEdge;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+  if (!context) return { source: image, canvas: null, width, height, downscaled: false, reason: 'canvas-unavailable' };
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return {
+    source: canvas,
+    canvas,
+    width: canvas.width,
+    height: canvas.height,
+    downscaled: true,
+    scale,
+  };
+}
+
 async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMediaPipeMetrics = false } = {}) {
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
   let objectUrl = '';
   let image = null;
+  let analysisCanvas = null;
   try {
     if (assessment.canDecode) {
       objectUrl = URL.createObjectURL(file);
       image = await new Promise(resolve => {
         const candidate = new Image();
+        candidate.decoding = 'async';
         candidate.onload = () => resolve(candidate);
         candidate.onerror = () => resolve(null);
         candidate.src = objectUrl;
@@ -93,9 +124,32 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
       readable: Boolean(image),
     });
     onProgress({ stage: 'decode', label: 'Изображение прочитано; готовим анализ', percent: 6 });
-    const analysis = image ? await analyzeDvSmartPhoto({
-      image, fileName: file.name || '', fileSizeBytes: file.size, jpegSignature: assessment.isJpeg, onProgress, allowMediaPipeMetrics,
-    }) : null;
+    let analysis = null;
+    let analysisResolution = null;
+    if (image) {
+      const analysisInput = createPhotoAnalysisSource(image);
+      analysisCanvas = analysisInput.canvas;
+      analysisResolution = {
+        width: analysisInput.width,
+        height: analysisInput.height,
+        originalWidth: image.naturalWidth,
+        originalHeight: image.naturalHeight,
+        downscaled: analysisInput.downscaled,
+        maxDimension: PHOTO_ANALYSIS_MAX_DIMENSION,
+        scale: Number.isFinite(analysisInput.scale) ? analysisInput.scale : 1,
+        note: analysisInput.downscaled
+          ? 'Для AI-моделей использована уменьшенная копия; исходный файл и его геометрия не изменялись.'
+          : 'AI-модели использовали исходное разрешение.',
+      };
+      analysis = await analyzeDvSmartPhoto({
+        image: analysisInput.source,
+        fileName: file.name || '',
+        fileSizeBytes: file.size,
+        jpegSignature: assessment.isJpeg,
+        onProgress,
+        allowMediaPipeMetrics,
+      });
+    }
     const visualReport = analysis?.visualReport || evaluatePhotoVisual({ faceDetectionAvailable: false });
     const note = !assessment.canDecode
       ? assessment.issue
@@ -104,10 +158,25 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
         : assessment.isJpeg
           ? (analysis?.message || 'AI-анализ выполнен.')
           : assessment.note + ' AI-анализ выполнен для предварительной оценки.';
-    return { objectUrl, image, assessment, technicalReport: analysis?.technicalReport || technicalReport, visualReport, analysisMode: analysis?.analysisMode || 'unavailable', note };
+    return {
+      objectUrl,
+      image,
+      assessment,
+      // File-level checks always use original decoded dimensions and original bytes.
+      technicalReport,
+      visualReport,
+      analysisMode: analysis?.analysisMode || 'unavailable',
+      analysisResolution,
+      note,
+    };
   } catch (error) {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     throw error;
+  } finally {
+    if (analysisCanvas) {
+      analysisCanvas.width = 0;
+      analysisCanvas.height = 0;
+    }
   }
 }
 
@@ -147,6 +216,24 @@ async function inspectPreparedPhotoBlob(blob, { fileName = '', allowMediaPipeMet
   }
 }
 
+function getPreparedPhotoCropMetrics(visualReport, width = 600, height = 600) {
+  if (!visualReport?.landmarks) return null;
+  const segmentation = visualReport.segmentation || null;
+  const measuredHairTop = segmentation?.headTopSource === 'hair-mask'
+    && Number.isFinite(segmentation.headHeightPct);
+  const fullHeadHeight = Number.isFinite(segmentation?.headHeightPct)
+    ? segmentation.headHeightPct / 100 * height
+    : null;
+  return getPhotoCropMetrics(visualReport.landmarks, {
+    x: 0,
+    y: 0,
+    size: Math.min(width, height),
+    ...(Number.isFinite(fullHeadHeight) ? { fullHeadHeight } : {}),
+    hairlineEstimateApplied: !measuredHairTop,
+    headTopSource: segmentation?.headTopSource || null,
+  }, width, height);
+}
+
 function buildFamilyPhotoResult(file, index, inspection) {
   const technical = inspection.technicalReport;
   const visual = inspection.visualReport;
@@ -163,6 +250,7 @@ function buildFamilyPhotoResult(file, index, inspection) {
     size: file.size,
     width: inspection.image?.naturalWidth || null,
     height: inspection.image?.naturalHeight || null,
+    analysisResolution: inspection.analysisResolution || null,
     overallStatus,
     technicalStatus: technical?.technicalStatus || 'fail',
     technicalPassed: technical?.passedCount || 0,
@@ -275,6 +363,7 @@ export default function PhotoPage() {
       visualReport: photoExportMeta.visualReport,
       compressionRatio: photoExportMeta.compressionRatio,
       manualChecks: photoSelfChecks,
+      colorSpaceObserved: photoExportMeta.colorSpaceObserved || null,
     })
     : null;
   const photoExportDownloadAllowed = photoExportAudit
@@ -338,6 +427,7 @@ export default function PhotoPage() {
         formatLabel: inspection.assessment.formatLabel,
         width: inspection.image?.naturalWidth || null,
         height: inspection.image?.naturalHeight || null,
+        analysisResolution: inspection.analysisResolution || null,
         readable: Boolean(inspection.image),
       });
       setPhotoPreviewUrl(inspection.objectUrl);
@@ -533,6 +623,7 @@ export default function PhotoPage() {
           canvas.width = 600; canvas.height = 600;
           const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
           if (!context) throw new Error('Браузер не поддерживает JPEG.');
+          const colorSpaceObserved = context.getContextAttributes?.()?.colorSpace || null;
           context.fillStyle = '#fff'; context.fillRect(0, 0, 600, 600);
           context.drawImage(inspection.image, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
           let blob = null;
@@ -558,6 +649,8 @@ export default function PhotoPage() {
             finalVisualReport: finalAnalysis.visualReport,
             finalTechnicalReport: finalAnalysis.technicalReport,
             finalAnalysisMode: finalAnalysis.analysisMode,
+            finalCropMetrics: getPreparedPhotoCropMetrics(finalAnalysis.visualReport),
+            finalColorSpaceObserved: colorSpaceObserved,
           });
         } finally {
           if (inspection.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
@@ -567,7 +660,7 @@ export default function PhotoPage() {
         const output = prepared.find(entry => entry.index === index);
         if (!output) return item;
         if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
-        return { ...item, finalUrl: output.url, finalBlob: output.blob, finalVisualReport: output.finalVisualReport, finalTechnicalReport: output.finalTechnicalReport, finalAnalysisMode: output.finalAnalysisMode };
+        return { ...item, finalUrl: output.url, finalBlob: output.blob, finalVisualReport: output.finalVisualReport, finalTechnicalReport: output.finalTechnicalReport, finalAnalysisMode: output.finalAnalysisMode, finalCropMetrics: output.finalCropMetrics, finalColorSpaceObserved: output.finalColorSpaceObserved };
       }));
       setFamilyManualChecks({});
       setFamilyExportMessage('Итоговые JPEG подготовлены и повторно проверены. Откройте каждую карточку, осмотрите готовый кадр и завершите ручную сверку; затем скачайте архив.');
@@ -640,6 +733,7 @@ export default function PhotoPage() {
       canvas.height = 600;
       const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
       if (!context) throw new Error('Браузер не поддерживает JPEG.');
+      const colorSpaceObserved = context.getContextAttributes?.()?.colorSpace || null;
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, 600, 600);
       context.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, 600, 600);
@@ -677,6 +771,10 @@ export default function PhotoPage() {
         technicalReport: outputAnalysis.technicalReport,
         visualReport: outputAnalysis.visualReport,
         analysisMode: outputAnalysis.analysisMode,
+        cropMetrics: getPreparedPhotoCropMetrics(outputAnalysis.visualReport),
+        colorSpaceObserved,
+        requirementsVersion: PHOTO_DV_REQUIREMENTS.version,
+        requirementsVerifiedOn: PHOTO_DV_REQUIREMENTS.verifiedOn,
       });
       setPhotoExportMessage('');
     } catch (error) {
@@ -774,6 +872,10 @@ export default function PhotoPage() {
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html" target="_blank" rel="noreferrer">Официальные требования к фото <Icon name="arrow" size={14}/></a>
               <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/photo-composition-template.html" target="_blank" rel="noreferrer">Шаблон композиции и размера головы <Icon name="arrow" size={14}/></a>
             </div>
+            <section className="photo-requirements-version-note" aria-label="Версия официальных требований">
+              <strong>Требования DV сверены: {PHOTO_DV_REQUIREMENTS.verifiedOn}</strong>
+              <p>Для электронной заявки DV: JPEG 600 × 600 px, не более 240 kB и сжатие не выше 20:1. Высота головы — 50–69%, уровень глаз — 56–69% от нижнего края кадра. Автоматическая проверка не заменяет решение консульства.</p>
+            </section>
             <div key={photoMeta ? "photo-review" : "photo-upload"} className="wizard-step-container fade-slide-up">
               {!photoMeta ? (
                 <>
@@ -943,6 +1045,7 @@ export default function PhotoPage() {
                             <strong>{item.formatLabel || 'Формат не определён'}</strong>
                             <span>{item.size ? (item.size / 1000).toFixed(1) + ' kB' : 'Размер неизвестен'}</span>
                             {item.width && item.height ? <span>{item.width} × {item.height} px</span> : null}
+                            {item.analysisResolution?.downscaled ? <span>AI-вход {item.analysisResolution.width} × {item.analysisResolution.height} px</span> : null}
                           </p>
                           {item.note && <div className="photo-family-source-note"><strong>Исходный файл</strong><p>{item.note}</p></div>}
 
@@ -953,6 +1056,14 @@ export default function PhotoPage() {
                                 <span className="photo-family-count">{item.finalVisualReport.warningCount || 0} замечаний · {item.finalVisualReport.unknownCount || 0} вручную</span>
                               </div>
                               <p>{getPhotoAnalysisModeLabel(item.finalAnalysisMode)}</p>
+                              {item.finalCropMetrics && (
+                                <div className="photo-final-crop-metrics" aria-label="Фактическая композиция итогового JPEG">
+                                  <span><strong>{item.finalCropMetrics.headHeightPct.toFixed(1)}%</strong><small>Высота головы {item.finalCropMetrics.headHeightEstimated ? '· оценка' : '· маска волос'}</small></span>
+                                  <span><strong>{item.finalCropMetrics.eyeLineFromTopPct.toFixed(1)}%</strong><small>Глаза от верхнего края</small></span>
+                                  <span><strong>{item.finalCropMetrics.centerOffsetPct.toFixed(1)}%</strong><small>Смещение от центра</small></span>
+                                </div>
+                              )}
+                              <p className="photo-audit-note">{item.finalColorSpaceObserved === 'srgb' ? 'Canvas сообщил цветовое пространство sRGB.' : 'Браузер запрашивал sRGB при подготовке; фактический профиль готового JPEG не удалось прочитать автоматически.'}</p>
                               {(item.finalVisualReport.checks || []).some(check => check.status !== 'pass') ? (
                                 <div className="photo-family-action-list">
                                   {item.finalVisualReport.checks.filter(check => check.status !== 'pass').map(check => {
@@ -1192,19 +1303,20 @@ export default function PhotoPage() {
                         <label><input type="checkbox" checked={photoGuideVisibility.center} onChange={event => setPhotoGuideVisibility(current => ({ ...current, center: event.target.checked }))} /><span>Центр лица</span></label>
                         <label><input type="checkbox" checked={photoGuideVisibility.head} onChange={event => setPhotoGuideVisibility(current => ({ ...current, head: event.target.checked }))} /><span>Высота головы</span></label>
                       </div>
+                      {photoCropMetrics?.verticalAnchorConflict && <p className="photo-crop-review-note">Ориентиры глаз и макушка по маске волос расходятся. Автокадрирование выбрало уровень глаз; проверьте верх головы по оригиналу вручную.</p>}
                       {photoCropMetrics && <details className="photo-disclosure photo-crop-metrics-disclosure">
                         <summary><span className="photo-disclosure-summary"><strong>Показатели итогового кадра</strong><small>Голова {photoCropMetrics.headHeightPct.toFixed(1)}% · глаза {photoCropMetrics.eyeLineFromTopPct.toFixed(1)}% от верхнего края · смещение {photoCropMetrics.centerOffsetPct.toFixed(1)}%</small></span></summary>
                         <div className="photo-disclosure-content">
                         <div className="photo-crop-metrics" aria-label="Измерения итогового кадра">
-                        <article className={`photo-crop-metric ${photoCropMetrics.headHeightEstimated ? 'is-estimate' : (photoCropMetrics.headHeightPct >= 50 && photoCropMetrics.headHeightPct <= 69 ? 'is-in-range' : 'is-out-of-range')}`}>
+                        <article className={`photo-crop-metric ${photoCropMetrics.headHeightStatus === 'pass' ? 'is-in-range' : photoCropMetrics.headHeightEstimated ? 'is-estimate' : 'is-out-of-range'}`}>
                           <div className="photo-crop-metric-top"><span>Высота головы</span><strong>{photoCropMetrics.headHeightPct.toFixed(1)}%</strong></div>
                           <div className="photo-crop-meter"><span style={{ left: `${Math.max(0, Math.min(100, ((photoCropMetrics.headHeightPct - 50) / 19) * 100))}%` }} /></div>
-                          <small>{photoCropMetrics.headHeightEstimated ? 'Макушка оценена приблизительно — проверьте вручную' : (photoCropMetrics.headHeightPct >= 50 && photoCropMetrics.headHeightPct <= 69 ? 'В целевом диапазоне 50–69%' : 'Вне целевого диапазона 50–69%')}</small>
+                          <small>{photoCropMetrics.headHeightEstimated ? 'Макушка оценена приблизительно — проверьте вручную' : photoCropMetrics.headHeightStatus === 'pass' ? 'В официальном диапазоне 50–69%' : 'Вне официального диапазона 50–69%'}</small>
                         </article>
-                        <article className={`photo-crop-metric ${photoCropMetrics.eyeLineFromTopPct >= 31 && photoCropMetrics.eyeLineFromTopPct <= 44 ? 'is-in-range' : 'is-out-of-range'}`}>
+                        <article className={`photo-crop-metric ${photoCropMetrics.eyeLineStatus === 'pass' ? 'is-in-range' : 'is-out-of-range'}`}>
                           <div className="photo-crop-metric-top"><span>Уровень глаз от верхнего края</span><strong>{photoCropMetrics.eyeLineFromTopPct.toFixed(1)}%</strong></div>
                           <div className="photo-crop-meter"><span style={{ left: `${Math.max(0, Math.min(100, ((photoCropMetrics.eyeLineFromTopPct - 31) / 13) * 100))}%` }} /></div>
-                          <small>{photoCropMetrics.eyeLineFromTopPct >= 31 && photoCropMetrics.eyeLineFromTopPct <= 44 ? 'В целевом диапазоне 31–44%' : 'Вне целевого диапазона 31–44%'}</small>
+                          <small>{photoCropMetrics.eyeLineStatus === 'pass' ? 'В официальном диапазоне 31–44%' : 'Вне официального диапазона 31–44%'}</small>
                         </article>
                         <article className={`photo-crop-metric ${photoCropMetrics.centerOffsetPct <= 4.5 ? 'is-in-range' : 'is-out-of-range'}`}>
                           <div className="photo-crop-metric-top"><span>Центр лица в кадре</span><strong>{photoCropMetrics.centerXPct.toFixed(1)}%</strong></div>
@@ -1226,6 +1338,7 @@ export default function PhotoPage() {
                     <div className="photo-result-file-meta">
                        <strong>{photoMeta.name}</strong>
                        <span>{(photoMeta.size / 1000).toFixed(1)} kB <i/> {photoMeta.formatLabel || 'Формат не определён'} <i/> {photoMeta.width || '?'}×{photoMeta.height || '?'} px</span>
+                       {photoMeta.analysisResolution?.downscaled && <span>AI-анализ: {photoMeta.analysisResolution.width} × {photoMeta.analysisResolution.height} px · уменьшенная копия</span>}
                     </div>
                   </div>
 
@@ -1378,6 +1491,14 @@ export default function PhotoPage() {
                        <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportAudit?.finalStatus || 'review'}`}>{photoExportAudit?.finalStatus === 'pass' ? 'Все проверки завершены' : photoExportAudit?.finalStatus === 'warning' ? 'Есть автоматические замечания' : 'Нужна ручная сверка'}</strong></div>
                        <div className="photo-audit-summary"><span><b>{photoExportAudit?.passedCount ?? 0}</b> без замечаний</span><span><b>{photoExportAudit?.warningCount ?? 0}</b> предупреждений</span><span><b>{photoExportAudit?.unknownCount ?? 0}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
                        <p className="photo-audit-note">{getPhotoAnalysisModeLabel(photoExportMeta.analysisMode)}</p>
+                       <p className="photo-audit-note">Требования DV: {PHOTO_DV_REQUIREMENTS.version} · сверено {PHOTO_DV_REQUIREMENTS.verifiedOn}. Цветовой профиль: {photoExportMeta.colorSpaceObserved === 'srgb' ? 'контекст sRGB подтверждён API браузера' : 'контекст sRGB запрошен, но API браузера не предоставил подтверждение профиля JPEG'}.</p>
+                       {photoExportMeta.cropMetrics && (
+                         <div className="photo-final-crop-metrics" aria-label="Фактическая композиция итогового JPEG">
+                           <span><strong>{photoExportMeta.cropMetrics.headHeightPct.toFixed(1)}%</strong><small>Высота головы {photoExportMeta.cropMetrics.headHeightEstimated ? '· оценка, сверить вручную' : '· маска волос'}</small></span>
+                           <span><strong>{photoExportMeta.cropMetrics.eyeLineFromTopPct.toFixed(1)}%</strong><small>Глаза от верхнего края (31–44%)</small></span>
+                           <span><strong>{photoExportMeta.cropMetrics.centerOffsetPct.toFixed(1)}%</strong><small>Смещение от центра</small></span>
+                         </div>
+                       )}
                        {photoExportInsights?.actions?.length ? (
                          <section className="photo-result-guidance photo-export-audit-guidance" aria-label="Рекомендации по итоговому JPEG">
                            <div className="photo-result-section-heading">
@@ -1401,7 +1522,7 @@ export default function PhotoPage() {
                        ) : <p className="photo-audit-note">Повторная визуальная проверка не выявила пунктов для дополнительного внимания; ручная сверка остаётся обязательной.</p>}
                        <p className="photo-audit-note">Ручная сверка: <strong>{photoExportAudit?.manualReview.completedCount ?? 0}/{photoExportAudit?.manualReview.totalCount ?? PHOTO_SELF_CHECKS.length}</strong>. Отметки пересчитываются сразу; статус выше обновляется без повторного AI-анализа.</p>
                        <div className="native-list-group">{(photoExportAudit?.checks || []).map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.manuallyConfirmed ? 'pass' : item.status}`}><Icon name={item.manuallyConfirmed || item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}{item.manuallyConfirmed ? ' · Сверено вручную' : ''}</strong><span>{item.detail}</span></div></div>)}</div>
-                       <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном.</p>
+                       <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном. Источники: <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">требования Госдепартамента</a>, <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">шаблон композиции</a>, <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">цифровые параметры</a>.</p>
                      </div>
                   </>}
                   {photoExportMessage && !photoExportUrl && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{photoExportMessage}</p></div>}

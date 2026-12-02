@@ -3239,3 +3239,63 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .photo-preview-mode-toggle button { min-height:40px; padding:8px 6px; font-size:11px; }
   .photo-disclosure>summary { padding:11px 12px; }
 }
+
+/* DV PHOTO AUDIT 2.2 — verified rule snapshot, final JPEG metrics and mobile-safe model sizing */
+.photo-requirements-version-note {
+  display:grid;
+  gap:5px;
+  margin:10px 0 16px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface);
+}
+.photo-requirements-version-note strong {
+  color:var(--ink);
+  font-size:12px;
+  line-height:1.4;
+}
+.photo-requirements-version-note p {
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.55;
+}
+.photo-final-crop-metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(92px,1fr));
+  gap:7px;
+  margin:10px 0;
+}
+.photo-final-crop-metrics>span {
+  display:grid;
+  align-content:start;
+  gap:4px;
+  min-width:0;
+  padding:9px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+}
+.photo-final-crop-metrics strong {
+  color:var(--ink);
+  font-size:17px;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.photo-final-crop-metrics small {
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.photo-family-final-audit .photo-final-crop-metrics { margin:10px 0 6px; }
+.photo-export-audit .photo-final-crop-metrics { margin:8px 0; }
+@media(max-width:420px) {
+  .photo-requirements-version-note { padding:10px 11px; }
+  .photo-requirements-version-note p { font-size:10px; }
+  .photo-final-crop-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .photo-final-crop-metrics>span { padding:8px 7px; }
+  .photo-final-crop-metrics strong { font-size:15px; }
+  .photo-final-crop-metrics small { font-size:8px; }
+}
