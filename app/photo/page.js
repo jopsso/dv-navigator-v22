@@ -148,6 +148,36 @@ function buildFamilyPhotoResult(file, index, inspection) {
   };
 }
 
+
+const PHOTO_RESULT_ACTION_COPY = {
+  'face-visibility': { title: 'Лицо полностью видно', description: 'Убедитесь, что лоб, оба глаза, нос, рот и подбородок ничем не закрыты.', icon: 'user-round' },
+  accessories: { title: 'Очки и аксессуары', description: 'Проверьте, что на фото нет обычных или солнцезащитных очков и наушников. Слуховой аппарат обычно допускается.', icon: 'glasses' },
+  'eye-glare': { title: 'Глаза и отражения', description: 'Увеличьте область глаз: блики и отражения не должны закрывать глаза.', icon: 'eye' },
+  'head-size': { title: 'Размер головы', description: 'Проверьте расстояние от макушки до подбородка. Голова должна занимать 50–69% высоты кадра.', icon: 'scan-face' },
+  background: { title: 'Фон', description: 'Фон должен быть белым или почти белым, ровным и без заметных теней или предметов.', icon: 'image' },
+  'eye-line': { title: 'Положение глаз', description: 'Сверьте положение глаз с официальным шаблоном композиции.', icon: 'eye' },
+  centering: { title: 'Положение лица', description: 'Лицо должно быть расположено по центру кадра и смотреть прямо в камеру.', icon: 'scan' },
+  frontal: { title: 'Положение головы', description: 'Посмотрите прямо в объектив и держите голову ровно.', icon: 'user-round' },
+  eyes: { title: 'Открытые глаза', description: 'Убедитесь, что оба глаза открыты и хорошо видны.', icon: 'eye' },
+  expression: { title: 'Выражение лица', description: 'Нейтральное выражение, рот закрыт, без улыбки.', icon: 'smile' },
+  exposure: { title: 'Освещение', description: 'Проверьте, что на лице нет сильных теней и пересвеченных участков.', icon: 'sun' },
+  sharpness: { title: 'Чёткость фотографии', description: 'Увеличьте фото и убедитесь, что лицо не смазано.', icon: 'focus' },
+  'eye-sharpness': { title: 'Резкость глаз', description: 'Проверьте, что контуры глаз остаются чёткими при увеличении.', icon: 'scan-eye' },
+  contrast: { title: 'Контраст и детали', description: 'Черты лица должны быть отчётливо видны без чрезмерной обработки.', icon: 'contrast' },
+  'face-light': { title: 'Освещение лица', description: 'Обе стороны лица должны быть освещены примерно одинаково.', icon: 'sun' },
+};
+
+function getPhotoResultActionPresentation(action) {
+  const copy = PHOTO_RESULT_ACTION_COPY[action?.id];
+  return {
+    title: copy?.title || action?.label || 'Дополнительная проверка',
+    description: copy?.description || action?.instruction || 'Сверьте этот пункт вручную по официальному шаблону.',
+    icon: copy?.icon || 'info',
+    status: action?.status === 'warning' ? 'warning' : 'review',
+    statusLabel: action?.status === 'warning' ? 'Замечание AI' : 'Проверьте сами',
+  };
+}
+
 export default function PhotoPage() {
   const { hasPhotoPassAccess, hasPremiumAccess } = useGlobal();
 
@@ -614,6 +644,43 @@ export default function PhotoPage() {
     : null;
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
 
+  const photoWarningCount = photoVisualReport?.warningCount || 0;
+  const photoUnknownCount = photoVisualReport?.unknownCount || 0;
+  const photoResultTone = photoWarningCount > 0 ? 'warning' : photoUnknownCount > 0 ? 'review' : 'clear';
+  const photoResultHeadline = photoWarningCount > 0
+    ? 'Есть замечания по фотографии'
+    : photoUnknownCount > 0
+      ? 'Осталось проверить несколько пунктов'
+      : 'Явных замечаний не найдено';
+  const photoResultSummary = photoWarningCount > 0
+    ? 'Ниже показано, что стоит исправить. После изменений проверьте итоговый квадрат.'
+    : photoUnknownCount > 0
+      ? 'AI не смог подтвердить часть требований автоматически. Это не означает, что фото неправильное: просто сверьте отмеченные пункты.'
+      : 'Визуальная проверка не выявила явных проблем. Перед подачей всё равно проверьте дату съёмки и отсутствие ретуши.';
+  const photoTechnicalIssues = (photoResult?.checks || []).filter(item => !item.passed);
+  const photoSourceFileTitle = !photoMeta?.readable
+    ? 'Не удалось прочитать исходный файл'
+    : photoMeta?.format !== 'jpeg'
+      ? 'Исходник в формате ' + (photoMeta?.formatLabel || 'не JPEG')
+      : photoMeta?.size > PHOTO_MAX_BYTES
+        ? 'Исходный файл больше 240 КБ'
+        : photoMeta?.width !== 600 || photoMeta?.height !== 600
+          ? 'Исходник ещё не в размере 600 × 600 px'
+          : photoTechnicalIssues.length
+            ? 'Нужна техническая проверка файла'
+            : '';
+  const photoSourceFileDescription = !photoMeta?.readable
+    ? 'Выберите другое изображение или сохраните файл заново.'
+    : photoMeta?.format !== 'jpeg'
+      ? 'Для DV-подачи потребуется JPEG. Этот формат подходит для предварительного визуального анализа; итоговый файл проверяется отдельно.'
+      : photoMeta?.size > PHOTO_MAX_BYTES
+        ? 'Для подачи размер файла должен быть не более 240 КБ. Итоговый JPEG проходит отдельную техническую проверку.'
+        : photoMeta?.width !== 600 || photoMeta?.height !== 600
+          ? 'Для подачи требуется квадрат 600 × 600 px. Сейчас показан исходник; итоговые параметры проверяются после подготовки файла.'
+          : photoTechnicalIssues.length
+            ? 'Некоторые требования к файлу ещё не подтверждены. Откройте технические подробности ниже.'
+            : 'Исходный файл соответствует основным техническим параметрам.';
+
   return (
 <div className="fullscreen-wizard service-workspace service-workspace--photo">
             <div className="wizard-header-native service-page-heading">
@@ -738,7 +805,25 @@ export default function PhotoPage() {
                 </>
               ) : (
                 <>
-                  <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+                  <div className="photo-result-screen">
+                    {photoVisualReport && <section className={"photo-result-overview is-" + photoResultTone} aria-labelledby="photo-result-title">
+                      <div className="photo-result-overview-main">
+                        <span className="photo-result-status-icon" aria-hidden="true">
+                          <Icon name={photoResultTone === 'warning' ? 'alert-circle' : photoResultTone === 'review' ? 'clipboard-check' : 'check-circle-2'} size={25}/>
+                        </span>
+                        <div className="photo-result-overview-copy">
+                          <span className="photo-result-eyebrow">DV SMART PHOTO CHECK</span>
+                          <h3 id="photo-result-title">{photoResultHeadline}</h3>
+                          <p>{photoResultSummary}</p>
+                        </div>
+                      </div>
+                      <div className="photo-result-overview-stats" aria-label="Сводка проверки">
+                        <div><strong>{photoWarningCount}</strong><span>замечаний AI</span></div>
+                        <div><strong>{photoUnknownCount}</strong><span>проверить вручную</span></div>
+                        <div><strong>{photoMeta?.formatLabel || '—'}</strong><span>формат исходника</span></div>
+                      </div>
+                    </section>}
+                  <div className="photo-result-preview-card">
                     {photoPreviewUrl ? (
                       <>
                         <div className="photo-preview-mode-toggle" role="group" aria-label="Режим предпросмотра фотографии">
@@ -873,11 +958,18 @@ export default function PhotoPage() {
                         <button type="button" className="btn-secondary" onClick={() => { setPhotoCropShift({ x: 0, y: 0 }); setPhotoCropZoom(1); setPhotoIssueFocus(''); }}>Сбросить кадр</button>
                       </div>
                     </section>}
-                    <div style={{ marginTop: '12px' }}>
-                       <strong style={{ display: 'block', fontSize: '16px' }}>{photoMeta.name}</strong>
-                       <span style={{ fontSize: '13px', color: 'var(--muted)' }}>{(photoMeta.size / 1000).toFixed(1)} kB • {photoMeta.formatLabel || 'Формат не определён'} • {photoMeta.width || '?'}×{photoMeta.height || '?'} px</span>
+                    <div className="photo-result-file-meta">
+                       <strong>{photoMeta.name}</strong>
+                       <span>{(photoMeta.size / 1000).toFixed(1)} kB <i/> {photoMeta.formatLabel || 'Формат не определён'} <i/> {photoMeta.width || '?'}×{photoMeta.height || '?'} px</span>
                     </div>
                   </div>
+
+                  {(photoSourceFileTitle || photoSourceFileDescription) && photoVisualReport && (photoMeta?.format !== 'jpeg' || photoMeta?.size > PHOTO_MAX_BYTES || photoMeta?.width !== 600 || photoMeta?.height !== 600 || !photoMeta?.readable || photoTechnicalIssues.length > 0) && (
+                    <section className="photo-result-file-note" aria-label="Параметры исходного файла">
+                      <span className="photo-result-file-icon"><Icon name="file-image" size={18}/></span>
+                      <div><strong>{photoSourceFileTitle || 'Исходный файл'}</strong><p>{photoSourceFileDescription}</p></div>
+                    </section>
+                  )}
 
                   {photoInspectionBusy && <p style={{ textAlign: 'center', fontWeight: '600', color: 'var(--brand-blue)' }}>Анализ изображения...</p>}
 
@@ -898,6 +990,40 @@ export default function PhotoPage() {
                   </>}
 
                   {photoVisualReport && <>
+                    <section className="photo-result-guidance" aria-labelledby="photo-result-guidance-title">
+                      <div className="photo-result-section-heading">
+                        <div><span className="photo-result-eyebrow">ВАШ СЛЕДУЮЩИЙ ШАГ</span><h3 id="photo-result-guidance-title">Что проверить</h3></div>
+                        <span className="photo-result-action-count">{photoAnalysisInsights?.actions?.length || 0} пунктов</span>
+                      </div>
+                      {photoAnalysisInsights?.actions?.length ? (
+                        <div className="photo-result-action-list">
+                          {photoAnalysisInsights.actions.map(action => {
+                            const presentation = getPhotoResultActionPresentation(action);
+                            return <button type="button" key={action.id}
+                              className={"photo-result-action is-" + presentation.status + (photoIssueFocus === action.id ? ' is-active' : '')}
+                              aria-pressed={photoIssueFocus === action.id}
+                              onClick={() => { setPhotoIssueFocus(action.id); setPhotoPreviewMode('crop'); triggerHaptic(); }}>
+                              <span className="photo-result-action-icon"><Icon name={presentation.icon} size={19}/></span>
+                              <span className="photo-result-action-copy">
+                                <span className="photo-result-action-status">{presentation.statusLabel}</span>
+                                <strong>{presentation.title}</strong>
+                                <small>{presentation.description}</small>
+                              </span>
+                              <Icon name="chevron-right" size={17} className="photo-result-action-chevron"/>
+                            </button>;
+                          })}
+                        </div>
+                      ) : (
+                        <div className="photo-result-all-clear">
+                          <Icon name="check-circle-2" size={20}/>
+                          <div><strong>AI не обнаружил явных замечаний</strong><span>Завершите короткую ручную сверку перед подачей.</span></div>
+                        </div>
+                      )}
+                    </section>
+                    <details className="photo-disclosure photo-result-full-report">
+                      <summary><span className="photo-disclosure-summary"><strong>Подробности проверки</strong><small>Технические параметры, измерения и полный отчёт AI</small></span></summary>
+                      <div className="photo-disclosure-content">
+                  
                     <h3 style={{ fontSize: '20px', margin: '32px 0 12px 16px', color: 'var(--ink)' }}>DV Smart — анализ исходного снимка</h3>
                     <p className="photo-crop-instruction">Эти результаты относятся к исходному фото до кадрирования. Точные измерения итогового квадратного кадра показаны выше.</p>
                     <div className={`result-banner ${photoVisualReport.visualStatus === 'pass' ? 'success' : 'warning'}`}>
@@ -934,10 +1060,13 @@ export default function PhotoPage() {
                     </details>
                   </>}
 
+                      </div>
+                    </details>
+                  </>
                   {!hasPhotoPassAccess && (
                     <QuickPurchasePanel
-                      title="Диагноз бесплатный — готовый файл по доступу"
-                      description="Техническая и визуальная проверка остаётся бесплатной. Экспорт 600×600 px, повторный аудит JPEG и скачивание открываются с Photo Pass."
+                      title="Подготовить файл для DV"
+                      description="Откройте экспорт JPEG 600 × 600 px, точное кадрирование и повторную проверку готового файла."
                       products={[
                         { productKey: 'photo_pass_7d', title: '1 Готовое DV-фото', description: 'Одно фото · 7 дней доступа', price: 129, buttonLabel: 'Сформировать 1 фото · 129 ⭐' },
                         { productKey: 'premium_30d', title: 'Семейный и полный доступ', description: 'Экспорт без лимита · семья · AI · Библиотека', price: 399, buttonLabel: 'Семейный доступ · 399 ⭐', featured: true },
@@ -945,9 +1074,9 @@ export default function PhotoPage() {
                     />
                   )}
 
-                  {!hasPhotoPassAccess && <div className="photo-manual-review" style={{ marginTop: '32px' }}>
-                    <h3 style={{ fontSize: '20px', margin: '0 0 16px 16px', color: 'var(--ink)' }}>Ручная сверка ({PHOTO_SELF_CHECKS.length} пунктов)</h3>
-                    <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Отмечайте пункты после личной проверки оригинала. Для итогового файла потребуется отдельная сверка после кадрирования.</p>
+                  {!hasPhotoPassAccess && <div className="photo-manual-review photo-result-manual-review" style={{ marginTop: '22px' }}>
+                    <h3>Проверьте перед подачей</h3>
+                    <p>Эти требования нельзя надёжно подтвердить автоматически. Отметьте каждый пункт после личной проверки.</p>
                     {PHOTO_SELF_CHECKS.map(item => (
                       <label className="native-checkbox-label" key={item.id}>
                         <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
@@ -991,6 +1120,7 @@ export default function PhotoPage() {
                      </div>
                   </>}
                   {photoExportMessage && !photoExportUrl && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{photoExportMessage}</p></div>}
+                  </div>
                 </>
               )}
             </div>
