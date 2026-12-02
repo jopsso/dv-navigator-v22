@@ -1663,70 +1663,7 @@ export default function PhotoPage() {
                       </div>
                       {photoDownloadMessage && <p className="photo-export-download-message" role="status">{photoDownloadMessage}</p>}
                     </section>
-                  </>}                  {photoExportUrl && photoExportMeta && <>
-                     <div className="apple-photo-export-success" style={{ marginTop: '32px', padding: '24px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--success)', textAlign: 'center' }}>
-                        <h3 style={{ margin: '0 0 20px', color: 'var(--success)' }}>Файл DV подготовлен (600x600)</h3>
-                        <div className="photo-before-after-grid">
-                          <figure><img src={photoPreviewUrl} alt="Исходник"/><figcaption>Оригинал</figcaption></figure>
-                          <figure><img src={photoExportUrl} alt="Кадрировано"/><figcaption>DV Формат (600x600)</figcaption></figure>
-                        </div>
-                        <p style={{ fontSize: '14px', color: 'var(--ink-soft)', marginTop: '20px' }}>{(photoExportMeta.size / 1000).toFixed(1)} Кб • JPEG • Качество {Math.round(photoExportMeta.quality * 100)}%</p>
-
-                        <div className="photo-manual-review" style={{ marginTop: '24px', textAlign: 'left' }}>
-                          <h3 style={{ fontSize: '20px', margin: '0 0 12px 0', color: 'var(--ink)' }}>Ручная сверка итогового файла ({PHOTO_SELF_CHECKS.length} пунктов)</h3>
-                          <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '16px' }}>Проверьте именно кадрированную фотографию справа, а не только оригинал. Сверяйте каждое условие и отмечайте его только после осмотра.</p>
-                          {PHOTO_SELF_CHECKS.map(item => (
-                            <label className="native-checkbox-label" key={item.id}>
-                              <input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={() => togglePhotoSelfCheck(item.id)} />
-                              <span><b>{item.title}</b><small>{item.detail}</small></span>
-                            </label>
-                          ))}
-                        </div>
-                        
-                        {photoExportDownloadAllowed ? (
-                           <button className="btn-primary" style={{ width: '100%', marginTop: '20px', minHeight: '52px', borderRadius: '14px', background: 'var(--brand-blue)', color: '#fff', border: 'none', fontWeight: '600' }} onClick={downloadDvPhoto}>Сохранить фото</button>
-                        ) : <p style={{ fontSize: '13px', color: 'var(--warning)', marginTop: '16px' }}>Сохранение пока закрыто: завершите ручную сверку и устраните автоматические предупреждения.</p>}
-                        {photoDownloadMessage && <p style={{ fontSize: '13px', color: 'var(--success)', marginTop: '12px' }}>{photoDownloadMessage}</p>}
-                     </div>
-
-                     <div className="photo-export-audit" style={{ marginTop: '24px' }}>
-                       <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportAudit?.finalStatus || 'review'}`}>{photoExportAudit?.finalStatus === 'pass' ? 'Все проверки завершены' : photoExportAudit?.finalStatus === 'warning' ? 'Есть автоматические замечания' : 'Нужна ручная сверка'}</strong></div>
-                       <div className="photo-audit-summary"><span><b>{photoExportAudit?.passedCount ?? 0}</b> без замечаний</span><span><b>{photoExportAudit?.warningCount ?? 0}</b> предупреждений</span><span><b>{photoExportAudit?.unknownCount ?? 0}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
-                       <p className="photo-audit-note">{getPhotoAnalysisModeLabel(photoExportMeta.analysisMode)}</p>
-                       <p className="photo-audit-note">Требования DV: {PHOTO_DV_REQUIREMENTS.version} · сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)}. Цветовой профиль: {photoExportMeta.colorSpaceObserved === 'srgb' ? 'контекст sRGB подтверждён API браузера' : 'контекст sRGB запрошен, но API браузера не предоставил подтверждение профиля JPEG'}.</p>
-                       {photoExportMeta.cropMetrics && (
-                         <div className="photo-final-crop-metrics" aria-label="Фактическая композиция итогового JPEG">
-                           <span><strong>{photoExportMeta.cropMetrics.headHeightPct.toFixed(1)}%</strong><small>Высота головы {photoExportMeta.cropMetrics.headHeightEstimated ? '· оценка, сверить вручную' : '· маска волос'}</small></span>
-                           <span><strong>{photoExportMeta.cropMetrics.eyeLineFromBottomPct.toFixed(1)}%</strong><small>Уровень глаз от нижнего края (56–69%)</small></span>
-                           <span><strong>{photoExportMeta.cropMetrics.centerOffsetPct.toFixed(1)}%</strong><small>Смещение от центра</small></span>
-                         </div>
-                       )}
-                       {photoExportInsights?.actions?.length ? (
-                         <section className="photo-result-guidance photo-export-audit-guidance" aria-label="Рекомендации по итоговому JPEG">
-                           <div className="photo-result-section-heading">
-                             <div><span className="photo-result-eyebrow">ПО ИТОГАМ ПОВТОРНОЙ ПРОВЕРКИ</span><h3>Что исправить или сверить</h3></div>
-                             <span className="photo-result-action-count">{photoExportInsights.actions.length} пунктов</span>
-                           </div>
-                           <div className="photo-result-action-list">
-                             {photoExportInsights.actions.map(action => {
-                               const presentation = getPhotoResultActionPresentation(action);
-                               return <div className={'photo-result-action is-' + presentation.status} key={'export-' + action.id}>
-                                 <span className="photo-result-action-icon"><Icon name={presentation.icon} size={19}/></span>
-                                 <span className="photo-result-action-copy">
-                                   <span className="photo-result-action-status">{presentation.statusLabel}</span>
-                                   <strong>{presentation.title}</strong>
-                                   <small>{action.instruction || presentation.description}</small>
-                                 </span>
-                               </div>;
-                             })}
-                           </div>
-                         </section>
-                       ) : <p className="photo-audit-note">Повторная визуальная проверка не выявила пунктов для дополнительного внимания; ручная сверка остаётся обязательной.</p>}
-                       <p className="photo-audit-note">Ручная сверка: <strong>{photoExportAudit?.manualReview.completedCount ?? 0}/{photoExportAudit?.manualReview.totalCount ?? PHOTO_SELF_CHECKS.length}</strong>. Отметки пересчитываются сразу; статус выше обновляется без повторного AI-анализа.</p>
-                       <div className="native-list-group">{(photoExportAudit?.checks || []).map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.manuallyConfirmed ? 'pass' : item.status}`}><Icon name={item.manuallyConfirmed || item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}{item.manuallyConfirmed ? ' · Сверено вручную' : ''}</strong><span>{item.detail}</span></div></div>)}</div>
-                       <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном. Источники: <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">требования Госдепартамента</a>, <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">шаблон композиции</a>, <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">цифровые параметры</a>.</p>
-                     </div>
-                  </>}
+                  </>}                  
                   {photoExportMessage && !photoExportUrl && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{photoExportMessage}</p></div>}
                 </>
               )}
