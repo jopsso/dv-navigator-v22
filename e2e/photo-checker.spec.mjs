@@ -117,7 +117,7 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
   await page.goto('/photo');
 
   await expect(page.locator('.photo-requirements-version-note'))
-    .toContainText('Требования DV сверены: 2026-12-02');
+    .toContainText('Сверено 2026-12-02');
   await expect(page.locator('.photo-dropzone input[type="file"][capture]')).toHaveCount(0);
   await expect(page.locator('video')).toHaveCount(0);
 
