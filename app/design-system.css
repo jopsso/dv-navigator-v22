@@ -11135,3 +11135,12 @@ html[data-dv-theme="dark"] .photo-page-settings .photo-result-ai-setting small {
 .photo-export-result-card {
   box-sizing:border-box!important;
 }
+
+html[data-dv-theme="dark"] .photo-result-sticky-action-bar {
+  background:rgba(28,28,30,.92)!important;
+  backdrop-filter:blur(20px)!important;
+  -webkit-backdrop-filter:blur(20px)!important;
+}
+.content-wrap.has-fixed-action-bar:has(#photo-export-success) {
+  padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;
+}
