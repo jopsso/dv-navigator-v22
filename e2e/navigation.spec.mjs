@@ -187,7 +187,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   await expect(photoActionBar).not.toHaveClass(/is-replace-only/);
   layout = await inspectFixedActionBar();
   expect(layout.position).toBe('fixed');
-  expect(layout.backgroundColor).toBe('rgba(242, 242, 247, 0.88)');
+  expect(layout.backgroundColor).toBe('rgb(242, 242, 247)');
   expect(layout.zIndex).toBe('95');
   expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
   expect(layout.contentAnimation).toBe('none');
