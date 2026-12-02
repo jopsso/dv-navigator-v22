@@ -247,6 +247,8 @@ const basePixels = {
   edgeBackgroundDarkRatio: 0,
   clippedDarkRatio: 0.01,
   clippedLightRatio: 0.01,
+  faceClippedDarkRatio: 0,
+  faceClippedLightRatio: 0,
   faceLightDifference: 8,
   eyeGlare: { available: false },
 };
