@@ -10048,6 +10048,12 @@ html[data-dv-theme="dark"] .photo-requirements-icon {
 @media (max-width: 700px) {
   body:has(.native-app-shell .mobile-nav) { padding-bottom: 0 !important; }
   body:has(.native-app-shell .mobile-nav)::after { content: none !important; display: none !important; }
+  .photo-entry-shell > .main-area > .content-wrap.has-fixed-action-bar:has(.photo-workspace):not(:has(.bottom-action-bar)) {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+  }
+  .photo-entry-shell > .main-area > .content-wrap.has-fixed-action-bar:has(.photo-workspace .bottom-action-bar) {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom)) !important;
+  }
 
   .native-app-shell .mobile-nav {
     position: fixed !important;
