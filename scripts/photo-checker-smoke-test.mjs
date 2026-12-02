@@ -657,6 +657,8 @@ assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMed
   'family-photo inspection accepts the newly selected consent state immediately');
 assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
   'changing MediaPipe consent after upload re-runs the current single photo');
+assert.match(photoPageSource, /function resetPhotoCheck\(\) \{[\s\S]*singlePhotoFileRef\.current = null;[\s\S]*photoBatchFilesRef\.current = \[\];/,
+  'resetting the checker releases retained single and family photo references');
 assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics\)/,
   'changing MediaPipe consent after a family batch re-runs the family photos');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
