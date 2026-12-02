@@ -1117,3 +1117,17 @@ assert.match(photoPageSource, /Подробнее <svg viewBox="0 0 12 12" width
 assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
 assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
 assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);
+
+assert.ok(photoPageSource.includes('Требуется правка кадра'));
+assert.ok(photoPageSource.includes('Кадр подходит · проверьте детали'));
+assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSource.includes('Чистый кадр'));
+assert.ok(photoPageSource.includes('cropPinchRef.current') && photoPageSource.includes('setPhotoCropZoom'));
+assert.ok(photoPageSource.includes('Уровень глаз от нижнего края'));
+assert.ok(photoPageSource.includes('Проверено автоматически'));
+assert.ok(photoPageSource.includes('Подробный отчёт AI'));
+assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
+assert.ok(photoPageSource.includes('Получить файл · 129 ★'));
+assert.ok(photoPageSource.includes('photo-result-sticky-action-bar'));
+assert.ok(photoPageSource.includes('photo-result-settings-panel'));
+assert.ok(!photoPageSource.includes('Что можно улучшить'));
+assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
