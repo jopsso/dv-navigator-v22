@@ -924,8 +924,9 @@ export default function PhotoPage() {
                     ) : (
                       <QuickPurchasePanel
                         title="Семейный и полный доступ"
-                        description="Откройте пакетную проверку до 8 фотографий, подготовку семейного архива и остальные премиум-разделы DV Navigator."
-                        products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть за 399 ⭐', featured: true }]}
+                        description="Проверяйте до 8 фотографий, готовьте семейный архив и пользуйтесь всеми премиум-разделами DV Navigator."
+                        termsBeforeProducts
+                        products={[{ productKey: 'premium_30d', title: 'Полный доступ на 30 дней', description: 'Разовая оплата · без автопродления', price: 399, buttonLabel: 'Открыть за 399 ⭐', featured: true }]}
                       />
                     )}
                     <p className="photo-family-privacy-note">Фотографии проверяются по отдельности. Итоговые файлы доступны после подготовки и ручной сверки каждого снимка.</p>
@@ -1013,19 +1014,25 @@ export default function PhotoPage() {
                           review: 'AI не смог подтвердить часть требований автоматически. Это не означает, что фото неправильное: сверьте отмеченные пункты вручную.',
                         };
                         return <article className={"photo-family-result-card apple-family-person-card tone-" + tone + " status-" + effectiveStatus} key={item.id}>
-                          <div className="photo-family-result-top">
-                            <div className="photo-family-person">
-                              {item.thumbnailUrl ? <img className="photo-family-thumb" src={item.thumbnailUrl} alt={"Исходное фото участника " + (index + 1)} /> : <span className="photo-family-avatar">{index + 1}</span>}
-                              <div className="photo-family-person-fields">
-                                <span className="photo-family-person-label">УЧАСТНИК {index + 1}</span>
-                                <input className="photo-family-name-input" aria-label={"Имя участника " + (index + 1)} value={familyNames[index] ?? item.name} onChange={event => setFamilyNames(current => ({ ...current, [index]: event.target.value }))} />
-                                <select className="photo-family-role-select" aria-label={"Роль участника " + (index + 1)} value={familyRoles[index] ?? item.role ?? 'Заявитель'} onChange={event => setFamilyRoles(current => ({ ...current, [index]: event.target.value }))}>
+                          <details className="apple-family-person-details">
+                            <summary className="apple-family-person-summary" aria-label={"Открыть результат участника " + (familyNames[index] || item.name || (index + 1))}>
+                              <span className="apple-family-person-summary-photo">
+                                {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" /> : <span>{index + 1}</span>}
+                              </span>
+                              <span className="apple-family-person-summary-copy">
+                                <strong>{familyNames[index] ?? item.name}</strong>
+                                <small>{familyRoles[index] ?? item.role ?? 'Заявитель'}</small>
+                              </span>
+                              <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[effectiveStatus] || 'Нужна сверка'}</span>
+                              <span className="apple-family-person-chevron" aria-hidden="true">›</span>
+                            </summary>
+                            <div className="apple-family-person-body">
+                              <div className="apple-family-person-edit">
+                                <label><span>Имя участника</span><input className="photo-family-name-input" aria-label={"Имя участника " + (index + 1)} value={familyNames[index] ?? item.name} onChange={event => setFamilyNames(current => ({ ...current, [index]: event.target.value }))} /></label>
+                                <label><span>Роль в заявке</span><select className="photo-family-role-select" aria-label={"Роль участника " + (index + 1)} value={familyRoles[index] ?? item.role ?? 'Заявитель'} onChange={event => setFamilyRoles(current => ({ ...current, [index]: event.target.value }))}>
                                   <option>Заявитель</option><option>Супруг / супруга</option><option>Ребёнок</option><option>Другой член семьи</option>
-                                </select>
+                                </select></label>
                               </div>
-                            </div>
-                            <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[effectiveStatus] || 'Нужна сверка'}</span>
-                          </div>
 
                           <section className={"photo-family-member-overview is-" + tone}>
                             <div className="photo-family-member-overview-main">
@@ -1176,6 +1183,8 @@ export default function PhotoPage() {
                             <label className="btn-secondary photo-family-replace">Заменить фото<input type="file" accept="image/*" disabled={photoBatchBusy} onChange={event => { replaceFamilyPhoto(index, event.target.files?.[0]); event.target.value = ''; }} /></label>
                             <button type="button" className="btn-secondary" disabled={photoBatchBusy} onClick={() => removeFamilyPhoto(index)}>Удалить</button>
                           </div>
+                            </div>
+                          </details>
                         </article>;
                       })}
                     </div>
@@ -1568,12 +1577,13 @@ export default function PhotoPage() {
               </details>
               <section className="photo-ai-consent-card" aria-label="Настройка расширенного AI-анализа">
                 <label className="photo-ai-consent-toggle">
-                  <input type="checkbox" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
-                  <span><strong>Расширенный AI-анализ (MediaPipe)</strong><small>Разрешаю запуск моделей MediaPipe и передачу Google технических метрик производительности и использования SDK. Само фото остаётся на устройстве и не отправляется Google.</small></span>
+                  <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
+                  <span className="photo-ai-consent-switch" aria-hidden="true"/>
+                  <span className="photo-ai-consent-copy"><strong>Расширенный AI-анализ</strong><small>Локальные модели лица и фона · фото не отправляется Google</small></span>
                 </label>
                 <details className="photo-ai-consent-details">
-                  <summary>Что это означает</summary>
-                  <p>При включении модели лица и сегментации запускаются локально в браузере, а SDK может передавать Google технические метрики. Фотография при этом не отправляется Google. Без согласия выполняются локальные пиксельные проверки, а модельные критерии требуют ручной сверки.</p>
+                  <summary>Подробнее о конфиденциальности</summary>
+                  <p>При включении браузер загружает библиотеку и модели MediaPipe с jsDelivr и Google Cloud Storage. Распознавание и обработка изображения выполняются на устройстве; сам файл и его пиксели не отправляются Google. SDK может передавать Google технические метрики производительности и использования.</p>
                   <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
                 </details>
               </section>
