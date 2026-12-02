@@ -12,12 +12,25 @@ test('Photo Checker prioritizes upload and keeps single and family modes distinc
   const uploadBounds = await uploadAction.boundingBox();
   expect(uploadBounds.y + uploadBounds.height).toBeLessThanOrEqual(844);
   await expect(page.locator('.photo-privacy-details')).toBeVisible();
-  await expect(page.locator('.photo-ai-consent-toggle input')).not.toBeChecked();
+  const aiSwitch = page.getByRole('switch', { name: 'Расширенный AI-анализ' });
+  await expect(aiSwitch).not.toBeChecked();
+  const switchBounds = await page.locator('.photo-ai-consent-switch').boundingBox();
+  expect(switchBounds.width).toBeGreaterThanOrEqual(50);
+  expect(switchBounds.height).toBeGreaterThanOrEqual(30);
 
   await page.getByRole('button', { name: 'Семья до 8' }).click();
   await expect(page.getByRole('button', { name: 'Семья до 8' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.photo-batch-card')).toBeVisible();
   await expect(page.locator('.photo-dropzone')).toBeHidden();
+  const terms = page.locator('.photo-family-hero .quick-purchase-terms');
+  const purchaseButton = page.locator('.photo-family-hero .quick-purchase-button');
+  await expect(terms).toBeVisible();
+  await expect(purchaseButton).toBeVisible();
+  const termsBounds = await terms.boundingBox();
+  const purchaseBounds = await purchaseButton.boundingBox();
+  expect(termsBounds.y + termsBounds.height).toBeLessThan(purchaseBounds.y);
+  await expect(purchaseButton).toBeDisabled();
+  await expect(page.locator('.photo-family-hero .quick-purchase-product-copy small')).toContainText('Разовая оплата');
 });
 
 import { test, expect } from '@playwright/test';

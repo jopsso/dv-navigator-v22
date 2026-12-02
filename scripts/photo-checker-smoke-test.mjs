@@ -759,6 +759,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 6,
   'single upload, family batch, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
@@ -805,6 +806,19 @@ assert.match(photoPageSource, /Фото обрабатывается на ваш
   'the privacy summary describes the actual local processing path');
 assert.match(photoPageSource, /jsDelivr и Google Cloud Storage/,
   'the expanded privacy disclosure names the external model providers');
+assert.match(photoPageSource, /role="switch" aria-label="Расширенный AI-анализ"/,
+  'the optional MediaPipe consent is presented as an accessible native switch');
+assert.match(photoPageSource, /apple-family-person-details/,
+  'family results use a compact participant list with full details expanded on demand');
+assert.match(photoPageSource, /termsBeforeProducts/,
+  'the family purchase flow places legal consent before the primary action');
+assert.match(photoPageSource, /Разовая оплата · без автопродления/,
+  'the family offer explains the one-time 30-day access period');
+assert.match(purchasePanelSource, /termsBeforeProducts && termsControl/,
+  'the shared purchase panel supports terms-first checkout ordering');
+assert.match(purchasePanelSource, /telegramContextChecked && !isTelegramContext/,
+  'the open-Telegram hint is shown only outside Telegram Mini Apps');
+
 assert.match(photoPageSource, /photo-requirements-version-note/,
   'the official photo rules are consolidated into one expandable reference row');
 
