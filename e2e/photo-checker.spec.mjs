@@ -109,13 +109,23 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-result-more-checks > summary')).toContainText('Все требования к внешнему виду (6)');
   await expect(page.locator('.photo-result-purchase')).toContainText('Подготовить файл · 129 ★');
 
-  const settings = page.locator('.photo-result-settings');
+  await expect(page.locator('.photo-result-overview .photo-result-settings')).toHaveCount(0);
+  const titleRow = page.locator('.photo-page-title-row');
+  await expect(titleRow.getByRole('heading', { name: 'Проверка фото' })).toBeVisible();
+  const settings = page.locator('.photo-page-settings');
+  await expect(settings).toBeVisible();
   await settings.locator(':scope > summary').click();
-  const settingsPanel = page.locator('.photo-result-settings-panel');
+  const settingsPanel = page.locator('.photo-settings-sheet-content');
   await expect(settingsPanel).toBeVisible();
+  await expect(settingsPanel).toHaveAttribute('role', 'dialog');
+  await expect(settingsPanel).toContainText('Конфиденциальность обработки');
+  await expect(settingsPanel).toContainText('Расширенный AI-анализ');
+  await expect(settingsPanel).toContainText('Требования и шаблон Госдепартамента');
+  await expect(settingsPanel.locator('.photo-result-purchase-export')).toHaveCount(0);
   const settingsBounds = await settingsPanel.boundingBox();
-  expect(settingsBounds.x).toBeGreaterThanOrEqual(15);
-  expect(settingsBounds.x + settingsBounds.width).toBeLessThanOrEqual(376);
+  expect(Math.abs(settingsBounds.x)).toBeLessThanOrEqual(1);
+  expect(settingsBounds.width).toBeGreaterThanOrEqual(389);
+  expect(settingsBounds.y + settingsBounds.height).toBeGreaterThanOrEqual(843);
   await settings.locator(':scope > summary').click();
 
   const precision = page.locator('.photo-result-precision-panel');
