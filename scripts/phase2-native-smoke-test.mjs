@@ -52,14 +52,14 @@ assert.match(photo, /inspectPhotoBatch/);
 assert.match(photo, /slice\(0, 8\)/);
 assert.doesNotMatch(photo, /detectPhotoFace|analyzePhotoSegmentation|analyzePhotoPixels/);
 assert.match(photo, /getPhotoCropPlan/);
-assert.match(photo, /buildPhotoExportAudit/);
-assert.match(photo, /photo-manual-review/);
-assert.match(photo, /photo-export-audit/);
-assert.match(photo, /photoExportAudit\?\.passedCount/);
-assert.match(photo, /photoExportAudit\?\.warningCount/);
-assert.match(photo, /photoExportAudit\?\.unknownCount/);
-assert.match(photo, /PHOTO_SELF_CHECKS\.map/);
-assert.match(photo, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
+assert.doesNotMatch(photo, /buildPhotoExportAudit|photoExportAudit|canDownloadPhotoExport/,
+  'single-photo prepared-file output no longer uses the duplicate manual-review download gate');
+assert.match(photo, /photo-result-checklist/);
+assert.match(photo, /photo-result-manual-row/);
+assert.match(photo, /photo-export-audit-disclosure/);
+assert.match(photo, /photoExportMeta\.technicalReport\?\.checks/);
+assert.match(photo, /PHOTO_SELF_CHECKS\.map/,
+  'per-person manual review remains available in family mode');
 assert.match(photo, /photoExportBusy/);
 assert.match(photo, /inspectBrowserPhotoFile/);
 assert.match(photo, /getPhotoFileAssessment/);
