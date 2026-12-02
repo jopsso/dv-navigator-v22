@@ -5,8 +5,6 @@ import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
   buildPhotoAnalysisInsights,
-  buildPhotoExportAudit,
-  canDownloadPhotoExport,
   evaluatePhotoMetadata,
   getPhotoCropPlan,
   getAdjustedPhotoCropPlan,
@@ -458,18 +456,14 @@ export default function PhotoPage() {
   const photoBatchFilesRef = useRef([]);
   const singlePhotoFileRef = useRef(null);
 
-  const photoExportAudit = photoExportMeta?.technicalReport
-    ? buildPhotoExportAudit({
-      technicalReport: photoExportMeta.technicalReport,
-      visualReport: photoExportMeta.visualReport,
-      compressionRatio: photoExportMeta.compressionRatio,
-      manualChecks: photoSelfChecks,
-      colorSpaceObserved: photoExportMeta.colorSpaceObserved || null,
-    })
-    : null;
-  const photoExportDownloadAllowed = photoExportAudit
-    ? canDownloadPhotoExport({ audit: photoExportAudit, compressionRatio: photoExportMeta.compressionRatio })
-    : false;
+  useEffect(() => {
+    if (!photoExportUrl) return;
+    const target = document.getElementById('photo-export-success');
+    if (!target) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [photoExportUrl]);
+
   const photoBatchSummary = photoBatchResults.reduce((summary, item) => {
     const status = item.finalBlob
       ? item.finalTechnicalReport && item.finalVisualReport
@@ -864,25 +858,44 @@ export default function PhotoPage() {
     }
   }
 
-  async function downloadDvPhoto() {
+  async function downloadDvPhoto({ share = false } = {}) {
     if (!hasPhotoPassAccess) { setPhotoDownloadMessage('Экспорт доступен в тарифе Photo Pass или выше.'); return; }
-    if (!photoExportDownloadAllowed) {
-      setPhotoDownloadMessage('Сохранение пока недоступно. Завершите ручную сверку и устраните предупреждения в аудите.');
-      return;
-    }
     const blob = photoExportBlob;
     if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return; }
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+
     try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        let canShareFiles = true;
-        if (typeof navigator.canShare === 'function') canShareFiles = navigator.canShare({ files: [file] });
-        if (canShareFiles) { await navigator.share({ files: [file], title: 'DV photo', text: 'Готовая фотография' }); setPhotoDownloadMessage('Открылось системное меню.'); return; }
+      if (share && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        const canShareFiles = typeof navigator.canShare !== 'function'
+          || navigator.canShare({ files: [file] });
+        if (canShareFiles) {
+          await navigator.share({
+            files: [file],
+            title: 'Фотография для DV',
+            text: 'Выберите Telegram, затем отправьте файл в «Избранное», чтобы сохранить его в чате с собой.',
+          });
+          setPhotoDownloadMessage('Меню отправки открыто. Выберите Telegram и чат «Избранное».');
+          return;
+        }
       }
+
       const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a'); link.href = objectUrl; link.download = 'dv-photo-600x600.jpg'; link.style.display = 'none'; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-      setPhotoDownloadMessage('Файл сохранён.');
-    } catch (error) { setPhotoDownloadMessage(error?.name === 'AbortError' ? 'Сохранение отменено.' : 'Не удалось открыть меню.'); }
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = 'dv-photo-600x600.jpg';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      setPhotoDownloadMessage(share
+        ? 'На этом устройстве отправка файла недоступна через системное меню. Загрузка JPEG начата.'
+        : 'Загрузка JPEG начата.');
+    } catch (error) {
+      setPhotoDownloadMessage(error?.name === 'AbortError'
+        ? 'Отправка отменена.'
+        : 'Не удалось открыть меню отправки. Попробуйте сохранить JPEG.');
+    }
   }
 
   async function exportDvPhoto() {
@@ -899,7 +912,6 @@ export default function PhotoPage() {
     setPhotoExportBlob(null);
     setPhotoDownloadMessage('');
     setPhotoExportMeta(null);
-    setPhotoSelfChecks([]);
 
     try {
       if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
@@ -1004,7 +1016,6 @@ export default function PhotoPage() {
     ? getPhotoCropMetrics(photoLandmarks, photoCropPlan, photoMeta.width, photoMeta.height)
     : null;
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
-  const photoExportInsights = photoExportMeta?.visualReport ? buildPhotoAnalysisInsights(photoExportMeta.visualReport) : null;
 
   const photoWarningCount = photoVisualReport?.warningCount || 0;
   const photoUnknownCount = photoVisualReport?.unknownCount || 0;
@@ -1045,7 +1056,43 @@ export default function PhotoPage() {
   return (
 <div className="fullscreen-wizard service-workspace service-workspace--photo photo-workspace">
   <div className="wizard-header-native service-page-heading photo-page-heading">
-    <h2>Проверка фото</h2>
+    <div className="photo-page-title-row">
+      <h2>Проверка фото</h2>
+      {photoMeta && photoMode === 'single' && photoVisualReport && (
+        <details className="photo-result-settings photo-page-settings">
+          <summary className="photo-result-settings-trigger" aria-label="Настройки проверки">
+            <Icon name="settings" size={19}/>
+          </summary>
+          <div className="photo-result-settings-panel photo-settings-sheet-content" role="dialog" aria-label="Настройки и справка">
+            <div className="photo-settings-sheet-header">
+              <strong>Настройки и справка</strong>
+              <button type="button" aria-label="Закрыть настройки" onClick={event => event.currentTarget.closest('details.photo-page-settings')?.removeAttribute('open')}>Закрыть</button>
+            </div>
+            <details>
+              <summary>Конфиденциальность обработки</summary>
+              <p>Распознавание лица, измерения и кадрирование выполняются на устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
+              <p>При согласованном запуске MediaPipe библиотека и модели загружаются с jsDelivr и Google Cloud Storage. Поставщики могут получать технические сведения запроса; SDK может передавать метрики производительности и использования — не само изображение.</p>
+              <a href="/privacy">Политика конфиденциальности</a>
+            </details>
+            <div className="photo-result-ai-setting">
+              <div><strong>Расширенный AI-анализ</strong><small>Дополнительные модели · с отдельным согласием</small></div>
+              <label className="photo-ai-consent-toggle" onClick={event => event.stopPropagation()}>
+                <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
+                <span className="photo-ai-consent-switch" aria-hidden="true"/>
+              </label>
+            </div>
+            <details>
+              <summary>Требования и шаблон Госдепартамента</summary>
+              <p>JPEG 600 × 600 px, не более 240 КБ; сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
+              <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
+              <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
+              <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">Цифровые параметры</a>
+              <p>Автоматическая проверка не заменяет окончательную оценку Госдепартамента США.</p>
+            </details>
+          </div>
+        </details>
+      )}
+    </div>
     <span hidden data-service-compatibility="photo-checker">DV Smart Photo Validator</span>
     <p>Подготовьте фотографию для заявки DV — свою или всей семьи.</p>
   </div>
@@ -1393,30 +1440,6 @@ export default function PhotoPage() {
                           <p>{photoCropMetrics ? 'Автокадрирование выполнено · голова ' + photoCropMetrics.headHeightPct.toFixed(1) + '% · глаза ' + photoCropMetrics.eyeLineFromBottomPct.toFixed(1) + '% от нижнего края.' : photoResultSummary}</p>
                         </div>
                       </div>
-                      <details className="photo-result-settings">
-                        <summary aria-label="Настройки и справка"><Icon name="settings" size={19}/></summary>
-                        <div className="photo-result-settings-panel">
-                          <details><summary>Конфиденциальность обработки</summary>
-                            <p>Распознавание лица, измерения и кадрирование выполняются на устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
-                            <p>При согласованном запуске MediaPipe библиотека и модели загружаются с jsDelivr и Google Cloud Storage. Поставщики могут получать технические сведения запроса; SDK может передавать метрики производительности и использования — не само изображение.</p>
-                            <a href="/privacy">Политика конфиденциальности</a>
-                          </details>
-                          <div className="photo-result-ai-setting">
-                            <div><strong>Расширенный AI-анализ</strong><small>Дополнительные модели · с отдельным согласием</small></div>
-                            <label className="photo-ai-consent-toggle" onClick={event => event.stopPropagation()}>
-                              <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
-                              <span className="photo-ai-consent-switch" aria-hidden="true"/>
-                            </label>
-                          </div>
-                          <details><summary>Требования и шаблон Госдепартамента</summary>
-                            <p>JPEG 600 × 600 px, не более 240 КБ; сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
-                            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
-                            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
-                            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">Цифровые параметры</a>
-                            <p>Автоматическая проверка не заменяет окончательную оценку Госдепартамента США.</p>
-                          </details>
-                        </div>
-                      </details>
                     </section>}
 
                     <section className="photo-result-preview-card" id="photo-result-preview-card">
@@ -1580,17 +1603,67 @@ export default function PhotoPage() {
                       </details>
                     </section>}
 
-                    <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
+                    {!photoExportUrl && <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
                       <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
                       <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
                       {(!hasPhotoPassAccess || !hasPremiumAccess) && <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
                         ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
                         ...(!hasPremiumAccess ? [{productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}] : [])
                       ]}/>}
-                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>{photoExportBusy ? 'Формируем файл…' : photoExportUrl ? 'Файл подготовлен' : 'Подготовить готовый JPEG'}</button>}
-                    </section>
+                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Подготовить готовый JPEG'}</button>}
+                    </section>}
                   </div>
                   {photoExportUrl && photoExportMeta && <>
+                    <section className="apple-photo-export-success photo-export-result-card" id="photo-export-success" aria-labelledby="photo-export-success-title">
+                      <div className="photo-export-result-heading">
+                        <Icon name="check" size={21}/>
+                        <h3 id="photo-export-success-title">Файл DV подготовлен</h3>
+                        <span>600 × 600</span>
+                      </div>
+                      <div className="photo-before-after-grid">
+                        <figure><img src={photoPreviewUrl} alt="Исходная фотография"/><figcaption>Оригинал</figcaption></figure>
+                        <figure><img src={photoExportUrl} alt="Подготовленная фотография DV"/><figcaption>DV Формат (600 × 600)</figcaption></figure>
+                      </div>
+                      <div className="photo-result-file-meta" aria-label="Параметры готового файла">
+                        <span>{(photoExportMeta.size / 1000).toFixed(1)} КБ</span>
+                        <span>JPEG</span>
+                        <span>600 × 600 px</span>
+                        <span>{photoExportMeta.colorSpaceObserved === 'srgb' ? 'sRGB · canvas' : 'sRGB запрошен'}</span>
+                      </div>
+                      <p className="photo-export-manual-note">Перед отправкой проверьте дату съёмки и отсутствие ретуши — эти параметры нельзя надёжно подтвердить автоматически.</p>
+                      <details className="photo-export-audit-disclosure">
+                        <summary>
+                          <span>Параметры файла проверены ({photoExportMeta.technicalReport?.passedCount ?? 0} из {photoExportMeta.technicalReport?.checks?.length ?? 4})</span>
+                          <span className="photo-result-disclosure-indicator" aria-hidden="true"/>
+                        </summary>
+                        <div className="photo-export-audit-content">
+                          <div className="photo-export-technical-checks">
+                            {(photoExportMeta.technicalReport?.checks || []).map(check => (
+                              <div className={'photo-export-technical-check ' + (check.passed ? 'is-pass' : 'is-warning')} key={check.id}>
+                                <Icon name={check.passed ? 'check' : 'info'} size={16}/>
+                                <div><strong>{check.label}</strong><small>{check.detail}</small></div>
+                              </div>
+                            ))}
+                          </div>
+                          <p><strong>Сжатие JPEG:</strong> {photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1.</p>
+                          <p><strong>Цветовой контекст:</strong> {photoExportMeta.colorSpaceObserved === 'srgb'
+                            ? 'Canvas API сообщил sRGB для контекста формирования. Наличие встроенного ICC-профиля в JPEG отдельно не проверялось.'
+                            : 'Для canvas был запрошен sRGB, но браузер не вернул подтверждение. Встроенный ICC-профиль JPEG отдельно не проверялся.'}</p>
+                          <p><strong>Требования DV:</strong> {PHOTO_DV_REQUIREMENTS.version}, сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)}. Автоматическая проверка не является одобрением фотографии Госдепартаментом США.</p>
+                          <div className="photo-export-source-links">
+                            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
+                            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
+                          </div>
+                          <p className="photo-audit-note">Дата съёмки, отсутствие ретуши и некоторые визуальные условия требуют самостоятельной проверки.</p>
+                        </div>
+                      </details>
+                      <div className="photo-export-actions">
+                        <button type="button" className="photo-export-save-button" onClick={() => downloadDvPhoto()}>Сохранить JPEG</button>
+                        <button type="button" className="photo-export-share-button" onClick={() => downloadDvPhoto({ share: true })}>Отправить себе в Telegram</button>
+                      </div>
+                      {photoDownloadMessage && <p className="photo-export-download-message" role="status">{photoDownloadMessage}</p>}
+                    </section>
+                  </>}                  {photoExportUrl && photoExportMeta && <>
                      <div className="apple-photo-export-success" style={{ marginTop: '32px', padding: '24px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--success)', textAlign: 'center' }}>
                         <h3 style={{ margin: '0 0 20px', color: 'var(--success)' }}>Файл DV подготовлен (600x600)</h3>
                         <div className="photo-before-after-grid">
@@ -1711,16 +1784,20 @@ export default function PhotoPage() {
             </div>
             )}
 
-{photoMeta && photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar">
+{photoMeta && photoMode === "single" && photoVisualReport && <div className={"bottom-action-bar photo-result-sticky-action-bar" + (photoExportUrl ? " is-export-ready" : "")}>
   <button className="btn-secondary" type="button" onClick={resetPhotoCheck}>Заменить</button>
-  {!photoPurchaseInView && <button className="btn-primary" type="button" onClick={() => {
-    if (photoExportUrl) { downloadDvPhoto(); return; }
+  {photoExportUrl ? (
+    <>
+      <button type="button" className="photo-export-sticky-share" aria-label="Отправить себе в Telegram" onClick={() => downloadDvPhoto({ share: true })}>Telegram</button>
+      <button className="btn-primary photo-export-sticky-save" type="button" onClick={() => downloadDvPhoto()}>Сохранить JPEG</button>
+    </>
+  ) : !photoPurchaseInView && <button className="btn-primary" type="button" onClick={() => {
     if (hasPhotoPassAccess) { exportDvPhoto(); return; }
     const target = document.getElementById("photo-purchase-card");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target?.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"center"});
-  }} disabled={photoExportBusy || (hasPhotoPassAccess && !photoExportUrl && (!photoVisualReport?.landmarks || photoMeta.width<600 || photoMeta.height<600))}>
-    {photoExportBusy ? "Формируем…" : photoExportUrl ? "Сохранить фото" : hasPhotoPassAccess ? "Подготовить файл" : "Подготовить файл · 129 ★"}
+  }} disabled={photoExportBusy || (hasPhotoPassAccess && (!photoVisualReport?.landmarks || photoMeta.width<600 || photoMeta.height<600))}>
+    {photoExportBusy ? "Формируем…" : hasPhotoPassAccess ? "Подготовить файл" : "Подготовить файл · 129 ★"}
   </button>}
 </div>}
 {photoMeta && !(photoMode === "single" && photoVisualReport) && <div className="bottom-action-bar">
