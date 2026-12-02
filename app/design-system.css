@@ -11126,3 +11126,6 @@ html[data-dv-theme="dark"] .photo-result-sticky-action-bar.is-export-ready .phot
   .photo-export-result-card .photo-before-after-grid figcaption { font-size:10px; }
   .photo-export-technical-checks { grid-template-columns:1fr; }
 }
+
+html[data-dv-theme="dark"] .photo-page-settings .photo-result-ai-setting strong { color:#F5F5F7; }
+html[data-dv-theme="dark"] .photo-page-settings .photo-result-ai-setting small { color:rgba(235,235,245,.58); }
