@@ -844,7 +844,7 @@ export default function PhotoPage() {
                         <label><input type="checkbox" checked={photoGuideVisibility.head} onChange={event => setPhotoGuideVisibility(current => ({ ...current, head: event.target.checked }))} /><span>Высота головы</span></label>
                       </div>
                       {photoCropMetrics && <details className="photo-disclosure photo-crop-metrics-disclosure">
-                        <summary><span className="photo-disclosure-summary"><strong>Показатели итогового кадра</strong><small>Голова {photoCropMetrics.headHeightPct.toFixed(1)}% · глаза {photoCropMetrics.eyeLineFromTopPct.toFixed(1)}% · смещение {photoCropMetrics.centerOffsetPct.toFixed(1)}%</small></span></summary>
+                        <summary><span className="photo-disclosure-summary"><strong>Показатели итогового кадра</strong><small>Голова {photoCropMetrics.headHeightPct.toFixed(1)}% · глаза {photoCropMetrics.eyeLineFromTopPct.toFixed(1)}% от верхнего края · смещение {photoCropMetrics.centerOffsetPct.toFixed(1)}%</small></span></summary>
                         <div className="photo-disclosure-content">
                         <div className="photo-crop-metrics" aria-label="Измерения итогового кадра">
                         <article className={`photo-crop-metric ${photoCropMetrics.headHeightEstimated ? 'is-estimate' : (photoCropMetrics.headHeightPct >= 50 && photoCropMetrics.headHeightPct <= 69 ? 'is-in-range' : 'is-out-of-range')}`}>
@@ -919,7 +919,7 @@ export default function PhotoPage() {
                     <details className="photo-disclosure photo-ai-details">
                       <summary><span className="photo-disclosure-summary"><strong>Подробности AI-проверки</strong><small>{photoVisualReport.warningCount || 0} замечаний · {photoVisualReport.unknownCount || 0} пунктов требуют ручной сверки</small></span></summary>
                       <div className="photo-disclosure-content">
-<div className="photo-ai-advice"><strong>{photoAnalysisInsights?.headline || 'AI-рекомендации'}</strong><p>{photoAnalysisInsights?.summary || 'Некоторые параметры требуют личной проверки.'}</p>{photoAnalysisInsights?.actions?.slice(0, 3).map(action => <button type="button" key={action.id} className={photoIssueFocus === action.id ? 'is-active' : ''} onClick={() => setPhotoIssueFocus(action.id)}>{action.instruction || action.label || action.id}</button>)}</div>
+<div className="photo-ai-advice"><strong>{photoAnalysisInsights?.headline || 'AI-рекомендации'}</strong><p>{photoAnalysisInsights?.summary || 'Некоторые параметры требуют личной проверки.'}</p>{photoAnalysisInsights?.actions?.slice(0, 3).map(action => <button type="button" key={action.id} className={`${photoIssueFocus === action.id ? 'is-active' : ''} photo-ai-action-${action.status || 'unknown'}`} onClick={() => setPhotoIssueFocus(action.id)}><span className="photo-ai-action-status">{action.status === 'warning' ? 'Замечание AI' : 'Нужна ручная проверка'}</span><span>{action.instruction || action.label || action.id}</span></button>)}</div>
                     <h4 className="photo-audit-section-title">Сопоставление с официальными параметрами</h4><p className="photo-audit-note">AI оценивает видимые параметры по опубликованным требованиям. Это предварительная проверка, а не решение Госдепартамента США.</p>
                     <div className="native-list-group">
                       {photoVisualReport.checks.filter(item => ['head-size','eye-line','centering','landmark-quality','background','frontal','eyes','expression','face-detection'].includes(item.id)).map(item => (
@@ -995,7 +995,7 @@ export default function PhotoPage() {
               )}
             </div>
 
-            {photoMeta && <div className="bottom-action-bar">
+            {photoMeta && <div className={`bottom-action-bar${hasPhotoPassAccess ? '' : ' is-replace-only'}`}>
                 <button className="btn-secondary" onClick={resetPhotoCheck}>Заменить</button>
                 {hasPhotoPassAccess && (
                   <button className="btn-primary" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>
