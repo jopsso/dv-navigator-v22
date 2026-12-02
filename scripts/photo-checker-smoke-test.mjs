@@ -829,8 +829,8 @@ assert.match(purchasePanelSource, /HapticFeedback\?\.notificationOccurred\?\.\('
   'missing payment consent receives Telegram warning haptics');
 assert.match(purchasePanelSource, /disabled=\{!telegramContextChecked \|\| !isTelegramContext \|\| !session/,
   'Telegram Stars checkout stays disabled until a verified Mini App context is available');
-assert.match(purchasePanelSource, /Откройте DV Navigator внутри Telegram/,
-  'checkout explains why Telegram is required when opened in a regular browser');
+assert.match(purchasePanelSource, /Для оплаты откройте мини-приложение через меню бота в Telegram/,
+  'checkout explains how to open the actual bot Mini App when accessed from an embedded browser');
 
 assert.match(photoPageSource, /photo-requirements-version-note/,
   'the official photo rules are consolidated into one expandable reference row');
