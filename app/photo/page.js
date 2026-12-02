@@ -515,6 +515,87 @@ export default function PhotoPage() {
     }
   }
 
+  async function appendFamilyPhotos(files, allowMediaPipeMetrics = photoTelemetryConsent) {
+    if (!hasPremiumAccess || photoBatchRunRef.current) return;
+    const selectedFiles = Array.from(files || []);
+    if (!selectedFiles.length) return;
+
+    // Preserve completed participants. If the previous queue was stopped,
+    // keep only completed files so participant indexes stay aligned.
+    const existingResults = [...photoBatchResults];
+    const existingFiles = photoBatchFilesRef.current.slice(0, existingResults.length);
+    const availableSlots = Math.max(0, 8 - existingResults.length);
+    if (!availableSlots) {
+      setPhotoBatchMessage('Уже добавлены все 8 фотографий.');
+      return;
+    }
+    const limitedFiles = selectedFiles.slice(0, availableSlots);
+    if (!limitedFiles.length) return;
+
+    const results = existingResults.slice(0, existingFiles.length);
+    const baseIndex = results.length;
+    const nextFiles = [...existingFiles, ...limitedFiles];
+    const skippedCount = selectedFiles.length - limitedFiles.length;
+
+    photoBatchRunRef.current = true;
+    photoBatchCancelRef.current = false;
+    photoBatchFilesRef.current = nextFiles;
+    setPhotoBatchTotal(nextFiles.length);
+    setFamilyExportMessage('');
+    setPhotoBatchMessage('Добавляем новые фотографии. Существующие результаты сохраняются.');
+    setPhotoBatchBusy(true);
+
+    try {
+      for (let offset = 0; offset < limitedFiles.length; offset += 1) {
+        if (photoBatchCancelRef.current) break;
+        const index = baseIndex + offset;
+        const file = limitedFiles[offset];
+        let inspection = null;
+        try {
+          inspection = await inspectBrowserPhotoFile(file, progress => {
+            setPhotoBatchMessage('Фото ' + (index + 1) + ' из ' + nextFiles.length + ': ' + progress.label);
+          }, { allowMediaPipeMetrics });
+          results.push(buildFamilyPhotoResult(file, index, inspection));
+        } catch (error) {
+          results.push({
+            id: index + '-' + (file.name || 'photo'),
+            name: file.name || ('Фото ' + (index + 1)),
+            formatLabel: 'Не определён',
+            size: file.size,
+            overallStatus: 'technical-warning',
+            technicalStatus: 'fail',
+            technicalPassed: 0,
+            technicalTotal: 4,
+            visualStatus: 'unknown',
+            visualPassed: 0,
+            visualTotal: 0,
+            visualWarnings: 0,
+            visualUnknown: 0,
+            checks: [],
+            note: error?.message || 'Ошибка браузера при чтении файла.',
+            technicalIssues: ['Не удалось выполнить предварительную проверку файла.'],
+          });
+        } finally {
+          if (inspection?.objectUrl && !results.some(item => item.thumbnailUrl === inspection.objectUrl)) {
+            URL.revokeObjectURL(inspection.objectUrl);
+          }
+        }
+        setPhotoBatchResults([...results]);
+      }
+
+      const appendedCount = Math.max(0, results.length - baseIndex);
+      setPhotoBatchMessage(photoBatchCancelRef.current
+        ? 'Добавление остановлено. Обработано ' + appendedCount + ' из ' + limitedFiles.length + ' новых фото.'
+        : skippedCount > 0
+          ? 'Добавлено ' + appendedCount + ' фото. Ещё ' + skippedCount + ' не помещаются: максимум 8 фотографий.'
+          : 'Добавлено новых фото: ' + appendedCount + '.');
+    } finally {
+      setPhotoBatchBusy(false);
+      photoBatchRunRef.current = false;
+      photoBatchCancelRef.current = false;
+    }
+  }
+
   function handlePhotoConsentChange(event) {
     const allowMediaPipeMetrics = Boolean(event.target.checked);
     setPhotoTelemetryConsent(allowMediaPipeMetrics);
@@ -915,11 +996,14 @@ export default function PhotoPage() {
                       <li><Icon name="check" size={16}/> Подготовка семейного архива JPEG</li>
                     </ul>
                     {hasPremiumAccess ? (
-                      <label className="native-list-item photo-family-upload-button">
+                      <label className="native-list-item photo-family-upload-button" aria-disabled={photoBatchBusy || photoBatchResults.length >= 8} style={photoBatchBusy || photoBatchResults.length >= 8 ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}>
                         <div className="list-icon"><Icon name="upload" size={18}/></div>
-                        <div className="list-body"><strong>Выбрать фотографии семьи</strong><span>Добавьте до 8 изображений для проверки</span></div>
+                        <div className="list-body">
+                          <strong>{photoBatchResults.length > 0 ? (photoBatchResults.length >= 8 ? 'Все 8 фотографий добавлены' : 'Добавить участника') : 'Выбрать фотографии семьи'}</strong>
+                          <span>{photoBatchResults.length > 0 ? (photoBatchResults.length >= 8 ? 'Достигнут лимит семейной проверки' : 'Можно добавить ещё ' + (8 - photoBatchResults.length) + ' фото') : 'Добавьте до 8 изображений для проверки'}</span>
+                        </div>
                         <Icon name="arrow" size={16} className="chevron"/>
-                        <input type="file" accept="image/*" multiple disabled={photoBatchBusy} style={{ display: 'none' }} onChange={e => { inspectPhotoBatch(e.target.files); e.target.value = ''; }}/>
+                        <input type="file" accept="image/*" multiple disabled={photoBatchBusy || photoBatchResults.length >= 8} style={{ display: 'none' }} onChange={e => { const files = e.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); e.target.value = ''; }}/>
                       </label>
                     ) : (
                       <QuickPurchasePanel
@@ -1579,7 +1663,7 @@ export default function PhotoPage() {
                 <label className="photo-ai-consent-toggle">
                   <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
                   <span className="photo-ai-consent-switch" aria-hidden="true"/>
-                  <span className="photo-ai-consent-copy"><strong>Расширенный AI-анализ</strong><small>Локальные модели лица и фона · фото не отправляется Google</small></span>
+                  <span className="photo-ai-consent-copy"><strong>Расширенный AI-анализ</strong><small>Фото остаётся на устройстве · Google может получать технические метрики</small></span>
                 </label>
                 <details className="photo-ai-consent-details">
                   <summary>Подробнее о конфиденциальности</summary>

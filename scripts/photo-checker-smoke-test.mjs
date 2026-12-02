@@ -766,8 +766,11 @@ assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
 assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
 assert.match(photoPageSource, /getPhotoResultStatus\(/);
-assert.match(photoPageSource, /accept="image\/\*" multiple disabled=\{photoBatchBusy\}/,
-  'family mode offers the same diagnostic image types as single upload');
+assert.match(photoPageSource, /accept="image\/\*" multiple disabled=\{photoBatchBusy \|\| photoBatchResults\.length >= 8\}/,
+  'family upload stays within the eight-photo limit and locks while processing');
+assert.match(photoPageSource, /async function appendFamilyPhotos/);
+assert.match(photoPageSource, /selectedFiles\.slice\(0, availableSlots\)/,
+  'adding a family participant preserves existing results and respects the eight-photo limit');
 assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
   'family analysis can be stopped after the current file');
 assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
@@ -818,6 +821,10 @@ assert.match(purchasePanelSource, /termsBeforeProducts && termsControl/,
   'the shared purchase panel supports terms-first checkout ordering');
 assert.match(purchasePanelSource, /telegramContextChecked && !isTelegramContext/,
   'the open-Telegram hint is shown only outside Telegram Mini Apps');
+assert.match(purchasePanelSource, /disabled=\{!telegramContextChecked \|\| !isTelegramContext \|\| !session/,
+  'Telegram Stars checkout stays disabled until a verified Mini App context is available');
+assert.match(purchasePanelSource, /Откройте DV Navigator внутри Telegram/,
+  'checkout explains why Telegram is required when opened in a regular browser');
 
 assert.match(photoPageSource, /photo-requirements-version-note/,
   'the official photo rules are consolidated into one expandable reference row');

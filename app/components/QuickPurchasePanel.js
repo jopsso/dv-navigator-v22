@@ -24,6 +24,10 @@ export default function QuickPurchasePanel({
 
   async function buyPremiumProduct(productKey) {
     triggerHaptic();
+    if (!telegramContextChecked || !isTelegramContext) {
+      setMessage('Откройте DV Navigator внутри Telegram, чтобы оплатить через Stars.');
+      return;
+    }
     if (!session?.access_token) {
       setMessage('Откройте Mini App через Telegram и войдите в аккаунт.');
       return;
@@ -125,7 +129,7 @@ export default function QuickPurchasePanel({
               type="button"
               className="quick-purchase-button"
               onClick={() => buyPremiumProduct(product.productKey)}
-              disabled={!session?.access_token || !paymentsUiEnabled || !premiumTermsAccepted || Boolean(busyKey)}
+              disabled={!telegramContextChecked || !isTelegramContext || !session?.access_token || !paymentsUiEnabled || !premiumTermsAccepted || Boolean(busyKey)}
             >
               {busyKey === product.productKey ? 'Создаём счёт…' : product.buttonLabel || (product.price + ' ⭐')}
             </button>
@@ -135,7 +139,7 @@ export default function QuickPurchasePanel({
 
       {!termsBeforeProducts && termsControl}
 
-      {telegramContextChecked && !isTelegramContext && !session?.access_token && <p className="quick-purchase-note">Для оплаты откройте приложение через Telegram.</p>}
+      {telegramContextChecked && !isTelegramContext && <p className="quick-purchase-note">Для оплаты откройте приложение через Telegram.</p>}
       {session?.access_token && !paymentsUiEnabled && <p className="quick-purchase-note">Оплата Telegram Stars временно отключена.</p>}
       {message && <p className="quick-purchase-message" role="status">{message}</p>}
     </section>
