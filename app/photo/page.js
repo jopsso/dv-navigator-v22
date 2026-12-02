@@ -1674,7 +1674,7 @@ export default function PhotoPage() {
                       </span>
                     </summary>
                     <div className="photo-ai-consent-expanded">
-                      <p>При включении браузер загружает библиотеку и модели MediaPipe с jsDelivr и Google Cloud Storage. Распознавание и обработка изображения выполняются на устройстве; сам файл и его пиксели не отправляются Google. SDK может передавать Google технические метрики производительности и использования.</p>
+                      <p>При включении браузер загружает библиотеку и модели MediaPipe с jsDelivr и Google Cloud Storage. Распознавание и обработка изображения выполняются на устройстве; сам файл и его пиксели не отправляются Google. Google может получать технические метрики производительности и использования через SDK.</p>
                       <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
                     </div>
                   </details>
