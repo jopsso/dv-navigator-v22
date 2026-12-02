@@ -58,7 +58,7 @@ test('Photo Checker trusts file signatures rather than names or MIME labels', as
   await expect(page.locator('.wizard-step-container')).toContainText('PNG');
   const formatCheck = page.locator('.native-list-group .native-list-item').filter({ hasText: 'Формат JPEG' }).first();
   await expect(formatCheck).toContainText('Нужен настоящий JPEG-файл');
-  await expect(page.getByRole('heading', { name: /Ручная сверка \(10 пунктов\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Проверьте перед подачей' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Заменить' }).click();
   const jpegBytes = await makeImageFile(page, 'image/jpeg');
