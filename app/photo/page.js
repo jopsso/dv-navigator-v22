@@ -111,6 +111,42 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
   }
 }
 
+async function inspectPreparedPhotoBlob(blob, { fileName = '', allowMediaPipeMetrics = false } = {}) {
+  if (!blob || typeof blob.slice !== 'function') throw new Error('Итоговый JPEG не найден.');
+  const headerBytes = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
+  const assessment = getPhotoFileAssessment({
+    headerBytes,
+    sizeBytes: blob.size,
+    mimeType: blob.type || 'image/jpeg',
+    fileName,
+  });
+  if (!assessment.canDecode) throw new Error(assessment.issue || 'Не удалось прочитать итоговый JPEG.');
+
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const candidate = new Image();
+      candidate.onload = () => resolve(candidate);
+      candidate.onerror = () => reject(new Error('Не удалось декодировать готовый JPEG для повторной проверки.'));
+      candidate.src = objectUrl;
+    });
+    const analysis = await analyzeDvSmartPhoto({
+      image,
+      fileName,
+      fileSizeBytes: blob.size,
+      jpegSignature: assessment.isJpeg,
+      allowMediaPipeMetrics,
+    });
+    return {
+      ...analysis,
+      decodedWidth: image.naturalWidth || null,
+      decodedHeight: image.naturalHeight || null,
+    };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 function buildFamilyPhotoResult(file, index, inspection) {
   const technical = inspection.technicalReport;
   const visual = inspection.visualReport;
@@ -166,6 +202,21 @@ const PHOTO_RESULT_ACTION_COPY = {
   contrast: { title: 'Контраст и детали', description: 'Черты лица должны быть отчётливо видны без чрезмерной обработки.', icon: 'spark' },
   'face-light': { title: 'Освещение лица', description: 'Обе стороны лица должны быть освещены примерно одинаково.', icon: 'spark' },
 };
+
+function getPhotoAnalysisModeLabel(mode) {
+  switch (mode) {
+    case 'full':
+      return 'Полный локальный AI-анализ: лицо и сегментация повторно проверены на итоговом JPEG.';
+    case 'reduced-device':
+      return 'Облегчённый режим устройства: часть ресурсоёмких моделей отключена, их критерии требуют ручной сверки.';
+    case 'fallback':
+      return 'Резервный режим: часть моделей недоступна, непроверенные критерии не считаются пройденными.';
+    case 'pixel-only':
+      return 'Пиксельный режим: MediaPipe не запускался, модельные критерии требуют ручной сверки.';
+    default:
+      return 'Режим повторного AI-анализа не удалось определить; проверьте итоговый JPEG вручную.';
+  }
+}
 
 function getPhotoResultActionPresentation(action) {
   const copy = PHOTO_RESULT_ACTION_COPY[action?.id];
@@ -410,6 +461,22 @@ export default function PhotoPage() {
     if (familyExportBusy || photoBatchBusy || !photoBatchResults.length) return;
     const alreadyPrepared = photoBatchResults.every(item => item.finalBlob && item.finalUrl);
     if (alreadyPrepared) {
+      const blockedIndex = photoBatchResults.findIndex(item => (
+        item.finalTechnicalReport?.technicalStatus
+          ? item.finalTechnicalReport.technicalStatus !== 'pass'
+          : false
+      ) || (item.finalVisualReport?.warningCount || 0) > 0);
+      if (blockedIndex >= 0) {
+        const blockedItem = photoBatchResults[blockedIndex];
+        const warning = blockedItem.finalVisualReport?.checks?.find(check => check.status === 'warning');
+        setFamilyExportMessage(
+          'Архив пока не сформирован: итоговый JPEG участника ' + (familyNames[blockedIndex] || blockedItem.name)
+          + ' содержит автоматическое замечание. '
+          + (warning?.label ? warning.label + '. ' : '')
+          + (warning?.detail || 'Замените фотографию и выполните проверку повторно.')
+        );
+        return;
+      }
       const incomplete = photoBatchResults.findIndex((item, index) => (familyManualChecks[index] || []).length !== PHOTO_SELF_CHECKS.length);
       if (incomplete >= 0) {
         setFamilyExportMessage('Проверьте итоговый JPEG каждого участника и завершите его ручную сверку.');
@@ -466,19 +533,21 @@ export default function PhotoPage() {
           const header = new Uint8Array(await blob.slice(0, 3).arrayBuffer());
           const technical = evaluatePhotoMetadata({ jpegSignature: header[0] === 255 && header[1] === 216 && header[2] === 255, sizeBytes: blob.size, width: 600, height: 600, readable: true });
           if (technical.technicalStatus !== 'pass') throw new Error('Итоговый JPEG не прошёл техпроверку: ' + file.name);
-          const auditUrl = URL.createObjectURL(blob);
-          try {
-            const finalImage = await new Promise((resolve, reject) => {
-              const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error('Не удалось прочитать итоговый JPEG: ' + file.name)); image.src = auditUrl;
-            });
-            const finalAnalysis = await analyzeDvSmartPhoto({ image: finalImage, fileName: 'family-final.jpg', fileSizeBytes: blob.size, jpegSignature: true });
-            if (finalAnalysis.technicalReport?.technicalStatus !== 'pass' || (finalAnalysis.visualReport?.warningCount || 0) > 0) {
-              throw new Error('Итоговый JPEG не прошёл повторный AI-аудит: ' + file.name);
-            }
-          } finally {
-            URL.revokeObjectURL(auditUrl);
+          const finalAnalysis = await inspectPreparedPhotoBlob(blob, {
+            fileName: 'family-final.jpg',
+            allowMediaPipeMetrics: photoTelemetryConsent,
+          });
+          if (finalAnalysis.technicalReport?.technicalStatus !== 'pass') {
+            throw new Error('Итоговый JPEG не прошёл повторную техническую проверку: ' + file.name);
           }
-          prepared.push({ index, blob, url: URL.createObjectURL(blob) });
+          prepared.push({
+            index,
+            blob,
+            url: URL.createObjectURL(blob),
+            finalVisualReport: finalAnalysis.visualReport,
+            finalTechnicalReport: finalAnalysis.technicalReport,
+            finalAnalysisMode: finalAnalysis.analysisMode,
+          });
         } finally {
           if (inspection.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
         }
@@ -487,7 +556,7 @@ export default function PhotoPage() {
         const output = prepared.find(entry => entry.index === index);
         if (!output) return item;
         if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
-        return { ...item, finalUrl: output.url, finalBlob: output.blob };
+        return { ...item, finalUrl: output.url, finalBlob: output.blob, finalVisualReport: output.finalVisualReport, finalTechnicalReport: output.finalTechnicalReport, finalAnalysisMode: output.finalAnalysisMode };
       }));
       setFamilyManualChecks({});
       setFamilyExportMessage('Итоговые JPEG подготовлены и повторно проверены. Откройте каждую карточку, осмотрите готовый кадр и завершите ручную сверку; затем скачайте архив.');
@@ -575,40 +644,16 @@ export default function PhotoPage() {
         throw new Error('Не удалось сжать до 240 kB.');
       }
 
-      const header = new Uint8Array(await outputBlob.slice(0, 3).arrayBuffer());
-      const jpegSignature = header.length === 3
-        && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
-      const technicalReport = evaluatePhotoMetadata({
-        jpegSignature,
-        sizeBytes: outputBlob.size,
-        width: 600,
-        height: 600,
-        readable: true,
-      });
-      if (technicalReport.technicalStatus !== 'pass') {
-        throw new Error('Файл не прошёл финальную техническую автопроверку.');
-      }
-
-      const auditUrl = URL.createObjectURL(outputBlob);
-      let exportedImage;
-      try {
-        exportedImage = await new Promise((resolve, reject) => {
-          const loaded = new Image();
-          loaded.onload = () => resolve(loaded);
-          loaded.onerror = () => reject(new Error('Ошибка чтения готового JPEG при повторном аудите.'));
-          loaded.src = auditUrl;
-        });
-      } finally {
-        URL.revokeObjectURL(auditUrl);
-      }
-
-      const outputAnalysis = await analyzeDvSmartPhoto({
-        image: exportedImage,
+      const outputAnalysis = await inspectPreparedPhotoBlob(outputBlob, {
         fileName: 'dv-photo-600x600.jpg',
-        fileSizeBytes: outputBlob.size,
-        jpegSignature: true,
+        allowMediaPipeMetrics: photoTelemetryConsent,
       });
-      const compressionRatio = (600 * 600 * 3) / outputBlob.size;
+      if (outputAnalysis.technicalReport?.technicalStatus !== 'pass'
+        || outputAnalysis.decodedWidth !== 600 || outputAnalysis.decodedHeight !== 600) {
+        throw new Error('Готовый JPEG не прошёл финальную проверку фактического формата, размера или разрешения.');
+      }
+      const compressionRatio = outputAnalysis.technicalReport.compressionRatio
+        || (outputAnalysis.decodedWidth * outputAnalysis.decodedHeight * 3) / outputBlob.size;
       const nextPreviewUrl = URL.createObjectURL(outputBlob);
       setPhotoExportBlob(outputBlob);
       setPhotoExportUrl(nextPreviewUrl);
@@ -620,6 +665,7 @@ export default function PhotoPage() {
         compressionRatio,
         technicalReport: outputAnalysis.technicalReport,
         visualReport: outputAnalysis.visualReport,
+        analysisMode: outputAnalysis.analysisMode,
       });
       setPhotoExportMessage('');
     } catch (error) {
@@ -656,6 +702,7 @@ export default function PhotoPage() {
     ? getPhotoCropMetrics(photoLandmarks, photoCropPlan, photoMeta.width, photoMeta.height)
     : null;
   const photoAnalysisInsights = photoVisualReport ? buildPhotoAnalysisInsights(photoVisualReport) : null;
+  const photoExportInsights = photoExportMeta?.visualReport ? buildPhotoAnalysisInsights(photoExportMeta.visualReport) : null;
 
   const photoWarningCount = photoVisualReport?.warningCount || 0;
   const photoUnknownCount = photoVisualReport?.unknownCount || 0;
@@ -878,6 +925,36 @@ export default function PhotoPage() {
                             {item.width && item.height ? <span>{item.width} × {item.height} px</span> : null}
                           </p>
                           {item.note && <div className="photo-family-source-note"><strong>Исходный файл</strong><p>{item.note}</p></div>}
+
+                          {isPrepared && item.finalVisualReport && (
+                            <section className="photo-family-next-steps photo-family-final-audit" aria-label={'Повторный аудит итогового JPEG: участник ' + (index + 1)}>
+                              <div className="photo-family-section-heading">
+                                <div><span className="photo-result-eyebrow">ПОВТОРНЫЙ АУДИТ</span><h4>Проверка готового JPEG</h4></div>
+                                <span className="photo-family-count">{item.finalVisualReport.warningCount || 0} замечаний · {item.finalVisualReport.unknownCount || 0} вручную</span>
+                              </div>
+                              <p>{getPhotoAnalysisModeLabel(item.finalAnalysisMode)}</p>
+                              {(item.finalVisualReport.checks || []).some(check => check.status !== 'pass') ? (
+                                <div className="photo-family-action-list">
+                                  {item.finalVisualReport.checks.filter(check => check.status !== 'pass').map(check => {
+                                    const presentation = getPhotoResultActionPresentation({ id: check.id, label: check.label, instruction: check.detail, status: check.status });
+                                    return <div className={'photo-family-action is-' + presentation.status} key={'final-' + check.id}>
+                                      <span className="photo-family-action-icon"><Icon name={presentation.icon} size={18}/></span>
+                                      <span className="photo-family-action-copy">
+                                        <span className="photo-family-action-status">{presentation.statusLabel}</span>
+                                        <strong>{presentation.title}</strong>
+                                        <small>{check.detail || presentation.description}</small>
+                                      </span>
+                                    </div>;
+                                  })}
+                                </div>
+                              ) : (
+                                <div className="photo-family-all-clear">
+                                  <Icon name="check" size={18}/>
+                                  <div><strong>Повторный AI-аудит не выявил явных замечаний</strong><span>Ручная сверка итогового изображения всё равно обязательна.</span></div>
+                                </div>
+                              )}
+                            </section>
+                          )}
 
                           <section className="photo-family-next-steps" aria-label={"Что проверить: участник " + (index + 1)}>
                             <div className="photo-family-section-heading">
@@ -1280,6 +1357,28 @@ export default function PhotoPage() {
                      <div className="photo-export-audit" style={{ marginTop: '24px' }}>
                        <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportAudit?.finalStatus || 'review'}`}>{photoExportAudit?.finalStatus === 'pass' ? 'Все проверки завершены' : photoExportAudit?.finalStatus === 'warning' ? 'Есть автоматические замечания' : 'Нужна ручная сверка'}</strong></div>
                        <div className="photo-audit-summary"><span><b>{photoExportAudit?.passedCount ?? 0}</b> без замечаний</span><span><b>{photoExportAudit?.warningCount ?? 0}</b> предупреждений</span><span><b>{photoExportAudit?.unknownCount ?? 0}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
+                       <p className="photo-audit-note">{getPhotoAnalysisModeLabel(photoExportMeta.analysisMode)}</p>
+                       {photoExportInsights?.actions?.length ? (
+                         <section className="photo-result-guidance photo-export-audit-guidance" aria-label="Рекомендации по итоговому JPEG">
+                           <div className="photo-result-section-heading">
+                             <div><span className="photo-result-eyebrow">ПО ИТОГАМ ПОВТОРНОЙ ПРОВЕРКИ</span><h3>Что исправить или сверить</h3></div>
+                             <span className="photo-result-action-count">{photoExportInsights.actions.length} пунктов</span>
+                           </div>
+                           <div className="photo-result-action-list">
+                             {photoExportInsights.actions.map(action => {
+                               const presentation = getPhotoResultActionPresentation(action);
+                               return <div className={'photo-result-action is-' + presentation.status} key={'export-' + action.id}>
+                                 <span className="photo-result-action-icon"><Icon name={presentation.icon} size={19}/></span>
+                                 <span className="photo-result-action-copy">
+                                   <span className="photo-result-action-status">{presentation.statusLabel}</span>
+                                   <strong>{presentation.title}</strong>
+                                   <small>{action.instruction || presentation.description}</small>
+                                 </span>
+                               </div>;
+                             })}
+                           </div>
+                         </section>
+                       ) : <p className="photo-audit-note">Повторная визуальная проверка не выявила пунктов для дополнительного внимания; ручная сверка остаётся обязательной.</p>}
                        <p className="photo-audit-note">Ручная сверка: <strong>{photoExportAudit?.manualReview.completedCount ?? 0}/{photoExportAudit?.manualReview.totalCount ?? PHOTO_SELF_CHECKS.length}</strong>. Отметки пересчитываются сразу; статус выше обновляется без повторного AI-анализа.</p>
                        <div className="native-list-group">{(photoExportAudit?.checks || []).map(item => <div className="native-list-item" key={item.id}><div className={`list-icon audit-icon status-${item.manuallyConfirmed ? 'pass' : item.status}`}><Icon name={item.manuallyConfirmed || item.status === 'pass' ? 'check' : item.status === 'warning' ? 'info' : 'clock'} size={16}/></div><div className="list-body"><strong>{item.label}{item.manuallyConfirmed ? ' · Сверено вручную' : ''}</strong><span>{item.detail}</span></div></div>)}</div>
                        <p className="photo-audit-note">Автоматическая проверка не определяет дату съёмки и отсутствие цифровой ретуши. Перед отправкой сравните файл с официальным шаблоном.</p>
