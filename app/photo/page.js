@@ -1469,14 +1469,14 @@ export default function PhotoPage() {
                         {photoPrimaryManualChecks.map(item=><label className="photo-result-manual-row" key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={()=>togglePhotoSelfCheck(item.id)}/><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}
                       </div>
                       {photoSecondaryManualChecks.length>0&&<details className="photo-result-more-checks"><summary>Ещё {formatRussianCount(photoSecondaryManualChecks.length,'пункт','пункта','пунктов')}</summary><div className="photo-result-checklist-rows">{photoSecondaryManualChecks.map(item=><label className="photo-result-manual-row" key={item.id}><input type="checkbox" checked={photoSelfChecks.includes(item.id)} onChange={()=>togglePhotoSelfCheck(item.id)}/><span><strong>{item.title}</strong><small>{item.detail}</small></span></label>)}</div></details>}
-                      <details className="photo-result-automated-checks"><summary>Проверено автоматически ({photoAutomatedPassedChecks.length} параметров)</summary><div className="photo-result-report-list">{photoAutomatedPassedChecks.map(item=><div className="photo-result-report-row is-pass" key={item.id}><Icon name="check" size={17}/><div><strong>{item.label}</strong><span>{getPhotoFriendlyCheckDetail(item)}</span></div></div>)}</div></details>
+                      <details className="photo-result-automated-checks"><summary>Проверено автоматически ({formatRussianCount(photoAutomatedPassedChecks.length,'параметр','параметра','параметров')})</summary><div className="photo-result-report-list">{photoAutomatedPassedChecks.map(item=><div className="photo-result-report-row is-pass" key={item.id}><Icon name="check" size={17}/><div><strong>{item.label}</strong><span>{getPhotoFriendlyCheckDetail(item)}</span></div></div>)}</div></details>
                       <details className="photo-disclosure photo-result-full-report">
                         <summary><span className="photo-disclosure-summary"><strong>Подробный отчёт AI</strong><small>{photoVisualReport.checks.length} проверок · метрики · параметры исходника</small></span></summary>
                         <div className="photo-disclosure-content">
                           <div className="photo-report-grabber" aria-hidden="true"><span/></div>
                           <p className="photo-result-report-disclaimer">Это предварительная автоматическая оценка. Она не является решением Госдепартамента США.</p>
                           {photoAnalysisInsights?.actions?.length > 0 && <details className="photo-disclosure photo-report-ai-recommendations">
-                            <summary><span className="photo-disclosure-summary"><strong>Все рекомендации AI</strong><small>{photoAnalysisInsights.actions.length} пунктов для внимания</small></span></summary>
+                            <summary><span className="photo-disclosure-summary"><strong>Все рекомендации AI</strong><small>{formatRussianCount(photoAnalysisInsights.actions.length,'пункт','пункта','пунктов')} для внимания</small></span></summary>
                             <div className="photo-disclosure-content"><div className="photo-result-report-list">
                               {photoAnalysisInsights.actions.map(action => {
                                 const presentation = getPhotoResultActionPresentation(action);
@@ -1504,11 +1504,11 @@ export default function PhotoPage() {
                     <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
                       <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
                       <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
-                      {!hasPremiumAccess&&<QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
-                        ...(!hasPhotoPassAccess?[{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Сформировать 1 фото · 129 ★'}]:[]),
-                        {productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}
+                      {(!hasPhotoPassAccess || !hasPremiumAccess) && <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
+                        ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Сформировать 1 фото · 129 ★'}] : []),
+                        ...(!hasPremiumAccess ? [{productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}] : [])
                       ]}/>}
-                      {hasPhotoPassAccess&&<button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy||!photoVisualReport?.landmarks||photoMeta.width<600||photoMeta.height<600||photoExportUrl}>{photoExportBusy?'Формируем файл…':photoExportUrl?'Файл подготовлен':'Подготовить готовый JPEG'}</button>}
+                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600 || photoExportUrl}>{photoExportBusy ? 'Формируем файл…' : photoExportUrl ? 'Файл подготовлен' : 'Подготовить готовый JPEG'}</button>}
                     </section>
                   </div>
                   {photoExportUrl && photoExportMeta && <>
@@ -1577,7 +1577,6 @@ export default function PhotoPage() {
                   </>}
                   {photoExportMessage && !photoExportUrl && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{photoExportMessage}</p></div>}
                 </>
-                  </div>
               )}
             </div>
 
