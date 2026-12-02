@@ -9450,3 +9450,125 @@ html[data-dv-theme="dark"] .photo-workspace .photo-dropzone.photo-upload-hero,ht
 html[data-dv-theme="dark"] .photo-workspace .photo-upload-illustration { background:rgba(10,132,255,.16); color:#0A84FF; }
 html[data-dv-theme="dark"] .photo-workspace .photo-upload-action { background:#0A84FF; }
 @media(prefers-reduced-motion:reduce) { .photo-mode-switch button,.photo-disclosure-chevron,.photo-upload-action { transition:none !important; } }
+
+
+/* Apple-style consent switch and compact family purchase/list states. */
+.photo-ai-consent-toggle {
+  position:relative; display:grid !important; grid-template-columns:51px minmax(0,1fr);
+  align-items:center; gap:12px !important; min-height:54px !important; cursor:pointer;
+}
+.photo-ai-consent-toggle input {
+  position:absolute !important; width:1px !important; height:1px !important; padding:0 !important;
+  margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important;
+  white-space:nowrap !important; border:0 !important; opacity:0 !important;
+}
+.photo-ai-consent-toggle .photo-ai-consent-switch {
+  display:block !important; position:relative; width:51px; height:31px; flex:0 0 51px;
+  border-radius:999px; background:#E5E5EA; transition:background .18s ease, box-shadow .18s ease;
+}
+.photo-ai-consent-toggle .photo-ai-consent-switch::after {
+  content:""; position:absolute; top:2px; left:2px; width:27px; height:27px;
+  border-radius:50%; background:#FFFFFF; box-shadow:0 1px 3px rgba(0,0,0,.22);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.photo-ai-consent-toggle input:checked + .photo-ai-consent-switch { background:#34C759; }
+.photo-ai-consent-toggle input:checked + .photo-ai-consent-switch::after { transform:translateX(20px); }
+.photo-ai-consent-toggle input:focus-visible + .photo-ai-consent-switch { outline:3px solid rgba(0,122,255,.35); outline-offset:3px; }
+.photo-ai-consent-toggle input:disabled + .photo-ai-consent-switch { opacity:.55; }
+.photo-ai-consent-toggle .photo-ai-consent-copy { display:grid; gap:3px; min-width:0; }
+.photo-ai-consent-toggle .photo-ai-consent-copy strong { color:var(--photo-ink); font-size:14px; line-height:1.3; font-weight:650; }
+.photo-ai-consent-toggle .photo-ai-consent-copy small { color:var(--photo-secondary); font-size:12px; line-height:1.4; }
+.photo-ai-consent-details summary { min-height:36px; display:flex; align-items:center; }
+
+/* Family payment: no nested card, terms before the primary action, and clear disabled state. */
+.photo-workspace .photo-family-hero .quick-purchase-panel {
+  display:grid; gap:12px; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+.photo-family-hero .quick-purchase-heading { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+.photo-family-hero .quick-purchase-mark,.photo-family-hero .quick-purchase-eyebrow { display:none !important; }
+.photo-family-hero .quick-purchase-heading h3 { margin:0 0 4px; color:var(--photo-ink); font-size:16px; line-height:1.3; font-weight:680; }
+.photo-family-hero .quick-purchase-heading p { margin:0; color:var(--photo-secondary); font-size:13px; line-height:1.45; }
+.photo-family-hero .quick-purchase-products { display:grid; gap:8px; }
+.photo-family-hero .quick-purchase-product,
+.photo-family-hero .quick-purchase-product.is-featured {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:0;
+  border:0; border-radius:0; background:transparent;
+}
+.photo-family-hero .quick-purchase-product-copy { display:grid; gap:3px; }
+.photo-family-hero .quick-purchase-product-copy strong { color:var(--photo-ink); font-size:14px; line-height:1.35; font-weight:680; }
+.photo-family-hero .quick-purchase-product-copy small { color:var(--photo-secondary); font-size:12px; line-height:1.4; }
+.photo-family-hero .quick-purchase-button {
+  width:100%; min-height:50px; border:1px solid #0066CC; border-radius:13px; padding:0 18px;
+  background:#0066CC; color:#FFFFFF; font-size:15px; line-height:1.2; font-weight:700;
+}
+.photo-family-hero .quick-purchase-button:hover { background:#0059B8; }
+.photo-family-hero .quick-purchase-button:disabled {
+  border-color:#C7D9EE; background:#E7F0FB; color:#174F83; opacity:1; cursor:not-allowed;
+}
+.photo-family-hero .quick-purchase-terms {
+  order:-1; display:flex; align-items:center; gap:10px; min-height:44px;
+  color:var(--photo-secondary); font-size:12px; line-height:1.45;
+}
+.photo-family-hero .quick-purchase-terms input {
+  width:20px; height:20px; flex:0 0 20px; margin:0; accent-color:var(--photo-blue);
+}
+.photo-family-hero .quick-purchase-terms a { color:var(--photo-blue); font-weight:650; text-decoration:none; }
+.photo-family-hero .quick-purchase-note,.photo-family-hero .quick-purchase-message {
+  margin:0; color:var(--photo-secondary); font-size:12px; line-height:1.45;
+}
+
+/* Family photo library: a single compact row per person, full report opens on demand. */
+.apple-family-results .photo-family-result-card {
+  display:block !important; padding:0 !important; border:0 !important; border-bottom:1px solid var(--apple-line) !important;
+  border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+}
+.apple-family-person-details > summary {
+  display:flex; align-items:center; gap:11px; min-height:76px; padding:13px 2px;
+  list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.apple-family-person-details > summary::-webkit-details-marker { display:none; }
+.apple-family-person-summary-photo {
+  display:grid; place-items:center; width:48px; height:48px; flex:0 0 48px;
+  overflow:hidden; border-radius:10px; color:var(--apple-blue); background:var(--apple-fill);
+  font-size:15px; font-weight:700;
+}
+.apple-family-person-summary-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.apple-family-person-summary-copy { display:grid; gap:3px; min-width:0; flex:1; }
+.apple-family-person-summary-copy strong {
+  overflow:hidden; color:var(--apple-ink); font-size:15px; line-height:1.25; font-weight:680;
+  text-overflow:ellipsis; white-space:nowrap;
+}
+.apple-family-person-summary-copy small { color:var(--apple-secondary); font-size:12px; line-height:1.25; }
+.apple-family-results .apple-family-person-summary .photo-family-status { flex:0 0 auto; font-size:10px !important; }
+.apple-family-person-chevron { flex:0 0 auto; color:var(--apple-tertiary); font-size:24px; line-height:1; transition:transform .16s ease; }
+.apple-family-person-details[open] > summary { padding-bottom:11px; }
+.apple-family-person-details[open] .apple-family-person-chevron { transform:rotate(90deg); }
+.apple-family-person-body { display:grid; gap:13px; padding:0 2px 20px; }
+.apple-family-person-edit { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.apple-family-person-edit label { display:grid; align-content:start; gap:4px; min-width:0; }
+.apple-family-person-edit label > span { color:var(--apple-tertiary); font-size:10px; line-height:1.3; font-weight:650; letter-spacing:.04em; }
+.apple-family-person-edit .photo-family-name-input {
+  min-height:40px !important; padding:7px 2px !important; border-bottom:1px solid var(--apple-line) !important;
+  color:var(--apple-ink) !important; font-size:14px !important; font-weight:650 !important;
+}
+.apple-family-person-edit .photo-family-role-select {
+  width:100%; min-height:40px !important; padding:6px 24px 6px 2px !important;
+  border:0 !important; border-bottom:1px solid var(--apple-line) !important;
+  color:var(--apple-ink) !important; font-size:13px !important;
+}
+.apple-family-person-body .photo-family-member-overview { margin-top:1px; }
+@media(max-width:380px) {
+  .apple-family-person-details > summary { gap:8px; min-height:70px; }
+  .apple-family-person-summary-photo { width:44px; height:44px; flex-basis:44px; }
+  .apple-family-results .apple-family-person-summary .photo-family-status { padding:4px 6px !important; font-size:9px !important; }
+  .apple-family-person-edit { gap:8px; }
+  .photo-family-hero .quick-purchase-terms { align-items:flex-start; }
+}
+html[data-dv-theme="dark"] .photo-ai-consent-toggle .photo-ai-consent-switch { background:#48484A; }
+html[data-dv-theme="dark"] .photo-ai-consent-toggle input:checked + .photo-ai-consent-switch { background:#30D158; }
+html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button:disabled { border-color:#36516E; background:#24364B; color:#D6E8FF; }
+html[data-dv-theme="dark"] .apple-family-person-summary-photo { color:#70B7FF; background:#2C2C2E; }
+html[data-dv-theme="dark"] .apple-family-person-summary-copy strong { color:#FFFFFF; }
+@media(prefers-reduced-motion:reduce) {
+  .photo-ai-consent-toggle .photo-ai-consent-switch,.photo-ai-consent-toggle .photo-ai-consent-switch::after,.apple-family-person-chevron { transition:none !important; }
+}
