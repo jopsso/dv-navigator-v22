@@ -333,6 +333,59 @@ const segmentedVisual = evaluatePhotoVisual({
 });
 assert.equal(segmentedVisual.checks.find(item => item.id === 'head-size').status, 'pass');
 assert.equal(segmentedVisual.checks.find(item => item.id === 'background').status, 'pass');
+
+// White/off-white does not have a government-published luminance threshold.
+// Keep a light, neutral sample near the implementation cutoff in manual review,
+// rather than telling the applicant that the background is definitely wrong.
+const borderlineOffWhiteVisual = evaluatePhotoVisual({
+  faceDetectionAvailable: true,
+  faceCount: 1,
+  landmarks: segmentationLandmarks,
+  blendshapes,
+  pixelMetrics: pixels,
+  segmentation: {
+    ...segmentationReport,
+    backgroundMetrics: {
+      ...segmentationReport.backgroundMetrics,
+      brightness: 190,
+      spread: 16,
+      saturation: 3,
+      darkRatio: 0.002,
+    },
+  },
+});
+const borderlineBackgroundCheck = borderlineOffWhiteVisual.checks.find(item => item.id === 'background');
+assert.equal(borderlineBackgroundCheck.status, 'unknown',
+  'borderline light neutral backgrounds require visual review, not an automatic warning');
+assert.match(borderlineBackgroundCheck.detail, /пограничной зоне/);
+
+// The public negative controls remain clear warnings after introducing the
+// intermediate state: textured brick and strongly coloured blue backgrounds.
+const negativeBackgrounds = [
+  { label: 'textured brick', brightness: 239.6, spread: 32, saturation: 12.5, darkRatio: 0 },
+  { label: 'blue background', brightness: 194.2, spread: 18, saturation: 64, darkRatio: 0 },
+];
+for (const sample of negativeBackgrounds) {
+  const visual = evaluatePhotoVisual({
+    faceDetectionAvailable: true,
+    faceCount: 1,
+    landmarks: segmentationLandmarks,
+    blendshapes,
+    pixelMetrics: pixels,
+    segmentation: {
+      ...segmentationReport,
+      backgroundMetrics: {
+        ...segmentationReport.backgroundMetrics,
+        brightness: sample.brightness,
+        spread: sample.spread,
+        saturation: sample.saturation,
+        darkRatio: sample.darkRatio,
+      },
+    },
+  });
+  assert.equal(visual.checks.find(item => item.id === 'background').status, 'warning',
+    sample.label + ' remains a clear background warning');
+}
 const noHair = evaluatePhotoSegmentationMasks({
   hairMask: { width: 100, height: 100, data: new Uint8Array(100 * 100) },
   personMask: { width: 20, height: 20, data: personMaskData },
