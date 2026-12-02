@@ -131,6 +131,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
     onProgress({ stage: 'decode', label: 'Изображение прочитано; готовим анализ', percent: 6 });
     let analysis = null;
     let analysisResolution = null;
+    let analysisError = '';
     if (image) {
       const analysisInput = createPhotoAnalysisSource(image);
       analysisCanvas = analysisInput.canvas;
@@ -146,23 +147,30 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
           ? 'Для AI-моделей использована уменьшенная копия; исходный файл и его геометрия не изменялись.'
           : 'AI-модели использовали исходное разрешение.',
       };
-      analysis = await analyzeDvSmartPhoto({
-        image: analysisInput.source,
-        fileName: file.name || '',
-        fileSizeBytes: file.size,
-        jpegSignature: assessment.isJpeg,
-        onProgress,
-        allowMediaPipeMetrics,
-      });
+      try {
+        analysis = await analyzeDvSmartPhoto({
+          image: analysisInput.source,
+          fileName: file.name || '',
+          fileSizeBytes: file.size,
+          jpegSignature: assessment.isJpeg,
+          onProgress,
+          allowMediaPipeMetrics,
+        });
+      } catch (error) {
+        // A temporary model/network failure must not discard a valid local image or its preview.
+        analysisError = error?.message || 'Локальная AI-модель временно недоступна.';
+      }
     }
     const visualReport = analysis?.visualReport || evaluatePhotoVisual({ faceDetectionAvailable: false });
     const note = !assessment.canDecode
       ? assessment.issue
       : !image
         ? 'Файл распознан как изображение, но браузер не смог его декодировать. Возможно, файл повреждён или формат не поддерживается этим устройством.'
-        : assessment.isJpeg
-          ? (analysis?.message || 'AI-анализ выполнен.')
-          : assessment.note + ' AI-анализ выполнен для предварительной оценки.';
+        : analysisError
+          ? 'Фотография загружена и доступна для ручной сверки. ' + analysisError
+          : assessment.isJpeg
+            ? (analysis?.message || 'AI-анализ выполнен.')
+            : assessment.note + ' AI-анализ выполнен для предварительной оценки.';
     return {
       objectUrl,
       image,

@@ -1143,3 +1143,7 @@ assert.ok(photoPageSource.includes('Все рекомендации AI'));
 assert.ok(photoPageSource.includes('photo-report-grabber'));
 assert.ok(photoDesignSystemSource.includes('.photo-result-full-report[open]'));
 assert.ok(photoDesignSystemSource.includes('max-height:88dvh'));
+
+assert.match(photoPageSource, /let analysisError = ''/);
+assert.match(photoPageSource, /A temporary model\/network failure must not discard a valid local image or its preview/);
+assert.match(photoPageSource, /analysisError \?\s*'Фотография загружена и доступна для ручной сверки\./);
