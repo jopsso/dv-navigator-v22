@@ -923,11 +923,14 @@ assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
-assert.match(photoPageSource, /ШАГ 1 · ЧТО ДЕЛАТЬ[\s\S]*photo-result-preview-card/,
-  'plain-language next steps appear before the image editing area');
+assert.match(photoPageSource, /apple-photo-result-screen/,
+  'single-photo results activate the Apple Photos layout');
 assert.ok(
-  photoPageSource.indexOf('photo-result-guidance') < photoPageSource.indexOf('photo-result-preview-card'),
-  'the result flow guides the user before asking them to inspect crop controls'
+  photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-preview-card')
+    && photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-guidance')
+    && /order:2/.test(photoDesignSystemSource)
+    && /order:3/.test(photoDesignSystemSource),
+  'the Apple Photos layout places the main photo before corrective guidance'
 );
 assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
