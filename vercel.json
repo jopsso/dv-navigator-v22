@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "feature/single-photo-result-redesign": false
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/dv-source-monitor",
