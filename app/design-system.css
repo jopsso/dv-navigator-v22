@@ -9320,3 +9320,10 @@ html[data-dv-theme="dark"] .native-app-shell .apple-photo-result-screen .photo-c
   .apple-photo-result-screen .photo-result-preview-size { font-size:10px !important; }
   .apple-family-results .photo-family-thumb,.apple-family-results .photo-family-avatar { width:42px !important; height:42px !important; flex-basis:42px !important; }
 }
+
+
+/* Post-export panels follow the same hierarchy instead of jumping above the photo. */
+.apple-photo-result-screen .quick-purchase-panel { order:9; }
+.apple-photo-result-screen .apple-photo-export-success { order:10; }
+.apple-photo-result-screen .photo-export-audit { order:11; }
+.apple-photo-result-screen .native-inline-error { order:12; }

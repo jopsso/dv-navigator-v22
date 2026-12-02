@@ -801,6 +801,9 @@ assert.match(photoPageSource, /apple-photo-export-success/,
   'the prepared JPEG panel joins the new visual system');
 assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-result-preview-card") && /order:2/.test(photoDesignSource),
   'the photo preview is prioritized ahead of the recommendation list');
+
+assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-export-audit") && /order:11/.test(photoDesignSource),
+  'the final JPEG audit remains below the main photo and guidance');
 assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-result-guidance") && /order:3/.test(photoDesignSource),
   'the recommendation list follows the photo preview');
 
