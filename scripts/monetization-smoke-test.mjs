@@ -81,10 +81,16 @@ assert.match(photoPage, /photoAnalysisInsights/);
 assert.match(photoPage, /inspectBrowserPhotoFile/);
 assert.match(photoPage, /getPhotoFileAssessment/);
 assert.match(photoPage, /PHOTO_MANUAL_CHECKS as PHOTO_SELF_CHECKS/);
-assert.match(photoPage, /Ручная сверка итогового файла/);
+assert.doesNotMatch(photoPage, /Ручная сверка итогового файла/,
+  'single-photo manual review stays on the preview stage and is not duplicated after JPEG preparation');
+assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAudit/,
+  'single-photo JPEG download is not blocked by the removed second checklist');
+assert.match(photoPage, /photo-export-result-card/,
+  'the final single-photo result uses the compact prepared JPEG card');
 assert.match(photoPage, /photoBatchCancelRef\.current = true/);
 assert.match(photoPage, /retryPhotoBatchItem\(index\)/);
-assert.match(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
+assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAudit/,
+  'single-photo export does not use the removed manual-check download gate');
 assert.doesNotMatch(photoPage, /hasJpegName|nameLooksJpeg/);
 
 assert.match(aiRoute, /const dailyLimit = access\.premium \? 20 : 2/);
