@@ -988,12 +988,11 @@ export default function PhotoPage() {
                     <div className="photo-family-hero-copy">
                       <span className="photo-family-hero-eyebrow">ДО 8 ФОТОГРАФИЙ</span>
                       <h3>Проверка всей семьи</h3>
-                      <p>Загрузите снимки заявителя, супруга и детей. Каждая фотография получит отдельный результат и рекомендации.</p>
                     </div>
                     <ul className="photo-family-benefits">
-                      <li><Icon name="check" size={16}/> До 8 фотографий в одной очереди</li>
-                      <li><Icon name="check" size={16}/> Отдельная проверка и подсказки для каждого</li>
-                      <li><Icon name="check" size={16}/> Подготовка семейного архива JPEG</li>
+                      <li><Icon name="check" size={16}/> До 8 фото в одной очереди</li>
+                      <li><Icon name="check" size={16}/> Отдельный результат для каждого</li>
+                      <li><Icon name="check" size={16}/> Общий семейный архив JPEG</li>
                     </ul>
                     {hasPremiumAccess ? (
                       <label className="native-list-item photo-family-upload-button" aria-disabled={photoBatchBusy || photoBatchResults.length >= 8} style={photoBatchBusy || photoBatchResults.length >= 8 ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}>
@@ -1007,13 +1006,13 @@ export default function PhotoPage() {
                       </label>
                     ) : (
                       <QuickPurchasePanel
-                        title="Семейный и полный доступ"
-                        description="Проверяйте до 8 фотографий, готовьте семейный архив и пользуйтесь всеми премиум-разделами DV Navigator."
-                        termsBeforeProducts
+                        title="Семейный доступ"
+                        hideHeading
+                        termsBeforeButton
+                        hideAcceptedTermsNote
                         products={[{ productKey: 'premium_30d', title: 'Полный доступ на 30 дней', description: 'Разовая оплата · без автопродления', price: 399, buttonLabel: 'Открыть за 399 ⭐', featured: true }]}
                       />
                     )}
-                    <p className="photo-family-privacy-note">Фотографии проверяются по отдельности. Итоговые файлы доступны после подготовки и ручной сверки каждого снимка.</p>
                   </section>
 
 
@@ -1660,16 +1659,25 @@ export default function PhotoPage() {
                 </div>
               </details>
               <section className="photo-ai-consent-card" aria-label="Настройка расширенного AI-анализа">
-                <label className="photo-ai-consent-toggle">
-                  <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
-                  <span className="photo-ai-consent-switch" aria-hidden="true"/>
-                  <span className="photo-ai-consent-copy"><strong>Расширенный AI-анализ</strong><small>Фото остаётся на устройстве · Google может получать технические метрики</small></span>
-                </label>
-                <details className="photo-ai-consent-details">
-                  <summary>Подробнее о конфиденциальности</summary>
-                  <p>При включении браузер загружает библиотеку и модели MediaPipe с jsDelivr и Google Cloud Storage. Распознавание и обработка изображения выполняются на устройстве; сам файл и его пиксели не отправляются Google. SDK может передавать Google технические метрики производительности и использования.</p>
-                  <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
-                </details>
+                <div className="photo-ai-consent-row">
+                  <details className="photo-ai-consent-details">
+                    <summary>
+                      <span className="photo-ai-consent-copy">
+                        <strong>Расширенный AI-анализ</strong>
+                        <small>Фото остаётся на устройстве · Google может получать технические метрики</small>
+                        <span className="photo-ai-consent-more">Подробнее о конфиденциальности ›</span>
+                      </span>
+                    </summary>
+                    <div className="photo-ai-consent-expanded">
+                      <p>При включении браузер загружает библиотеку и модели MediaPipe с jsDelivr и Google Cloud Storage. Распознавание и обработка изображения выполняются на устройстве; сам файл и его пиксели не отправляются Google. SDK может передавать Google технические метрики производительности и использования.</p>
+                      <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
+                    </div>
+                  </details>
+                  <label className="photo-ai-consent-toggle">
+                    <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
+                    <span className="photo-ai-consent-switch" aria-hidden="true"/>
+                  </label>
+                </div>
               </section>
               <details className="photo-requirements-details">
                 <summary className="photo-requirements-version-note">

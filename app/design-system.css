@@ -9572,3 +9572,319 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong { color:#FFF
 @media(prefers-reduced-motion:reduce) {
   .photo-ai-consent-toggle .photo-ai-consent-switch,.photo-ai-consent-toggle .photo-ai-consent-switch::after,.apple-family-person-chevron { transition:none !important; }
 }
+
+
+/* PHOTO CHECKER — final audit refinements (family checkout, consent, spacing). */
+.photo-workspace .photo-family-hero.photo-batch-card {
+  gap: 10px;
+  padding: 16px;
+}
+.photo-family-hero-visual span {
+  width: 38px;
+  height: 38px;
+}
+.photo-family-hero-copy h3 {
+  margin-bottom: 0;
+  font-size: 20px;
+}
+.photo-family-benefits {
+  gap: 5px;
+}
+.photo-family-benefits li {
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.32;
+}
+.photo-workspace .photo-family-hero .quick-purchase-panel {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(60, 60, 67, .12);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.photo-family-hero .quick-purchase-products {
+  gap: 0;
+}
+.photo-family-hero .quick-purchase-product,
+.photo-family-hero .quick-purchase-product.is-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.photo-family-hero .quick-purchase-product-copy {
+  gap: 2px;
+}
+.photo-family-hero .quick-purchase-product-copy strong {
+  color: var(--photo-ink);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 680;
+}
+.photo-family-hero .quick-purchase-product-copy small {
+  color: var(--photo-secondary);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.photo-family-hero .quick-purchase-terms {
+  order: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--photo-secondary);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.photo-family-hero .quick-purchase-terms input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 1px 0 0;
+  accent-color: var(--photo-blue);
+}
+.photo-family-hero .quick-purchase-terms a {
+  color: var(--photo-blue);
+  font-weight: 650;
+  text-decoration: none;
+}
+.photo-family-hero .quick-purchase-button {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #007AFF;
+  border-radius: 13px;
+  padding: 0 18px;
+  background: #007AFF;
+  color: #FFFFFF;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.photo-family-hero .quick-purchase-button:disabled,
+.photo-family-hero .quick-purchase-button.is-terms-required {
+  border-color: transparent;
+  background: rgba(0, 122, 255, .12);
+  color: #007AFF;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.photo-family-hero .quick-purchase-button:not(:disabled):not(.is-terms-required):hover {
+  background: #0066D6;
+}
+.photo-family-hero .quick-purchase-note,
+.photo-family-hero .quick-purchase-message {
+  margin: 0;
+  color: var(--photo-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.quick-purchase-terms.is-attention {
+  color: #B42318 !important;
+  animation: quickPurchaseTermsNudge .42s ease-in-out;
+}
+@keyframes quickPurchaseTermsNudge {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-3px); }
+  48% { transform: translateX(3px); }
+  72% { transform: translateX(-2px); }
+}
+.photo-ai-consent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 51px;
+  align-items: center;
+  gap: 12px;
+}
+.photo-ai-consent-details {
+  min-width: 0;
+  margin: 0;
+}
+.photo-ai-consent-details > summary {
+  display: block;
+  min-height: 54px;
+  padding: 3px 0;
+  color: var(--photo-ink);
+  list-style: none;
+  cursor: pointer;
+}
+.photo-ai-consent-details > summary::-webkit-details-marker {
+  display: none;
+}
+.photo-ai-consent-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.photo-ai-consent-copy strong {
+  color: var(--photo-ink);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.photo-ai-consent-copy small {
+  color: var(--photo-secondary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.photo-ai-consent-more {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--photo-blue);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.photo-ai-consent-expanded {
+  display: grid;
+  gap: 7px;
+  padding: 5px 0 10px;
+}
+.photo-ai-consent-expanded p {
+  margin: 0;
+  color: var(--photo-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.photo-ai-consent-expanded a {
+  color: var(--photo-blue);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.photo-ai-consent-toggle {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  width: 51px;
+  min-height: 44px !important;
+  flex: 0 0 51px;
+  margin: 0;
+  cursor: pointer;
+}
+.photo-ai-consent-toggle input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+}
+.photo-ai-consent-toggle .photo-ai-consent-switch {
+  display: block !important;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  flex: 0 0 51px;
+  border-radius: 999px;
+  background: #E5E5EA;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.photo-ai-consent-toggle .photo-ai-consent-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0,0,0,.22);
+  transition: transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.photo-ai-consent-toggle input:checked + .photo-ai-consent-switch { background: #34C759; }
+.photo-ai-consent-toggle input:checked + .photo-ai-consent-switch::after { transform: translateX(20px); }
+.photo-ai-consent-toggle input:focus-visible + .photo-ai-consent-switch {
+  outline: 3px solid rgba(0,122,255,.35);
+  outline-offset: 3px;
+}
+.photo-ai-consent-toggle input:disabled + .photo-ai-consent-switch { opacity: .55; }
+.photo-workspace .photo-requirements-details {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--photo-line);
+  border-radius: 15px;
+  background: var(--photo-surface);
+  box-shadow: none;
+}
+.photo-workspace .photo-requirements-details > summary {
+  border: 0;
+  box-shadow: none;
+}
+.photo-workspace .photo-requirements-expanded {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+@media (max-width: 700px) {
+  .native-app-shell .photo-workspace .wizard-step-container {
+    padding-bottom: 0 !important;
+  }
+  .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar:has(.photo-workspace) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+  .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar:has(.photo-workspace .bottom-action-bar) {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom)) !important;
+  }
+  .native-app-shell .mobile-nav {
+    min-height: 74px !important;
+    padding: 6px 8px !important;
+  }
+  .native-app-shell .mobile-nav button {
+    height: 58px !important;
+    min-height: 58px !important;
+    gap: 3px !important;
+    justify-content: center !important;
+  }
+  .native-app-shell .mobile-nav button svg,
+  .native-app-shell .mobile-nav button.active svg {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    transform: none !important;
+  }
+  .native-app-shell .mobile-nav button small,
+  .native-app-shell .mobile-nav button.active small {
+    position: static !important;
+    display: block !important;
+    max-width: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-size: 9px !important;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: none;
+  }
+}
+@media (max-width: 380px) {
+  .photo-workspace .photo-family-hero.photo-batch-card {
+    gap: 9px;
+    padding: 14px;
+  }
+  .photo-family-benefits li { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .native-app-shell .mobile-nav button small,
+  .native-app-shell .mobile-nav button.active small { font-size: 8px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-purchase-terms.is-attention { animation: none !important; }
+  .photo-ai-consent-toggle .photo-ai-consent-switch,
+  .photo-ai-consent-toggle .photo-ai-consent-switch::after { transition: none !important; }
+}

@@ -813,14 +813,20 @@ assert.match(photoPageSource, /role="switch" aria-label="Расширенный 
   'the optional MediaPipe consent is presented as an accessible native switch');
 assert.match(photoPageSource, /apple-family-person-details/,
   'family results use a compact participant list with full details expanded on demand');
-assert.match(photoPageSource, /termsBeforeProducts/,
-  'the family purchase flow places legal consent before the primary action');
+assert.match(photoPageSource, /termsBeforeButton/,
+  'the family purchase flow places legal consent immediately before the purchase action');
 assert.match(photoPageSource, /Разовая оплата · без автопродления/,
   'the family offer explains the one-time 30-day access period');
 assert.match(purchasePanelSource, /termsBeforeProducts && termsControl/,
   'the shared purchase panel supports terms-first checkout ordering');
 assert.match(purchasePanelSource, /telegramContextChecked && !isTelegramContext/,
   'the open-Telegram hint is shown only outside Telegram Mini Apps');
+assert.match(purchasePanelSource, /Для оплаты откройте мини-приложение через меню бота в Telegram/,
+  'browser guidance explains that payment requires launching the bot Mini App');
+assert.match(purchasePanelSource, /termsBeforeButton && index === 0 && termsControl/,
+  'family consent is positioned directly above the payment button');
+assert.match(purchasePanelSource, /HapticFeedback\?\.notificationOccurred\?\.\('warning'\)/,
+  'missing payment consent receives Telegram warning haptics');
 assert.match(purchasePanelSource, /disabled=\{!telegramContextChecked \|\| !isTelegramContext \|\| !session/,
   'Telegram Stars checkout stays disabled until a verified Mini App context is available');
 assert.match(purchasePanelSource, /Откройте DV Navigator внутри Telegram/,
@@ -828,6 +834,20 @@ assert.match(purchasePanelSource, /Откройте DV Navigator внутри Te
 
 assert.match(photoPageSource, /photo-requirements-version-note/,
   'the official photo rules are consolidated into one expandable reference row');
+assert.match(photoPageSource, /photo-ai-consent-row/,
+  'the AI consent text and disclosure sit on the left of the native switch');
+assert.match(photoPageSource, /photo-ai-consent-more/,
+  'the AI privacy explanation is opened from the explanatory copy');
+assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
+  'AI telemetry consent is never enabled automatically');
+assert.match(photoDesignSource, /\.photo-ai-consent-row[\s\S]{0,180}grid-template-columns: minmax\(0, 1fr\) 51px/,
+  'the AI switch is aligned on the right side of the consent card');
+assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
+  'the Photo Checker does not inherit the generic 90px wizard gap');
+assert.match(photoDesignSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1 !important/,
+  'all five mobile navigation captions remain visible');
+assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\)[\s\S]{0,180}padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom\)\)/,
+  'photo upload content clears the floating tab bar and safe area');
 
 assert.match(photoPageSource, /apple-photo-result-screen/,
   'single-photo results use the Apple Photos experience');
