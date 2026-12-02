@@ -35,6 +35,31 @@ test('Photo Checker prioritizes upload and keeps single and family modes distinc
 
 import { test, expect } from '@playwright/test';
 
+async function waitForPhotoResultWithDiagnostics(page, scenario) {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', error => pageErrors.push(error?.stack || error?.message || String(error)));
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  try {
+    await expect(page.locator('.photo-result-overview')).toBeVisible({ timeout: 20000 });
+  } catch (error) {
+    const debug = {
+      scenario,
+      url: page.url(),
+      isClosed: page.isClosed(),
+      pageErrors,
+      consoleErrors,
+      body: await page.locator('body').innerText().catch(() => '<body unavailable>'),
+      progress: await page.locator('[aria-label="Стадия AI-анализа"]').innerText().catch(() => null),
+      uploadInputCount: await page.locator('.photo-dropzone input[type="file"]').count().catch(() => -1),
+    };
+    console.log('PHOTO RESULT DEBUG ' + JSON.stringify(debug));
+    throw error;
+  }
+}
+
 async function makeImageFile(page, mimeType) {
   return page.evaluate(async (type) => {
     const canvas = document.createElement('canvas');
@@ -68,7 +93,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   });
 
   // Local decoding and AI checks finish before the result view appears; allow the full analysis window.
-  await expect(page.locator('.photo-result-overview')).toBeVisible({ timeout: 30000 });
+  await waitForPhotoResultWithDiagnostics(page, 'signature-mismatch');
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.photo-crop-stage')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
@@ -170,7 +195,7 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
   });
 
   // Large originals may need longer local decode/inference; assert after processing is finished.
-  await expect(page.locator('.photo-result-overview')).toBeVisible({ timeout: 30000 });
+  await waitForPhotoResultWithDiagnostics(page, 'high-resolution');
   await expect(page.locator('.photo-crop-stage')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
   await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Предпросмотр фотографии');
