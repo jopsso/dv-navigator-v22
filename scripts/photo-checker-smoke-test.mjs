@@ -932,8 +932,12 @@ assert.match(photoPageSource, /item\.finalVisualReport\.warningCount \|\| 0\) > 
   'family archive export remains blocked while the prepared JPEG has automatic warnings');
 assert.match(photoPageSource, /Архив пока не сформирован: итоговый JPEG/,
   'family archive gives a specific explanation when final photo audit blocks the ZIP');
-assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
-  'single-photo results show corrective guidance from the final JPEG audit, not only from the source image');
+assert.doesNotMatch(photoPageSource, /photoExportInsights\.actions\.map\(action/,
+  'single-photo prepared results do not duplicate visual guidance already shown before export');
+assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
+  'the prepared single-photo card shows the four concrete technical JPEG checks');
+assert.match(photoPageSource, /photo-export-audit-disclosure/,
+  'the prepared single-photo technical audit is collapsed until requested');
 assert.match(photoPageSource, /photo-family-final-audit/,
   'family cards show the re-analysis results for each prepared JPEG');
 assert.match(photoPageSource, /PHOTO_ANALYSIS_MAX_DIMENSION = 2400/,
