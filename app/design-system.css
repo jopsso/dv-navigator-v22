@@ -10385,3 +10385,17 @@ html[data-dv-theme="dark"] .photo-report-grabber span { background:rgba(235,235,
 
 .photo-result-file-meta { display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 12px;padding:10px 11px;border-radius:10px;background:rgba(118,118,128,.10);color:var(--result-secondary);font-size:11px;line-height:1.4; }
 .photo-result-file-meta span { display:inline-block; }
+
+/* Final cascade guard: preserve full mobile touch targets after the compact result theme. */
+@media(max-width:700px) {
+  .apple-photo-result-screen .photo-preview-mode-toggle {
+    min-height:52px !important;
+    flex-shrink:0 !important;
+  }
+  .apple-photo-result-screen .photo-preview-mode-toggle button {
+    min-height:46px !important;
+    flex-shrink:0 !important;
+    padding-top:11px !important;
+    padding-bottom:11px !important;
+  }
+}
