@@ -161,7 +161,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
       backgroundBlue: colorChannels[2],
       backgroundAlpha: colorChannels[3] ?? 1,
       zIndex: getComputedStyle(action).zIndex,
-      wizardPaddingBottom: parseFloat(getComputedStyle(document.querySelector('.wizard-step-container')).paddingBottom),
+      contentPaddingBottom: parseFloat(getComputedStyle(document.querySelector('.content-wrap')).paddingBottom),
       contentAnimation: getComputedStyle(document.querySelector('.content-wrap')).animationName,
       wizardAnimation: getComputedStyle(document.querySelector('.fullscreen-wizard')).animationName,
       transformedAncestors,
@@ -177,7 +177,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.backgroundAlpha).toBeGreaterThanOrEqual(0.9);
   expect(Number(layout.zIndex)).toBeGreaterThanOrEqual(90);
   expect(Number(layout.zIndex)).toBeLessThan(1000);
-  expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
+  expect(layout.contentPaddingBottom).toBeGreaterThanOrEqual(140);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
@@ -204,7 +204,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.backgroundAlpha).toBeGreaterThanOrEqual(0.9);
   expect(Number(layout.zIndex)).toBeGreaterThanOrEqual(90);
   expect(Number(layout.zIndex)).toBeLessThan(1000);
-  expect(layout.wizardPaddingBottom).toBeGreaterThanOrEqual(90);
+  expect(layout.contentPaddingBottom).toBeGreaterThanOrEqual(140);
   expect(layout.contentAnimation).toBe('none');
   expect(layout.wizardAnimation).toBe('none');
   expect(layout.transformedAncestors).toEqual([]);
