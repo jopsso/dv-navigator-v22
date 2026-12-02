@@ -1130,6 +1130,8 @@ assert.ok(photoPageSource.includes('Подробный отчёт AI'));
 assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
 assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
 assert.ok(photoPageSource.includes('Все требования к внешнему виду ('));
+assert.ok(photoPageSource.includes('photo-result-disclosure-indicator'));
+assert.ok(photoDesignSystemSource.includes('.photo-result-automated-checks[open] .photo-result-disclosure-indicator::before'));
 assert.ok(photoPageSource.includes('photoPrimaryManualCompleted}/{photoPrimaryManualChecks.length}'));
 assert.ok(photoPageSource.includes('photo-result-precision-panel'));
 assert.ok(photoPageSource.includes('photoPurchaseInView'));
