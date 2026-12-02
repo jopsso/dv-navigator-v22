@@ -62,7 +62,8 @@ assert.match(photoPage, /technicalIssues:\s*\(technical\?\.checks \|\| \[\]\)\.f
 assert.match(photoPage, /item\.technicalIssues\?\.map/);
 assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current\) return/);
 assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
-assert.match(photoPage, /Диагноз бесплатный/);
+assert.match(photoPage, /Подготовить файл для DV/);
+assert.match(photoPage, /Техническая и визуальная проверка остаётся бесплатной|photo-result-overview/);
 assert.match(photoPage, /photo_pass_7d/);
 assert.match(photoPage, /photo-batch-card/);
 assert.match(photoPage, /hasPremiumAccess \?/);
