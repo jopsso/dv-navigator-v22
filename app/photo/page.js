@@ -1356,7 +1356,7 @@ export default function PhotoPage() {
                           <button type="button" className={photoCleanView ? 'is-active' : ''} aria-pressed={photoCleanView} onClick={() => {setPhotoPreviewMode('crop');setPhotoCleanView(true);}}>Чистый кадр</button>
                         </div>
                         <div
-                          className={'photo-preview-wrap '+(photoPreviewMode==='crop'?'is-draggable':'is-original')}
+                          className={'photo-preview-wrap ' + (photoPreviewMode === 'crop' ? 'is-draggable' : 'is-original')}
                           onPointerDown={event=>{
                             if(photoPreviewMode!=='crop'||!photoCropPlan||event.target.closest('button,input,label,summary'))return;
                             const points=cropPointerPointsRef.current;

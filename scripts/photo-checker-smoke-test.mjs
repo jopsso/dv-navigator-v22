@@ -793,8 +793,8 @@ assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMet
   'changing MediaPipe consent after a family batch re-runs the family photos');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
-assert.match(photoPageSource, /photoAnalysisInsights\.actions\.map\(action/,
-  'the redesigned UI renders every prioritized manual-review action');
+assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.\[0\]/,
+  'the compact result screen elevates the highest-priority action while full diagnostics remain expandable');
 assert.doesNotMatch(photoPageSource, /photoAnalysisInsights(?:\?\.|\.)actions\?\.slice\(/,
   'the UI must not truncate the manual-review action list');
 
@@ -1015,8 +1015,8 @@ assert.ok(
 );
 assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
-assert.match(photoPageSource, /scrollIntoView\(\{ behavior: reduceMotion \? 'auto' : 'smooth', block: 'start' \}\)/,
-  'choosing a corrective action brings the user to the photo preview while respecting reduced-motion preferences');
+assert.match(photoPageSource, /target\?\.scrollIntoView\(\{behavior:reduceMotion \? "auto" : "smooth",block:"center"\}\)/,
+  'the sticky action brings the user to the purchase card while respecting reduced-motion preferences');
 assert.match(photoPageSource, /const reportChecks = finalAuditAvailable[\s\S]{0,500}const issueChecks = reportChecks/,
   'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
