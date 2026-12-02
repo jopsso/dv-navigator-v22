@@ -70,6 +70,11 @@ function getAdjustedCenteredPhotoPreviewPlan(baseCrop, width, height, zoom = 1, 
   };
 }
 
+function formatPhotoVerificationDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  return match ? match[3] + '.' + match[2] + '.' + match[1] : String(value || '');
+}
+
 const PHOTO_ANALYSIS_MAX_DIMENSION = 2400;
 
 function createPhotoAnalysisSource(image) {
@@ -1605,7 +1610,7 @@ export default function PhotoPage() {
                        <div className="photo-export-audit-heading"><h3>Повторный аудит готового JPEG</h3><strong className={`audit-status status-${photoExportAudit?.finalStatus || 'review'}`}>{photoExportAudit?.finalStatus === 'pass' ? 'Все проверки завершены' : photoExportAudit?.finalStatus === 'warning' ? 'Есть автоматические замечания' : 'Нужна ручная сверка'}</strong></div>
                        <div className="photo-audit-summary"><span><b>{photoExportAudit?.passedCount ?? 0}</b> без замечаний</span><span><b>{photoExportAudit?.warningCount ?? 0}</b> предупреждений</span><span><b>{photoExportAudit?.unknownCount ?? 0}</b> не определено</span><span><b>{photoExportMeta.compressionRatio?.toFixed(1) || '—'}:1</b> сжатие JPEG</span></div>
                        <p className="photo-audit-note">{getPhotoAnalysisModeLabel(photoExportMeta.analysisMode)}</p>
-                       <p className="photo-audit-note">Требования DV: {PHOTO_DV_REQUIREMENTS.version} · сверено {PHOTO_DV_REQUIREMENTS.verifiedOn}. Цветовой профиль: {photoExportMeta.colorSpaceObserved === 'srgb' ? 'контекст sRGB подтверждён API браузера' : 'контекст sRGB запрошен, но API браузера не предоставил подтверждение профиля JPEG'}.</p>
+                       <p className="photo-audit-note">Требования DV: {PHOTO_DV_REQUIREMENTS.version} · сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)}. Цветовой профиль: {photoExportMeta.colorSpaceObserved === 'srgb' ? 'контекст sRGB подтверждён API браузера' : 'контекст sRGB запрошен, но API браузера не предоставил подтверждение профиля JPEG'}.</p>
                        {photoExportMeta.cropMetrics && (
                          <div className="photo-final-crop-metrics" aria-label="Фактическая композиция итогового JPEG">
                            <span><strong>{photoExportMeta.cropMetrics.headHeightPct.toFixed(1)}%</strong><small>Высота головы {photoExportMeta.cropMetrics.headHeightEstimated ? '· оценка, сверить вручную' : '· маска волос'}</small></span>
@@ -1662,10 +1667,10 @@ export default function PhotoPage() {
                 <div className="photo-ai-consent-row">
                   <details className="photo-ai-consent-details">
                     <summary>
+                      <span className="photo-trust-icon photo-ai-trust-icon"><Icon name="spark" size={18}/></span>
                       <span className="photo-ai-consent-copy">
                         <strong>Расширенный AI-анализ</strong>
-                        <small>Фото остаётся на устройстве · Google может получать технические метрики</small>
-                        <span className="photo-ai-consent-more">Подробнее о конфиденциальности ›</span>
+                        <small>Фото остаётся на устройстве · <span className="photo-ai-consent-more">Подробнее ›</span></small>
                       </span>
                     </summary>
                     <div className="photo-ai-consent-expanded">
@@ -1681,7 +1686,8 @@ export default function PhotoPage() {
               </section>
               <details className="photo-requirements-details">
                 <summary className="photo-requirements-version-note">
-                  <span><strong>Требования и шаблон Госдепартамента</strong><small>Сверено {PHOTO_DV_REQUIREMENTS.verifiedOn} · {PHOTO_DV_REQUIREMENTS.digitalImage.width} × {PHOTO_DV_REQUIREMENTS.digitalImage.height} px · до {Math.round(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes / 1000)} КБ</small></span>
+                  <span className="photo-trust-icon photo-requirements-icon"><Icon name="file" size={18}/></span>
+                  <span className="photo-requirements-copy"><strong>Требования и шаблон Госдепартамента</strong><small>Сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)} · {PHOTO_DV_REQUIREMENTS.digitalImage.width} × {PHOTO_DV_REQUIREMENTS.digitalImage.height} px · до {Math.round(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes / 1000)} КБ</small></span>
                   <span className="photo-disclosure-chevron" aria-hidden="true">›</span>
                 </summary>
                 <div className="photo-requirements-expanded">

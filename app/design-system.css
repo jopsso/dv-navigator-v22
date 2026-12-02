@@ -9888,3 +9888,157 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong { color:#FFF
   .photo-ai-consent-toggle .photo-ai-consent-switch,
   .photo-ai-consent-toggle .photo-ai-consent-switch::after { transition: none !important; }
 }
+
+
+/* PHOTO CHECKER — final visual QA pass. */
+.photo-family-hero .quick-purchase-products,
+.photo-family-hero .quick-purchase-product,
+.photo-family-hero .quick-purchase-product-copy {
+  min-width: 0;
+  overflow: visible !important;
+}
+.photo-family-hero .quick-purchase-product-copy {
+  padding-left: 1px;
+}
+.photo-family-hero .quick-purchase-product-copy strong {
+  display: block;
+  overflow: visible !important;
+  padding-left: 1px;
+  text-indent: 0;
+  clip-path: none;
+}
+
+/* Disabled here means "not ready to pay", not visually unavailable. */
+.photo-family-hero .quick-purchase-button:disabled,
+.photo-family-hero .quick-purchase-button.is-terms-required {
+  opacity: 1 !important;
+  filter: none !important;
+  border-color: transparent !important;
+  background: rgba(0, 122, 255, .12) !important;
+  color: #007AFF !important;
+  -webkit-text-fill-color: #007AFF !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.photo-family-hero .quick-purchase-button:disabled *,
+.photo-family-hero .quick-purchase-button.is-terms-required * {
+  color: #007AFF !important;
+  -webkit-text-fill-color: #007AFF !important;
+  opacity: 1 !important;
+}
+html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button:disabled,
+html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button.is-terms-required {
+  background: rgba(10, 132, 255, .18) !important;
+  color: #0A84FF !important;
+  -webkit-text-fill-color: #0A84FF !important;
+}
+html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button:disabled *,
+html[data-dv-theme="dark"] .photo-family-hero .quick-purchase-button.is-terms-required * {
+  color: #0A84FF !important;
+  -webkit-text-fill-color: #0A84FF !important;
+}
+
+/* Match the 36px trust icons and text baseline across all three disclosure rows. */
+.photo-ai-consent-row {
+  grid-template-columns: minmax(0, 1fr) 51px;
+  gap: 11px;
+}
+.photo-ai-consent-details > summary {
+  display: flex !important;
+  align-items: center;
+  gap: 11px;
+  min-height: 64px;
+  padding: 0;
+}
+.photo-ai-trust-icon,
+.photo-requirements-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 10px;
+}
+.photo-ai-trust-icon {
+  color: #007AFF;
+  background: rgba(0, 122, 255, .10);
+}
+.photo-requirements-icon {
+  color: #007AFF;
+  background: rgba(0, 122, 255, .10);
+}
+.photo-ai-consent-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+.photo-ai-consent-copy strong {
+  color: var(--photo-ink);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.photo-ai-consent-copy small {
+  color: var(--photo-secondary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.photo-ai-consent-more {
+  display: inline !important;
+  margin: 0;
+  color: var(--photo-blue);
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 600;
+}
+.photo-requirements-version-note {
+  gap: 11px;
+}
+.photo-requirements-version-note > .photo-requirements-icon {
+  display: grid;
+  flex: 0 0 36px;
+  min-width: 36px;
+}
+.photo-requirements-version-note > .photo-requirements-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+}
+.photo-requirements-version-note > .photo-disclosure-chevron {
+  flex: 0 0 auto;
+}
+html[data-dv-theme="dark"] .photo-ai-trust-icon,
+html[data-dv-theme="dark"] .photo-requirements-icon {
+  color: #0A84FF;
+  background: rgba(10, 132, 255, .16);
+}
+
+/* Fade page content into the canvas before it reaches the floating glass dock. */
+@media (max-width: 700px) {
+  body::after {
+    content: "";
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    height: calc(96px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--bg, #F2F2F7) 75%,
+      rgba(242, 242, 247, 0) 100%
+    );
+  }
+  .native-app-shell .mobile-nav {
+    z-index: 1000 !important;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 700px) {
+  html[data-dv-theme="dark"] body::after {
+    background: linear-gradient(to top, #000000 75%, rgba(0, 0, 0, 0) 100%);
+  }
+}

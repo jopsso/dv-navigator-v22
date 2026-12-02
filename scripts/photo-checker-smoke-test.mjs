@@ -838,6 +838,14 @@ assert.match(photoPageSource, /photo-ai-consent-row/,
   'the AI consent text and disclosure sit on the left of the native switch');
 assert.match(photoPageSource, /photo-ai-consent-more/,
   'the AI privacy explanation is opened from the explanatory copy');
+assert.match(photoPageSource, /photo-ai-trust-icon/,
+  'the AI disclosure shares a matching 36px trust icon with the privacy card');
+assert.match(photoPageSource, /photo-requirements-icon/,
+  'the official requirements disclosure shares the same trust icon grid');
+assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
+  'verification dates are localized for Russian UI without changing the source snapshot');
+assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 2,
+  'both visible verification dates use the localized date format');
 assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
   'AI telemetry consent is never enabled automatically');
 assert.match(photoDesignSource, /\.photo-ai-consent-row[\s\S]{0,180}grid-template-columns: minmax\(0, 1fr\) 51px/,
@@ -848,6 +856,16 @@ assert.match(photoDesignSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1
   'all five mobile navigation captions remain visible');
 assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\)[\s\S]{0,180}padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom\)\)/,
   'photo upload content clears the floating tab bar and safe area');
+assert.match(photoDesignSource, /body::after\s*\{[\s\S]{0,500}z-index: 40[\s\S]{0,120}pointer-events: none[\s\S]{0,240}linear-gradient/,
+  'a non-interactive fixed canvas fade protects the floating dock from content bleed');
+assert.match(photoDesignSource, /quick-purchase-button:disabled,[\s\S]{0,500}opacity: 1 !important[\s\S]{0,260}-webkit-text-fill-color: #007AFF !important/,
+  'disabled family checkout buttons retain fully opaque readable text');
+assert.match(photoDesignSource, /html\[data-dv-theme="dark"\] \.photo-family-hero \.quick-purchase-button:disabled[\s\S]{0,220}rgba\(10, 132, 255, \.18\)/,
+  'the family checkout has a distinct high-visibility OLED disabled state');
+assert.match(photoDesignSource, /\.photo-ai-trust-icon,[\s\S]{0,220}width: 36px[\s\S]{0,80}height: 36px/,
+  'the lower privacy cards use matching 36px trust icons');
+assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product-copy\s*\{[\s\S]{0,100}padding-left: 1px/,
+  'the family tariff heading has a one-pixel optical inset to prevent clipping');
 
 assert.match(photoPageSource, /apple-photo-result-screen/,
   'single-photo results use the Apple Photos experience');
