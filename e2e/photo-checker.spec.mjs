@@ -122,7 +122,7 @@ test('high-resolution mobile uploads use a capped local inference copy and show 
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible();
   await expect(page.locator('.photo-result-overview')).toBeVisible();
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
-  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Проверьте фотографию');
+  await expect(page.locator('.photo-result-preview-heading h3')).toHaveText('Ваше фото');
   const resultLayout = await page.evaluate(() => {
     const guidance = document.querySelector('.photo-result-guidance');
     const preview = document.querySelector('.photo-result-preview-card');
