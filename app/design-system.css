@@ -11129,3 +11129,9 @@ html[data-dv-theme="dark"] .photo-result-sticky-action-bar.is-export-ready .phot
 
 html[data-dv-theme="dark"] .photo-page-settings .photo-result-ai-setting strong { color:#F5F5F7; }
 html[data-dv-theme="dark"] .photo-page-settings .photo-result-ai-setting small { color:rgba(235,235,245,.58); }
+
+.photo-page-settings > summary,
+.photo-page-settings .photo-result-settings-panel,
+.photo-export-result-card {
+  box-sizing:border-box!important;
+}
