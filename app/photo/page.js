@@ -573,14 +573,7 @@ export default function PhotoPage() {
   const [familyExportMessage, setFamilyExportMessage] = useState('');
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoAnalysisProgress, setPhotoAnalysisProgress] = useState(null);
-  const [photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    try {
-      return window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) !== 'disabled';
-    } catch {
-      return true;
-    }
-  });
+  const [photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled] = useState(true);
   const [photoMode, setPhotoMode] = useState('single');
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
@@ -591,6 +584,16 @@ export default function PhotoPage() {
   const photoBatchCancelRef = useRef(false);
   const photoBatchFilesRef = useRef([]);
   const singlePhotoFileRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) === 'disabled') {
+        setPhotoAdvancedAiEnabled(false);
+      }
+    } catch {
+      // Advanced AI remains enabled by default when storage is unavailable.
+    }
+  }, []);
 
   useEffect(() => {
     if (!photoExportUrl) return;
