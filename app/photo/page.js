@@ -306,12 +306,14 @@ function buildFamilyPhotoResult(file, index, inspection) {
   const visual = inspection.visualReport;
   // Source format and source dimensions are normalized during export.
   // They must not turn an otherwise acceptable portrait into a warning.
-  const overallStatus = getPhotoResultStatus({
-    technicalStatus: 'pass',
-    visualStatus: visual?.visualStatus,
-    warningCount: visual?.warningCount || 0,
-    unknownCount: visual?.unknownCount || 0,
-  });
+  const overallStatus = !inspection.image
+    ? 'technical-warning'
+    : getPhotoResultStatus({
+      technicalStatus: 'pass',
+      visualStatus: visual?.visualStatus,
+      warningCount: visual?.warningCount || 0,
+      unknownCount: visual?.unknownCount || 0,
+    });
   return {
     id: index + '-' + (file.name || 'photo'),
     name: file.name || ('Фото ' + (index + 1)),
