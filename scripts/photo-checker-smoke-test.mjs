@@ -868,16 +868,14 @@ assert.match(purchasePanelSource, /disabled=\{!telegramContextChecked \|\| !isTe
 assert.match(purchasePanelSource, /Для оплаты откройте мини-приложение через меню бота в Telegram/,
   'checkout explains how to open the actual bot Mini App when accessed from an embedded browser');
 
-assert.match(photoPageSource, /photo-requirements-version-note/,
-  'the official photo rules are consolidated into one expandable reference row');
-assert.match(photoPageSource, /photo-ai-consent-row/,
-  'the AI consent text and disclosure sit on the left of the native switch');
-assert.match(photoPageSource, /photo-ai-consent-more/,
-  'the AI privacy explanation is opened from the explanatory copy');
-assert.match(photoPageSource, /photo-ai-trust-icon/,
-  'the AI disclosure shares a matching 36px trust icon with the privacy card');
-assert.match(photoPageSource, /photo-requirements-icon/,
-  'the official requirements disclosure shares the same trust icon grid');
+assert.match(photoPageSource, /photo-settings-sheet-content/,
+  'the unified settings sheet contains the photo processing controls and reference links');
+assert.match(photoPageSource, /className="photo-result-ai-setting"[\\s\\S]{0,240}Расширенный AI-анализ/,
+  'the advanced AI toggle appears first in the unified settings sheet');
+assert.match(photoPageSource, /Конфиденциальность обработки[\\s\\S]{0,300}Файл изображения не отправляется/,
+  'privacy details clearly explain on-device image processing');
+assert.match(photoPageSource, /<summary>Требования и шаблон Госдепартамента<\\/summary>/,
+  'official photo requirements remain available in the same settings sheet');
 assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
 assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,

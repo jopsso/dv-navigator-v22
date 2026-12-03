@@ -1366,6 +1366,7 @@ export default function PhotoPage() {
           </details>
           <details>
             <summary>Требования и шаблон Госдепартамента</summary>
+            <p>Сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)}.</p>
             <p>JPEG 600 × 600 px, не более 240 КБ; сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
             <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
             <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
