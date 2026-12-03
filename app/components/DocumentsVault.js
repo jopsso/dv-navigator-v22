@@ -198,7 +198,9 @@ export default function DocumentsVault() {
     }
     setProfile(initial);
     setLoaded(true);
-    setFromPreparation(new URLSearchParams(window.location.search).get('from') === 'preparation');
+    const params = new URLSearchParams(window.location.search);
+    setFromPreparation(params.get('from') === 'preparation');
+    if (params.get('tab') === 'after-selection') setActiveTab('selected');
   }, []);
 
   useEffect(() => {
@@ -347,6 +349,11 @@ export default function DocumentsVault() {
               <p>С 10 апреля 2026 года для основной заявки требуется действующий паспорт; электронная форма предусматривает ввод паспортных данных и загрузку скана биографической и подписной страниц. В приложении не вводите номер паспорта и не загружайте его скан.</p>
               <a href={DV_PASSPORT_RULE_URL} target="_blank" rel="noreferrer noopener">Официальное правило в Federal Register ↗</a>
             </div>
+            <label className="dv-vault__inline-check dv-vault__scan-ready-check">
+              <input type="checkbox" checked={Boolean(profile.applicant.passportScanPrepared)} onChange={event => updateApplicant('passportScanPrepared', event.target.checked)} />
+              <span>JPEG-скан биографической и подписной страниц подготовлен на устройстве</span>
+            </label>
+            <small className="dv-vault__hint">Отметка означает, что файл у вас готов к загрузке в E-DV. Сам паспортный скан не загружается в DV Navigator и не передаётся в приложение.</small>
           </div>
           <div className="dv-vault__subsection">
             <div className="dv-vault__subheading">Место рождения</div>

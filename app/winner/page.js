@@ -37,6 +37,13 @@ export default function WinnerPage() {
   const winnerSavingTaskIds = winnerChecklistState.savingIds;
 
   const [winnerTab, setWinnerTab] = useState('overview');
+
+  useEffect(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (['ds260', 'documents', 'medical', 'interview', 'after'].includes(requestedTab)) {
+      setWinnerTab(requestedTab);
+    }
+  }, []);
   const [winnerProfile, setWinnerProfile] = useState(DEFAULT_WINNER_PROFILE);
   const [winnerLoading, setWinnerLoading] = useState(false);
   const [winnerSaving, setWinnerSaving] = useState(false);
