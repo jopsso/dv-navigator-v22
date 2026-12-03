@@ -1150,7 +1150,7 @@ assert.match(photoPageSource, /updateFamilyCropAdjustment/,
   'editing crop values invalidates an outdated prepared JPEG and saves new crop settings');
 assert.match(photoPageSource, /apple-family-sheet-title/,
   'the member role and name stay visible inside the sticky sheet header');
-assert.match(photoPageSource, /top: max\(12px, env\(safe-area-inset-top\)\)/,
+assert.match(familyPhotoStylesSource, /top: max\(12px, env\(safe-area-inset-top\)\)/,
   'the participant sheet stays below the Telegram viewport top boundary');
 assert.match(photoPageSource, /className="photo-family-danger-action"/,
   'the participant destructive action remains available in every review state');
