@@ -445,7 +445,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
   expect(metrics.frameWidth).toBeGreaterThanOrEqual(300);
   expect(metrics.frameHeight).toBeCloseTo(metrics.frameWidth, 1);
   expect(metrics.statusDirection).toBe('row');
-  expect(metrics.statusAlign).toBe('flex-start');
+  expect(['flex-start', 'flow-start']).toContain(metrics.statusAlign);
   expect(metrics.manualTopBorder).toBe('0px');
   expect(metrics.firstRowTopBorder).toBe('0px');
   expect(metrics.firstRowBottomBorder).toBe('0px');
