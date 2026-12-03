@@ -1054,7 +1054,7 @@ assert.match(photoPageSource, /target\?\.scrollIntoView\(\{behavior:reduceMotion
 assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
   && photoPageSource.includes('const reportChecks = Array.isArray(reportVisual.checks)')
   && photoPageSource.includes('const issueChecks = reportChecks'),
-  'family next steps use the final JPEG audit after the output has been prepared');  'family next steps use the final JPEG audit after the output has been prepared');
+  'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
   'family photo comparisons have a readable title and explanation');
 assert.match(photoPageSource, /photo-family-prepared-note/,
