@@ -18,6 +18,7 @@ import {
 } from '../../lib/photo-checker.mjs';
 import { analyzeDvSmartPhoto } from '../../lib/dv-smart-photo-validator.mjs';
 import { Icon } from '../components/AppUi';
+import './family-photo.css';
 
 async function buildStoredZip(entries) { const table=new Uint32Array(256); for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);table[n]=c>>>0;} const crc=b=>{let c=0xffffffff;for(const v of b)c=table[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}; const enc=new TextEncoder(),local=[],central=[];let offset=0;const w16=(v,p,n)=>v.setUint16(p,n,true),w32=(v,p,n)=>v.setUint32(p,n,true); for(const e of entries){const name=enc.encode(e.name),sum=crc(e.bytes),h=new Uint8Array(30+name.length),v=new DataView(h.buffer);w32(v,0,0x04034b50);w16(v,4,20);w16(v,6,0x0800);w32(v,14,sum);w32(v,18,e.bytes.length);w32(v,22,e.bytes.length);w16(v,26,name.length);h.set(name,30);local.push(h,e.bytes);const d=new Uint8Array(46+name.length),dv=new DataView(d.buffer);w32(dv,0,0x02014b50);w16(dv,4,20);w16(dv,6,20);w16(dv,8,0x0800);w32(dv,16,sum);w32(dv,20,e.bytes.length);w32(dv,24,e.bytes.length);w16(dv,28,name.length);w32(dv,42,offset);d.set(name,46);central.push(d);offset+=h.length+e.bytes.length;}const size=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);w32(ev,0,0x06054b50);w16(ev,8,entries.length);w16(ev,10,entries.length);w32(ev,12,size);w32(ev,16,offset);return new Blob([...local,...central,end],{type:'application/zip'});}
 
