@@ -41,7 +41,7 @@ test('AI assistant keeps the first-screen chat layout compact and readable', asy
   expect(layout.contentHeight).toBeGreaterThan(600);
 });
 
-test('AI assistant hides the mobile tab bar while its message field is focused', async ({ page }) => {
+test('AI assistant hides the mobile tab bar while the keyboard viewport is active', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/assistant');
 
