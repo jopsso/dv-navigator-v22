@@ -1191,8 +1191,10 @@ assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSo
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
 assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photoPageSource.includes('setFamilyRoles'),
   'removing a member remaps names, roles and manual-review state to preserve participant associations');
-assert.ok(photoPageSource.includes('photoMode !== "family" && !(photoMeta && photoMode === "single")'),
-  'duplicated privacy and AI trust cards are hidden inside family mode');
+assert.ok(photoPageSource.includes('photo-page-settings')
+  && photoPageSource.includes('Конфиденциальность обработки')
+  && !photoPageSource.includes('photo-trust-stack'),
+  'privacy and AI controls live once in the shared page-level settings sheet for both modes');
 assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && photoPageSource.includes("finalTechnicalReport.technicalStatus !== 'pass'"),
   'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
 assert.ok(photoPageSource.includes('if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue'),
