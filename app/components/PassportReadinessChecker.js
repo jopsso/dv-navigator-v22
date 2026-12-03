@@ -26,6 +26,19 @@ function readChecklist(key) {
   }
 }
 
+export function getPassportReadinessSnapshot(userId = '', cycle = 'DV-2027') {
+  if (!userId || typeof window === 'undefined') {
+    return { state: 'not-started', checkedCount: 0, total: PASSPORT_STEPS.length };
+  }
+
+  const checked = readChecklist(PASSPORT_STORAGE_PREFIX + userId + ':' + cycle);
+  return {
+    state: checked.length === 0 ? 'not-started' : checked.length === PASSPORT_STEPS.length ? 'complete' : 'in-progress',
+    checkedCount: checked.length,
+    total: PASSPORT_STEPS.length,
+  };
+}
+
 export default function PassportReadinessChecker({ userId = '', cycle = 'DV-2027' }) {
   const storageKey = userId ? PASSPORT_STORAGE_PREFIX + userId + ':' + cycle : '';
   const [checked, setChecked] = useState([]);
