@@ -382,7 +382,7 @@ function formatRussianCount(value, one, few, many) {
 }
 
 function getFamilyDefaultRole(index) {
-  return index === 0 ? 'Заявитель' : index === 1 ? 'Супруг / супруга' : 'Ребёнок';
+  return index === 0 ? 'Заявитель' : index === 1 ? 'Супруг / Супруга' : 'Ребёнок';
 }
 
 function getFamilyRoleLabel(role, index, results = [], roles = {}) {
@@ -1473,7 +1473,7 @@ export default function PhotoPage() {
                                   <span>Роль в заявке</span>
                                   <select className="photo-family-role-select" aria-label={"Роль участника " + (index + 1)} value={selectedRole} onChange={event => setFamilyRoles(current => ({ ...current, [index]: event.target.value }))}>
                                     <option value="Заявитель" disabled={hasOtherApplicant}>Заявитель</option>
-                                    <option value="Супруг / супруга">Супруг / Супруга</option>
+                                    <option value="Супруг / Супруга">Супруг / Супруга</option>
                                     <option value="Ребёнок">Ребёнок</option>
                                   </select>
                                 </label>
@@ -1617,7 +1617,7 @@ export default function PhotoPage() {
                             </div>
                           </details>
                         </article>;
-                      })}}
+                      })}
                     </div>
                   </section>}
                 </>
