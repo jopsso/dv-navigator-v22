@@ -770,3 +770,16 @@ html[data-dv-theme="dark"] .apple-family-person-details[open] > .apple-family-pe
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+
+/* Family export actions — direct download first, review remains optional. */
+.apple-family-results .photo-family-export-hint {
+  margin: -3px 0 0 !important;
+  color: var(--apple-secondary) !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  text-align: center;
+}
+.apple-family-results .photo-family-card-actions .photo-family-download-action {
+  gap: 8px;
+}
