@@ -761,7 +761,7 @@ const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
-assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 8,
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 7,
   'single upload, family batch, family append, and family retry use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
@@ -1146,6 +1146,9 @@ assert.ok(photoPageSource.includes('sourceTechnicalIssues:') && photoPageSource.
   'source-only technical diagnostics are not surfaced as a final-output failure');
 assert.ok(photoPageSource.includes('photo-family-unlocked-toolbar') && photoPageSource.includes('Добавить фото'),
   'unlocked family access replaces the marketing hero with a compact upload toolbar');
+assert.ok(photoPageSource.includes('async function loadFamilyPreviewImage(item)')
+  && photoPageSource.includes('sourceImage = await loadFamilyPreviewImage(photoBatchResults[index])'),
+  'per-member JPEG preparation reuses the batch preview instead of repeating source AI analysis');
 assert.ok(photoPageSource.includes('async function prepareFamilyPhoto(index)') && photoPageSource.includes('inspectPreparedPhotoBlob'),
   'each participant can independently prepare and re-audit a 600px JPEG');
 assert.ok(photoPageSource.includes('getFamilyArchiveLabel(familyNames[index]') && photoPageSource.includes('600x600.jpg'),
