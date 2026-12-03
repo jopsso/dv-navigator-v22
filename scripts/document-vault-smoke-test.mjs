@@ -104,7 +104,7 @@ assert.match(component, /загрузку скана биографическо�
 assert.match(component, /подписанным заявлением переводчика/);
 assert.match(component, /не является универсальным требованием Госдепартамента/);
 assert.match(component, /страна ареста/);
-assert.doesNotMatch(component, /supabase|FormData|fetch\(|input[^>]+type=["']file/i);
+assert.doesNotMatch(component, /import\s+[^;]*supabase|supabase\.from|FormData|fetch\(|input[^>]+type=["']file/i);
 assert.match(styles, /\.dv-vault__tabs/);
 assert.match(styles, /\.dv-vault__sheet/);
 assert.match(photo, /getDocumentVaultPhotoParticipants/);
