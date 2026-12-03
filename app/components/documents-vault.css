@@ -193,11 +193,16 @@
 .dv-vault__field-with-action {
   display: flex;
   min-width: 0;
+  min-height: 44px;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
 }
 .dv-vault__field-with-action input {
-  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 0;
+  flex: 1 1 0;
 }
 .dv-vault__copy {
   min-height: 38px;
@@ -305,9 +310,18 @@
 }
 .dv-vault__date-control {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
+  overflow: hidden;
+  border-radius: 11px;
 }
 .dv-vault__date-control input[type="date"] {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding-right: 44px;
 }
 .dv-vault__date-control input[type="date"].is-empty {
@@ -866,13 +880,11 @@
     white-space: normal;
   }
   .dv-vault__field-with-action {
-    flex-wrap: wrap;
-  }
-  .dv-vault__field-with-action input {
-    min-width: 100%;
+    gap: 5px;
   }
   .dv-vault__copy {
-    margin-left: auto;
+    padding: 0 7px;
+    font-size: 10px;
   }
   .dv-vault__segmented button {
     font-size: 10px;
@@ -881,5 +893,23 @@
 @media (prefers-reduced-motion: reduce) {
   .dv-vault__progress-track span {
     transition: none;
+  }
+}
+
+
+/* Hide the shared mobile tab bar while the Documents form is being edited. */
+@media (max-width: 700px) {
+  .documents-app-shell .mobile-nav {
+    transition: transform .18s ease, opacity .18s ease;
+  }
+  .documents-app-shell[data-keyboard-open="true"] .mobile-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .documents-app-shell .mobile-nav {
+    transition: none !important;
   }
 }

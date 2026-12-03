@@ -50,7 +50,8 @@ export default function NativeShell({ children }) {
 
   const shellClassName = 'app-shell native-app-shell'
     + (currentRoute === 'photo' ? ' photo-entry-shell' : '')
-    + (currentRoute === 'assistant' ? ' assistant-app-shell' : '');
+    + (currentRoute === 'assistant' ? ' assistant-app-shell' : '')
+    + (currentRoute === 'documents' ? ' documents-app-shell' : '');
 
   return (
     <div className={shellClassName}>
