@@ -1211,7 +1211,7 @@ assert.ok(photoPageSource.includes('getFamilyArchiveLabel(familyNames[index]') &
 assert.ok(photoPageSource.includes('option value="Заявитель" disabled={hasOtherApplicant}'),
   'the DV family form prevents assigning more than one primary applicant');
 assert.ok(photoPageSource.includes("const PHOTO_FAMILY_MANUAL_CHECKS = PHOTO_SELF_CHECKS.filter(check => ['recent', 'glasses', 'unaltered', 'quality'].includes(check.id));")
-  && photoPageSource.includes('manualChecks.length}/{PHOTO_FAMILY_MANUAL_CHECKS.length'),
+  && photoPageSource.includes('manualChecks.length}/4'),
   'family manual review uses the same four primary checks as single-photo mode');
 assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSource.includes('Чистый кадр'),
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
