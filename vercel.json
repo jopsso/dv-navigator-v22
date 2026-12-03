@@ -5,7 +5,8 @@
       "main": true,
       "feature/single-photo-result-redesign": false,
       "feature/photo-export-result-cleanup": false,
-      "refresh/family-photo-checker": false
+      "refresh/family-photo-checker": false,
+      "fix/family-photo-settings-layout": false
     }
   },
   "crons": [

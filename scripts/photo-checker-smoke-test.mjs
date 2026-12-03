@@ -783,7 +783,19 @@ assert.doesNotMatch(photoPageSource, /Ручная сверка итоговог
 assert.doesNotMatch(photoPageSource, /photoExportAudit\?\.checks/,
   'the prepared JPEG card does not render a duplicate long audit list');
 assert.match(photoPageSource, /photo-page-settings/,
-  'single-photo settings live in the page heading');
+  'photo settings live in the page heading');
+assert.match(photoPageSource, /photo-settings-ai-dot/,
+  'the page-level settings control shows when advanced AI analysis is disabled');
+assert.doesNotMatch(photoPageSource, /photoMeta && photoMode === 'single' && photoVisualReport/,
+  'the settings control is not hidden in family mode or before/after upload');
+assert.doesNotMatch(photoPageSource, /photo-trust-stack/,
+  'privacy and AI settings are not duplicated below the photo workflow');
+assert.doesNotMatch(photoPageSource, /photo-family-results-heading|photo-family-dashboard-toolbar|СЕМЕЙНАЯ ПРОВЕРКА|СВОДКА СЕМЬИ/,
+  'the family results do not repeat the title or use uppercase micro-headings');
+assert.match(photoPageSource, /photo-family-overview-stats[\s\S]{0,700}photo-family-prepare-cta/,
+  'the family archive action is placed inside the family summary card');
+assert.doesNotMatch(photoPageSource, /Проверка завершена: /,
+  'the completed family queue does not add a redundant completion line');
 assert.match(photoPageSource, /photo-export-result-card/,
   'the final JPEG uses the compact prepared-file card');
 assert.match(photoPageSource, /photo-export-audit-disclosure/,
@@ -806,14 +818,14 @@ assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
 assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
   'single-photo inspection accepts the newly selected consent state immediately');
-assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent, preserveFamilyMetadata = false\)/,
   'family-photo inspection accepts the newly selected consent state immediately');
 assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
   'changing MediaPipe consent after upload re-runs the current single photo');
 assert.match(photoPageSource, /function resetPhotoCheck\(\) \{[\s\S]*singlePhotoFileRef\.current = null;[\s\S]*photoBatchFilesRef\.current = \[\];/,
   'resetting the checker releases retained single and family photo references');
-assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics\)/,
-  'changing MediaPipe consent after a family batch re-runs the family photos');
+assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics, true\)/,
+  'changing MediaPipe consent after a family batch re-runs every photo and preserves participant labels');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
 assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.\[0\]/,
@@ -1266,3 +1278,10 @@ assert.match(photoPageSource, /PHOTO_CANONICAL_MIME_TYPES/);
 assert.match(photoPageSource, /new Blob\(\[file\], \{ type: canonicalMime \}\)/);
 assert.match(photoPageSource, /createImageBitmap\(previewBlob\)/);
 assert.match(photoPageSource, /imageBitmapFallback\?\.close\?\.\(\)/);
+
+assert.match(photoPageSource, /preserveFamilyMetadata = false/,
+  'family rechecks can preserve participant names and roles');
+assert.match(familyPhotoSource, /photo-family-overview \.photo-family-prepare-cta/,
+  'the family archive action is styled within the summary card');
+assert.match(familyPhotoSource, /photo-settings-ai-dot/,
+  'the universal settings action has an AI-off indicator');
