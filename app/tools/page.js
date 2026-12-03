@@ -151,14 +151,16 @@ export default function ToolsPage() {
                       <Icon name={item.icon} size={20} />
                     </span>
                     <span className="list-body tools-service-copy">
-                      <strong>{item.title}</strong>
-                      <span>{item.description}</span>
-                    </span>
-                    {status && (
-                      <span className={'tools-service-status tools-service-status--' + status.tone}>
-                        {status.label}
+                      <span className="tools-service-heading-row">
+                        <strong>{item.title}</strong>
+                        {status && (
+                          <span className={'tools-service-status tools-service-status--' + status.tone}>
+                            {status.label}
+                          </span>
+                        )}
                       </span>
-                    )}
+                      <span className="tools-service-description">{item.description}</span>
+                    </span>
                     <span className="tools-service-chevron" aria-hidden="true">
                       <Icon name="chevron-right" size={14} />
                     </span>
