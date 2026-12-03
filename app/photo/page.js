@@ -585,7 +585,7 @@ export default function PhotoPage() {
   }
 
   async function inspectPhotoBatch(files, allowMediaPipeMetrics = photoTelemetryConsent) {
-    if (!hasPremiumAccess || photoBatchRunRef.current) return;
+    if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
     const limitedFiles = selectedFiles.slice(0, 8);
@@ -647,7 +647,7 @@ export default function PhotoPage() {
   }
 
   async function appendFamilyPhotos(files, allowMediaPipeMetrics = photoTelemetryConsent) {
-    if (!hasPremiumAccess || photoBatchRunRef.current) return;
+    if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
 
@@ -748,7 +748,7 @@ export default function PhotoPage() {
   }
 
   async function retryPhotoBatchItem(index) {
-    if (!hasPremiumAccess || photoBatchRunRef.current) return;
+    if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const file = photoBatchFilesRef.current[index];
     if (!file) return;
     photoBatchRunRef.current = true;
@@ -1348,10 +1348,10 @@ export default function PhotoPage() {
                           <strong>Фотографии семьи</strong>
                           <small>{photoBatchResults.length} из 8 · можно добавить ещё {Math.max(0, 8 - photoBatchResults.length)}</small>
                         </div>
-                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || photoBatchResults.length >= 8}>
+                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8}>
                           <Icon name="plus" size={16}/>
                           <span>{photoBatchResults.length >= 8 ? 'Лимит достигнут' : 'Добавить фото'}</span>
-                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
                         </label>
                       </div>
                     )}
