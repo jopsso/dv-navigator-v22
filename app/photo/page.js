@@ -1358,15 +1358,19 @@ export default function PhotoPage() {
               <span className="photo-ai-consent-switch" aria-hidden="true"/>
             </label>
           </div>
-          <details>
+          <details className="photo-privacy-details">
             <summary>Конфиденциальность обработки</summary>
             <p>Распознавание лица, измерения и кадрирование выполняются на устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
             <p>При согласованном запуске MediaPipe библиотека и модели загружаются с jsDelivr и Google Cloud Storage. Поставщики могут получать технические сведения запроса; SDK может передавать метрики производительности и использования — не само изображение.</p>
             <a href="/privacy">Политика конфиденциальности</a>
           </details>
-          <details>
-            <summary>Требования и шаблон Госдепартамента</summary>
-            <p>Сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)}.</p>
+          <details className="photo-requirements-details">
+            <summary className="photo-requirements-version-note">
+              <span className="photo-requirements-copy">
+                <strong>Требования и шаблон Госдепартамента</strong>
+                <small>Сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)} · {PHOTO_DV_REQUIREMENTS.digitalImage.width} × {PHOTO_DV_REQUIREMENTS.digitalImage.height} px · до {Math.round(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes / 1000)} КБ</small>
+              </span>
+            </summary>
             <p>JPEG 600 × 600 px, не более 240 КБ; сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
             <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
             <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
