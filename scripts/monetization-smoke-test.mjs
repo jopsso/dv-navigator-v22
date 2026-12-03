@@ -65,8 +65,8 @@ assert.match(photoPage, /const reportChecks = Array\.isArray\(reportVisual\.chec
 assert.match(photoPage, /const issueChecks = reportChecks\.filter/);
 assert.match(photoPage, /item\.finalTechnicalReport\.checks \|\| \[\]/,
   'family output validation is based on the prepared JPEG, not duplicated source findings');
-assert.match(photoPage, /photo-family-automated-checks[\s\S]*item\.finalTechnicalReport\.checks \|\| \[\]/,
-  'technical file findings are shown only in the collapsed final-JPEG disclosure');
+assert.match(photoPage, /photo-family-full-report[\s\S]*item\.finalTechnicalReport\.checks \|\| \[\]/,
+  'technical file findings are shown only inside the unified collapsed AI report');
 assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current \|\| familyExportBusy\) return/);
 assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
 assert.match(photoPage, /Подготовить файл для DV/);
