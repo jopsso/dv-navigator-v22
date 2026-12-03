@@ -11,12 +11,17 @@ test('Photo Checker prioritizes upload and keeps single and family modes distinc
   await expect(uploadAction).toBeVisible();
   const uploadBounds = await uploadAction.boundingBox();
   expect(uploadBounds.y + uploadBounds.height).toBeLessThanOrEqual(844);
+  await page.locator('.photo-page-settings > summary').click();
+  const settingsPanel = page.locator('.photo-settings-sheet-content');
+  await expect(settingsPanel).toBeVisible();
   await expect(page.locator('.photo-privacy-details')).toBeVisible();
   const aiSwitch = page.getByRole('switch', { name: 'Расширенный AI-анализ' });
   await expect(aiSwitch).not.toBeChecked();
   const switchBounds = await page.locator('.photo-ai-consent-switch').boundingBox();
   expect(switchBounds.width).toBeGreaterThanOrEqual(50);
   expect(switchBounds.height).toBeGreaterThanOrEqual(30);
+  await settingsPanel.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(page.locator('.photo-page-settings')).not.toHaveJSProperty('open', true);
 
   await page.getByRole('button', { name: 'Семья до 8' }).click();
   await expect(page.getByRole('button', { name: 'Семья до 8' })).toHaveAttribute('aria-pressed', 'true');
@@ -234,8 +239,11 @@ test('high-resolution mobile uploads use a capped local inference copy and keep 
   await page.route('https://storage.googleapis.com/**', route => route.abort());
   await page.goto('/photo');
 
+  await page.locator('.photo-page-settings > summary').click();
   await expect(page.locator('.photo-requirements-version-note'))
     .toContainText('Сверено 02.12.2026');
+  await page.locator('.photo-settings-sheet-content').getByRole('button', { name: 'Закрыть' }).click();
+  await expect(page.locator('.photo-page-settings')).not.toHaveJSProperty('open', true);
   await expect(page.locator('.photo-dropzone input[type="file"][capture]')).toHaveCount(0);
   await expect(page.locator('video')).toHaveCount(0);
 

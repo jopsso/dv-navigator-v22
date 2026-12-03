@@ -783,7 +783,19 @@ assert.doesNotMatch(photoPageSource, /Ручная сверка итоговог
 assert.doesNotMatch(photoPageSource, /photoExportAudit\?\.checks/,
   'the prepared JPEG card does not render a duplicate long audit list');
 assert.match(photoPageSource, /photo-page-settings/,
-  'single-photo settings live in the page heading');
+  'photo settings live in the page heading');
+assert.match(photoPageSource, /photo-settings-ai-dot/,
+  'the page-level settings control shows when advanced AI analysis is disabled');
+assert.doesNotMatch(photoPageSource, /photoMeta && photoMode === 'single' && photoVisualReport/,
+  'the settings control is not hidden in family mode or before/after upload');
+assert.doesNotMatch(photoPageSource, /photo-trust-stack/,
+  'privacy and AI settings are not duplicated below the photo workflow');
+assert.doesNotMatch(photoPageSource, /photo-family-results-heading|photo-family-dashboard-toolbar|СЕМЕЙНАЯ ПРОВЕРКА|СВОДКА СЕМЬИ/,
+  'the family results do not repeat the title or use uppercase micro-headings');
+assert.match(photoPageSource, /photo-family-overview-stats[\s\S]{0,700}photo-family-prepare-cta/,
+  'the family archive action is placed inside the family summary card');
+assert.doesNotMatch(photoPageSource, /Проверка завершена: /,
+  'the completed family queue does not add a redundant completion line');
 assert.match(photoPageSource, /photo-export-result-card/,
   'the final JPEG uses the compact prepared-file card');
 assert.match(photoPageSource, /photo-export-audit-disclosure/,
@@ -806,14 +818,14 @@ assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
 assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
   'single-photo inspection accepts the newly selected consent state immediately');
-assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent, preserveFamilyMetadata = false\)/,
   'family-photo inspection accepts the newly selected consent state immediately');
 assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
   'changing MediaPipe consent after upload re-runs the current single photo');
 assert.match(photoPageSource, /function resetPhotoCheck\(\) \{[\s\S]*singlePhotoFileRef\.current = null;[\s\S]*photoBatchFilesRef\.current = \[\];/,
   'resetting the checker releases retained single and family photo references');
-assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics\)/,
-  'changing MediaPipe consent after a family batch re-runs the family photos');
+assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics, true\)/,
+  'changing MediaPipe consent after a family batch re-runs every photo and preserves participant labels');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
 assert.match(photoPageSource, /photoAnalysisInsights\?\.actions\?\.\[0\]/,
@@ -829,8 +841,8 @@ assert.match(photoPageSource, /photo-mode-switch/,
   'single and family upload paths are separated by a compact mode selector');
 assert.match(photoPageSource, /photo-upload-hero/,
   'the primary upload action is presented as the hero of the initial screen');
-assert.match(photoPageSource, /Фото обрабатывается на вашем устройстве/,
-  'the privacy summary describes the actual local processing path');
+assert.match(photoPageSource, /Конфиденциальность обработки/,
+  'the shared settings sheet explains the actual local processing path');
 assert.match(photoPageSource, /jsDelivr и Google Cloud Storage/,
   'the expanded privacy disclosure names the external model providers');
 assert.match(photoPageSource, /role="switch" aria-label="Расширенный AI-анализ"/,
@@ -856,24 +868,22 @@ assert.match(purchasePanelSource, /disabled=\{!telegramContextChecked \|\| !isTe
 assert.match(purchasePanelSource, /Для оплаты откройте мини-приложение через меню бота в Telegram/,
   'checkout explains how to open the actual bot Mini App when accessed from an embedded browser');
 
-assert.match(photoPageSource, /photo-requirements-version-note/,
-  'the official photo rules are consolidated into one expandable reference row');
-assert.match(photoPageSource, /photo-ai-consent-row/,
-  'the AI consent text and disclosure sit on the left of the native switch');
-assert.match(photoPageSource, /photo-ai-consent-more/,
-  'the AI privacy explanation is opened from the explanatory copy');
-assert.match(photoPageSource, /photo-ai-trust-icon/,
-  'the AI disclosure shares a matching 36px trust icon with the privacy card');
-assert.match(photoPageSource, /photo-requirements-icon/,
-  'the official requirements disclosure shares the same trust icon grid');
+assert.match(photoPageSource, /photo-settings-sheet-content/,
+  'the unified settings sheet contains the photo processing controls and reference links');
+assert.match(photoPageSource, /className="photo-result-ai-setting"[\s\S]{0,240}Расширенный AI-анализ/,
+  'the advanced AI toggle appears first in the unified settings sheet');
+assert.match(photoPageSource, /Конфиденциальность обработки[\s\S]{0,300}Файл изображения не отправляется/,
+  'privacy details clearly explain on-device image processing');
+assert.match(photoPageSource, /Требования и шаблон Госдепартамента/,
+  'official photo requirements remain available in the same settings sheet');
 assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
 assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
 assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
   'AI telemetry consent is never enabled automatically');
-assert.match(photoDesignSource, /\.photo-ai-consent-row[\s\S]{0,180}grid-template-columns: minmax\(0, 1fr\) 51px/,
-  'the AI switch is aligned on the right side of the consent card');
+assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > \.photo-result-ai-setting[\s\S]{0,120}min-height:64px/,
+  'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
   'the Photo Checker does not inherit the generic 90px wizard gap');
 assert.match(photoDesignSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1 !important/,
@@ -886,8 +896,8 @@ assert.match(photoDesignSource, /quick-purchase-button:disabled,[\s\S]{0,500}opa
   'disabled family checkout buttons retain fully opaque readable text');
 assert.match(photoDesignSource, /html\[data-dv-theme="dark"\] \.photo-family-hero \.quick-purchase-button:disabled[\s\S]{0,220}rgba\(10, 132, 255, \.18\)/,
   'the family checkout has a distinct high-visibility OLED disabled state');
-assert.match(photoDesignSource, /\.photo-ai-trust-icon,[\s\S]{0,220}width: 36px[\s\S]{0,80}height: 36px/,
-  'the lower privacy cards use matching 36px trust icons');
+assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > details > summary\s*\{[\s\S]{0,180}min-height:50px/,
+  'privacy and requirements remain grouped as disclosure rows in the shared settings sheet');
 assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product-copy\s*\{[\s\S]{0,100}padding-left: 1px/,
   'the family tariff heading has a one-pixel optical inset to prevent clipping');
 
@@ -1181,8 +1191,10 @@ assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSo
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
 assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photoPageSource.includes('setFamilyRoles'),
   'removing a member remaps names, roles and manual-review state to preserve participant associations');
-assert.ok(photoPageSource.includes('photoMode !== "family" && !(photoMeta && photoMode === "single")'),
-  'duplicated privacy and AI trust cards are hidden inside family mode');
+assert.ok(photoPageSource.includes('photo-page-settings')
+  && photoPageSource.includes('Конфиденциальность обработки')
+  && !photoPageSource.includes('photo-trust-stack'),
+  'privacy and AI controls live once in the shared page-level settings sheet for both modes');
 assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && photoPageSource.includes("finalTechnicalReport.technicalStatus !== 'pass'"),
   'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
 assert.ok(photoPageSource.includes('if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue'),
@@ -1198,7 +1210,7 @@ assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
 
 
 // Final entry-screen QA: global full-width tabs, family paywall geometry,
-// isolated AI privacy disclosure, and natural agreement language.
+// shared AI settings sheet and natural agreement language.
 assert.match(nativeShellSource, /photo-entry-shell/);
 assert.match(nativeShellSource, /photo-mobile-nav/);
 const globalMobileNavCss = photoDesignSource.slice(photoDesignSource.lastIndexOf('/* GLOBAL NATIVE MOBILE NAV'), photoDesignSource.indexOf('/* Family paywall:'));
@@ -1216,8 +1228,8 @@ assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-checkbox[\
 assert.match(purchasePanelSource, /circularTerms && <span className="quick-purchase-checkbox"/);
 assert.match(photoPageSource, /circularTerms/);
 assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-button[\s\S]{0,240}height: 48px !important[\s\S]{0,180}border-radius: 12px/);
-assert.match(photoPageSource, /Подробнее <svg viewBox="0 0 12 12" width="12" height="12"/);
-assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
+assert.match(photoPageSource, /photo-settings-ai-dot/);
+assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{event => event\.stopPropagation\(\)\}/);
 assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
 assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);
 
@@ -1266,3 +1278,10 @@ assert.match(photoPageSource, /PHOTO_CANONICAL_MIME_TYPES/);
 assert.match(photoPageSource, /new Blob\(\[file\], \{ type: canonicalMime \}\)/);
 assert.match(photoPageSource, /createImageBitmap\(previewBlob\)/);
 assert.match(photoPageSource, /imageBitmapFallback\?\.close\?\.\(\)/);
+
+assert.match(photoPageSource, /preserveFamilyMetadata = false/,
+  'family rechecks can preserve participant names and roles');
+assert.match(familyPhotoStylesSource, /photo-family-overview \.photo-family-prepare-cta/,
+  'the family archive action is styled within the summary card');
+assert.match(familyPhotoStylesSource, /photo-settings-ai-dot/,
+  'the universal settings action has an AI-off indicator');

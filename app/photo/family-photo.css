@@ -1,22 +1,22 @@
 /* Family Photo Checker — cohesive iOS-style member sheet and compact dashboard */
 .photo-workspace .photo-batch-card.photo-family-hero.is-unlocked {
-  display: block;
-  margin: 0 0 10px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  display: block !important;
+  margin: 0 0 8px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--photo-line, rgba(60,60,67,.12)) !important;
+  border-radius: 17px !important;
+  background: var(--photo-surface, #fff) !important;
+  box-shadow: none !important;
 }
 .photo-family-unlocked-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--photo-line, rgba(60,60,67,.12));
-  border-radius: 16px;
-  background: var(--photo-surface, #fff);
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
 }
 .photo-family-unlocked-toolbar > div { display: grid; gap: 3px; min-width: 0; }
 .photo-family-unlocked-toolbar > div strong { color: var(--photo-ink, #1C1C1E); font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
@@ -44,8 +44,9 @@
 .apple-family-results .photo-family-results-heading { align-items: center; margin-bottom: 12px; }
 .apple-family-results .photo-family-results-heading h3 { font-size: 22px !important; }
 .apple-family-results .photo-family-overview {
-  gap: 12px !important;
-  padding: 13px !important;
+  display: grid !important;
+  gap: 11px !important;
+  padding: 12px !important;
   border-radius: 17px !important;
 }
 .apple-family-results .photo-family-overview-main { align-items: flex-start !important; }
@@ -77,6 +78,22 @@
   background: var(--apple-fill) !important;
 }
 .apple-family-results .photo-family-prepare-cta { width: 100%; min-height: 44px !important; font-size: 13px !important; }
+
+.apple-family-results .photo-family-overview .photo-family-prepare-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  background: #007AFF !important;
+  font-size: 13px !important;
+  font-weight: 680 !important;
+}
 
 .apple-family-results .photo-family-result-list {
   display: flex !important;
@@ -342,4 +359,41 @@ html[data-dv-theme="dark"] .apple-family-results .photo-family-overview-stats > 
 @media (prefers-reduced-motion: no-preference) {
   .apple-family-person-details[open] > .apple-family-person-body { animation: family-sheet-enter .2s ease-out; }
   @keyframes family-sheet-enter { from { opacity: .7; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
+}
+
+/* Universal photo settings action and denser family first viewport. */
+.photo-page-settings > summary {
+  position: relative;
+  border-radius: 18px !important;
+  border-color: rgba(118,118,128,.18) !important;
+  color: var(--photo-blue, #007AFF) !important;
+  background: #E5E5EA !important;
+}
+.photo-page-settings > summary svg { color: var(--photo-blue, #007AFF) !important; }
+.photo-settings-ai-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0A84FF;
+  box-shadow: 0 0 0 2px #E5E5EA;
+}
+.apple-family-results .photo-family-overview h4 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.25 !important;
+}
+.apple-family-results .photo-family-overview-main > div { min-width: 0; }
+html[data-dv-theme="dark"] .photo-page-settings > summary {
+  border-color: rgba(84,84,88,.65) !important;
+  color: #0A84FF !important;
+  background: #2C2C2E !important;
+}
+html[data-dv-theme="dark"] .photo-page-settings > summary svg { color: #0A84FF !important; }
+html[data-dv-theme="dark"] .photo-settings-ai-dot { box-shadow: 0 0 0 2px #2C2C2E; }
+html[data-dv-theme="dark"] .photo-workspace .photo-batch-card.photo-family-hero.is-unlocked {
+  border-color: rgba(84,84,88,.65) !important;
+  background: #1C1C1E !important;
 }

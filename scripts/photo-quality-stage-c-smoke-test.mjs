@@ -491,13 +491,14 @@ assert.ok(validatorSource.includes('metrics-consent-not-granted'));
 assert.ok(validatorSource.includes("? 'pixel-only'"));
 
 const photoPage = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
-assert.ok(photoPage.includes('Фото обрабатывается на вашем устройстве'));
+assert.ok(photoPage.includes('Распознавание лица, измерения и кадрирование выполняются на устройстве'));
+assert.ok(photoPage.includes('Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase'));
 assert.ok(photoPage.includes('role="progressbar"'));
 assert.ok(photoPage.includes('photoAnalysisProgress'));
 assert.ok(photoPage.includes('photoTelemetryConsent'));
 assert.ok(photoPage.includes('role="switch" aria-label="Расширенный AI-анализ"'));
 assert.ok(photoPage.includes('checked={photoTelemetryConsent}'));
-assert.ok(photoPage.includes('Google может получать технические метрики'));
+assert.ok(photoPage.includes('SDK может передавать метрики производительности и использования'));
 
 const privacyPage = readFileSync(new URL('../app/privacy/page.js', import.meta.url), 'utf8');
 assert.ok(privacyPage.includes('метрики производительности и использования API'));

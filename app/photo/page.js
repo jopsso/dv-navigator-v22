@@ -668,7 +668,7 @@ export default function PhotoPage() {
     }
   }
 
-  async function inspectPhotoBatch(files, allowMediaPipeMetrics = photoTelemetryConsent) {
+  async function inspectPhotoBatch(files, allowMediaPipeMetrics = photoTelemetryConsent, preserveFamilyMetadata = false) {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
@@ -679,7 +679,11 @@ export default function PhotoPage() {
     photoBatchFilesRef.current = limitedFiles;
     singlePhotoFileRef.current = null;
     setPhotoBatchResults([]);
-    setFamilyNames({}); setFamilyRoles(Object.fromEntries(limitedFiles.map((file, index) => [index, getFamilyDefaultRole(index)]))); setFamilyManualChecks({}); setFamilyPreviewModes({}); setFamilyExportMessage('');
+    if (!preserveFamilyMetadata) {
+      setFamilyNames({});
+      setFamilyRoles(Object.fromEntries(limitedFiles.map((file, index) => [index, getFamilyDefaultRole(index)])));
+    }
+    setFamilyManualChecks({}); setFamilyPreviewModes({}); setFamilyExportMessage('');
     setPhotoBatchTotal(limitedFiles.length);
     setPhotoBatchMessage(selectedFiles.length > limitedFiles.length
       ? 'Выбраны первые 8 файлов. Проверка выполняется последовательно.'
@@ -722,7 +726,7 @@ export default function PhotoPage() {
       }
       setPhotoBatchMessage(photoBatchCancelRef.current
         ? 'Проверка остановлена. Обработано ' + results.length + ' из ' + limitedFiles.length + ' фото.'
-        : 'Проверка завершена: ' + results.length + ' фото.');
+        : '');
     } finally {
       setPhotoBatchBusy(false);
       photoBatchRunRef.current = false;
@@ -822,7 +826,7 @@ export default function PhotoPage() {
 
     const familyFiles = photoBatchFilesRef.current;
     if (familyFiles.length) {
-      inspectPhotoBatch(familyFiles, allowMediaPipeMetrics);
+      inspectPhotoBatch(familyFiles, allowMediaPipeMetrics, true);
       return;
     }
 
@@ -1330,40 +1334,51 @@ export default function PhotoPage() {
   <div className="wizard-header-native service-page-heading photo-page-heading">
     <div className="photo-page-title-row">
       <h2>Проверка фото</h2>
-      {photoMeta && photoMode === 'single' && photoVisualReport && (
-        <details className="photo-result-settings photo-page-settings">
-          <summary className="photo-result-settings-trigger" aria-label="Настройки проверки">
-            <Icon name="settings" size={19}/>
-          </summary>
-          <div className="photo-result-settings-panel photo-settings-sheet-content" role="dialog" aria-modal="true" aria-label="Настройки и справка">
-            <div className="photo-settings-sheet-header">
-              <strong>Настройки и справка</strong>
-              <button type="button" aria-label="Закрыть настройки" onClick={event => event.currentTarget.closest('details.photo-page-settings')?.removeAttribute('open')}>Закрыть</button>
-            </div>
-            <details>
-              <summary>Конфиденциальность обработки</summary>
-              <p>Распознавание лица, измерения и кадрирование выполняются на устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
-              <p>При согласованном запуске MediaPipe библиотека и модели загружаются с jsDelivr и Google Cloud Storage. Поставщики могут получать технические сведения запроса; SDK может передавать метрики производительности и использования — не само изображение.</p>
-              <a href="/privacy">Политика конфиденциальности</a>
-            </details>
-            <div className="photo-result-ai-setting">
-              <div><strong>Расширенный AI-анализ</strong><small>Дополнительные модели · с отдельным согласием</small></div>
-              <label className="photo-ai-consent-toggle" onClick={event => event.stopPropagation()}>
-                <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
-                <span className="photo-ai-consent-switch" aria-hidden="true"/>
-              </label>
-            </div>
-            <details>
-              <summary>Требования и шаблон Госдепартамента</summary>
-              <p>JPEG 600 × 600 px, не более 240 КБ; сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
-              <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
-              <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
-              <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">Цифровые параметры</a>
-              <p>Автоматическая проверка не заменяет окончательную оценку Госдепартамента США.</p>
-            </details>
+      <details className="photo-result-settings photo-page-settings">
+        <summary
+          className="photo-result-settings-trigger"
+          aria-label={photoTelemetryConsent ? "Настройки проверки фото" : "Настройки проверки фото. Расширенный AI-анализ выключен"}
+          title={photoTelemetryConsent ? "Настройки фото" : "Расширенный AI-анализ выключен"}
+        >
+          <Icon name="settings" size={19}/>
+          {!photoTelemetryConsent && <span className="photo-settings-ai-dot" aria-hidden="true"/>}
+        </summary>
+        <div className="photo-result-settings-panel photo-settings-sheet-content" role="dialog" aria-modal="true" aria-label="Настройки проверки фото">
+          <div className="photo-settings-sheet-header">
+            <strong>Настройки проверки</strong>
+            <button type="button" aria-label="Закрыть настройки" onClick={event => event.currentTarget.closest('details.photo-page-settings')?.removeAttribute('open')}>Закрыть</button>
           </div>
-        </details>
-      )}
+          <div className="photo-result-ai-setting">
+            <div>
+              <strong>Расширенный AI-анализ</strong>
+              <small>{photoTelemetryConsent ? 'Включён · дополнительные модели для анализа лица и позы' : 'Выключен · включите для дополнительного анализа лица и позы'}</small>
+            </div>
+            <label className="photo-ai-consent-toggle" onClick={event => event.stopPropagation()}>
+              <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
+              <span className="photo-ai-consent-switch" aria-hidden="true"/>
+            </label>
+          </div>
+          <details className="photo-privacy-details">
+            <summary>Конфиденциальность обработки</summary>
+            <p>Распознавание лица, измерения и кадрирование выполняются на устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
+            <p>При согласованном запуске MediaPipe библиотека и модели загружаются с jsDelivr и Google Cloud Storage. Поставщики могут получать технические сведения запроса; SDK может передавать метрики производительности и использования — не само изображение.</p>
+            <a href="/privacy">Политика конфиденциальности</a>
+          </details>
+          <details className="photo-requirements-details">
+            <summary className="photo-requirements-version-note">
+              <span className="photo-requirements-copy">
+                <strong>Требования и шаблон Госдепартамента</strong>
+                <small>Сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)} · {PHOTO_DV_REQUIREMENTS.digitalImage.width} × {PHOTO_DV_REQUIREMENTS.digitalImage.height} px · до {Math.round(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes / 1000)} КБ</small>
+              </span>
+            </summary>
+            <p>JPEG 600 × 600 px, не более 240 КБ; сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
+            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования</a>
+            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции</a>
+            <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">Цифровые параметры</a>
+            <p>Автоматическая проверка не заменяет окончательную оценку Госдепартамента США.</p>
+          </details>
+        </div>
+      </details>
     </div>
     <span hidden data-service-compatibility="photo-checker">DV Smart Photo Validator</span>
     <p>Подготовьте фотографию для заявки DV — свою или всей семьи.</p>
@@ -1452,20 +1467,14 @@ export default function PhotoPage() {
                   {photoBatchBusy && <button hidden={photoMode !== 'family'} type="button" className="btn-secondary" onClick={() => { photoBatchCancelRef.current = true; setPhotoBatchMessage('Останавливаем текущую фотографию…'); }}>Остановить очередь</button>}
                   {photoBatchMessage && <p hidden={photoMode !== 'family'} style={{ textAlign: 'center', fontSize: '13px', color: 'var(--muted)' }}>{photoBatchMessage}</p>}
                   
-                  {photoBatchResults.length > 0 && <section hidden={photoMode !== 'family'} className="photo-family-results photo-results-v3 apple-family-results" aria-labelledby="photo-family-results-title">
-                    <div className="photo-family-results-heading">
-                      <div><span className="photo-family-eyebrow">СЕМЕЙНАЯ ПРОВЕРКА</span><h3 id="photo-family-results-title">Фотографии семьи</h3></div>
-                      <span className="photo-family-count">{photoBatchResults.length} из 8</span>
-                    </div>
-
+                  {photoBatchResults.length > 0 && <section hidden={photoMode !== 'family'} className="photo-family-results photo-results-v3 apple-family-results" aria-label="Результаты семейной проверки">
                     <section className={"photo-family-overview is-" + photoBatchTone} aria-label="Общая сводка семейной проверки">
                       <div className="photo-family-overview-main">
                         <span className="photo-family-overview-icon">
                           <Icon name={photoBatchTone === 'clear' ? 'check' : photoBatchTone === 'review' ? 'clipboard' : 'info'} size={22}/>
                         </span>
                         <div>
-                          <span className="photo-result-eyebrow">СВОДКА СЕМЬИ</span>
-                          <h4>{photoBatchHeadline}</h4>
+                                          <h4>{photoBatchHeadline}</h4>
                           <p>{photoBatchSummaryText}</p>
                         </div>
                       </div>
@@ -1475,17 +1484,10 @@ export default function PhotoPage() {
                         <div><strong>{photoBatchSummary.review}</strong><span>нужна сверка</span></div>
                         <div><strong>{photoBatchResults.filter(item => item.finalBlob).length}</strong><span>JPEG подготовлено</span></div>
                       </div>
-                    </section>
-
-                    <div className="photo-family-dashboard-toolbar">
-                      <div>
-                        <strong>{photoBatchResults.length} фото обработано</strong>
-                        <small>{photoBatchResults.filter(item => item.finalBlob).length} JPEG подготовлено · {photoBatchResults.filter((item, index) => item.finalBlob && (familyManualChecks[index] || []).length === PHOTO_FAMILY_MANUAL_CHECKS.length).length} ручных сверок завершено</small>
-                      </div>
                       <button type="button" className="btn-primary photo-family-prepare-cta" disabled={photoBatchBusy || familyExportBusy || !photoBatchResults.length} onClick={exportFamilyPhotos}>
                         {photoBatchResults.every(item => item.finalBlob) ? 'Скачать архив семьи (' + photoBatchResults.length + ' JPEG)' : 'Подготовить архив семьи (' + photoBatchResults.length + ' JPEG)'}
                       </button>
-                    </div>
+                    </section>
 
                     <div className="photo-family-result-list">
                       {photoBatchResults.map((item, index) => {
@@ -1973,58 +1975,6 @@ export default function PhotoPage() {
                 </>
               )}
             </div>
-
-                        {photoMode !== "family" && !(photoMeta && photoMode === "single") && (
-            <div className="photo-trust-stack">
-              <details className="photo-privacy-details">
-                <summary>
-                  <span className="photo-trust-icon"><Icon name="lock" size={18}/></span>
-                  <span className="photo-trust-copy"><strong>Фото обрабатывается на вашем устройстве</strong><small>Исходный файл не отправляется на серверы DV Navigator</small></span>
-                  <span className="photo-disclosure-chevron" aria-hidden="true">›</span>
-                </summary>
-                <div className="photo-privacy-expanded">
-                  <p>Распознавание лица, измерения и кадрирование выполняются на вашем устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
-                  <p>При согласованном запуске MediaPipe браузер дополнительно загружает библиотеку и модели с jsDelivr и Google Cloud Storage. Эти поставщики могут видеть технические сведения сетевого запроса; SDK может передавать Google метрики производительности и использования — не само изображение.</p>
-                  <a href="/privacy">Политика конфиденциальности</a>
-                </div>
-              </details>
-              <section className="photo-ai-consent-card" aria-label="Настройка расширенного AI-анализа">
-                <div className="photo-ai-consent-row">
-                  <details className="photo-ai-consent-details">
-                    <summary>
-                      <span className="photo-trust-icon photo-ai-trust-icon"><Icon name="spark" size={18}/></span>
-                      <span className="photo-ai-consent-copy">
-                        <strong>Расширенный AI-анализ</strong>
-                        <small>Фото остаётся на устройстве · <span className="photo-ai-consent-more">Подробнее <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.25 2.5 7.75 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span></small>
-                      </span>
-                    </summary>
-                    <div className="photo-ai-consent-expanded">
-                      <p>При включении браузер загружает библиотеку и модели MediaPipe с jsDelivr и Google Cloud Storage. Распознавание и обработка изображения выполняются на устройстве; сам файл и его пиксели не отправляются Google. Google может получать технические метрики производительности и использования через SDK.</p>
-                      <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noreferrer">Уведомление MediaPipe</a>
-                    </div>
-                  </details>
-                  <label className="photo-ai-consent-toggle" onClick={(event) => event.stopPropagation()}>
-                    <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
-                    <span className="photo-ai-consent-switch" aria-hidden="true"/>
-                  </label>
-                </div>
-              </section>
-              <details className="photo-requirements-details">
-                <summary className="photo-requirements-version-note">
-                  <span className="photo-trust-icon photo-requirements-icon"><Icon name="file" size={18}/></span>
-                  <span className="photo-requirements-copy"><strong>Требования и шаблон Госдепартамента</strong><small>Сверено {formatPhotoVerificationDate(PHOTO_DV_REQUIREMENTS.verifiedOn)} · {PHOTO_DV_REQUIREMENTS.digitalImage.width} × {PHOTO_DV_REQUIREMENTS.digitalImage.height} px · до {Math.round(PHOTO_DV_REQUIREMENTS.digitalImage.maxBytes / 1000)} КБ</small></span>
-                  <span className="photo-disclosure-chevron" aria-hidden="true">›</span>
-                </summary>
-                <div className="photo-requirements-expanded">
-                  <p>Для электронной заявки DV: JPEG 600 × 600 px, не более 240 КБ и сжатие не выше 20:1. Высота головы — 50–69%; уровень глаз — 56–69% от нижнего края кадра.</p>
-                  <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[0]} target="_blank" rel="noreferrer">Официальные требования к фото</a>
-                  <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[1]} target="_blank" rel="noreferrer">Шаблон композиции Госдепартамента</a>
-                  <a href={PHOTO_DV_REQUIREMENTS.sourceUrls[2]} target="_blank" rel="noreferrer">Параметры цифрового изображения</a>
-                  <p className="photo-requirements-disclaimer">Автоматическая проверка помогает подготовить снимок, но не заменяет окончательную оценку Госдепартамента США.</p>
-                </div>
-              </details>
-            </div>
-            )}
 
 {photoMeta && photoMode === "single" && photoVisualReport && <div className={"bottom-action-bar photo-result-sticky-action-bar" + (photoExportUrl ? " is-export-ready" : "")}>
   <button className="btn-secondary" type="button" onClick={resetPhotoCheck}>Заменить</button>
