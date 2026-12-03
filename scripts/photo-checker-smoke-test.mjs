@@ -1251,8 +1251,8 @@ assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photo
 assert.ok(photoPageSource.includes('PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY'));
 assert.ok(photoPageSource.includes("window.localStorage.setItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY, enableAdvancedModels ? 'enabled' : 'disabled')"),
   'a user's manual AI on/off preference is remembered on this device');
-assert.ok(photoPageSource.includes("window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) !== 'disabled'"),
-  'new users and users without an explicit off preference get advanced AI enabled');
+assert.ok(photoPageSource.includes("window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) === 'disabled'"),
+  'only a saved manual opt-out overrides the enabled-by-default state');
 assert.ok(photoPageSource.includes('Включён по умолчанию'),
   'the setting clearly tells users that advanced AI is enabled by default');
 assert.ok(photoPageSource.includes('Текущая Web SDK MediaPipe 1.2.3'),
