@@ -82,7 +82,7 @@ test('mobile app locks document scrolling and keeps scrolling inside the app con
 });
 
 
-test('Phase 7 final polish keeps bars separated and validation errors inside the wizard on short dark-mode screens', async ({ page }) => {
+test('Phase 7 final polish keeps bars separated and prevents continuing without a birth country on short dark-mode screens', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/eligibility');
@@ -91,11 +91,9 @@ test('Phase 7 final polish keeps bars separated and validation errors inside the
   const colorScheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   expect(colorScheme).toBe('light');
 
-  await page.locator('.bottom-action-bar').getByRole('button', { name: 'Продолжить' }).click();
-  const inlineError = page.locator('.wizard-step-container .native-inline-error');
-  await expect(inlineError).toBeVisible();
-  const errorPosition = await inlineError.evaluate(element => getComputedStyle(element).position);
-  expect(errorPosition).not.toBe('fixed');
+  const continueButton = page.locator('.bottom-action-bar').getByRole('button', { name: 'Продолжить' });
+  await expect(continueButton).toBeDisabled();
+  await expect(page.locator('.wizard-step-container .native-inline-error')).toHaveCount(0);
 
   const bars = await page.evaluate(() => {
     const action = document.querySelector('.bottom-action-bar');

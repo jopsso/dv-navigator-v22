@@ -5,18 +5,77 @@ import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import { COUNTRIES } from '../../lib/countries.mjs';
-import { evaluateDvEligibility } from '../../lib/eligibility.mjs';
+import { evaluateDvEligibility, isBirthCountryEligible } from '../../lib/eligibility.mjs';
 import { Icon } from '../components/AppUi';
+import './eligibility.css';
 
 const EMPTY_ELIGIBILITY_FORM = {
-  cycle: 'DV-2027', birthCountry: '', marriedAtEntry: 'no', spouseCountry: '', spouseWillEnterTogether: 'unknown',
-  motherCountry: '', fatherCountry: '', parentBornOrResidentInBirthCountry: 'unknown', education: '',
-  workTwoYearsLastFive: 'unknown', workJobZone45: 'unknown', workSvp7Plus: 'unknown', occupation: '',
+  cycle: 'DV-2027',
+  birthCountry: '',
+  marriedAtEntry: 'unknown',
+  spouseCountry: '',
+  spouseWillEnterTogether: 'unknown',
+  motherCountry: '',
+  fatherCountry: '',
+  parentBornOrResidentInBirthCountry: 'unknown',
+  education: '',
+  workTwoYearsLastFive: 'unknown',
+  workJobZone45: 'unknown',
+  workSvp7Plus: 'unknown',
+  occupation: '',
 };
 
 const OFFICIAL_DV_INSTRUCTIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html';
 const OFFICIAL_DV_QUALIFICATIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-if-you-are-selected/diversity-visa-confirm-your-qualifications.html';
 const ONET_SEARCH = 'https://www.onetonline.org/find/';
+
+const YES_NO_UNKNOWN = [
+  { value: 'yes', label: 'Да' },
+  { value: 'no', label: 'Нет' },
+  { value: 'unknown', label: 'Не знаю' },
+];
+
+function SegmentedChoice({ value, onChange, options, label }) {
+  return (
+    <div className="eligibility-segmented" role="group" aria-label={label}>
+      {options.map(option => (
+        <button
+          key={option.value}
+          type="button"
+          className={value === option.value ? 'is-selected' : ''}
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function statusLabel(status) {
+  if (status === 'pass') return 'Допущен';
+  if (status === 'fail') return 'Не подтверждено';
+  return 'Нужна проверка';
+}
+
+function statusClass(status) {
+  if (status === 'pass') return 'is-pass';
+  if (status === 'fail') return 'is-fail';
+  return 'is-review';
+}
+
+function resultTitle(status) {
+  if (status === 'pass') return 'Предварительно: вы подходите';
+  if (status === 'fail') return 'Одно из условий не выполнено';
+  return 'Нужно уточнить детали';
+}
+
+function formatDate(value) {
+  if (!value) return 'Дата не указана';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Дата не указана' : date.toLocaleDateString('ru-RU');
+}
 
 export default function EligibilityPage() {
   const router = useRouter();
@@ -30,6 +89,46 @@ export default function EligibilityPage() {
   const [saveEligibilityToProfile, setSaveEligibilityToProfile] = useState(false);
   const [eligibilityHistory, setEligibilityHistory] = useState([]);
   const [eligibilityHistoryMessage, setEligibilityHistoryMessage] = useState('');
+  const [cycleConfig, setCycleConfig] = useState(null);
+  const [cycleConfigCycle, setCycleConfigCycle] = useState('');
+  const [cycleConfigError, setCycleConfigError] = useState('');
+  const [cycleConfigLoading, setCycleConfigLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const cycle = eligibilityForm.cycle;
+    setCycleConfig(null);
+    setCycleConfigCycle('');
+    setCycleConfigError('');
+    setCycleConfigLoading(true);
+
+    if (!supabase) {
+      setCycleConfigCycle(cycle);
+      setCycleConfigLoading(false);
+      return () => { active = false; };
+    }
+
+    supabase.from('dv_cycle_country_lists')
+      .select('cycle,is_verified,excluded_country_codes,source_url,last_verified_at,notes')
+      .eq('cycle', cycle)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        setCycleConfig(data || null);
+        setCycleConfigCycle(cycle);
+        setCycleConfigError(error?.message || '');
+        setCycleConfigLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCycleConfig(null);
+        setCycleConfigCycle(cycle);
+        setCycleConfigError('Не удалось загрузить перечень стран.');
+        setCycleConfigLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [eligibilityForm.cycle]);
 
   useEffect(() => {
     if (!supabase || !session?.user?.id) {
@@ -38,10 +137,9 @@ export default function EligibilityPage() {
       return undefined;
     }
     let active = true;
-    const userId = session.user.id;
     supabase.from('user_eligibility_checks')
-      .select('id,cycle,overall_status,result,created_at')
-      .eq('user_id', userId)
+      .select('id,cycle,answers,overall_status,result,created_at')
+      .eq('user_id', session.user.id)
       .order('created_at', { ascending: false })
       .limit(5)
       .then(({ data, error }) => {
@@ -59,259 +157,521 @@ export default function EligibilityPage() {
     return () => { active = false; };
   }, [session?.user?.id]);
 
-function updateEligibilityField(field, value) { setEligibilityForm(current => ({ ...current, [field]: value })); setEligibilityResult(null); setEligibilityError(''); }
+  const skipChargeabilityStep = cycleConfigCycle === eligibilityForm.cycle
+    && isBirthCountryEligible(eligibilityForm.birthCountry, cycleConfig);
+  const totalSteps = skipChargeabilityStep ? 2 : 3;
+  const visibleStep = eligibilityStep === 0
+    ? 1
+    : eligibilityStep === 2 && skipChargeabilityStep
+      ? 2
+      : eligibilityStep + 1;
+  const progress = Math.round((visibleStep / totalSteps) * 100);
 
-async function runEligibilityCheck() {
-    triggerHaptic();
-    if (!eligibilityForm.birthCountry) { setEligibilityError('Выберите страну рождения.'); setEligibilityStep(0); return; }
-    if (!eligibilityForm.education) { setEligibilityError('Укажите образование.'); setEligibilityStep(2); return; }
-    setEligibilitySaving(true); setEligibilityError('');
-    let cycleConfig = null; let configError = '';
-    if (supabase) {
-      const { data, error } = await supabase.from('dv_cycle_country_lists').select('cycle,is_verified,excluded_country_codes,source_url,last_verified_at,notes').eq('cycle', eligibilityForm.cycle).maybeSingle();
-      cycleConfig = data || null; if (error) configError = error.message;
-    } else configError = 'Supabase не подключён.';
-
-    const assessment = evaluateDvEligibility(eligibilityForm, cycleConfig, configError);
-    const overallStatus = assessment.overallStatus;
-    const result = { ...assessment, cycleListLastVerifiedAt: cycleConfig?.last_verified_at || null, cycleListSource: cycleConfig?.source_url || OFFICIAL_DV_INSTRUCTIONS, checkedAt: new Date().toISOString() };
-    setEligibilityResult(result);
-
-    if (saveEligibilityToProfile && session?.user?.id && supabase) {
-      const { error } = await supabase.from('user_eligibility_checks').insert({ user_id: session.user.id, cycle: eligibilityForm.cycle, answers: eligibilityForm, overall_status: overallStatus, country_status: assessment.country.status, qualification_status: assessment.qualification.status, result });
-      if (error) setEligibilityError(`Результат не сохранён: ${error.message}`);
-      else { const { data } = await supabase.from('user_eligibility_checks').select('id,cycle,overall_status,result,created_at').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(5); setEligibilityHistory(data || []); }
-    } else if (saveEligibilityToProfile && !session?.user?.id) setEligibilityError('Войдите через Telegram, чтобы сохранить.');
-    setEligibilitySaving(false);
+  function updateEligibilityField(field, value) {
+    setEligibilityForm(current => ({ ...current, [field]: value }));
+    setEligibilityResult(null);
+    setEligibilityError('');
   }
-
-function resetEligibilityCheck() { triggerHaptic(); setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM }); setEligibilityStep(0); setEligibilityResult(null); setEligibilityError(''); }
 
   function handleNav(id) {
     triggerHaptic();
-    router.push(`/${id}`);
+    router.push('/' + id);
   }
 
+  function goBack() {
+    setEligibilityError('');
+    setEligibilityStep(current => {
+      if (current === 2 && skipChargeabilityStep) return 0;
+      return Math.max(0, current - 1);
+    });
+  }
+
+  function continueEligibility() {
+    triggerHaptic();
+    if (eligibilityStep === 0) {
+      if (!eligibilityForm.birthCountry) {
+        setEligibilityError('Выберите страну рождения.');
+        return;
+      }
+      if (cycleConfigLoading || cycleConfigCycle !== eligibilityForm.cycle) {
+        setEligibilityError('Проверяем перечень стран для выбранного цикла. Попробуйте ещё раз через несколько секунд.');
+        return;
+      }
+      setEligibilityError('');
+      setEligibilityStep(skipChargeabilityStep ? 2 : 1);
+      return;
+    }
+    setEligibilityError('');
+    setEligibilityStep(2);
+  }
+
+  async function runEligibilityCheck() {
+    triggerHaptic();
+    if (!eligibilityForm.birthCountry) {
+      setEligibilityError('Выберите страну рождения.');
+      setEligibilityStep(0);
+      return;
+    }
+    if (!eligibilityForm.education) {
+      setEligibilityError('Укажите образование.');
+      setEligibilityStep(2);
+      return;
+    }
+
+    setEligibilitySaving(true);
+    setEligibilityError('');
+    try {
+      let activeCycleConfig = cycleConfig;
+      let configError = cycleConfigError;
+      if (supabase) {
+        const { data, error } = await supabase.from('dv_cycle_country_lists')
+          .select('cycle,is_verified,excluded_country_codes,source_url,last_verified_at,notes')
+          .eq('cycle', eligibilityForm.cycle)
+          .maybeSingle();
+        activeCycleConfig = data || null;
+        configError = error?.message || '';
+        setCycleConfig(activeCycleConfig);
+        setCycleConfigCycle(eligibilityForm.cycle);
+        setCycleConfigError(configError);
+        setCycleConfigLoading(false);
+      } else {
+        activeCycleConfig = null;
+        configError = 'Supabase не подключён.';
+      }
+
+      const assessment = evaluateDvEligibility(eligibilityForm, activeCycleConfig, configError);
+      const result = {
+        ...assessment,
+        cycleListLastVerifiedAt: activeCycleConfig?.last_verified_at || null,
+        cycleListSource: activeCycleConfig?.source_url || OFFICIAL_DV_INSTRUCTIONS,
+        checkedAt: new Date().toISOString(),
+      };
+      setEligibilityResult(result);
+
+      if (saveEligibilityToProfile && session?.user?.id && supabase) {
+        const { error } = await supabase.from('user_eligibility_checks').insert({
+          user_id: session.user.id,
+          cycle: eligibilityForm.cycle,
+          answers: eligibilityForm,
+          overall_status: assessment.overallStatus,
+          country_status: assessment.country.status,
+          qualification_status: assessment.qualification.status,
+          result,
+        });
+        if (error) {
+          setEligibilityError('Не удалось сохранить результат. Попробуйте ещё раз.');
+        } else {
+          const { data } = await supabase.from('user_eligibility_checks')
+            .select('id,cycle,answers,overall_status,result,created_at')
+            .eq('user_id', session.user.id)
+            .order('created_at', { ascending: false })
+            .limit(5);
+          setEligibilityHistory(data || []);
+        }
+      } else if (saveEligibilityToProfile && !session?.user?.id) {
+        setEligibilityError('Войдите через Telegram, чтобы сохранить результат.');
+      }
+    } catch {
+      setEligibilityError('Не удалось выполнить проверку. Попробуйте ещё раз.');
+    } finally {
+      setEligibilitySaving(false);
+    }
+  }
+
+  function resetEligibilityCheck() {
+    triggerHaptic();
+    setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM });
+    setEligibilityStep(0);
+    setEligibilityResult(null);
+    setEligibilityError('');
+    setSaveEligibilityToProfile(false);
+  }
+
+  function openHistoryItem(item) {
+    if (!item?.result) return;
+    if (item.answers) setEligibilityForm({ ...EMPTY_ELIGIBILITY_FORM, ...item.answers, cycle: item.cycle || item.answers.cycle || EMPTY_ELIGIBILITY_FORM.cycle });
+    setEligibilityResult(item.result);
+    setEligibilityError('');
+  }
+
+  const resultStatus = eligibilityResult?.overallStatus || 'review';
+  const countryStatus = eligibilityResult?.country?.status || 'review';
+  const qualificationStatus = eligibilityResult?.qualification?.status || 'review';
+
   return (
-<div className="fullscreen-wizard service-workspace service-workspace--eligibility">
-            <div className="wizard-header-native service-page-heading">
-              <h2>{eligibilityResult ? 'Результат проверки' : 'Допуск к DV'}</h2>
-              <p>{eligibilityResult ? 'Персональная оценка шансов на участие' : `Шаг ${eligibilityStep + 1} из 3 · оценка страны рождения и квалификации`}</p>
+    <div className="fullscreen-wizard service-workspace service-workspace--eligibility">
+      <div className="eligibility-page-back">
+        <button type="button" onClick={() => handleNav('tools')}>
+          <span aria-hidden="true">‹</span> Сервисы
+        </button>
+      </div>
+
+      <div className="wizard-header-native service-page-heading eligibility-page-heading">
+        <h2>Допуск к лотерее</h2>
+        <p>
+          {eligibilityResult
+            ? 'Предварительная оценка по выбранному циклу DV'
+            : 'Шаг ' + visibleStep + ' из ' + totalSteps + ' · страна рождения и квалификация'}
+        </p>
+      </div>
+
+      {!eligibilityResult && (
+        <div className="native-progress-bar service-progress eligibility-progress" aria-label={'Прогресс: ' + progress + '%'}>
+          <span style={{ width: progress + '%' }} />
+        </div>
+      )}
+
+      <div key={eligibilityResult ? 'result' : 'step-' + eligibilityStep} className="wizard-step-container fade-slide-up service-step-panel eligibility-step-panel">
+        {!eligibilityResult && eligibilityStep === 0 && (
+          <>
+            <div className="native-info-box">
+              <Icon name="info" size={22} />
+              <p>Для участия в программе DV страна допуска обычно определяется местом рождения, а не текущим гражданством или страной проживания.</p>
             </div>
 
-            {!eligibilityResult && <div className="native-progress-bar service-progress"><span style={{ width: `${((eligibilityStep + 1) / 3) * 100}%` }} /></div>}
+            <label className="native-field">
+              <span>Программный цикл DV</span>
+              <div className="eligibility-select-wrap">
+                <select className="native-select" value={eligibilityForm.cycle} onChange={event => updateEligibilityField('cycle', event.target.value)}>
+                  <option value="DV-2027">DV-2027</option>
+                  <option value="DV-2028">DV-2028</option>
+                </select>
+              </div>
+            </label>
 
-            <div key={eligibilityResult ? "result" : "step-" + eligibilityStep} className="wizard-step-container fade-slide-up service-step-panel">
-              {!eligibilityResult && eligibilityStep === 0 && <>
-                <div className="native-info-box">
-                  <Icon name="info" size={24}/>
-                  <p>Для участия в программе DV страна допуска обычно определяется местом рождения, а не текущим гражданством или страной проживания.</p>
-                </div>
-                
-                <label className="native-field">
-                  <span>Программный цикл DV</span>
-                  <select className="native-select" value={eligibilityForm.cycle} onChange={e => updateEligibilityField('cycle', e.target.value)}>
-                    <option value="DV-2027">DV-2027</option><option value="DV-2028">DV-2028</option>
-                  </select>
-                </label>
-                
-                <label className="native-field">
-                  <span>В какой стране вы родились?</span>
-                  <select className="native-select" value={eligibilityForm.birthCountry} onChange={e => updateEligibilityField('birthCountry', e.target.value)}>
-                    <option value="">Выберите страну рождения</option>
-                    {COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}{item.territory ? ' · нужна сверка' : ''}</option>)}
-                  </select>
-                </label>
-
-                <div className="native-list-group" style={{ marginTop: '24px' }}>
-                  <a className="native-list-item" href={OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">
-                    <div className="list-icon"><Icon name="book" size={18}/></div>
-                    <div className="list-body"><strong>Официальные инструкции</strong><span>Проверить список стран Госдепартамента</span></div>
-                    <Icon name="arrow" size={16} className="chevron" />
-                  </a>
-                  <a className="native-list-item" href={OFFICIAL_DV_QUALIFICATIONS} target="_blank" rel="noreferrer">
-                    <div className="list-icon"><Icon name="book" size={18}/></div><div className="list-body"><strong>Квалификационные требования</strong><span>Образование и опыт работы</span></div><Icon name="arrow" size={16} className="chevron" />
-                  </a>
-                </div>
-              </>}
-
-              {!eligibilityResult && eligibilityStep === 1 && <>
-                <div className="native-info-box">
-                  <Icon name="info" size={24}/>
-                  <p>Если ваша страна рождения исключена, в некоторых случаях можно использовать страну рождения супруга или одного из родителей (chargeability).</p>
-                </div>
-                
-                <div className="native-sub-fields">
-                  <h3>Через супруга / супругу</h3>
-                  <label className="native-field">
-                    <span>Состоите ли вы в законном браке?</span>
-                    <select className="native-select" value={eligibilityForm.marriedAtEntry} onChange={e => updateEligibilityField('marriedAtEntry', e.target.value)}>
-                      <option value="no">Нет</option><option value="yes">Да</option><option value="unknown">Не уверен(а)</option>
-                    </select>
-                  </label>
-
-                  {eligibilityForm.marriedAtEntry === 'yes' && (
-                    <div className="eligibility-spouse-tip">
-                      <p>Совет для супругов: если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора. Подготовить фотографии для всех членов семьи можно в пакете за 399 ⭐.</p>
-                      <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <Icon name="arrow" size={14}/></button>
-                    </div>
-                  )}
-
-                  {eligibilityForm.marriedAtEntry === 'yes' && <>
-                    <label className="native-field">
-                      <span>Страна рождения супруга(и)</span>
-                      <select className="native-select" value={eligibilityForm.spouseCountry} onChange={e => updateEligibilityField('spouseCountry', e.target.value)}>
-                        <option value="">Выберите страну</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
-                      </select>
-                    </label>
-                    <label className="native-field">
-                      <span>Будет ли супруг / супруга указан(а) в той же заявке, и готовы ли вы въехать в США вместе, если обоим выдадут визы?</span>
-                      <select className="native-select" value={eligibilityForm.spouseWillEnterTogether} onChange={e => updateEligibilityField('spouseWillEnterTogether', e.target.value)}>
-                        <option value="unknown">Не уверен(а)</option><option value="yes">Да</option><option value="no">Нет</option>
-                      </select>
-                      <small>Оба супруга должны быть признаны имеющими право на визы и въехать вместе.</small>
-                    </label>
-                  </>}
-                </div>
-
-                <div className="native-sub-fields">
-                  <h3>Через родителей</h3>
-                  <label className="native-field">
-                    <span>Был ли хотя бы один из родителей рожден или проживал в стране вашего рождения на момент вашего рождения?</span>
-                    <select className="native-select" value={eligibilityForm.parentBornOrResidentInBirthCountry} onChange={e => updateEligibilityField('parentBornOrResidentInBirthCountry', e.target.value)}>
-                      <option value="unknown">Не знаю</option><option value="yes">Да</option><option value="no">Нет, ни один</option>
-                    </select>
-                  </label>
-
-                  {eligibilityForm.parentBornOrResidentInBirthCountry === 'no' && <>
-                    <label className="native-field">
-                      <span>Страна рождения матери</span>
-                      <select className="native-select" value={eligibilityForm.motherCountry} onChange={e => updateEligibilityField('motherCountry', e.target.value)}><option value="">Не указывать</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select>
-                    </label>
-                    <label className="native-field">
-                      <span>Страна рождения отца</span>
-                      <select className="native-select" value={eligibilityForm.fatherCountry} onChange={e => updateEligibilityField('fatherCountry', e.target.value)}><option value="">Не указывать</option>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select>
-                    </label>
-                  </>}
-                </div>
-              </>}
-
-              {!eligibilityResult && eligibilityStep === 2 && <>
-                <div className="native-info-box">
-                  <Icon name="info" size={24}/>
-                  <p>Эта проверка квалификации рассчитана на основного заявителя. Супругу и детям не нужно отдельно выполнять это требование.</p>
-                </div>
-                
-                <label className="native-field">
-                  <span>Завершили ли вы формальный курс образования (12 лет)?</span>
-                  <select className="native-select" value={eligibilityForm.education} onChange={e => updateEligibilityField('education', e.target.value)}>
-                    <option value="">Выберите ответ</option>
-                    <option value="completed">Да, завершил(а) полный курс</option>
-                    <option value="not_completed">Нет, не завершил(а)</option>
-                    <option value="ged_only">Только GED / сертификат эквивалентности</option>
-                    <option value="correspondence_only">Только заочное / correspondence обучение</option>
-                    <option value="unsure">Не уверен(а), требуется оценка</option>
-                  </select>
-                </label>
-
-                {eligibilityForm.education !== 'completed' && <div className="native-sub-fields">
-                  <h3>Альтернатива: трудовой опыт</h3>
-                  <label className="native-field">
-                    <span>Есть ли у вас не менее двух лет опыта за последние пять лет?</span>
-                    <select className="native-select" value={eligibilityForm.workTwoYearsLastFive} onChange={e => updateEligibilityField('workTwoYearsLastFive', e.target.value)}><option value="unknown">Не уверен(а)</option><option value="yes">Да</option><option value="no">Нет</option></select>
-                  </label>
-                  <label className="native-field">
-                    <span>Профессия относится к Job Zone 4 или 5 в O*NET?</span>
-                    <select className="native-select" value={eligibilityForm.workJobZone45} onChange={e => updateEligibilityField('workJobZone45', e.target.value)}><option value="unknown">Не проверял(а)</option><option value="yes">Да</option><option value="no">Нет</option></select>
-                  </label>
-                  <label className="native-field">
-                    <span>SVP rating профессии составляет 7.0 или выше?</span>
-                    <select className="native-select" value={eligibilityForm.workSvp7Plus} onChange={e => updateEligibilityField('workSvp7Plus', e.target.value)}><option value="unknown">Не проверял(а)</option><option value="yes">Да</option><option value="no">Нет</option></select>
-                  </label>
-                  <label className="native-field">
-                    <span>Название вашей профессии (необязательно)</span>
-                    <input className="native-input" value={eligibilityForm.occupation} onChange={e => updateEligibilityField('occupation', e.target.value)} placeholder="Например: инженер-механик" />
-                  </label>
-                  <div className="native-list-group" style={{ margin: 0 }}>
-                    <div className="native-list-item" onClick={() => window.open(ONET_SEARCH, '_blank')}>
-                      <div className="list-icon"><Icon name="search" size={18}/></div>
-                      <div className="list-body"><strong>Проверить O*NET</strong><span>База профессий США</span></div>
-                      <Icon name="arrow" size={16} className="chevron" />
-                    </div>
-                  </div>
-                </div>}
-
-                <div style={{ marginTop: '24px' }}>
-                  <label className="native-checkbox-label">
-                    <input type="checkbox" checked={saveEligibilityToProfile} onChange={e => setSaveEligibilityToProfile(e.target.checked)} />
-                    <span><b>Сохранить результат</b><small>Сохранится в истории вашего Telegram-профиля.</small></span>
-                  </label>
-                </div>
-              </>}
-
-              {eligibilityResult && <>
-                <div className={`result-banner ${eligibilityResult.overallStatus === 'pass' ? 'success' : eligibilityResult.overallStatus === 'fail' ? 'error' : 'warning'}`}>
-                  <div className="result-icon"><Icon name={eligibilityResult.overallStatus === 'pass' ? 'check' : eligibilityResult.overallStatus === 'fail' ? 'info' : 'shield'} size={24}/></div>
-                  <div className="result-content"><h3>{eligibilityResult.overallLabel}</h3><p>{eligibilityResult.summary}</p></div>
-                </div>
-
-                <div className="native-list-group">
-                  <div className="native-list-item">
-                    <div className="list-body">
-                      <strong>Страна допуска</strong>
-                      <span style={{ color: eligibilityResult.country.status === 'pass' ? 'var(--success)' : 'var(--warning)', marginTop: '4px' }}>{eligibilityResult.country.message}</span>
-                      {eligibilityResult.country.route && <span style={{ fontSize: '11px', marginTop: '4px' }}>Путь: {eligibilityResult.country.route}</span>}
-                    </div>
-                  </div>
-                  <div className="native-list-item">
-                    <div className="list-body">
-                      <strong>Образование / Работа</strong>
-                      <span style={{ color: eligibilityResult.qualification.status === 'pass' ? 'var(--success)' : 'var(--warning)', marginTop: '4px' }}>{eligibilityResult.qualification.message}</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="native-info-box warning">
-                  <Icon name="shield" size={24}/>
-                  <p>Это информационная оценка. Окончательное решение принимает Госдепартамент США.</p>
-                </div>
-
-                <p style={{ padding: '0 16px', fontSize: '13px', color: 'var(--muted)', textAlign: 'center', marginBottom: '24px' }}>
-                  {eligibilityResult.cycleListVerified ? `Список проверен редактором: ${new Date(eligibilityResult.cycleListLastVerifiedAt).toLocaleDateString('ru-RU')}. ` : `Список стран для ${eligibilityForm.cycle} пока не подтвержден в DV Navigator. `}
-                  <a href={eligibilityResult.cycleListSource || OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer" style={{ color: 'var(--brand-blue)' }}>Источник ↗</a>
-                </p>
-
-                {eligibilityHistoryMessage && <p className="native-inline-message" role="status">{eligibilityHistoryMessage}</p>}
-                {eligibilityHistory.length > 0 && <div style={{ marginTop: '32px' }}>
-                  <h3 style={{ fontSize: '20px', color: 'var(--ink)', marginBottom: '16px' }}>Последние проверки</h3>
-                  {eligibilityHistory.map(item => (
-                    <div className="history-card-native" key={item.id}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                         <span>{item.cycle}</span>
-                         <strong style={{ fontSize: '14px', color: item.overall_status === 'pass' ? 'var(--success)' : item.overall_status === 'fail' ? 'var(--danger)' : 'var(--warning)' }}>
-                           {item.overall_status === 'pass' ? 'Предварительно соответствует' : item.overall_status === 'fail' ? 'Не подтверждено' : 'Нужна проверка'}
-                         </strong>
-                      </div>
-                      <small>{new Date(item.created_at).toLocaleDateString('ru-RU')}</small>
-                    </div>
+            <label className="native-field">
+              <span>В какой стране вы родились?</span>
+              <div className="eligibility-select-wrap">
+                <select className="native-select" value={eligibilityForm.birthCountry} onChange={event => updateEligibilityField('birthCountry', event.target.value)}>
+                  <option value="">Выберите страну рождения</option>
+                  {COUNTRIES.map(item => (
+                    <option key={item.code} value={item.code}>
+                      {item.label}{item.territory ? ' · нужна сверка' : ''}
+                    </option>
                   ))}
-                </div>}
-              </>}
-              {eligibilityError && <div className="native-info-box error native-inline-error" role="alert"><Icon name="info" size={18}/><p>{eligibilityError}</p></div>}
+                </select>
+              </div>
+            </label>
+
+            {cycleConfigError && (
+              <div className="eligibility-branch-note is-review" role="status">
+                Не удалось автоматически загрузить перечень исключений. После продолжения результат по стране может потребовать ручной проверки.
+              </div>
+            )}
+
+            <div className="native-list-group eligibility-official-links">
+              <a className="native-list-item" href={OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">
+                <div className="list-icon"><Icon name="book" size={18} /></div>
+                <div className="list-body">
+                  <strong>Официальные инструкции</strong>
+                  <span>Список стран и правила программы</span>
+                </div>
+                <span className="eligibility-chevron" aria-hidden="true">›</span>
+              </a>
+              <a className="native-list-item" href={OFFICIAL_DV_QUALIFICATIONS} target="_blank" rel="noreferrer">
+                <div className="list-icon"><Icon name="book" size={18} /></div>
+                <div className="list-body">
+                  <strong>Квалификационные требования</strong>
+                  <span>Образование и опыт работы</span>
+                </div>
+                <span className="eligibility-chevron" aria-hidden="true">›</span>
+              </a>
+            </div>
+          </>
+        )}
+
+        {!eligibilityResult && eligibilityStep === 1 && (
+          <>
+            <div className="native-info-box">
+              <Icon name="info" size={22} />
+              <p>Этот шаг нужен, если страна рождения исключена из списка или требует ручной проверки. В отдельных случаях можно использовать страну рождения супруга или родителя.</p>
             </div>
 
-            <div className="bottom-action-bar">
-              {!eligibilityResult ? (
+            <div className="native-sub-fields">
+              <h3>Через супруга / супругу</h3>
+              <div className="native-field">
+                <span>Состоите ли вы в законном браке?</span>
+                <SegmentedChoice
+                  label="Состоите ли вы в законном браке?"
+                  value={eligibilityForm.marriedAtEntry}
+                  onChange={value => updateEligibilityField('marriedAtEntry', value)}
+                  options={YES_NO_UNKNOWN}
+                />
+              </div>
+
+              {eligibilityForm.marriedAtEntry === 'yes' && (
+                <div className="eligibility-spouse-tip">
+                  <p>Если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора.</p>
+                  <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <span aria-hidden="true">›</span></button>
+                </div>
+              )}
+
+              {eligibilityForm.marriedAtEntry === 'yes' && (
                 <>
-                  {eligibilityStep > 0 && <button className="btn-secondary" onClick={() => { setEligibilityError(''); setEligibilityStep(s => s - 1); }}>Назад</button>}
-                  {eligibilityStep < 2 ? <button className="btn-primary" onClick={() => { if (eligibilityStep === 0 && !eligibilityForm.birthCountry) { setEligibilityError('Выберите страну рождения'); return; } setEligibilityError(''); setEligibilityStep(s => s + 1); }}>Продолжить</button> : <button className="btn-primary" onClick={runEligibilityCheck} disabled={eligibilitySaving}>{eligibilitySaving && <span className="native-spinner native-spinner-inline" aria-hidden="true"/>}{eligibilitySaving ? 'Проверяем...' : 'Проверить соответствие'}</button>}
+                  <label className="native-field">
+                    <span>Страна рождения супруга(и)</span>
+                    <div className="eligibility-select-wrap">
+                      <select className="native-select" value={eligibilityForm.spouseCountry} onChange={event => updateEligibilityField('spouseCountry', event.target.value)}>
+                        <option value="">Выберите страну</option>
+                        {COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+                      </select>
+                    </div>
+                  </label>
+                  <div className="native-field">
+                    <span>Будет ли супруг(а) указан(а) в той же заявке и въедете ли вы вместе, если оба получите визы?</span>
+                    <SegmentedChoice
+                      label="Будете ли вы указаны в одной заявке и въедете ли вместе?"
+                      value={eligibilityForm.spouseWillEnterTogether}
+                      onChange={value => updateEligibilityField('spouseWillEnterTogether', value)}
+                      options={YES_NO_UNKNOWN}
+                    />
+                    <small>Для этого пути оба супруга должны быть указаны в одной заявке и въехать в США вместе.</small>
+                  </div>
                 </>
-              ) : (
-                <>
-                  <button className="btn-secondary" onClick={() => { setEligibilityResult(null); setEligibilityStep(2); }}>Изменить</button>
-                  <button className="btn-primary" onClick={resetEligibilityCheck}>Новая проверка</button>                </>
               )}
             </div>
+
+            <div className="native-sub-fields">
+              <h3>Через родителей</h3>
+              <div className="native-field">
+                <span>Был ли хотя бы один из родителей рождён или постоянно проживал в стране вашего рождения на момент вашего рождения?</span>
+                <SegmentedChoice
+                  label="Был ли родитель рождён или проживал в стране вашего рождения?"
+                  value={eligibilityForm.parentBornOrResidentInBirthCountry}
+                  onChange={value => updateEligibilityField('parentBornOrResidentInBirthCountry', value)}
+                  options={[
+                    { value: 'yes', label: 'Да' },
+                    { value: 'no', label: 'Нет' },
+                    { value: 'unknown', label: 'Не знаю' },
+                  ]}
+                />
+              </div>
+
+              {eligibilityForm.parentBornOrResidentInBirthCountry === 'no' && (
+                <>
+                  <label className="native-field">
+                    <span>Страна рождения матери</span>
+                    <div className="eligibility-select-wrap">
+                      <select className="native-select" value={eligibilityForm.motherCountry} onChange={event => updateEligibilityField('motherCountry', event.target.value)}>
+                        <option value="">Не указывать</option>
+                        {COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+                      </select>
+                    </div>
+                  </label>
+                  <label className="native-field">
+                    <span>Страна рождения отца</span>
+                    <div className="eligibility-select-wrap">
+                      <select className="native-select" value={eligibilityForm.fatherCountry} onChange={event => updateEligibilityField('fatherCountry', event.target.value)}>
+                        <option value="">Не указывать</option>
+                        {COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+                      </select>
+                    </div>
+                  </label>
+                </>
+              )}
+            </div>
+          </>
+        )}
+
+        {!eligibilityResult && eligibilityStep === 2 && (
+          <>
+            {skipChargeabilityStep && (
+              <div className="eligibility-branch-note is-pass">
+                Страна вашего рождения входит в подтверждённый список допуска. Проверка через супруга или родителей не требуется.
+              </div>
+            )}
+
+            <div className="native-info-box">
+              <Icon name="info" size={22} />
+              <p>Квалификационное требование проверяется для основного заявителя. Супругу и детям не нужно отдельно выполнять это условие.</p>
+            </div>
+
+            <div className="native-field">
+              <span>Завершили ли вы формальный курс школьного образования продолжительностью 12 лет?</span>
+              <SegmentedChoice
+                label="Завершили ли вы формальный курс школьного образования продолжительностью 12 лет?"
+                value={eligibilityForm.education}
+                onChange={value => updateEligibilityField('education', value)}
+                options={[
+                  { value: 'completed', label: 'Да' },
+                  { value: 'not_completed', label: 'Нет' },
+                  { value: 'unsure', label: 'Не уверен(а)' },
+                ]}
+              />
+              <small>Речь о формальном начальном и среднем образовании или его признанном эквиваленте. GED и только заочное обучение сами по себе не заменяют это требование.</small>
+            </div>
+
+            {eligibilityForm.education === 'not_completed' && (
+              <div className="native-sub-fields eligibility-work-alternative">
+                <h3>Альтернатива: трудовой опыт</h3>
+                <div className="native-field">
+                  <span>Есть ли у вас не менее двух лет квалифицируемого опыта за последние пять лет?</span>
+                  <SegmentedChoice
+                    label="Есть ли у вас не менее двух лет опыта за последние пять лет?"
+                    value={eligibilityForm.workTwoYearsLastFive}
+                    onChange={value => updateEligibilityField('workTwoYearsLastFive', value)}
+                    options={YES_NO_UNKNOWN}
+                  />
+                </div>
+                <div className="native-field">
+                  <span>Требует ли ваша профессия значительной подготовки или длительного обучения (Job Zone 4–5 в O*NET)?</span>
+                  <SegmentedChoice
+                    label="Относится ли профессия к Job Zone 4 или 5 в O*NET?"
+                    value={eligibilityForm.workJobZone45}
+                    onChange={value => updateEligibilityField('workJobZone45', value)}
+                    options={YES_NO_UNKNOWN}
+                  />
+                </div>
+                <div className="native-field">
+                  <span>Требует ли профессия не менее двух лет подготовки или опыта (SVP 7.0 или выше)?</span>
+                  <SegmentedChoice
+                    label="Требует ли профессия не менее двух лет подготовки или опыта?"
+                    value={eligibilityForm.workSvp7Plus}
+                    onChange={value => updateEligibilityField('workSvp7Plus', value)}
+                    options={YES_NO_UNKNOWN}
+                  />
+                </div>
+                <label className="native-field">
+                  <span>Название вашей профессии (необязательно)</span>
+                  <input className="native-input" value={eligibilityForm.occupation} onChange={event => updateEligibilityField('occupation', event.target.value)} placeholder="Например: инженер-механик" />
+                </label>
+                <a className="native-list-item eligibility-onet-link" href={ONET_SEARCH} target="_blank" rel="noreferrer">
+                  <div className="list-icon"><Icon name="search" size={18} /></div>
+                  <div className="list-body">
+                    <strong>Проверить профессию в O*NET</strong>
+                    <span>Официальная база профессий США</span>
+                  </div>
+                  <span className="eligibility-chevron" aria-hidden="true">›</span>
+                </a>
+              </div>
+            )}
+
+            {eligibilityForm.education === 'unsure' && (
+              <div className="eligibility-branch-note is-review">
+                Сначала нужно уточнить, соответствует ли ваше образование формальному 12-летнему курсу. Не выбирайте трудовой путь, пока этот вопрос не прояснён.
+              </div>
+            )}
+
+            <label className="native-checkbox-label eligibility-save-option">
+              <input type="checkbox" checked={saveEligibilityToProfile} onChange={event => setSaveEligibilityToProfile(event.target.checked)} />
+              <span>
+                <b>Сохранить результат</b>
+                <small>Он появится в истории проверок вашего Telegram-профиля.</small>
+              </span>
+            </label>
+          </>
+        )}
+
+        {eligibilityResult && (
+          <>
+            <div className={'result-banner ' + (resultStatus === 'pass' ? 'success' : resultStatus === 'fail' ? 'error' : 'warning') + ' eligibility-result-banner'}>
+              <div className="result-icon">
+                <Icon name={resultStatus === 'pass' ? 'check' : resultStatus === 'fail' ? 'info' : 'shield'} size={20} />
+              </div>
+              <div className="result-content">
+                <h3>{resultTitle(resultStatus)}</h3>
+                <p>{eligibilityResult.summary}</p>
+              </div>
+            </div>
+
+            <div className="native-list-group eligibility-criteria-list">
+              <div className="native-list-item eligibility-criteria-row">
+                <div className="list-body">
+                  <div className="eligibility-criteria-heading">
+                    <strong>Страна допуска</strong>
+                    <span className={'eligibility-status-pill ' + statusClass(countryStatus)}>{statusLabel(countryStatus)}</span>
+                  </div>
+                  <span className="eligibility-criteria-description">{eligibilityResult.country.message}</span>
+                  {eligibilityResult.country.route && <small>Путь: {eligibilityResult.country.route}</small>}
+                </div>
+              </div>
+              <div className="native-list-item eligibility-criteria-row">
+                <div className="list-body">
+                  <div className="eligibility-criteria-heading">
+                    <strong>Образование / опыт</strong>
+                    <span className={'eligibility-status-pill ' + statusClass(qualificationStatus)}>{statusLabel(qualificationStatus)}</span>
+                  </div>
+                  <span className="eligibility-criteria-description">{eligibilityResult.qualification.message}</span>
+                </div>
+              </div>
+            </div>
+
+            {eligibilityHistoryMessage && <p className="native-inline-message" role="status">{eligibilityHistoryMessage}</p>}
+            {eligibilityHistory.length > 0 && (
+              <section className="eligibility-history-section">
+                <h3>ПОСЛЕДНИЕ ПРОВЕРКИ</h3>
+                <div className="native-list-group eligibility-history-list">
+                  {eligibilityHistory.map(item => (
+                    <button
+                      className="eligibility-history-item"
+                      key={item.id}
+                      type="button"
+                      onClick={() => openHistoryItem(item)}
+                      disabled={!item.result}
+                      aria-label={'Открыть проверку ' + item.cycle + ' от ' + formatDate(item.created_at)}
+                    >
+                      <span className="eligibility-history-main">
+                        <strong>{item.cycle}</strong>
+                        <small>{formatDate(item.created_at)}</small>
+                      </span>
+                      <span className="eligibility-history-trailing">
+                        <span className={'eligibility-status-pill ' + statusClass(item.overall_status)}>{statusLabel(item.overall_status)}</span>
+                        <span className="eligibility-chevron" aria-hidden="true">›</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <div className="eligibility-result-footer">
+              <p>Оценка носит информационный характер. Окончательное решение принимает Госдепартамент США.</p>
+              <a href={eligibilityResult.cycleListSource || OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">
+                Официальные инструкции <span aria-hidden="true">›</span>
+              </a>
+            </div>
+          </>
+        )}
+
+        {eligibilityError && (
+          <div className="native-info-box error native-inline-error" role="alert">
+            <Icon name="info" size={18} />
+            <p>{eligibilityError}</p>
           </div>
+        )}
+      </div>
+
+      <div className="bottom-action-bar eligibility-bottom-action-bar">
+        {!eligibilityResult ? (
+          <>
+            {eligibilityStep > 0 && (
+              <button className="btn-secondary" type="button" onClick={goBack}>Назад</button>
+            )}
+            {eligibilityStep < 2 ? (
+              <button
+                className="btn-primary"
+                type="button"
+                onClick={continueEligibility}
+                disabled={eligibilityStep === 0 && (!eligibilityForm.birthCountry || cycleConfigLoading || cycleConfigCycle !== eligibilityForm.cycle)}
+              >
+                Продолжить
+              </button>
+            ) : (
+              <button className="btn-primary" type="button" onClick={runEligibilityCheck} disabled={eligibilitySaving || !eligibilityForm.education}>
+                {eligibilitySaving && <span className="native-spinner native-spinner-inline" aria-hidden="true" />}
+                {eligibilitySaving ? 'Проверяем...' : 'Проверить'}
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <button className="btn-secondary" type="button" onClick={() => { setEligibilityResult(null); setEligibilityStep(0); setEligibilityError(''); }}>
+              Изменить ответы
+            </button>
+            <button className="btn-primary" type="button" onClick={resetEligibilityCheck}>Новая проверка</button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

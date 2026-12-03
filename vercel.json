@@ -16,7 +16,8 @@
       "feature/home-dashboard-first-screen": false,
       "fix/home-news-heading-no-cycle": false,
       "feature/tools-page-information-architecture": false,
-      "fix/services-status-badge-layout": false
+      "fix/services-status-badge-layout": false,
+      "feature/eligibility-flow-polish": false
     }
   },
   "crons": [
