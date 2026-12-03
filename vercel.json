@@ -13,7 +13,8 @@
       "fix/family-photo-download-easy-consent": false,
       "fix/family-jpeg-compression-ratio": false,
       "fix/family-sheet-pinned-header-viewport": false,
-      "feature/home-dashboard-first-screen": false
+      "feature/home-dashboard-first-screen": false,
+      "fix/home-news-heading-no-cycle": false
     }
   },
   "crons": [
