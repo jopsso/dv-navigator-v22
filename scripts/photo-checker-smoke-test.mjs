@@ -1251,6 +1251,18 @@ assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-man
   'the manual checklist has no empty divider above or below the group');
 assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-checklist > label \+ label[\s\S]{0,100}border-top: 1px solid/,
   'checklist separators appear only between adjacent rows');
+assert.match(familyPhotoStylesSource, /padding: 0 16px calc\(28px \+ env\(safe-area-inset-bottom\)\)/,
+  'the mobile participant sheet uses only the iPhone safe-area bottom inset, not a tab-bar spacer');
+assert.match(familyPhotoStylesSource, /border-radius: 24px 24px 0 0 !important[\s\S]{0,120}box-sizing: border-box !important/,
+  'the mobile sheet reaches the display edge with rounded top corners only');
+assert.match(familyPhotoStylesSource, /background: rgba\(0, 0, 0, 0\.78\) !important[\s\S]{0,120}blur\(8px\) !important/,
+  'the participant sheet uses a strong blurred backdrop');
+assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-preview-actions[\s\S]{0,260}grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/,
+  'auto-crop and precision controls are presented as equal-width buttons');
+assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-precision-panel > summary::after[\s\S]{0,130}content: "⌄"/,
+  'the precision adjustment control has a visible disclosure arrow');
+assert.match(photoPageSource, /Наклон вверх\\\/вниз .*смотрите прямо в камеру и держите голову ровно/,
+  'head-tilt warning copy does not repeat its card title');
 assert.ok(familyPhotoStylesSource.includes('color: #FF453A')
   && familyPhotoStylesSource.includes('photo-family-danger-action')
   && familyPhotoStylesSource.includes('background: transparent !important'),
