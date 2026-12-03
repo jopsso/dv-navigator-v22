@@ -51,8 +51,8 @@ async function waitForPhotoResultWithDiagnostics(page, scenario) {
       isClosed: page.isClosed(),
       pageErrors,
       consoleErrors,
-      body: await page.locator('body').innerText().catch(() => '<body unavailable>'),
-      progress: await page.locator('[aria-label="Стадия AI-анализа"]').innerText().catch(() => null),
+      body: await page.locator('body').innerText({ timeout: 1000 }).catch(() => '<body unavailable>'),
+      progress: await page.locator('[aria-label="Стадия AI-анализа"]').innerText({ timeout: 1000 }).catch(() => null),
       uploadInputCount: await page.locator('.photo-dropzone input[type="file"]').count().catch(() => -1),
     };
     console.log('PHOTO RESULT DEBUG ' + JSON.stringify(debug));
@@ -78,6 +78,8 @@ async function makeImageFile(page, mimeType) {
 }
 
 test('Photo Checker trusts file signatures and keeps diagnostics behind the detailed report', async ({ page }) => {
+  // This scenario covers upload, settings, disclosures, crop controls and replacement on mobile.
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://storage.googleapis.com/**', route => route.abort());
