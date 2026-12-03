@@ -932,24 +932,31 @@ assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
 
 assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', allowMediaPipeMetrics = false \}/,
   'the final JPEG is decoded from its actual bytes before the second audit');
-assert.match(photoPageSource, /inspectPreparedPhotoBlob\(blob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
-  'family final JPEG audit reuses the current explicit MediaPipe consent');
+assert.doesNotMatch(photoPageSource.slice(photoPageSource.indexOf('async function createPreparedFamilyPhoto'), photoPageSource.indexOf('async function downloadDvPhoto')),
+  /inspectPreparedPhotoBlob/,
+  'family JPEG export does not repeat the original AI analysis');
 assert.match(photoPageSource, /inspectPreparedPhotoBlob\(outputBlob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
   'single final JPEG audit reuses the current explicit MediaPipe consent');
 assert.match(photoPageSource, /analysisMode: outputAnalysis\.analysisMode/,
   'the final single-photo report records which analysis mode actually ran');
-assert.match(photoPageSource, /finalAnalysisMode: finalAnalysis\.analysisMode/,
-  'the final family report records which analysis mode actually ran');
+assert.match(photoPageSource, /finalAnalysisMode: 'source-ai-reused'/,
+  'family JPEG export keeps the AI result from the source photo instead of rerunning it');
 assert.match(photoPageSource, /decodedWidth !== 600 \|\| outputAnalysis\.decodedHeight !== 600/,
   'the final single-photo audit verifies decoded output dimensions rather than assuming the canvas size');
-assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
-  'family cards retain the final JPEG visual audit instead of discarding its findings');
-assert.match(photoPageSource, /blockedIndex = photoBatchResults\.findIndex\(item => \([\s\S]{0,180}!item\.finalTechnicalReport[\s\S]{0,180}item\.finalTechnicalReport\.technicalStatus !== 'pass'[\s\S]{0,180}!item\.finalVisualReport/,
-  'family ZIP export fails closed if the prepared JPEG audit is missing or has technical errors');
-assert.match(photoPageSource, /item\.finalVisualReport\.warningCount \|\| 0\) > 0/,
-  'family archive export remains blocked while the prepared JPEG has automatic warnings');
-assert.match(photoPageSource, /Архив пока не сформирован: итоговый JPEG/,
-  'family archive gives a specific explanation when final photo audit blocks the ZIP');
+const familyPhotoExportStart = photoPageSource.indexOf('async function createPreparedFamilyPhoto(index, item)');
+const familyPhotoExportEnd = photoPageSource.indexOf('async function downloadDvPhoto', familyPhotoExportStart);
+const familyPhotoExportSource = familyPhotoExportStart >= 0 && familyPhotoExportEnd > familyPhotoExportStart
+  ? photoPageSource.slice(familyPhotoExportStart, familyPhotoExportEnd)
+  : '';
+assert.ok(familyPhotoExportSource.includes('evaluatePhotoMetadata({')
+  && familyPhotoExportSource.includes('finalTechnicalReport: technicalReport')
+  && familyPhotoExportSource.includes('finalVisualReport: null'),
+  'family JPEG export performs a technical validation while reusing the source visual report');
+assert.doesNotMatch(familyPhotoExportSource, /warningCount|familyManualChecks|finalAnalysis\.visualReport|inspectPreparedPhotoBlob/,
+  'AI findings and manual review never block or trigger a second family JPEG export audit');
+assert.match(photoPageSource, /Скачать все фото семьи \\(ZIP\\)/,
+  'family ZIP download stays available regardless of AI warnings');
+
 assert.doesNotMatch(photoPageSource, /photoExportInsights\.actions\.map\(action/,
   'single-photo prepared results do not duplicate visual guidance already shown before export');
 assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
