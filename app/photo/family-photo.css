@@ -225,7 +225,7 @@
   border-radius: 10px;
   color: #fff !important;
   background: #0A84FF !important;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 680;
 }
 .apple-family-person-edit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
@@ -413,6 +413,18 @@ html[data-dv-theme="dark"] .photo-workspace .photo-batch-card.photo-family-hero.
 .apple-family-member-status-copy h4 { margin: 0 !important; color: var(--apple-ink) !important; font-size: 14px !important; font-weight: 700 !important; line-height: 1.3 !important; }
 .apple-family-member-status-copy p { margin: 0 !important; color: var(--apple-secondary) !important; font-size: 12px !important; line-height: 1.45 !important; }
 .apple-family-results .photo-family-member-overview { justify-content: flex-start; }
+.apple-family-results .photo-family-member-overview.is-warning .photo-family-member-status-icon {
+  color: var(--apple-orange) !important;
+  background: rgba(255,159,10,.15) !important;
+}
+.apple-family-results .photo-family-member-overview.is-clear .photo-family-member-status-icon {
+  color: var(--apple-green) !important;
+  background: rgba(52,199,89,.12) !important;
+}
+.apple-family-results .photo-family-member-overview.is-review .photo-family-member-status-icon {
+  color: var(--apple-blue) !important;
+  background: rgba(0,122,255,.1) !important;
+}
 .apple-family-preview-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
 .apple-family-preview-actions > button,
 .apple-family-precision-panel > summary {
@@ -487,7 +499,7 @@ html[data-dv-theme="dark"] .photo-workspace .photo-batch-card.photo-family-hero.
 }
 .apple-family-results .photo-family-card-actions .photo-family-danger-action {
   min-height: 42px !important;
-  margin-top: 11px;
+  margin-top: 20px;
   color: #FF453A !important;
   background: transparent !important;
 }

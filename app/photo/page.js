@@ -519,6 +519,22 @@ function getPhotoResultActionPresentation(action) {
     statusLabel: action?.status === 'warning' ? 'Замечание AI' : 'Проверьте сами',
   };
 }
+function getFamilyVisibleIssueDetail(check, fallback = '') {
+  const detail = String(check?.detail || '');
+  if (check?.id !== 'frontal' || check?.status !== 'warning') return detail || fallback;
+  const readAngle = pattern => {
+    const match = pattern.exec(detail);
+    return match ? Number(match[1].replace(',', '.')) : 0;
+  };
+  const yaw = readAngle(/поворот\\s+([\\d.,]+)°/i);
+  const pitch = readAngle(/наклон вверх\\/вниз\\s+([\\d.,]+)°/i);
+  const roll = readAngle(/наклон в сторону\\s+([\\d.,]+)°/i);
+  if (roll > 5) return 'Положение головы: наклон в сторону ' + roll.toFixed(1) + '° — держите голову прямо.';
+  if (pitch > 10) return 'Положение головы: наклон вверх/вниз ' + pitch.toFixed(1) + '° — держите голову прямо.';
+  if (yaw > 10) return 'Положение головы: поворот ' + yaw.toFixed(1) + '° — смотрите прямо в объектив.';
+  return detail || fallback;
+}
+
 
 export default function PhotoPage() {
   const { hasPhotoPassAccess, hasPremiumAccess } = useGlobal();
@@ -1513,7 +1529,7 @@ export default function PhotoPage() {
                         const reportVisual = finalAuditAvailable ? item.finalVisualReport : { checks, warningCount: item.visualWarnings || 0, unknownCount: item.visualUnknown || 0 };
                         const reportChecks = Array.isArray(reportVisual.checks) ? reportVisual.checks : [];
                         const issueChecks = reportChecks.filter(check => check.status !== 'pass' && check.id !== 'eye-sharpness' && (check.label || check.detail));
-                        const primaryIssueCheck = issueChecks.find(check => check.status === 'warning') || issueChecks[0] || null;
+                        const primaryIssueCheck = issueChecks.find(check => check.id === 'frontal' && check.status === 'warning') || issueChecks.find(check => check.status === 'warning') || issueChecks[0] || null;
                         const effectiveStatus = finalAuditAvailable
                           ? getPhotoResultStatus({
                             technicalStatus: item.finalTechnicalReport.technicalStatus,
@@ -1690,7 +1706,7 @@ export default function PhotoPage() {
                                       <span className="photo-family-action-icon"><Icon name={presentation.icon} size={18}/></span>
                                       <span className="photo-family-action-copy">
                                         <strong>{presentation.title}</strong>
-                                        <small>{check.detail || presentation.description}</small>
+                                        <small>{getFamilyVisibleIssueDetail(check, presentation.description)}</small>
                                       </span>
                                     </div>;
                                   })}
