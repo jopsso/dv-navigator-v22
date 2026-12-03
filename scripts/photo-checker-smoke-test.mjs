@@ -1101,6 +1101,7 @@ assert.match(photoPageSource, /measurements\.landmarkQuality/,
 const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const familyPhotoStylesSource = readFileSync(new URL('../app/photo/family-photo.css', import.meta.url), 'utf8');
+const globalProviderSource = readFileSync(new URL('../app/GlobalProvider.js', import.meta.url), 'utf8');
 
 assert.ok(photoDesignSystemSource.includes('.photo-mode-switch') && photoDesignSystemSource.includes('.photo-upload-hero'),
   'the entry screen has dedicated responsive Apple-inspired styles');
@@ -1311,14 +1312,22 @@ assert.ok(familyExportHandler.includes('if (item.finalBlob) continue')
   'ZIP export preserves prepared JPEGs and automatically prepares only missing files');
 assert.doesNotMatch(familyExportHandler, /familyManualChecks|warningCount|ручную сверку|Сначала исправьте автоматические замечания/,
   'AI warnings and the manual checklist do not block family export');
-assert.ok(familyPhotoStylesSource.includes('top: max(12px, env(safe-area-inset-top))')
-  && familyPhotoStylesSource.includes('bottom: 0;')
+assert.match(photoPageSource, /import \{ createPortal \} from 'react-dom'/);
+assert.match(photoPageSource, /open=\{activeFamilySheetIndex === index\}/);
+assert.match(photoPageSource, /activeFamilySheetIndex === index && createPortal\([\s\S]{0,400}document\.body/);
+assert.match(photoPageSource, /className="apple-family-person-scroll"/);
+assert.ok(familyPhotoStylesSource.includes('.apple-family-sheet-layer')
+  && familyPhotoStylesSource.includes('position: fixed;')
   && familyPhotoStylesSource.includes('max-height: calc(100dvh - max(12px, env(safe-area-inset-top)))'),
-  'member details open in a full-height sheet positioned below the Telegram viewport header');
-assert.ok(familyPhotoStylesSource.includes('position: fixed !important') && familyPhotoStylesSource.includes('overflow-y: auto'),
-  'the member sheet scrolls independently and preserves the family list position');
-assert.match(familyPhotoStylesSource, /height: auto !important[\s\S]{0,140}max-height: calc\(100dvh - max\(12px, env\(safe-area-inset-top\)\)\)/,
-  'the mobile member sheet fills down to the viewport bottom instead of stopping at 92dvh');
+  'the family review is rendered in a viewport-level overlay');
+assert.ok(familyPhotoStylesSource.includes('.apple-family-person-body > .apple-family-sheet-header')
+  && familyPhotoStylesSource.includes('flex: 0 0 56px')
+  && familyPhotoStylesSource.includes('.apple-family-person-scroll')
+  && familyPhotoStylesSource.includes('overflow-y: auto'),
+  'the Done header remains outside the independently scrolling participant content');
+assert.match(globalProviderSource, /viewportStableHeight/);
+assert.match(globalProviderSource, /telegramApp\?\.expand\?\.\(\)/);
+assert.match(globalProviderSource, /Number\.isFinite\(stableTelegramHeight\)[\s\S]{0,180}stableTelegramHeight/);
 assert.match(familyPhotoStylesSource, /body:has\(\.apple-family-person-details\[open\]\) \.native-app-shell \.mobile-nav/,
   'the bottom tab bar is hidden while the participant sheet is open');
 assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-member-overview[\s\S]{0,180}flex-direction: row !important/,
@@ -1327,11 +1336,11 @@ assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-man
   'the manual checklist has no empty divider above or below the group');
 assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-checklist > label \+ label[\s\S]{0,100}border-top: 1px solid/,
   'checklist separators appear only between adjacent rows');
-assert.match(familyPhotoStylesSource, /padding: 0 16px calc\(28px \+ env\(safe-area-inset-bottom\)\)/,
-  'the mobile participant sheet uses only the iPhone safe-area bottom inset, not a tab-bar spacer');
-assert.match(familyPhotoStylesSource, /border-radius: 24px 24px 0 0 !important[\s\S]{0,120}box-sizing: border-box !important/,
+assert.match(familyPhotoStylesSource, /\.apple-family-person-scroll[\s\S]{0,240}padding: 14px 16px calc\(28px \+ env\(safe-area-inset-bottom\)\)/,
+  'the mobile participant content uses only the iPhone safe-area inset, not a tab-bar spacer');
+assert.match(familyPhotoStylesSource, /\.apple-family-sheet-layer > \.apple-family-person-body[\s\S]{0,700}border-radius: 24px 24px 0 0/,
   'the mobile sheet reaches the display edge with rounded top corners only');
-assert.match(familyPhotoStylesSource, /background: rgba\(0, 0, 0, 0\.78\) !important[\s\S]{0,120}blur\(8px\) !important/,
+assert.match(familyPhotoStylesSource, /\.apple-family-sheet-backdrop[\s\S]{0,360}background: rgba\(0,0,0,\.78\)[\s\S]{0,160}backdrop-filter: blur\(8px\)/,
   'the participant sheet uses a strong blurred backdrop');
 assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-preview-actions[\s\S]{0,260}grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/,
   'auto-crop and precision controls are presented as equal-width buttons');
