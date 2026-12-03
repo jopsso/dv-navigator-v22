@@ -101,7 +101,7 @@ assert.match(aiRoute, /accessTier/);
 assert.match(aiRoute, /deriveDvAccess/);
 assert.doesNotMatch(aiRoute, /const DAILY_LIMIT = 15/);
 assert.match(assistantPanel, /В бесплатном доступе доступны 2 вопроса в сутки/);
-assert.ok(assistantPanel.includes('const dailyLimit = hasPremiumAccess ? 20 : 2'));
+assert.match(assistantPanel, /dailyLimit = hasPremiumAccess \\? 20 : 2/);
 assert.match(assistantPanel, /quotaBlocked/);
 assert.match(assistantPanel, /premium_30d/);
 assert.doesNotMatch(assistantPanel, /Осталось сегодня:/);

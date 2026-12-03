@@ -604,6 +604,7 @@
     z-index: 30;
   }
   .native-app-shell .service-workspace--assistant .dv-assistant-composer-main textarea {
+    box-sizing: border-box !important;
     min-height: 40px !important;
     height: 40px;
     max-height: 110px;
