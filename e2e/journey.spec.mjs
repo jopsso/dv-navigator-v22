@@ -207,22 +207,21 @@ test('Winner Center keeps its access boundary for a guest', async ({ page }) => 
 });
 
 
-test('passport readiness checker validates file signatures locally and exposes the personal checklist', async ({ page }) => {
+test('Documents Vault separates entry data from the post-selection checklist and stores fields locally', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/documents');
-  await expect(page.getByRole('heading', { name: 'Проверка загранпаспорта' })).toBeVisible();
-  await expect(page.locator('.native-document-wrapper')).toBeVisible();
-  await expect(page.locator('.passport-checker-card.passport-file-card')).toBeVisible();
-  await expect(page.locator('.passport-checklist-card')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Сверка данных паспорта' })).toBeVisible();
-
-  const fileInput = page.locator('.passport-file-picker input[type="file"]');
-  await fileInput.setInputFiles({
-    name: 'sample.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.7\nLocal test only'),
-  });
-  await expect(page.getByText('PDF · базовая проверка пройдена')).toBeVisible();
-  await expect(page.getByText(/не подтверждает подлинность документа/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Документы', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Для заявки' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: /Хранится только на устройстве/ })).toBeVisible();
+  await expect(page.getByText('Фамилия · Last / Family Name')).toBeVisible();
+  await expect(page.getByText('Имя · First Name')).toBeVisible();
+  await expect(page.getByText('Сверка оригинала загранпаспорта')).toBeVisible();
+  await page.getByRole('tab', { name: 'После отбора' }).click();
+  await expect(page.getByText('Отмечено 0 из 8 пунктов')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Гражданские документы' })).toBeVisible();
+  await expect(page.getByText('Справки и воинский учёт')).toBeVisible();
+  await expect(page.getByText('Переводы на английский язык')).toBeVisible();
+  await expect(page.getByText(/Нотариальное заверение не является универсальным требованием/)).toBeVisible();
 });
 test('AI assistant keeps Telegram auth and API-backed chat inside the native wrapper', async ({ page }) => {
   await page.goto('/assistant');

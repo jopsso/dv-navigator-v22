@@ -8,6 +8,7 @@ import { useChecklistProgress } from '../hooks/use-checklist-progress';
 import PersonalJourneyCard from '../components/PersonalJourneyCard';
 import { buildPreparationJourney } from '../../lib/dv-journey.mjs';
 import { Icon } from '../components/AppUi';
+import { readDocumentVaultProfile, subscribeDocumentVault } from '../../lib/document-vault.mjs';
 
 const tasks = [
   { id: 'eligibility', title: 'Проверить предварительное соответствие', detail: 'Страна допуска, образование и условия выбранного цикла DV', tag: 'Старт' },
@@ -29,6 +30,13 @@ export default function PreparationPage() {
 
   const [eligibilityHistory, setEligibilityHistory] = useState([]);
   const [journeyMessage, setJourneyMessage] = useState('');
+  const [documentVaultProfile, setDocumentVaultProfile] = useState(null);
+
+  useEffect(() => {
+    const syncDocumentVault = profile => setDocumentVaultProfile(profile);
+    syncDocumentVault(readDocumentVaultProfile());
+    return subscribeDocumentVault(syncDocumentVault);
+  }, []);
 
   useEffect(() => {
     if (!supabase || !session?.user?.id) {
@@ -75,6 +83,10 @@ export default function PreparationPage() {
 
   function openPersonalJourney() {
     triggerHaptic();
+    if (preparationJourney.targetSection === 'documents') {
+      router.push('/documents?from=preparation');
+      return;
+    }
     router.push(`/${preparationJourney.targetSection}`);
   }
 
@@ -125,6 +137,28 @@ export default function PreparationPage() {
           showDecorativeGlobe
           className="hero-card fade-slide-up"
         />
+
+        <div className="native-list-group" style={{ marginTop: '18px', marginBottom: '20px' }}>
+          <button
+            type="button"
+            className="native-list-item"
+            onClick={() => router.push('/documents?from=preparation')}
+            style={{ width: '100%', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
+          >
+            <span className="list-icon" style={{ background: '#E9F2FF', color: '#0A84FF' }}><Icon name="folder" size={18} /></span>
+            <span className="list-body">
+              <strong>Личные данные и документы</strong>
+              <span>{documentVaultProfile
+                ? ((documentVaultProfile.applicant.firstName || documentVaultProfile.applicant.lastName)
+                  ? 'Заявитель: ' + [documentVaultProfile.applicant.firstName, documentVaultProfile.applicant.lastName].filter(Boolean).join(' ')
+                  : 'Добавьте ФИО заявителя') + (documentVaultProfile.family.length
+                    ? ' · членов семьи: ' + documentVaultProfile.family.length
+                    : ' · семья не добавлена')
+                : 'Локальные данные для анкеты, семьи и документов после отбора'}</span>
+            </span>
+            <Icon name="chevron-right" size={16} />
+          </button>
+        </div>
 
         <h3 className="native-preparation-checklist-heading">Базовые шаги</h3>
         <div className="native-list-group native-checklist-group native-preparation-checklist">

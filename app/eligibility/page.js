@@ -158,6 +158,17 @@ export default function EligibilityPage() {
         }
         setEligibilityHistoryMessage('');
         setEligibilityHistory(data || []);
+        const previousBirthCountry = data?.[0]?.answers?.birthCountry;
+        if (previousBirthCountry && typeof window !== 'undefined') {
+          const country = COUNTRIES.find(item => item.code === previousBirthCountry);
+          try {
+            window.localStorage.setItem('dv-document-vault-eligibility-country-v1', JSON.stringify({
+              code: previousBirthCountry,
+              label: country?.label || previousBirthCountry,
+              updatedAt: new Date().toISOString(),
+            }));
+          } catch {}
+        }
       })
       .catch(() => {
         if (active) setEligibilityHistoryMessage('История проверок пока недоступна.');
@@ -178,6 +189,16 @@ export default function EligibilityPage() {
 
   function updateEligibilityField(field, value) {
     setEligibilityForm(current => ({ ...current, [field]: value }));
+    if (field === 'birthCountry' && typeof window !== 'undefined') {
+      const country = COUNTRIES.find(item => item.code === value);
+      try {
+        window.localStorage.setItem('dv-document-vault-eligibility-country-v1', JSON.stringify({
+          code: value,
+          label: country?.label || value,
+          updatedAt: new Date().toISOString(),
+        }));
+      } catch {}
+    }
     setEligibilityResult(null);
     setEligibilityError('');
   }

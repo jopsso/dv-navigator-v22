@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '../components/AppUi';
-import { getPassportReadinessSnapshot } from '../components/PassportReadinessChecker';
+import { readDocumentVaultProfile, subscribeDocumentVault } from '../../lib/document-vault.mjs';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import './tools-page.css';
@@ -32,7 +32,7 @@ const serviceGroups = [
       {
         id: 'documents',
         title: 'Документы',
-        description: 'Проверка загранпаспорта и ключевых данных',
+        description: 'Личные данные для заявки и трекер документов после отбора',
         icon: 'folder',
         tone: 'documents',
         statusKey: 'documents',
@@ -68,9 +68,11 @@ function getEligibilityIndicator(record) {
   return { label: 'Есть замечания', tone: 'warning' };
 }
 
-function getPassportIndicator(snapshot) {
-  if (!snapshot || snapshot.state === 'not-started') return null;
-  if (snapshot.state === 'complete') return { label: 'Готово', tone: 'success' };
+function getDocumentVaultIndicator(profile) {
+  if (!profile) return null;
+  const checkedCount = profile.originalChecks.filter(Boolean).length + profile.afterSelectionChecks.filter(Boolean).length;
+  if (checkedCount === 0) return null;
+  if (checkedCount === 12) return { label: 'Готово', tone: 'success' };
   return { label: 'В процессе', tone: 'neutral' };
 }
 
@@ -83,13 +85,9 @@ export default function ToolsPage() {
   useEffect(() => {
     const userId = session?.user?.id;
     setEligibilityStatus(null);
-    setDocumentsStatus(null);
     if (!userId) return undefined;
 
     let active = true;
-    const passportSnapshot = getPassportReadinessSnapshot(userId, 'DV-2027');
-    setDocumentsStatus(getPassportIndicator(passportSnapshot));
-
     if (supabase) {
       supabase
         .from('user_eligibility_checks')
@@ -110,6 +108,12 @@ export default function ToolsPage() {
       active = false;
     };
   }, [session?.user?.id]);
+
+  useEffect(() => {
+    const syncDocumentVault = profile => setDocumentsStatus(getDocumentVaultIndicator(profile));
+    syncDocumentVault(readDocumentVaultProfile());
+    return subscribeDocumentVault(syncDocumentVault);
+  }, []);
 
   const statusByKey = {
     eligibility: eligibilityStatus,
