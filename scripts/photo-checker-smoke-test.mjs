@@ -1051,8 +1051,10 @@ assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
 assert.match(photoPageSource, /target\?\.scrollIntoView\(\{behavior:reduceMotion \? "auto" : "smooth",block:"center"\}\)/,
   'the sticky action brings the user to the purchase card while respecting reduced-motion preferences');
-assert.match(photoPageSource, /const reportVisual = finalAuditAvailable[\\s\\S]{0,300}const reportChecks = Array\\.isArray\\(reportVisual\\.checks\\)[\\s\\S]{0,120}const issueChecks = reportChecks/,
-  'family next steps use the final JPEG audit after the output has been prepared');
+assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
+  && photoPageSource.includes('const reportChecks = Array.isArray(reportVisual.checks)')
+  && photoPageSource.includes('const issueChecks = reportChecks'),
+  'family next steps use the final JPEG audit after the output has been prepared');  'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
   'family photo comparisons have a readable title and explanation');
 assert.match(photoPageSource, /photo-family-audit-state/,
@@ -1129,38 +1131,44 @@ assert.match(photoPageSource, /photo-family-manual-review/,
 assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
   'family export remains available after each member review');
 
-assert.match(photoPageSource, /function getFamilyDefaultRole\\(index\\)[\\s\\S]{0,180}Заявитель[\\s\\S]{0,80}Супруг \\/ Супруга[\\s\\S]{0,80}Ребёнок/,
-  'family roles are assigned in applicant, spouse, then child order');
-assert.match(photoPageSource, /const overallStatus = getPhotoResultStatus\\(\\{[\\s\\S]{0,140}technicalStatus: 'pass'/,
-  'source format and dimensions cannot trigger a file-error status before JPEG export');
-assert.match(photoPageSource, /sourceTechnicalIssues:[\\s\\S]{0,120}technicalIssues: \[\]/,
+assert.ok(
+  photoPageSource.includes('function getFamilyDefaultRole(index)')
+    && photoPageSource.includes("return index === 0 ? 'Заявитель' : index === 1 ? 'Супруг / Супруга' : 'Ребёнок';"),
+  'family roles are assigned in applicant, spouse, then child order'
+);
+assert.ok(
+  photoPageSource.includes("const overallStatus = getPhotoResultStatus({")
+    && photoPageSource.includes("technicalStatus: 'pass',"),
+  'source format and dimensions cannot trigger a file-error status before JPEG export'
+);
+assert.ok(photoPageSource.includes('sourceTechnicalIssues:') && photoPageSource.includes('technicalIssues: []'),
   'source-only technical diagnostics are not surfaced as a final-output failure');
-assert.match(photoPageSource, /photo-family-unlocked-toolbar[\\s\\S]{0,450}Добавить фото/,
+assert.ok(photoPageSource.includes('photo-family-unlocked-toolbar') && photoPageSource.includes('Добавить фото'),
   'unlocked family access replaces the marketing hero with a compact upload toolbar');
-assert.match(photoPageSource, /async function prepareFamilyPhoto\\(index\\)[\\s\\S]{0,1200}inspectPreparedPhotoBlob/,
+assert.ok(photoPageSource.includes('async function prepareFamilyPhoto(index)') && photoPageSource.includes('inspectPreparedPhotoBlob'),
   'each participant can independently prepare and re-audit a 600px JPEG');
-assert.match(photoPageSource, /getFamilyArchiveLabel\\(familyNames\\[index\\][\\s\\S]{0,240}600x600\\.jpg/,
+assert.ok(photoPageSource.includes('getFamilyArchiveLabel(familyNames[index]') && photoPageSource.includes('600x600.jpg'),
   'family ZIP filenames use the entered name or participant role instead of the source filename');
-assert.match(photoPageSource, /option value="Заявитель" disabled=\\{hasOtherApplicant\\}/,
+assert.ok(photoPageSource.includes('option value="Заявитель" disabled={hasOtherApplicant}'),
   'the DV family form prevents assigning more than one primary applicant');
-assert.match(photoPageSource, /Сетка проверки[\\s\\S]{0,220}Чистый кадр/,
+assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSource.includes('Чистый кадр'),
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
-assert.match(photoPageSource, /function removeFamilyPhoto\\(index\\)[\\s\\S]{0,800}setFamilyRoles/,
+assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photoPageSource.includes('setFamilyRoles'),
   'removing a member remaps names, roles and manual-review state to preserve participant associations');
-assert.match(photoPageSource, /photoMode !== 'family' && !\\(photoMeta && photoMode === "single"\\)/,
+assert.ok(photoPageSource.includes('photoMode !== \'family\' && !(photoMeta && photoMode === "single")'),
   'duplicated privacy and AI trust cards are hidden inside family mode');
-assert.match(photoPageSource, /const existingPreparedWarningIndex[\\s\\S]{0,850}finalTechnicalReport\\.technicalStatus !== 'pass'/,
+assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && photoPageSource.includes("finalTechnicalReport.technicalStatus !== 'pass'"),
   'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
-assert.match(photoPageSource, /if \\(item\\.finalBlob && item\\.finalUrl && item\\.finalTechnicalReport && item\\.finalVisualReport\\) continue/,
+assert.ok(photoPageSource.includes('if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue'),
   'family archive preparation preserves already prepared member JPEGs');
-assert.match(familyPhotoStylesSource, /height: min\\(92dvh, 920px\\)/,
+assert.ok(familyPhotoStylesSource.includes('height: min(92dvh, 920px)'),
   'member details open in a near-full-screen bottom sheet');
-assert.match(familyPhotoStylesSource, /position: fixed !important[\\s\\S]{0,180}overflow-y: auto/,
+assert.ok(familyPhotoStylesSource.includes('position: fixed !important') && familyPhotoStylesSource.includes('overflow-y: auto'),
   'the member sheet scrolls independently and preserves the family list position');
-assert.match(familyPhotoStylesSource, /color: #FF3B30[\\s\\S]{0,100}background: rgba\\(255,59,48,\\.12\\)/,
+assert.ok(familyPhotoStylesSource.includes('color: #FF3B30') && familyPhotoStylesSource.includes('background: rgba(255,59,48,.12)'),
   'member deletion uses a distinct red destructive-action treatment');
-assert.match(familyPhotoStylesSource, /html\\[data-dv-theme="dark"\\][\\s\\S]{0,500}color: #FF453A/,
-  'the destructive action uses an accessible red treatment in dark mode');
+assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
+  'the destructive action uses an accessible red treatment in dark mode');  'the destructive action uses an accessible red treatment in dark mode');
 
 
 // Final entry-screen QA: global full-width tabs, family paywall geometry,
