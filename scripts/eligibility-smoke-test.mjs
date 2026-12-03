@@ -72,6 +72,7 @@ assert.equal(COUNTRIES.find(item => item.code === 'BD')?.territory, false, 'Bang
 assert.equal(COUNTRIES.find(item => item.code === 'HK')?.territory, true, 'Hong Kong must be manually reviewed');
 
 const page = readFileSync(new URL('../app/eligibility/page.js', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../app/eligibility/eligibility.css', import.meta.url), 'utf8');
 assert.match(page, /isBirthCountryEligible\(eligibilityForm\.birthCountry, cycleConfig\)/, 'wizard must use verified country status for conditional branching');
 assert.match(page, /marriedAtEntry: ''/, 'marriage choice must start unselected');
 assert.match(page, /parentBornOrResidentInBirthCountry: ''/, 'parent-path choice must start unselected');
