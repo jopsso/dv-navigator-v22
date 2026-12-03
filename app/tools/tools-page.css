@@ -117,38 +117,49 @@
   flex-direction: column;
   gap: 4px;
 }
+.native-app-shell .tools-service-heading-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .native-app-shell .tools-service-copy strong {
   display: block;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
   color: var(--ink);
   font-size: 15px;
   font-weight: 650;
   line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.native-app-shell .tools-service-copy > span {
-  display: -webkit-box;
-  overflow: hidden;
+.native-app-shell .tools-service-description {
+  display: block;
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
   white-space: normal;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .native-app-shell .tools-service-status {
   display: inline-flex;
-  max-width: 108px;
+  max-width: none;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  padding: 5px 7px;
+  padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   line-height: 1.15;
   text-align: center;
-  white-space: normal;
+  white-space: nowrap;
 }
 .native-app-shell .tools-service-status--success {
   color: #248A3D;
@@ -226,19 +237,21 @@ html[data-dv-theme="dark"] .native-app-shell .tools-service-status--danger {
   background: rgba(255,59,48,.16);
 }
 html[data-dv-theme="dark"] .native-app-shell .tools-service-chevron {
-  color: rgba(235,235,245,.3);
+  color: rgba(235,235,245,.35);
 }
 @media (max-width: 520px) {
   .native-app-shell .tools-service-header { padding: 8px 20px 17px; }
   .native-app-shell .tools-service-content { gap: 20px; padding: 0 20px 18px; }
   .native-app-shell .tools-service-item { min-height: 70px; padding: 14px 12px 14px 16px; gap: 12px; }
   .native-app-shell .tools-service-item + .tools-service-item::before { left: 68px; }
-  .native-app-shell .tools-service-status { max-width: 92px; padding: 5px 6px; font-size: 9px; }
+  .native-app-shell .tools-service-status { padding: 3px 8px; font-size: 11px; }
 }
 @media (max-width: 360px) {
   .native-app-shell .tools-service-header h2 { font-size: 26px; }
   .native-app-shell .tools-service-content { padding-inline: 16px; }
   .native-app-shell .tools-service-item { gap: 9px; padding-right: 10px; padding-left: 12px; }
   .native-app-shell .tools-service-item + .tools-service-item::before { left: 61px; }
-  .native-app-shell .tools-service-status { max-width: 78px; font-size: 9px; }
+  .native-app-shell .tools-service-heading-row { gap: 5px; }
+  .native-app-shell .tools-service-copy strong { font-size: 13px; }
+  .native-app-shell .tools-service-status { padding: 2px 5px; font-size: 9px; }
 }
