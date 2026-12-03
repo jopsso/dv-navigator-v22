@@ -491,7 +491,8 @@ assert.ok(validatorSource.includes('metrics-consent-not-granted'));
 assert.ok(validatorSource.includes("? 'pixel-only'"));
 
 const photoPage = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
-assert.ok(photoPage.includes('Фото обрабатывается на вашем устройстве'));
+assert.ok(photoPage.includes('Распознавание лица, измерения и кадрирование выполняются на устройстве'));
+assert.ok(photoPage.includes('Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase'));
 assert.ok(photoPage.includes('role="progressbar"'));
 assert.ok(photoPage.includes('photoAnalysisProgress'));
 assert.ok(photoPage.includes('photoTelemetryConsent'));
