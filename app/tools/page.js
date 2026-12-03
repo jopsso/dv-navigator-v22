@@ -145,7 +145,7 @@ export default function ToolsPage() {
                     onClick={() => handleNav(item.id)}
                   >
                     <span
-                      className={'list-icon tools-service-icon tools-service-icon--' + item.tone}
+                      className={`list-icon tools-service-icon tools-service-icon--${item.tone}`}
                       aria-hidden="true"
                     >
                       <Icon name={item.icon} size={20} />
