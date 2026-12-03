@@ -13,7 +13,6 @@ const navItems = [
   { id: 'profile', label: 'Профиль', short: 'Профиль', icon: 'user' },
 ];
 
-
 function PremiumNavIcon({ name, active }) {
   const common = { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': true, focusable: false };
   if (name === 'home') return <svg {...common} fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{active ? <path d="M3 10.8 12 3l9 7.8V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /> : <path d="m3 10.8 9-7.8 9 7.8M5 9.5V20h5v-6h4v6h5V9.5" />}</svg>;
@@ -35,6 +34,34 @@ export default function NativeShell({ children }) {
     const supported = new Set(['tools', 'preparation', 'library', 'profile', 'eligibility', 'photo', 'documents', 'assistant', 'winner', 'premium', 'news']);
     if (requested && supported.has(requested)) router.replace('/' + requested);
   }, [pathname, router]);
+
+  useEffect(() => {
+    if (currentRoute !== 'assistant') return undefined;
+    const shell = document.querySelector('.native-app-shell');
+    if (!shell) return undefined;
+
+    const isComposerInput = element => (
+      element instanceof HTMLElement &&
+      element.matches('.service-workspace--assistant .dv-assistant-composer textarea')
+    );
+    const syncFocus = element => {
+      if (isComposerInput(element)) shell.setAttribute('data-assistant-input-focused', 'true');
+      else shell.removeAttribute('data-assistant-input-focused');
+    };
+    const handleFocusIn = event => syncFocus(event.target);
+    const handleFocusOut = () => {
+      window.requestAnimationFrame(() => syncFocus(document.activeElement));
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+      shell.removeAttribute('data-assistant-input-focused');
+    };
+  }, [currentRoute]);
+
   const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(currentRoute)
     ? 'tools'
     : currentRoute === 'winner'
@@ -43,19 +70,23 @@ export default function NativeShell({ children }) {
         ? 'library'
         : currentRoute;
 
-  const handleNav = (id) => {
+  const handleNav = id => {
     triggerHaptic();
-    router.push(`/${id}`);
+    router.push('/' + id);
   };
 
+  const shellClassName = 'app-shell native-app-shell'
+    + (currentRoute === 'photo' ? ' photo-entry-shell' : '')
+    + (currentRoute === 'assistant' ? ' assistant-app-shell' : '');
+
   return (
-    <div className={'app-shell native-app-shell' + (currentRoute === 'photo' ? ' photo-entry-shell' : '')}>
+    <div className={shellClassName}>
       <aside className="sidebar">
         <div style={{ padding: '24px 16px' }}>
           <a
             className="brand-lockup"
             href="/"
-            onClick={(event) => {
+            onClick={event => {
               event.preventDefault();
               handleNav('');
             }}
@@ -72,11 +103,11 @@ export default function NativeShell({ children }) {
         </div>
 
         <nav className="side-nav" aria-label="Основная навигация" style={{ padding: '0 8px' }}>
-          {navItems.map((item) => (
+          {navItems.map(item => (
             <button
               type="button"
               key={item.id}
-              className={`native-list-item ${activeNavId === item.id ? 'active' : ''}`}
+              className={'native-list-item ' + (activeNavId === item.id ? 'active' : '')}
               aria-current={activeNavId === item.id ? 'page' : undefined}
               style={{
                 border: 'none',
@@ -107,7 +138,7 @@ export default function NativeShell({ children }) {
       </main>
 
       <nav className={'mobile-nav' + (currentRoute === 'photo' ? ' photo-mobile-nav' : '')} aria-label="Основная навигация">
-        {navItems.map((item) => (
+        {navItems.map(item => (
           <button
             type="button"
             key={item.id}
