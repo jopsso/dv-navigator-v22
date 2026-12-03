@@ -99,7 +99,7 @@ assert.match(component, /Скопировать/);
 assert.match(component, /Нет в паспорте/);
 assert.match(component, /Указано в паспорте/);
 assert.match(component, /P<RUS/);
-assert.match(component, /страница подтверждения DS-260 \\(Confirmation Page\\)/);
+assert.match(component, /страница подтверждения DS-260 \(Confirmation Page\)/);
 assert.doesNotMatch(component, /DS-260 confirmation page/);
 assert.match(component, /срока действия паспорта/);
 assert.match(component, /10 апреля 2026 года/);
