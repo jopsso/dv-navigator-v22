@@ -52,8 +52,8 @@ for (const destination of ['eligibility', 'photo', 'documents', 'assistant', 'ne
 }
 assert.match(shell, /id: 'preparation', label: 'Мой план'/, 'Preparation remains available in primary navigation');
 
-assert.match(documents, /PassportReadinessChecker/);
-assert.match(documents, /session\?\.user\?\.id/);
+assert.match(documents, /DocumentsVault/);
+assert.match(documents, /documents-vault\.css/);
 assert.match(documents, /service-workspace--documents/);
 assert.match(assistant, /DvAssistantPanel/);
 assert.match(assistant, /onQuotaUpdate=\{setAiQuotaSnapshot\}/);
