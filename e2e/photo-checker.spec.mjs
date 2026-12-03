@@ -329,10 +329,12 @@ test('family photo batch remains access-gated for guests', async ({ page }) => {
 });
 
 
-test('family member review sheet stays below the Telegram viewport header and exposes its action hierarchy', async ({ page }) => {
+test('family member review sheet stays below the Telegram header and presents three clear actions', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/photo');
   const sheetStyles = await page.evaluate(() => {
+    const root = document.createElement('section');
+    root.className = 'apple-family-results';
     const wrapper = document.createElement('details');
     wrapper.className = 'apple-family-person-details';
     wrapper.open = true;
@@ -341,10 +343,25 @@ test('family member review sheet stays below the Telegram viewport header and ex
     const header = document.createElement('div');
     header.className = 'apple-family-sheet-header';
     sheet.appendChild(header);
+    const actions = document.createElement('div');
+    actions.className = 'photo-family-card-actions';
+    const prepare = document.createElement('button');
+    prepare.className = 'photo-family-prepare-action';
+    prepare.textContent = 'Подготовить JPEG (600 × 600)';
+    const replace = document.createElement('label');
+    replace.className = 'photo-family-replace';
+    replace.textContent = 'Заменить фото';
+    const remove = document.createElement('button');
+    remove.className = 'photo-family-danger-action';
+    remove.textContent = 'Удалить участника';
+    actions.append(prepare, replace, remove);
+    sheet.append(header, actions);
     wrapper.appendChild(sheet);
-    document.body.appendChild(wrapper);
+    root.appendChild(wrapper);
+    document.body.appendChild(root);
     const sheetStyle = getComputedStyle(sheet);
     const headerStyle = getComputedStyle(header);
+    const actionsStyle = getComputedStyle(actions);
     const result = {
       top: sheetStyle.top,
       bottom: sheetStyle.bottom,
@@ -353,8 +370,13 @@ test('family member review sheet stays below the Telegram viewport header and ex
       headerTop: headerStyle.top,
       headerHeight: headerStyle.minHeight,
       headerZ: Number(headerStyle.zIndex),
+      actionCount: actions.children.length,
+      actionLayout: actionsStyle.display,
+      primaryBackground: getComputedStyle(prepare).backgroundColor,
+      secondaryBackground: getComputedStyle(replace).backgroundColor,
+      destructiveColor: getComputedStyle(remove).color,
     };
-    wrapper.remove();
+    root.remove();
     return result;
   });
   expect(sheetStyles.top).toMatch(/12px/);
@@ -364,4 +386,9 @@ test('family member review sheet stays below the Telegram viewport header and ex
   expect(sheetStyles.headerTop).toBe('0px');
   expect(sheetStyles.headerHeight).toBe('52px');
   expect(sheetStyles.headerZ).toBeGreaterThanOrEqual(30);
+  expect(sheetStyles.actionCount).toBe(3);
+  expect(sheetStyles.actionLayout).toBe('grid');
+  expect(sheetStyles.primaryBackground).toBe('rgb(10, 132, 255)');
+  expect(sheetStyles.secondaryBackground).toBe('rgb(229, 229, 234)');
+  expect(sheetStyles.destructiveColor).toBe('rgb(255, 69, 58)');
 });
