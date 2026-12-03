@@ -88,7 +88,7 @@ assert.match(photo, /requestedPhotoParticipant/);
 assert.match(photo, /setActiveFamilySheetIndex\(requestedPhotoParticipant\.index\)/);
 assert.match(documentVault, /passportScanPrepared/);
 assert.match(documentVault, /id: 'applicant'/);
-assert.match(documents, /JPEG-скан биографической и подписной страниц подготовлен на устройстве/);
+assert.ok(documents.includes('JPEG/JFIF-скан биографической и подписной страниц (до 5 МБ) подготовлен на устройстве'));
 assert.match(documents, /params\.get\('tab'\) === 'after-selection'/);
 assert.match(winner, /winnerTab/);
 assert.match(winner, /Маршрут после отбора/);
