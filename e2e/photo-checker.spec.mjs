@@ -132,8 +132,9 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   expect(Math.abs(settingsBounds.x)).toBeLessThanOrEqual(1);
   expect(settingsBounds.width).toBeGreaterThanOrEqual(389);
   expect(settingsBounds.y + settingsBounds.height).toBeGreaterThanOrEqual(843);
-  await settings.locator(':scope > summary').click();
-  checkpoint('settings sheet opened and closed');
+  await settingsPanel.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(settings).not.toHaveJSProperty('open', true);
+  checkpoint('settings sheet opened and closed via its visible close action');
 
   const precision = page.locator('.photo-result-precision-panel');
   await precision.locator(':scope > summary').click();
