@@ -971,8 +971,9 @@ assert.match(photoPageSource, /analysisResolution/,
   'the selected model input resolution is surfaced for diagnostics');
 assert.match(photoPageSource, /getPreparedPhotoCropMetrics\(outputAnalysis\.visualReport\)/,
   'the final single JPEG is measured from its own decoded output, not only from the source photo');
-assert.match(photoPageSource, /getPreparedPhotoCropMetrics\(finalAnalysis\.visualReport\)/,
-  'each family JPEG receives crop metrics from its own final decoded output');
+assert.doesNotMatch(photoPageSource.slice(photoPageSource.indexOf('async function createPreparedFamilyPhoto'), photoPageSource.indexOf('async function downloadDvPhoto')),
+  /getPreparedPhotoCropMetrics|inspectPreparedPhotoBlob/,
+  'family JPEG downloads reuse the source photo analysis instead of rerunning AI on the exported file');
 assert.match(photoPageSource, /PHOTO_DV_REQUIREMENTS\.version/,
   'the UI shows the versioned official DV rules used for the audit');
 assert.match(photoPageSource, /getContextAttributes\?\.\(\)\?\.colorSpace/,
