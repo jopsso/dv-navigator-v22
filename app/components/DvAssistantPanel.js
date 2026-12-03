@@ -100,6 +100,11 @@ export default function DvAssistantPanel({
     : 'До ' + dailyLimit + ' вопросов в сутки';
 
   useEffect(() => {
+    const preparedPrompt = new URLSearchParams(window.location.search).get('prompt');
+    if (preparedPrompt) setQuestion(preparedPrompt.slice(0, 1800));
+  }, []);
+
+  useEffect(() => {
     const snapshotLimit = Number(quotaSnapshot?.dailyLimit);
     if (
       typeof quotaSnapshot?.remaining === 'number' &&

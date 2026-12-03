@@ -8,6 +8,7 @@ import {
 } from '../lib/preparation-plan.mjs';
 
 const page = fs.readFileSync('app/preparation/page.js', 'utf8');
+const assistant = fs.readFileSync('app/components/DvAssistantPanel.js', 'utf8');
 const css = fs.readFileSync('app/preparation/preparation.css', 'utf8');
 const photo = fs.readFileSync('app/photo/page.js', 'utf8');
 const documents = fs.readFileSync('app/components/DocumentsVault.js', 'utf8');
@@ -62,7 +63,16 @@ assert.match(page, /latestEligibility\?\.result\?\.country/);
 assert.match(page, /eligibilityCountryPath\?\.spouse\?\.label/);
 assert.match(page, /eligibilityCountryPath\?\.parent\?\.label/);
 assert.match(page, /16 символов/);
-assert.match(page, /не передаются в Supabase/);
+assert.match(page, /не передаются на серверы приложения/);
+assert.doesNotMatch(page, /не передаются в Supabase/);
+assert.match(page, /Сейф Confirmation Number/);
+assert.match(page, /Спросить AI об оплате/);
+assert.match(page, /Подтвердить и закрыть/);
+assert.match(page, /selected_result_confirmed/);
+assert.match(page, /selected_ds260_submitted/);
+assert.match(page, /selected_documents_prepared/);
+assert.match(page, /selected_interview_prepared/);
+assert.match(assistant, /URLSearchParams\(window\.location\.search\)/);
 assert.match(page, /family_spouse_confirmed/);
 assert.match(page, /family_children_confirmed/);
 assert.match(page, /family_documents_confirmed/);
@@ -78,6 +88,11 @@ assert.match(css, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
 assert.match(css, /\.pp-step-indicator\.is-complete/);
 assert.match(css, /#30D158/);
 assert.match(css, /\.pp-family-sheet/);
+assert.match(css, /border: 1\.5px solid rgba\(255, 255, 255, 0\.28\)/);
+assert.match(css, /background: transparent/);
+assert.match(css, /calc\(24px \+ env\(safe-area-inset-bottom\)\)/);
+assert.match(css, /:has\(\.preparation-plan\.has-family-sheet-open\)/);
+assert.match(css, /\.pp-selected-number\.is-complete/);
 assert.match(css, /prefers-reduced-motion/);
 assert.match(css, /min-width: 0/);
 
