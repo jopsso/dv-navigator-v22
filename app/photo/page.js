@@ -285,6 +285,32 @@ async function inspectPreparedPhotoBlob(blob, { fileName = '', allowMediaPipeMet
   }
 }
 
+async function loadFamilyPreviewImage(item) {
+  if (!item?.thumbnailUrl) throw new Error('Предпросмотр исходного фото недоступен. Замените фотографию.');
+
+  return new Promise((resolve, reject) => {
+    const candidate = new Image();
+    let settled = false;
+    const finish = (error, image = null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      candidate.onload = null;
+      candidate.onerror = null;
+      if (error) reject(error);
+      else resolve(image);
+    };
+    const timeoutId = window.setTimeout(
+      () => finish(new Error('Не удалось загрузить исходное фото для подготовки JPEG.')),
+      12000
+    );
+    candidate.decoding = 'async';
+    candidate.onload = () => finish(null, candidate);
+    candidate.onerror = () => finish(new Error('Браузер не смог декодировать исходное фото.'));
+    candidate.src = item.thumbnailUrl;
+  });
+}
+
 function getPreparedPhotoCropMetrics(visualReport, width = 600, height = 600) {
   if (!visualReport?.landmarks) return null;
   const segmentation = visualReport.segmentation || null;
@@ -812,15 +838,17 @@ export default function PhotoPage() {
     setFamilyExportBusy(true);
     setFamilyPreparingIndex(index);
     setFamilyExportMessage('Готовим JPEG 600 × 600 px для участника…');
-    let inspection = null;
+    let sourceImage = null;
     let outputUrl = '';
     try {
-      inspection = await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });
+      // Reuse the local preview and AI landmarks already produced by the family batch.
+      // Only the final JPEG is analysed again after export.
+      sourceImage = await loadFamilyPreviewImage(photoBatchResults[index]);
       const plan = getPhotoCropPlan(
-        inspection.visualReport?.landmarks,
-        inspection.image?.naturalWidth || inspection.width,
-        inspection.image?.naturalHeight || inspection.height,
-        inspection.visualReport?.segmentation
+        photoBatchResults[index].landmarks,
+        sourceImage.naturalWidth,
+        sourceImage.naturalHeight,
+        photoBatchResults[index].segmentation
       );
       if (!plan) throw new Error('Не удалось автоматически определить квадрат кадрирования. Проверьте исходное фото и повторите попытку.');
       const canvas = document.createElement('canvas');
@@ -831,7 +859,7 @@ export default function PhotoPage() {
       const colorSpaceObserved = context.getContextAttributes?.()?.colorSpace || null;
       context.fillStyle = '#fff';
       context.fillRect(0, 0, 600, 600);
-      context.drawImage(inspection.image, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
+      context.drawImage(sourceImage, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
       let blob = null;
       for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
         blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
@@ -879,7 +907,6 @@ export default function PhotoPage() {
       if (outputUrl) URL.revokeObjectURL(outputUrl);
       setFamilyExportMessage(error?.message || 'Не удалось подготовить JPEG участника.');
     } finally {
-      if (inspection?.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
       setFamilyExportBusy(false);
       setFamilyPreparingIndex(null);
     }
