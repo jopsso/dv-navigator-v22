@@ -1213,7 +1213,7 @@ assert.ok(photoPageSource.includes('sourceTechnicalIssues:') && photoPageSource.
 assert.ok(photoPageSource.includes('photo-family-unlocked-toolbar') && photoPageSource.includes('Добавить фото'),
   'unlocked family access replaces the marketing hero with a compact upload toolbar');
 assert.ok(photoPageSource.includes('async function loadFamilyPreviewImage(item)')
-  && photoPageSource.includes('sourceImage = await loadFamilyPreviewImage(photoBatchResults[index])'),
+  && photoPageSource.includes('const sourceImage = await loadFamilyPreviewImage(item)'),
   'per-member JPEG preparation reuses the batch preview instead of repeating source AI analysis');
 assert.ok(photoPageSource.includes('async function createPreparedFamilyPhoto(index, item)')
   && photoPageSource.includes('evaluatePhotoMetadata({')
