@@ -519,6 +519,22 @@ function getPhotoResultActionPresentation(action) {
     statusLabel: action?.status === 'warning' ? 'Замечание AI' : 'Проверьте сами',
   };
 }
+function getFamilyVisibleIssueDetail(check, fallback = '') {
+  const detail = String(check?.detail || '');
+  if (check?.id !== 'frontal' || check?.status !== 'warning') return detail || fallback;
+  const readAngle = pattern => {
+    const match = pattern.exec(detail);
+    return match ? Number(match[1].replace(',', '.')) : 0;
+  };
+  const yaw = readAngle(/поворот\s+([\d.,]+)°/i);
+  const pitch = readAngle(/наклон вверх\/вниз\s+([\d.,]+)°/i);
+  const roll = readAngle(/наклон в сторону\s+([\d.,]+)°/i);
+  if (roll > 5) return 'Положение головы: наклон в сторону ' + roll.toFixed(1) + '° — держите голову прямо.';
+  if (pitch > 10) return 'Положение головы: наклон вверх/вниз ' + pitch.toFixed(1) + '° — держите голову прямо.';
+  if (yaw > 10) return 'Положение головы: поворот ' + yaw.toFixed(1) + '° — смотрите прямо в объектив.';
+  return detail || fallback;
+}
+
 
 export default function PhotoPage() {
   const { hasPhotoPassAccess, hasPremiumAccess } = useGlobal();
@@ -550,6 +566,7 @@ export default function PhotoPage() {
   const [familyRoles, setFamilyRoles] = useState({});
   const [familyManualChecks, setFamilyManualChecks] = useState({});
   const [familyPreviewModes, setFamilyPreviewModes] = useState({});
+  const [familyCropAdjustments, setFamilyCropAdjustments] = useState({});
   const [familyPreparingIndex, setFamilyPreparingIndex] = useState(null);
   const [familyExportBusy, setFamilyExportBusy] = useState(false);
   const [familyExportMessage, setFamilyExportMessage] = useState('');
@@ -682,6 +699,7 @@ export default function PhotoPage() {
     if (!preserveFamilyMetadata) {
       setFamilyNames({});
       setFamilyRoles(Object.fromEntries(limitedFiles.map((file, index) => [index, getFamilyDefaultRole(index)])));
+      setFamilyCropAdjustments({});
     }
     setFamilyManualChecks({}); setFamilyPreviewModes({}); setFamilyExportMessage('');
     setPhotoBatchTotal(limitedFiles.length);
@@ -835,32 +853,35 @@ export default function PhotoPage() {
     }
   }
 
-  async function retryPhotoBatchItem(index) {
-    if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
-    const file = photoBatchFilesRef.current[index];
-    if (!file) return;
-    photoBatchRunRef.current = true;
-    setPhotoBatchBusy(true);
-    setPhotoBatchMessage('Повторно проверяем ' + (file.name || 'фото') + '…');
-    let inspection = null;
-    try {
-      inspection = await inspectBrowserPhotoFile(file, progress => {
-        setPhotoBatchMessage('Повторная проверка: ' + progress.label);
-      }, { allowMediaPipeMetrics: photoTelemetryConsent });
-      const nextResult = buildFamilyPhotoResult(file, index, inspection);
-      setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); if (previous?.finalUrl) URL.revokeObjectURL(previous.finalUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
+  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyPreviewModes(current=>({...current,[index]:'grid'}));setFamilyCropAdjustments(current=>({...current,[index]:{zoom:1,shift:{x:0,y:0}}}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
+  function updateFamilyCropAdjustment(index, patch) {
+    const currentAdjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
+    const nextAdjustment = {
+      ...currentAdjustment,
+      ...patch,
+      shift: { ...currentAdjustment.shift, ...(patch.shift || {}) },
+    };
+    setFamilyCropAdjustments(current => ({ ...current, [index]: nextAdjustment }));
+
+    const currentResult = photoBatchResults[index];
+    if (currentResult?.finalBlob || currentResult?.finalUrl) {
+      if (currentResult.finalUrl) URL.revokeObjectURL(currentResult.finalUrl);
+      setPhotoBatchResults(current => current.map((item, itemIndex) => itemIndex === index ? {
+        ...item,
+        finalUrl: null,
+        finalBlob: null,
+        finalVisualReport: null,
+        finalTechnicalReport: null,
+        finalAnalysisMode: null,
+        finalCropMetrics: null,
+        finalColorSpaceObserved: null,
+      } : item));
       setFamilyManualChecks(current => ({ ...current, [index]: [] }));
-      setPhotoBatchMessage('Повторная проверка завершена: ' + (file.name || 'фото') + '.');
-    } catch (error) {
-      setPhotoBatchMessage(error?.message || 'Не удалось повторить проверку этого фото.');
-    } finally {
-      // The replacement thumbnail remains live until its card is removed.
-      setPhotoBatchBusy(false);
-      photoBatchRunRef.current = false;
+      setFamilyPreviewModes(current => ({ ...current, [index]: 'grid' }));
+      setFamilyExportMessage('Кадр изменён. Подготовьте новый JPEG и повторно сверьте готовый файл.');
     }
   }
 
-  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
   function removeFamilyPhoto(index) {
     const old = photoBatchResults[index];
     if (old?.thumbnailUrl) URL.revokeObjectURL(old.thumbnailUrl);
@@ -882,6 +903,7 @@ export default function PhotoPage() {
     });
     setFamilyManualChecks(current => remap(current));
     setFamilyPreviewModes(current => remap(current));
+    setFamilyCropAdjustments(current => remap(current));
     setPhotoBatchTotal(current => Math.max(0, current - 1));
     setFamilyExportMessage('');
   }
@@ -902,11 +924,19 @@ export default function PhotoPage() {
       // Reuse the local preview and AI landmarks already produced by the family batch.
       // Only the final JPEG is analysed again after export.
       sourceImage = await loadFamilyPreviewImage(photoBatchResults[index]);
-      const plan = getPhotoCropPlan(
+      const basePlan = getPhotoCropPlan(
         photoBatchResults[index].landmarks,
         sourceImage.naturalWidth,
         sourceImage.naturalHeight,
         photoBatchResults[index].segmentation
+      );
+      const adjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
+      const plan = basePlan && getAdjustedPhotoCropPlan(
+        basePlan,
+        sourceImage.naturalWidth,
+        sourceImage.naturalHeight,
+        adjustment.zoom,
+        adjustment.shift
       );
       if (!plan) throw new Error('Не удалось автоматически определить квадрат кадрирования. Проверьте исходное фото и повторите попытку.');
       const canvas = document.createElement('canvas');
@@ -1053,7 +1083,9 @@ export default function PhotoPage() {
         const file = photoBatchFilesRef.current[index];
         const inspection = await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });
         try {
-          const plan = getPhotoCropPlan(inspection.visualReport?.landmarks, inspection.image.naturalWidth, inspection.image.naturalHeight, inspection.visualReport?.segmentation);
+          const basePlan = getPhotoCropPlan(inspection.visualReport?.landmarks, inspection.image.naturalWidth, inspection.image.naturalHeight, inspection.visualReport?.segmentation);
+          const adjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
+          const plan = basePlan && getAdjustedPhotoCropPlan(basePlan, inspection.image.naturalWidth, inspection.image.naturalHeight, adjustment.zoom, adjustment.shift);
           if (!plan) throw new Error('Не удалось построить кадр: ' + file.name);
           const canvas = document.createElement('canvas');
           canvas.width = 600; canvas.height = 600;
@@ -1496,11 +1528,8 @@ export default function PhotoPage() {
                         const finalAuditAvailable = isPrepared && Boolean(item.finalTechnicalReport && item.finalVisualReport);
                         const reportVisual = finalAuditAvailable ? item.finalVisualReport : { checks, warningCount: item.visualWarnings || 0, unknownCount: item.visualUnknown || 0 };
                         const reportChecks = Array.isArray(reportVisual.checks) ? reportVisual.checks : [];
-                        const issueChecks = reportChecks.filter(check => check.status !== 'pass');
-                        const technicalIssues = finalAuditAvailable
-                          ? (item.finalTechnicalReport.checks || []).filter(check => !check.passed)
-                            .map(check => (check.label ? check.label + ': ' : '') + (check.detail || 'Необходимо проверить параметр файла.'))
-                          : [];
+                        const issueChecks = reportChecks.filter(check => check.status !== 'pass' && check.id !== 'eye-sharpness' && (check.label || check.detail));
+                        const primaryIssueCheck = issueChecks.find(check => check.id === 'frontal' && check.status === 'warning') || issueChecks.find(check => check.status === 'warning') || issueChecks[0] || null;
                         const effectiveStatus = finalAuditAvailable
                           ? getPhotoResultStatus({
                             technicalStatus: item.finalTechnicalReport.technicalStatus,
@@ -1516,12 +1545,6 @@ export default function PhotoPage() {
                           warning: 'Нужна правка',
                           review: 'Нужна сверка',
                         };
-                        const statusHeadlines = {
-                          pass: isPrepared ? 'JPEG готов к проверке' : 'Кадр подходит',
-                          'technical-warning': 'Не удалось прочитать фотографию',
-                          warning: 'Есть замечания к кадру',
-                          review: 'Нужна ручная сверка',
-                        };
                         const statusSummaries = {
                           pass: 'AI не отметил замечаний к лицу и композиции. При подготовке исходник будет преобразован в JPEG 600 × 600 px.',
                           'technical-warning': 'Не удалось прочитать изображение на этом устройстве. Попробуйте другой файл или сохраните его в поддерживаемом формате.',
@@ -1536,10 +1559,17 @@ export default function PhotoPage() {
                         const previewLandmarks = finalAuditAvailable ? item.finalVisualReport?.landmarks : item.landmarks;
                         const previewWidth = finalAuditAvailable ? 600 : item.width;
                         const previewHeight = finalAuditAvailable ? 600 : item.height;
-                        const previewCrop = finalAuditAvailable
+                        const cropAdjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
+                        const previewCropBase = finalAuditAvailable
                           ? { x: 0, y: 0, size: 600 }
                           : getPhotoCropPlan(item.landmarks, item.width, item.height, item.segmentation)
                             || createCenteredPhotoPreviewBasePlan(item.width, item.height);
+                        const previewCrop = finalAuditAvailable
+                          ? previewCropBase
+                          : previewCropBase?.previewOnly
+                            ? getAdjustedCenteredPhotoPreviewPlan(previewCropBase, previewWidth, previewHeight, cropAdjustment.zoom, cropAdjustment.shift)
+                            : getAdjustedPhotoCropPlan(previewCropBase, previewWidth, previewHeight, cropAdjustment.zoom, cropAdjustment.shift)
+                              || previewCropBase;
                         const pointAt = point => {
                           if (!point || !previewCrop || !previewWidth || !previewHeight) return null;
                           return {
@@ -1570,11 +1600,11 @@ export default function PhotoPage() {
                               <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[effectiveStatus] || 'Нужна сверка'}</span>
                               <span className="apple-family-person-chevron" aria-hidden="true">›</span>
                             </summary>
-                            <div className="apple-family-person-body">
+                            <div className="apple-family-person-body" role="dialog" aria-modal="true" aria-label={"Проверка участника " + memberName}>
                               <div className="apple-family-sheet-header">
-                                <div>
-                                  <span className="photo-family-eyebrow">УЧАСТНИК {index + 1} ИЗ {photoBatchResults.length}</span>
-                                  <strong>{memberName}</strong>
+                                <div className="apple-family-sheet-title">
+                                  <strong>{roleLabel}</strong>
+                                  <small>{familyNames[index]?.trim() || 'Участник ' + (index + 1) + ' из ' + photoBatchResults.length}</small>
                                 </div>
                                 <button type="button" className="apple-family-sheet-done" onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>Готово</button>
                               </div>
@@ -1582,7 +1612,7 @@ export default function PhotoPage() {
                               <div className="apple-family-person-edit">
                                 <label>
                                   <span>Имя</span>
-                                  <input className="photo-family-name-input" aria-label={"Имя участника " + (index + 1)} value={familyNames[index] ?? ''} placeholder="Например, Анна — попадёт в имя файла архива" onChange={event => setFamilyNames(current => ({ ...current, [index]: event.target.value }))} />
+                                  <input className="photo-family-name-input" aria-label={"Имя участника " + (index + 1)} value={familyNames[index] ?? ''} placeholder="Например, Анна" onChange={event => setFamilyNames(current => ({ ...current, [index]: event.target.value }))} />
                                 </label>
                                 <label>
                                   <span>Роль в заявке</span>
@@ -1594,25 +1624,23 @@ export default function PhotoPage() {
                                 </label>
                               </div>
 
-                              <section className={"photo-family-member-overview is-" + tone}>
-                                <div className="photo-family-member-overview-main">
-                                  <span className="photo-family-member-status-icon">
-                                    <Icon name={tone === 'clear' ? 'check' : tone === 'review' ? 'clipboard' : 'info'} size={19}/>
-                                  </span>
-                                  <div>
-                                    <h4>{statusHeadlines[effectiveStatus] || 'Нужна дополнительная проверка'}</h4>
-                                    <p>{statusSummaries[effectiveStatus] || statusSummaries.review}</p>
-                                  </div>
-                                </div>
-                                <div className="photo-family-metrics">
-                                  <span><strong>{finalAuditAvailable ? item.finalVisualReport.passedCount : item.visualPassed}/{finalAuditAvailable ? item.finalVisualReport.checks?.length || 0 : item.visualTotal}</strong><small>Проверки AI</small></span>
-                                  <span><strong>{finalAuditAvailable ? item.finalVisualReport.warningCount || 0 : item.visualWarnings}</strong><small>Замечания AI</small></span>
-                                  <span><strong>{finalAuditAvailable ? item.finalVisualReport.unknownCount || 0 : item.visualUnknown}</strong><small>Нужна сверка</small></span>
+                              <section className={"photo-family-member-overview is-" + tone} role="status">
+                                <span className="photo-family-member-status-icon">
+                                  <Icon name={tone === 'clear' ? 'check' : tone === 'review' ? 'clipboard' : 'info'} size={19}/>
+                                </span>
+                                <div className="photo-family-member-status-copy">
+                                  <h4>{effectiveStatus === 'warning' ? 'Есть замечания к кадру' : effectiveStatus === 'technical-warning' ? 'Не удалось прочитать фото' : effectiveStatus === 'review' ? 'Нужна ручная сверка' : 'Кадр подходит · проверьте 4 детали'}</h4>
+                                  <p>{effectiveStatus === 'warning' && primaryIssueCheck
+                                    ? (primaryIssueCheck.label ? primaryIssueCheck.label + ': ' : '') + (primaryIssueCheck.detail || 'Проверьте отмеченное замечание и выровняйте положение головы.')
+                                    : effectiveStatus === 'technical-warning'
+                                      ? statusSummaries['technical-warning']
+                                      : effectiveStatus === 'review'
+                                        ? 'Некоторые критерии нельзя подтвердить автоматически. Проверьте их по пунктам ниже.'
+                                        : 'AI не отметил замечаний к лицу и композиции. Сверьте четыре пункта, которые требуют участия человека.'}</p>
                                 </div>
                               </section>
 
                               <div className="photo-family-preview-heading">
-                                <span className="photo-result-eyebrow">ПРЕДПРОСМОТР</span>
                                 <strong>Кадр для анкеты DV</strong>
                                 <span>{isPrepared ? 'Итоговый JPEG · 600 × 600 px' : 'Автокадрирование исходного снимка'}</span>
                               </div>
@@ -1639,21 +1667,37 @@ export default function PhotoPage() {
                                     {!previewIsClean && <div className="photo-family-member-grid-overlay" aria-hidden="true"><span/><span/></div>}
                                   </div>
                                   <figcaption>{previewIsClean ? 'Чистый кадр без направляющих' : 'Сетка положения лица и глаз'}</figcaption>
-                                </figure> : <div className="photo-family-preview-unavailable">Предпросмотр недоступен. Замените фото или повторите проверку.</div>}
+                                </figure> : <div className="photo-family-preview-unavailable">Предпросмотр недоступен. Замените фото.</div>}
                               </div>
 
-                              <p className="photo-family-file-meta">
-                                <strong>Исходник: {item.name || 'имя не определено'}</strong>
-                                <span>{item.formatLabel || 'Формат не определён'}</span>
-                                <span>{item.size ? (item.size / 1000).toFixed(1) + ' КБ' : 'Размер неизвестен'}</span>
-                                {item.width && item.height ? <span>{item.width} × {item.height} px</span> : null}
-                                {isPrepared && <span>Готовый JPEG: 600 × 600 px</span>}
-                              </p>
+                              <div className="photo-family-preview-actions">
+                                <button type="button" className="photo-family-auto-crop" onClick={() => updateFamilyCropAdjustment(index, { zoom: 1, shift: { x: 0, y: 0 } })}>
+                                  <Icon name="refresh-cw" size={15}/> Автокадрирование
+                                </button>
+                                <details className="photo-family-precision-panel">
+                                  <summary><span>Точная подстройка</span><small>Масштаб и положение кадра</small></summary>
+                                  <div className="photo-family-crop-controls">
+                                    <label>
+                                      <span>Масштаб <output>{Math.round((previewCrop?.zoom || cropAdjustment.zoom || 1) * 100)}%</output></span>
+                                      <input aria-label={"Масштаб кадра участника " + (index + 1)} type="range" min={previewCrop?.minZoom || 1} max={previewCrop?.maxZoom || 1.25} step="0.01" value={Math.min(previewCrop?.maxZoom || 1.25, Math.max(previewCrop?.minZoom || 1, cropAdjustment.zoom || 1))} disabled={isPrepared && !item.thumbnailUrl} onChange={event => updateFamilyCropAdjustment(index, { zoom: Number(event.target.value) })}/>
+                                    </label>
+                                    <label>
+                                      <span>Сдвиг по горизонтали <output>{(cropAdjustment.shift?.x || 0).toFixed(1)}%</output></span>
+                                      <input aria-label={"Горизонтальный сдвиг кадра участника " + (index + 1)} type="range" min="-10" max="10" step="0.5" value={cropAdjustment.shift?.x || 0} onChange={event => updateFamilyCropAdjustment(index, { shift: { x: Number(event.target.value) } })}/>
+                                    </label>
+                                    <label>
+                                      <span>Сдвиг по вертикали <output>{(cropAdjustment.shift?.y || 0).toFixed(1)}%</output></span>
+                                      <input aria-label={"Вертикальный сдвиг кадра участника " + (index + 1)} type="range" min="-10" max="10" step="0.5" value={cropAdjustment.shift?.y || 0} onChange={event => updateFamilyCropAdjustment(index, { shift: { y: Number(event.target.value) } })}/>
+                                    </label>
+                                    <p>При изменении кадра ранее подготовленный JPEG будет пересобран заново.</p>
+                                  </div>
+                                </details>
+                              </div>
 
                               {issueChecks.length > 0 && <section className="photo-family-next-steps" aria-label={"Рекомендации AI для участника " + (index + 1)}>
                                 <div className="photo-family-section-heading">
-                                  <div><span className="photo-result-eyebrow">РЕКОМЕНДАЦИИ</span><h4>Что стоит проверить</h4></div>
-                                  <span className="photo-family-count">{issueChecks.length}</span>
+                                  <h4>Что стоит проверить</h4>
+                                  <span className="photo-family-count">{formatRussianCount(issueChecks.length, 'пункт', 'пункта', 'пунктов')}</span>
                                 </div>
                                 <div className="photo-family-action-list">
                                   {issueChecks.map(check => {
@@ -1661,38 +1705,45 @@ export default function PhotoPage() {
                                     return <div className={"photo-family-action is-" + presentation.status} key={check.id}>
                                       <span className="photo-family-action-icon"><Icon name={presentation.icon} size={18}/></span>
                                       <span className="photo-family-action-copy">
-                                        <span className="photo-family-action-status">{presentation.statusLabel}</span>
                                         <strong>{presentation.title}</strong>
-                                        <small>{check.detail || presentation.description}</small>
+                                        <small>{getFamilyVisibleIssueDetail(check, presentation.description)}</small>
                                       </span>
                                     </div>;
                                   })}
                                 </div>
                               </section>}
-                              {issueChecks.length === 0 && <div className="photo-family-all-clear">
-                                <Icon name="check" size={18}/>
-                                <div><strong>AI не отметил замечаний к кадру</strong><span>Проверьте итоговое фото после подготовки и завершите короткую сверку.</span></div>
-                              </div>}
 
-                              <details className="photo-family-automated-checks">
-                                <summary><span><strong>Проверено автоматически</strong><small>{finalAuditAvailable ? 'Технический файл и итоговый AI-анализ' : 'AI-анализ изображения · техническая подготовка будет выполнена позже'}</small></span></summary>
+                              <section className="photo-family-manual-review">
+                                <div className="photo-family-section-heading">
+                                  <h4>Визуальная сверка кадра</h4>
+                                  <span className="photo-family-count">{manualChecks.length}/4</span>
+                                </div>
+                                <p>Отметьте пункты, которые нельзя подтвердить автоматически.</p>
+                                <div className="photo-family-progress"><span style={{ width: ((manualChecks.length / PHOTO_FAMILY_MANUAL_CHECKS.length) * 100) + '%' }} /></div>
+                                <div className="photo-family-checklist">
+                                  {PHOTO_FAMILY_MANUAL_CHECKS.map(check => <label key={check.id}>
+                                    <input type="checkbox" checked={manualChecks.includes(check.id)} onChange={() => setFamilyManualChecks(current => {
+                                      const next = [...(current[index] || [])];
+                                      return { ...current, [index]: next.includes(check.id) ? next.filter(id => id !== check.id) : [...next, check.id] };
+                                    })}/>
+                                    <span>{check.title}</span>
+                                  </label>)}
+                                </div>
+                              </section>
+
+                              <details className="photo-family-full-report">
+                                <summary>
+                                  <span><strong>Подробный отчёт AI +</strong><small>{formatRussianCount(reportChecks.length, 'проверка', 'проверки', 'проверок')} · автоматические параметры и диагностика</small></span>
+                                </summary>
                                 <div className="photo-family-full-report-content">
-                                  {finalAuditAvailable ? (item.finalTechnicalReport.checks || []).map(check => (
+                                  <p className="photo-result-report-disclaimer">Это предварительная автоматическая оценка. Она не является решением Госдепартамента США.</p>
+                                  <p className="photo-audit-note">{finalAuditAvailable ? getPhotoAnalysisModeLabel(item.finalAnalysisMode) : 'Изображение анализируется локально на вашем устройстве.'}</p>
+                                  {finalAuditAvailable && (item.finalTechnicalReport.checks || []).map(check => (
                                     <div className={"photo-family-check status-" + (check.passed ? 'pass' : 'warning')} key={check.id}>
                                       <span className="photo-family-check-icon" aria-hidden="true">{check.passed ? '✓' : '!'}</span>
                                       <div><strong>{check.label}</strong><p>{check.passed ? 'Проверка пройдена' : 'Нужно проверить'}</p><small>{check.detail}</small></div>
                                     </div>
-                                  )) : <p className="photo-family-report-clear">Формат и исходное разрешение не оцениваются как ошибка на этом этапе. При подготовке создаётся JPEG 600 × 600 px до 240 КБ; готовый файл пройдёт отдельную техническую проверку.</p>}
-                                  <p className="photo-audit-note">{finalAuditAvailable ? getPhotoAnalysisModeLabel(item.finalAnalysisMode) : 'Изображение анализируется локально на вашем устройстве.'}</p>
-                                </div>
-                              </details>
-
-                              <details className="photo-family-full-report">
-                                <summary>
-                                  <span><strong>Подробный отчёт AI</strong><small>{reportChecks.length} проверок · рекомендации и геометрия</small></span>
-                                </summary>
-                                <div className="photo-family-full-report-content">
-                                  <p className="photo-result-report-disclaimer">Это предварительная автоматическая оценка. Она не является решением Госдепартамента США.</p>
+                                  ))}
                                   {reportChecks.length > 0 ? reportChecks.map(check => (
                                     <div className={"photo-family-check status-" + check.status} key={check.id}>
                                       <span className="photo-family-check-icon" aria-hidden="true">{check.status === 'pass' ? '✓' : check.status === 'warning' ? '!' : 'i'}</span>
@@ -1703,31 +1754,17 @@ export default function PhotoPage() {
                                 </div>
                               </details>
 
-                              <section className="photo-family-manual-review">
-                                <div className="photo-family-section-heading">
-                                  <div><span className="photo-result-eyebrow">РУЧНАЯ СВЕРКА</span><h4>Проверьте готовое фото</h4></div>
-                                  <span className="photo-family-count">{manualChecks.length}/{PHOTO_FAMILY_MANUAL_CHECKS.length}</span>
-                                </div>
-                                <p>{isPrepared ? 'Проверьте именно подготовленный квадрат выше.' : 'После подготовки JPEG отметьте эти четыре пункта на готовом кадре.'}</p>
-                                <div className="photo-family-progress"><span style={{ width: ((manualChecks.length / PHOTO_FAMILY_MANUAL_CHECKS.length) * 100) + '%' }} /></div>
-                                <div className="photo-family-checklist">
-                                  {PHOTO_FAMILY_MANUAL_CHECKS.map(check => <label key={check.id} className={!isPrepared ? 'is-disabled' : ''}>
-                                    <input type="checkbox" disabled={!isPrepared} checked={manualChecks.includes(check.id)} onChange={() => setFamilyManualChecks(current => {
-                                      const next = [...(current[index] || [])];
-                                      return { ...current, [index]: next.includes(check.id) ? next.filter(id => id !== check.id) : [...next, check.id] };
-                                    })}/>
-                                    <span>{check.title}</span>
-                                  </label>)}
-                                </div>
-                              </section>
-
                               <div className="photo-family-card-actions">
-                                {!isPrepared && <button type="button" className="photo-family-prepare-action" disabled={photoBatchBusy || familyExportBusy || !item.thumbnailUrl} onClick={() => prepareFamilyPhoto(index)}>{familyPreparingIndex === index ? 'Готовим JPEG…' : 'Подготовить JPEG (600 × 600)'}</button>}
-                                {isPrepared && <span className="photo-family-prepared-note"><Icon name="check" size={15}/> JPEG 600 × 600 px подготовлен</span>}
-                                <button type="button" className="btn-secondary" disabled={photoBatchBusy || familyExportBusy} onClick={() => retryPhotoBatchItem(index)}>Повторить проверку</button>
-                                <label className="btn-secondary photo-family-replace">Заменить фото<input type="file" accept="image/*" disabled={photoBatchBusy || familyExportBusy} onChange={event => { replaceFamilyPhoto(index, event.target.files?.[0]); event.target.value = ''; }}/></label>
-                                <button type="button" className="photo-family-save-action" onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>Сохранить изменения</button>
-                                <button type="button" className="photo-family-danger-action" disabled={photoBatchBusy || familyExportBusy} onClick={() => { if (window.confirm('Удалить участника «' + memberName + '» из семейной проверки?')) removeFamilyPhoto(index); }}>Удалить участника</button>
+                                <button type="button" className="photo-family-prepare-action" disabled={photoBatchBusy || familyExportBusy || familyPreparingIndex === index || !item.thumbnailUrl} onClick={() => prepareFamilyPhoto(index)}>
+                                  {familyPreparingIndex === index ? 'Готовим JPEG…' : isPrepared ? 'Подготовить JPEG заново' : 'Подготовить JPEG (600 × 600)'}
+                                </button>
+                                <label className="photo-family-replace">
+                                  Заменить фото
+                                  <input type="file" accept="image/*" disabled={photoBatchBusy || familyExportBusy} onChange={event => { replaceFamilyPhoto(index, event.target.files?.[0]); event.target.value = ''; }}/>
+                                </label>
+                                <button type="button" className="photo-family-danger-action" disabled={photoBatchBusy || familyExportBusy} onClick={() => { if (window.confirm('Удалить участника «' + memberName + '» из семейной проверки?')) removeFamilyPhoto(index); }}>
+                                  Удалить участника
+                                </button>
                               </div>
                             </div>
                           </details>

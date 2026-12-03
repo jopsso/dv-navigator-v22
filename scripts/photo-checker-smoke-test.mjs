@@ -761,8 +761,8 @@ const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
-assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 7,
-  'single upload, family batch, family append, and family retry use the same inspection pipeline');
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 6,
+  'single upload, family batch, family append, and direct photo replacement use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
 assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
@@ -774,8 +774,8 @@ assert.match(photoPageSource, /selectedFiles\.slice\(0, availableSlots\)/,
   'adding a family participant preserves existing results and respects the eight-photo limit');
 assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
   'family analysis can be stopped after the current file');
-assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
-  'failed family images can be rechecked individually');
+assert.match(photoPageSource, /async function replaceFamilyPhoto\(index,file\)[\s\S]{0,350}inspectBrowserPhotoFile\(file/,
+  'replacing a family image automatically runs the shared inspection pipeline again');
 assert.doesNotMatch(photoPageSource, /photoExportDownloadAllowed|canDownloadPhotoExport/,
   'the single-photo JPEG download is not locked behind a second manual checklist');
 assert.doesNotMatch(photoPageSource, /Ручная сверка итогового файла/,
@@ -954,8 +954,8 @@ assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
   'the prepared single-photo card shows the four concrete technical JPEG checks');
 assert.match(photoPageSource, /photo-export-audit-disclosure/,
   'the prepared single-photo technical audit is collapsed until requested');
-assert.match(photoPageSource, /photo-family-automated-checks/,
-  'family cards show the final JPEG re-analysis inside a collapsed automated-check disclosure');
+assert.doesNotMatch(photoPageSource, /photo-family-automated-checks/,
+  'family technical checks are consolidated into one collapsed AI report');
 assert.match(photoPageSource, /PHOTO_ANALYSIS_MAX_DIMENSION = 2400/,
   'high-resolution uploads are reduced for model inference while the original remains available for export');
 assert.match(photoPageSource, /analysisResolution/,
@@ -1067,8 +1067,8 @@ assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
   'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
   'family photo comparisons have a readable title and explanation');
-assert.match(photoPageSource, /photo-family-prepared-note/,
-  'the family final-file status is summarized in one compact place');
+assert.match(photoPageSource, /photo-family-prepare-action/,
+  'the JPEG preparation action remains available even when a participant already has a prepared file');
 assert.match(photoDesignSystemSource, /\.photo-result-action-copy strong \{[\s\S]{0,180}font-size:15px/,
   'single-photo corrective action titles use comfortably readable text');
 assert.match(photoDesignSystemSource, /\.photo-result-overview-copy p \{[\s\S]{0,180}font-size:15px/,
@@ -1134,10 +1134,36 @@ assert.match(photoPageSource, /photo-family-next-steps/,
   'family results surface actionable warnings before technical details');
 assert.match(photoPageSource, /<details className="photo-family-full-report"/,
   'full family diagnostics are collapsed by default');
+assert.match(photoPageSource, /Подробный отчёт AI \+/,
+  'raw AI diagnostics live behind one explicitly expandable report');
+assert.match(photoPageSource, /check\.id !== 'eye-sharpness'/,
+  'uncalibrated eye sharpness indices do not appear in the visible recommendation list');
+assert.match(photoPageSource, /Визуальная сверка кадра/,
+  'the manual family checklist is phrased for the frame currently being reviewed');
+assert.match(photoPageSource, /Например, Анна"/,
+  'the family member name placeholder stays short and visible');
+assert.match(photoPageSource, /photo-family-precision-panel/,
+  'family participants can precisely adjust crop zoom and position');
+assert.match(photoPageSource, /getAdjustedPhotoCropPlan\(basePlan,[\s\S]{0,180}adjustment\.shift/,
+  'the same participant crop adjustment is used for JPEG preparation');
+assert.match(photoPageSource, /updateFamilyCropAdjustment/,
+  'editing crop values invalidates an outdated prepared JPEG and saves new crop settings');
+assert.match(photoPageSource, /apple-family-sheet-title/,
+  'the member role and name stay visible inside the sticky sheet header');
+assert.match(familyPhotoStylesSource, /top: max\(12px, env\(safe-area-inset-top\)\)/,
+  'the participant sheet stays below the Telegram viewport top boundary');
+assert.match(photoPageSource, /className="photo-family-danger-action"/,
+  'the participant destructive action remains available in every review state');
 assert.match(photoPageSource, /getPhotoResultActionPresentation\(\{ id: check\.id/,
   'family AI warnings and unknowns use the same human-readable action copy as single-photo results');
 assert.match(photoPageSource, /photo-family-manual-review/,
-  'manual verification remains required for each prepared family JPEG');
+  'manual verification remains available before and after JPEG preparation');
+assert.doesNotMatch(photoPageSource, /Повторить проверку/,
+  'the redundant manual retry action is removed because replacement and AI-setting changes trigger re-analysis');
+assert.doesNotMatch(photoPageSource, /Сохранить изменения/,
+  'participant name, role and checklist edits are retained without a separate save action');
+assert.match(photoPageSource, /photo-family-replace/,
+  'the replacement action remains visible for all participant review statuses');
 assert.match(photoPageSource, /Скачать архив семьи \(/,
   'family export remains available after each member review');
 const familyArchiveSaveHelperStart = photoPageSource.indexOf('async function saveFamilyArchiveBlob(blob)');
@@ -1185,7 +1211,7 @@ assert.ok(photoPageSource.includes('getFamilyArchiveLabel(familyNames[index]') &
 assert.ok(photoPageSource.includes('option value="Заявитель" disabled={hasOtherApplicant}'),
   'the DV family form prevents assigning more than one primary applicant');
 assert.ok(photoPageSource.includes("const PHOTO_FAMILY_MANUAL_CHECKS = PHOTO_SELF_CHECKS.filter(check => ['recent', 'glasses', 'unaltered', 'quality'].includes(check.id));")
-  && photoPageSource.includes('manualChecks.length}/{PHOTO_FAMILY_MANUAL_CHECKS.length'),
+  && photoPageSource.includes('manualChecks.length}/4'),
   'family manual review uses the same four primary checks as single-photo mode');
 assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSource.includes('Чистый кадр'),
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
@@ -1199,12 +1225,16 @@ assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && phot
   'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
 assert.ok(photoPageSource.includes('if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue'),
   'family archive preparation preserves already prepared member JPEGs');
-assert.ok(familyPhotoStylesSource.includes('height: min(92dvh, 920px)'),
-  'member details open in a near-full-screen bottom sheet');
+assert.ok(familyPhotoStylesSource.includes('top: max(12px, env(safe-area-inset-top))')
+  && familyPhotoStylesSource.includes('bottom: 0;')
+  && familyPhotoStylesSource.includes('max-height: calc(100dvh - max(12px, env(safe-area-inset-top)))'),
+  'member details open in a full-height sheet positioned below the Telegram viewport header');
 assert.ok(familyPhotoStylesSource.includes('position: fixed !important') && familyPhotoStylesSource.includes('overflow-y: auto'),
   'the member sheet scrolls independently and preserves the family list position');
-assert.ok(familyPhotoStylesSource.includes('color: #FF3B30') && familyPhotoStylesSource.includes('background: rgba(255,59,48,.12)'),
-  'member deletion uses a distinct red destructive-action treatment');
+assert.ok(familyPhotoStylesSource.includes('color: #FF453A')
+  && familyPhotoStylesSource.includes('photo-family-danger-action')
+  && familyPhotoStylesSource.includes('background: transparent !important'),
+  'member deletion uses a distinct red text action separated from the primary and secondary buttons');
 assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
   'the destructive action uses an accessible red treatment in dark mode');
 
