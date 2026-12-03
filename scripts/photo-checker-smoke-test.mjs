@@ -944,8 +944,8 @@ assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
   'the prepared single-photo card shows the four concrete technical JPEG checks');
 assert.match(photoPageSource, /photo-export-audit-disclosure/,
   'the prepared single-photo technical audit is collapsed until requested');
-assert.match(photoPageSource, /photo-family-final-audit/,
-  'family cards show the re-analysis results for each prepared JPEG');
+assert.match(photoPageSource, /photo-family-automated-checks/,
+  'family cards show the final JPEG re-analysis inside a collapsed automated-check disclosure');
 assert.match(photoPageSource, /PHOTO_ANALYSIS_MAX_DIMENSION = 2400/,
   'high-resolution uploads are reduced for model inference while the original remains available for export');
 assert.match(photoPageSource, /analysisResolution/,
@@ -1057,7 +1057,7 @@ assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
   'family next steps use the final JPEG audit after the output has been prepared');  'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
   'family photo comparisons have a readable title and explanation');
-assert.match(photoPageSource, /photo-family-audit-state/,
+assert.match(photoPageSource, /photo-family-prepared-note/,
   'the family final-file status is summarized in one compact place');
 assert.match(photoDesignSystemSource, /\.photo-result-action-copy strong \{[\s\S]{0,180}font-size:15px/,
   'single-photo corrective action titles use comfortably readable text');
