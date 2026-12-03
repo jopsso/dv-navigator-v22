@@ -47,7 +47,7 @@ assert.match(page, /PDF не принимается/);
 assert.match(page, /не использовано в прошлых циклах/);
 assert.match(page, /официального сбора \$1/);
 assert.ok(page.includes('не визовый сбор $330'));
-assert.match(page, /не использованные в прошлых циклах/);
+assert.match(page, /не использовано в прошлых циклах/);
 assert.match(page, /Данные для быстрой вставки в анкету/);
 assert.match(page, /Country of Eligibility/);
 assert.match(page, /renderCountryFields/);
