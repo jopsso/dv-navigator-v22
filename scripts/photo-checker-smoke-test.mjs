@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getFacePoseMetrics } from '../lib/dv-smart-photo-validator.mjs';
+import { createDvJpegBlob } from '../lib/photo-jpeg-export.mjs';
 import {
   analyzePhotoPixels,
   evaluatePhotoEyeGlare,
@@ -15,6 +16,7 @@ import {
   getAdjustedPhotoCropPlan,
   getPhotoCropMetrics,
   PHOTO_MAX_BYTES,
+  PHOTO_MIN_BYTES,
   PHOTO_DV_REQUIREMENTS,
   PHOTO_MAX_DECODE_BYTES,
   PHOTO_MANUAL_CHECKS,
@@ -39,6 +41,40 @@ const cases = [
 for (const [name, input, expected] of cases) {
   assert.equal(evaluatePhotoMetadata(input).technicalStatus, expected, name);
 }
+assert.equal(PHOTO_MIN_BYTES, 54_000, '600 × 600 24-bit RGB requires at least 54 kB for a 20:1 maximum compression ratio');
+assert.equal(PHOTO_DV_REQUIREMENTS.digitalImage.minimumBytesForCompressionRatio, PHOTO_MIN_BYTES);
+
+function createMockJpegCanvas(sizeForQuality) {
+  const qualities = [];
+  return {
+    qualities,
+    toBlob(callback, mimeType, quality) {
+      qualities.push(quality);
+      const size = Math.max(0, Math.round(sizeForQuality(quality)));
+      callback(new Blob([new Uint8Array(size)], { type: mimeType }));
+    },
+  };
+}
+
+const highestQualityCanvas = createMockJpegCanvas(quality => 60_000 + quality * 20_000);
+const highestQualityResult = await createDvJpegBlob(highestQualityCanvas);
+assert.equal(highestQualityResult.quality, 1, 'the exporter keeps maximum JPEG quality when it already meets both limits');
+assert.ok(highestQualityResult.blob.size >= PHOTO_MIN_BYTES && highestQualityResult.blob.size <= PHOTO_MAX_BYTES);
+
+const qualitySearchCanvas = createMockJpegCanvas(quality => 25_000 + quality * 280_000);
+const qualitySearchResult = await createDvJpegBlob(qualitySearchCanvas);
+assert.ok(qualitySearchResult.blob.size >= PHOTO_MIN_BYTES && qualitySearchResult.blob.size <= PHOTO_MAX_BYTES,
+  'the exporter searches for JPEG quality that satisfies both the 20:1 ratio and 240 kB cap');
+assert.ok(qualitySearchResult.quality > 0 && qualitySearchResult.quality < 1,
+  'the exporter lowers quality only when the maximum-quality file is too large');
+assert.ok(qualitySearchCanvas.qualities.length <= 17, 'quality search is bounded to a small number of encodes');
+
+const belowMinimumCanvas = createMockJpegCanvas(quality => 20_000 + quality * 25_000);
+await assert.rejects(
+  () => createDvJpegBlob(belowMinimumCanvas),
+  /При максимальном качестве/,
+  'the exporter explains when the browser encoder cannot meet the minimum implied by 20:1'
+);
 
 const jpegHeader = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01]);
 const pngHeader = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -955,6 +991,9 @@ const familyPhotoExportEnd = photoPageSource.indexOf('async function downloadDvP
 const familyPhotoExportSource = familyPhotoExportStart >= 0 && familyPhotoExportEnd > familyPhotoExportStart
   ? photoPageSource.slice(familyPhotoExportStart, familyPhotoExportEnd)
   : '';
+assert.ok(familyPhotoExportSource.includes('createDvJpegBlob(canvas)')
+  && !familyPhotoExportSource.includes('canvas.toBlob('),
+  'family JPEG export uses the shared bounded-quality encoder rather than stopping at the 240 kB ceiling');
 assert.ok(familyPhotoExportSource.includes('evaluatePhotoMetadata({')
   && familyPhotoExportSource.includes('finalTechnicalReport: technicalReport')
   && familyPhotoExportSource.includes('finalVisualReport: null'),

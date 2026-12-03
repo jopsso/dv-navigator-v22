@@ -17,6 +17,7 @@ import {
   evaluatePhotoVisual,
 } from '../../lib/photo-checker.mjs';
 import { analyzeDvSmartPhoto } from '../../lib/dv-smart-photo-validator.mjs';
+import { createDvJpegBlob } from '../../lib/photo-jpeg-export.mjs';
 import { Icon } from '../components/AppUi';
 import './family-photo.css';
 
@@ -945,14 +946,14 @@ export default function PhotoPage() {
     context.fillRect(0, 0, 600, 600);
     context.drawImage(sourceImage, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
 
-    let blob = null;
-    for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
-      blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-      if (blob && blob.size <= PHOTO_MAX_BYTES) break;
+    let encoded;
+    try {
+      encoded = await createDvJpegBlob(canvas);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
     }
-    canvas.width = 0;
-    canvas.height = 0;
-    if (!blob || blob.size > PHOTO_MAX_BYTES) throw new Error('Не удалось подготовить JPEG до 240 КБ. Попробуйте другое фото.');
+    const { blob } = encoded;
 
     const outputUrl = URL.createObjectURL(blob);
     try {
