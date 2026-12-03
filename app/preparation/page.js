@@ -366,25 +366,21 @@ export default function PreparationPage() {
     setConfirmationMessage('Сохранено только на этом устройстве.');
   }
 
-  function handleStatusOpen() {
+  async function handleStatusOpen() {
     if (!confirmationRecord.code) return;
-    try {
-      navigator.clipboard?.writeText(confirmationRecord.code)
-        .then(() => setConfirmationMessage('Confirmation Number скопирован. Введите его на официальной странице ESC.'))
-        .catch(() => setConfirmationMessage('Скопируйте Confirmation Number вручную перед проверкой.'));
-    } catch {
-      setConfirmationMessage('Скопируйте Confirmation Number вручную перед проверкой.');
-    }
+    const copied = await copyText(confirmationRecord.code);
+    setConfirmationMessage(copied
+      ? 'Confirmation Number скопирован. Введите его на официальной странице ESC.'
+      : 'Не удалось автоматически скопировать код. Скопируйте его вручную перед проверкой.');
   }
 
   const remainingMs = timerStartedAt
     ? Math.max(0, TIMER_DURATION_MS - Math.max(0, now - timerStartedAt))
     : TIMER_DURATION_MS;
   const timerExpired = Boolean(timerStartedAt) && remainingMs === 0;
-  const submissionChecksComplete = SUBMISSION_CHECKS.every(item => checkedIds.includes(item.id));
 
   function renderCountryFields() {
-    if (eligibilityIsReady && countryOfBirth && eligibilityCountryLabel && countryOfBirth !== eligibilityCountryLabel) {
+    if (eligibilityIsReady && eligibilityRoute !== 'Страна рождения' && eligibilityCountryLabel) {
       return (
         <>
           {renderCopyField('Country of Birth', countryOfBirth, 'birth-country')}
