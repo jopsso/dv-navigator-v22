@@ -865,18 +865,42 @@ export default function PhotoPage() {
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
 
     try {
-      if (share && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        const canShareFiles = typeof navigator.canShare !== 'function'
-          || navigator.canShare({ files: [file] });
-        if (canShareFiles) {
-          await navigator.share({
-            files: [file],
-            title: 'Фотография для DV',
-            text: 'Выберите Telegram, затем отправьте файл в «Избранное», чтобы сохранить его в чате с собой.',
-          });
-          setPhotoDownloadMessage('Меню отправки открыто. Выберите Telegram и чат «Избранное».');
-          return;
+      const telegramPlatform = typeof window !== 'undefined'
+        ? window.Telegram?.WebApp?.platform
+        : '';
+      const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+      const isMobileDevice = ['ios', 'android'].includes(String(telegramPlatform).toLowerCase())
+        || /Android|iPhone|iPad|iPod/i.test(userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let canShareFiles = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+      if (canShareFiles && typeof navigator.canShare === 'function') {
+        try {
+          canShareFiles = navigator.canShare({ files: [file] });
+        } catch {
+          canShareFiles = false;
         }
+      }
+
+      // Mobile WebViews may ignore <a download> for blob: URLs and navigate to the image.
+      // Keep the JPEG on-device and hand the File directly to the native share/save sheet.
+      if (canShareFiles && (share || isMobileDevice)) {
+        await navigator.share({
+          files: [file],
+          title: share ? 'Фотография для DV' : 'Сохранить фотографию DV',
+          text: share
+            ? 'Выберите Telegram, затем отправьте файл в «Избранное», чтобы сохранить его в чате с собой.'
+            : 'Выберите «Сохранить изображение» или «Сохранить в Файлы», чтобы сохранить готовый JPEG на устройство.',
+        });
+        setPhotoDownloadMessage(share
+          ? 'Меню отправки открыто. Выберите Telegram и чат «Избранное».'
+          : 'Системное меню открыто. Выберите «Сохранить изображение» или «Сохранить в Файлы».');
+        return;
+      }
+
+      // Do not send mobile users to a raw blob: page when the WebView cannot share files.
+      if (isMobileDevice) {
+        setPhotoDownloadMessage('На этом устройстве системное сохранение JPEG недоступно. Используйте кнопку «Отправить себе в Telegram», чтобы передать файл в чат.');
+        return;
       }
 
       const objectUrl = URL.createObjectURL(blob);
@@ -888,13 +912,11 @@ export default function PhotoPage() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-      setPhotoDownloadMessage(share
-        ? 'На этом устройстве отправка файла недоступна через системное меню. Загрузка JPEG начата.'
-        : 'Загрузка JPEG начата.');
+      setPhotoDownloadMessage('Загрузка JPEG начата.');
     } catch (error) {
       setPhotoDownloadMessage(error?.name === 'AbortError'
-        ? 'Отправка отменена.'
-        : 'Не удалось открыть меню отправки. Попробуйте сохранить JPEG.');
+        ? (share ? 'Отправка отменена.' : 'Сохранение отменено.')
+        : 'Не удалось сохранить JPEG. Попробуйте ещё раз или отправьте файл себе в Telegram.');
     }
   }
 
