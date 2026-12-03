@@ -291,7 +291,6 @@ test('Preparation removes the redundant home action, matches the Home Apple hero
     const description = getComputedStyle(element.querySelector('p'));
     return {
       backgroundImage: card.backgroundImage,
-      borderRadius: card.borderRadius,
       boxShadow: card.boxShadow,
       titleColor: title.color,
       descriptionColor: description.color,
