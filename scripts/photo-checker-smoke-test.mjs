@@ -1114,13 +1114,13 @@ assert.match(photoStylesSource, /\.photo-preview-wrap\.is-original[^\n]*touch-ac
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
 assert.match(photoPageSource, /photo-family-manual-review/);
-assert.match(photoPageSource, /Скачать все фото семьи \\(ZIP\\)/,
+assert.ok(photoPageSource.includes('Скачать все фото семьи (ZIP)'),
   'the family summary always exposes a clear ZIP download action');
 assert.match(photoPageSource, /Подготовить и скачать фото/,
   'each participant can generate and download an individual JPEG in one action');
-assert.match(photoPageSource, /async function downloadFamilyPhoto\\(index\\)/,
+assert.ok(photoPageSource.includes('async function downloadFamilyPhoto(index)'),
   'each participant has an individual download handler');
-assert.match(photoPageSource, /async function createPreparedFamilyPhoto\\(index, item\\)/,
+assert.ok(photoPageSource.includes('async function createPreparedFamilyPhoto(index, item)'),
   'individual and ZIP downloads share the same JPEG preparation path');
 assert.match(photoPageSource, /replaceFamilyPhoto/);
 assert.match(photoPageSource, /removeFamilyPhoto/);
