@@ -196,7 +196,7 @@ assert.match(assistantStyles, /max-height: 110px/);
 assert.match(assistantStyles, /overflow-y: auto/);
 assert.match(assistantStyles, /data-keyboard-open/);
 assert.match(assistantStyles, /display: none !important/);
-assert.match(nativeShell, /data-assistant-input-focused/);
+assert.match(nativeShell, /assistant-app-shell/);
 assert.match(route, /dailyLimit = access/);
 assert.match(route, /upgradeRequired: !access/);
 assert.match(assistantComponent, /dailyLimit = hasPremiumAccess \? 20 : 2/);

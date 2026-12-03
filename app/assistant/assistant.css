@@ -446,8 +446,7 @@
     width: 100%;
     padding: 10px 12px calc(78px + env(safe-area-inset-bottom));
   }
-  .assistant-app-shell[data-keyboard-open="true"] > .main-area > .content-wrap,
-  .assistant-app-shell[data-assistant-input-focused="true"] > .main-area > .content-wrap {
+  .assistant-app-shell[data-keyboard-open="true"] > .main-area > .content-wrap {
     padding-bottom: 8px;
   }
   .service-workspace--assistant {
@@ -494,8 +493,7 @@
   .assistant-app-shell .mobile-nav {
     transition: transform .18s ease, opacity .18s ease;
   }
-  .assistant-app-shell[data-keyboard-open="true"] .mobile-nav,
-  .assistant-app-shell[data-assistant-input-focused="true"] .mobile-nav {
+  .assistant-app-shell[data-keyboard-open="true"] .mobile-nav {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;

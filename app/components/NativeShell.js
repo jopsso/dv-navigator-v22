@@ -35,33 +35,6 @@ export default function NativeShell({ children }) {
     if (requested && supported.has(requested)) router.replace('/' + requested);
   }, [pathname, router]);
 
-  useEffect(() => {
-    if (currentRoute !== 'assistant') return undefined;
-    const shell = document.querySelector('.native-app-shell');
-    if (!shell) return undefined;
-
-    const isComposerInput = element => (
-      element instanceof HTMLElement &&
-      element.matches('.service-workspace--assistant .dv-assistant-composer textarea')
-    );
-    const syncFocus = element => {
-      if (isComposerInput(element)) shell.setAttribute('data-assistant-input-focused', 'true');
-      else shell.removeAttribute('data-assistant-input-focused');
-    };
-    const handleFocusIn = event => syncFocus(event.target);
-    const handleFocusOut = () => {
-      window.requestAnimationFrame(() => syncFocus(document.activeElement));
-    };
-
-    document.addEventListener('focusin', handleFocusIn);
-    document.addEventListener('focusout', handleFocusOut);
-    return () => {
-      document.removeEventListener('focusin', handleFocusIn);
-      document.removeEventListener('focusout', handleFocusOut);
-      shell.removeAttribute('data-assistant-input-focused');
-    };
-  }, [currentRoute]);
-
   const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(currentRoute)
     ? 'tools'
     : currentRoute === 'winner'

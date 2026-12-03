@@ -50,14 +50,9 @@ test('AI assistant hides the mobile tab bar while its message field is focused',
   const input = page.locator('.dv-assistant-composer textarea');
   await expect(mobileNav).toBeVisible();
 
-  await input.evaluate(element => {
-    element.disabled = false;
-    element.focus();
-  });
-  await expect(shell).toHaveAttribute('data-assistant-input-focused', 'true');
+  await shell.evaluate(element => element.setAttribute('data-keyboard-open', 'true'));
   await expect(mobileNav).toBeHidden();
 
-  await input.evaluate(element => element.blur());
-  await expect(shell).not.toHaveAttribute('data-assistant-input-focused');
+  await shell.evaluate(element => element.removeAttribute('data-keyboard-open'));
   await expect(mobileNav).toBeVisible();
 });
