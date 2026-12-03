@@ -529,9 +529,9 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
   const yaw = readAngle(/поворот\s+([\d.,]+)°/i);
   const pitch = readAngle(/наклон вверх\/вниз\s+([\d.,]+)°/i);
   const roll = readAngle(/наклон в сторону\s+([\d.,]+)°/i);
-  if (roll > 5) return 'Положение головы: наклон в сторону ' + roll.toFixed(1) + '° — держите голову прямо.';
-  if (pitch > 10) return 'Положение головы: наклон вверх/вниз ' + pitch.toFixed(1) + '° — держите голову прямо.';
-  if (yaw > 10) return 'Положение головы: поворот ' + yaw.toFixed(1) + '° — смотрите прямо в объектив.';
+  if (roll > 5) return 'Наклон в сторону ' + roll.toFixed(1) + '° — держите голову ровно.';
+  if (pitch > 10) return 'Наклон вверх/вниз ' + pitch.toFixed(1) + '° — смотрите прямо в камеру и держите голову ровно.';
+  if (yaw > 10) return 'Поворот головы ' + yaw.toFixed(1) + '° — смотрите прямо в камеру.';
   return detail || fallback;
 }
 

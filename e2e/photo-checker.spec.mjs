@@ -358,6 +358,20 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     frame.className = 'photo-family-member-frame';
     preview.appendChild(frame);
     previewGrid.appendChild(preview);
+    const previewActions = document.createElement('div');
+    previewActions.className = 'photo-family-preview-actions';
+    const autoCrop = document.createElement('button');
+    autoCrop.className = 'photo-family-auto-crop';
+    autoCrop.textContent = 'Автокадрирование';
+    const precision = document.createElement('details');
+    precision.className = 'photo-family-precision-panel';
+    const precisionSummary = document.createElement('summary');
+    const precisionLabel = document.createElement('span');
+    precisionLabel.textContent = 'Точная подстройка';
+    precisionSummary.appendChild(precisionLabel);
+    precision.appendChild(precisionSummary);
+    previewActions.append(autoCrop, precision);
+
     const manual = document.createElement('section');
     manual.className = 'photo-family-manual-review';
     const checklist = document.createElement('div');
@@ -382,7 +396,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     remove.className = 'photo-family-danger-action';
     remove.textContent = 'Удалить участника';
     actions.append(prepare, replace, remove);
-    sheet.append(header, status, previewGrid, manual, actions);
+    sheet.append(header, status, previewGrid, previewActions, manual, actions);
     wrapper.appendChild(sheet);
     root.appendChild(wrapper);
     document.body.appendChild(root);
@@ -390,7 +404,15 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     const sheetStyle = getComputedStyle(sheet);
     const headerStyle = getComputedStyle(header);
     const actionsStyle = getComputedStyle(actions);
+    const previewActionsStyle = getComputedStyle(previewActions);
+    const autoCropBounds = autoCrop.getBoundingClientRect();
+    const precisionSummaryBounds = precisionSummary.getBoundingClientRect();
+    const precisionSummaryStyle = getComputedStyle(precisionSummary);
+    const precisionClosedArrow = getComputedStyle(precisionSummary, '::after').content;
+    precision.open = true;
+    const precisionOpenArrow = getComputedStyle(precisionSummary, '::after').content;
     const statusStyle = getComputedStyle(status);
+    const backdropStyle = getComputedStyle(wrapper, '::before');
     const previewGridStyle = getComputedStyle(previewGrid);
     const previewBounds = preview.getBoundingClientRect();
     const frameBounds = frame.getBoundingClientRect();
@@ -425,6 +447,26 @@ test('family member sheet uses a full-width preview, clean status row and hides 
       lastRowBottomBorder: lastRowStyle.borderBottomWidth,
       navVisibility: nav ? getComputedStyle(nav).visibility : 'missing',
       navPointerEvents: nav ? getComputedStyle(nav).pointerEvents : 'missing',
+      left: sheetStyle.left,
+      right: sheetStyle.right,
+      width: sheetStyle.width,
+      paddingBottom: Number.parseFloat(sheetStyle.paddingBottom),
+      marginBottom: sheetStyle.marginBottom,
+      borderBottomWidth: sheetStyle.borderBottomWidth,
+      borderBottomLeftRadius: sheetStyle.borderBottomLeftRadius,
+      boxSizing: sheetStyle.boxSizing,
+      backdropBackground: backdropStyle.backgroundColor,
+      backdropFilter: backdropStyle.backdropFilter || backdropStyle.webkitBackdropFilter,
+      previewActionsDisplay: previewActionsStyle.display,
+      previewActionsColumns: previewActionsStyle.gridTemplateColumns,
+      autoCropHeight: autoCropBounds.height,
+      precisionSummaryHeight: precisionSummaryBounds.height,
+      precisionSummaryBackground: precisionSummaryStyle.backgroundColor,
+      precisionSummaryRadius: precisionSummaryStyle.borderTopLeftRadius,
+      precisionClosedArrow,
+      precisionOpenArrow,
+      checklistBorderTop: getComputedStyle(checklist).borderTopWidth,
+      checklistBorderBottom: getComputedStyle(checklist).borderBottomWidth,
     };
     root.remove();
     return result;
@@ -453,4 +495,26 @@ test('family member sheet uses a full-width preview, clean status row and hides 
   expect(metrics.lastRowBottomBorder).toBe('0px');
   expect(metrics.navVisibility).toBe('hidden');
   expect(metrics.navPointerEvents).toBe('none');
+  expect(metrics.left).toBe('0px');
+  expect(metrics.right).toBe('0px');
+  expect(Number.parseFloat(metrics.width)).toBeGreaterThanOrEqual(390);
+  expect(metrics.paddingBottom).toBeGreaterThanOrEqual(28);
+  expect(metrics.marginBottom).toBe('0px');
+  expect(metrics.borderBottomWidth).toBe('0px');
+  expect(metrics.borderBottomLeftRadius).toBe('0px');
+  expect(metrics.boxSizing).toBe('border-box');
+  expect(metrics.backdropBackground).toContain('0.78');
+  expect(metrics.backdropFilter).toContain('8px');
+  expect(metrics.previewActionsDisplay).toBe('grid');
+  const cropColumns = metrics.previewActionsColumns.split(' ').map(Number.parseFloat);
+  expect(cropColumns).toHaveLength(2);
+  expect(cropColumns[0] / cropColumns[1]).toBeCloseTo(1, 1);
+  expect(metrics.autoCropHeight).toBeCloseTo(42, 0);
+  expect(metrics.precisionSummaryHeight).toBeCloseTo(42, 0);
+  expect(metrics.precisionSummaryBackground).not.toBe('rgba(0, 0, 0, 0)');
+  expect(metrics.precisionSummaryRadius).toBe('12px');
+  expect(metrics.precisionClosedArrow).toContain('⌄');
+  expect(metrics.precisionOpenArrow).toContain('⌃');
+  expect(metrics.checklistBorderTop).toBe('0px');
+  expect(metrics.checklistBorderBottom).toBe('0px');
 });

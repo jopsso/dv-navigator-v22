@@ -173,9 +173,9 @@
   position: fixed;
   z-index: 10020;
   inset: 0;
-  background: rgba(0,0,0,.48);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgba(0,0,0,.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .apple-family-person-details[open] > .apple-family-person-body {
   position: fixed !important;
@@ -621,5 +621,152 @@ body:has(.apple-family-person-details[open]) .native-app-shell .mobile-nav {
     max-width: 320px !important;
     margin-right: auto !important;
     margin-left: auto !important;
+  }
+}
+
+
+/* Release polish — edge-to-edge family sheet, visible crop controls and precise checklist dividers. */
+.apple-family-person-details[open]::before {
+  background: rgba(0, 0, 0, 0.78) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.apple-family-results .photo-family-preview-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+.apple-family-results .photo-family-preview-actions > .photo-family-auto-crop,
+.apple-family-results .photo-family-preview-actions > .photo-family-precision-panel > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--apple-line) !important;
+  border-radius: 12px !important;
+  color: var(--apple-blue) !important;
+  background: var(--apple-fill) !important;
+  font: inherit;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.apple-family-results .photo-family-preview-actions > .photo-family-auto-crop {
+  overflow: hidden;
+}
+
+.apple-family-results .photo-family-preview-actions > .photo-family-precision-panel {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.apple-family-results .photo-family-preview-actions > .photo-family-precision-panel > summary {
+  position: relative;
+  display: flex !important;
+  justify-content: space-between !important;
+  list-style: none;
+}
+
+.apple-family-results .photo-family-precision-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.apple-family-results .photo-family-precision-panel > summary > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--apple-blue) !important;
+  text-align: center;
+}
+
+.apple-family-results .photo-family-precision-panel > summary::after {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  color: var(--apple-blue);
+  content: "⌄";
+  font-size: 15px;
+  line-height: 1;
+}
+
+.apple-family-results .photo-family-precision-panel[open] > summary::after {
+  content: "⌃";
+}
+
+.apple-family-results .photo-family-manual-review .photo-family-checklist {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.apple-family-results .photo-family-manual-review .photo-family-checklist > label {
+  margin: 0 !important;
+  padding: 10px 2px !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+}
+
+.apple-family-results .photo-family-manual-review .photo-family-checklist > label + label {
+  border-top: 0.5px solid var(--apple-line) !important;
+}
+
+@media (max-width: 520px) {
+  .apple-family-person-details[open] > .apple-family-person-body {
+    top: max(12px, env(safe-area-inset-top)) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top))) !important;
+    margin: 0 !important;
+    padding: 0 16px calc(28px + env(safe-area-inset-bottom)) !important;
+    border: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 24px 24px 0 0 !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+    scrollbar-gutter: auto;
+  }
+
+  .apple-family-sheet-header {
+    margin-right: -16px;
+    margin-left: -16px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+html[data-dv-theme="dark"] .apple-family-person-details[open] > .apple-family-person-body {
+  background: #1C1C1E !important;
+}
+
+@media (max-width: 520px) and (prefers-reduced-motion: no-preference) {
+  .apple-family-person-details[open] > .apple-family-person-body {
+    animation: family-sheet-enter-edge .2s ease-out;
+  }
+
+  @keyframes family-sheet-enter-edge {
+    from { opacity: .7; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
