@@ -1130,6 +1130,25 @@ assert.match(photoPageSource, /photo-family-manual-review/,
   'manual verification remains required for each prepared family JPEG');
 assert.match(photoPageSource, /Скачать архив семьи \(/,
   'family export remains available after each member review');
+const familyArchiveSaveHelperStart = photoPageSource.indexOf('async function saveFamilyArchiveBlob(blob)');
+const familyArchiveSaveHelperEnd = photoPageSource.indexOf('\\n}', familyArchiveSaveHelperStart);
+const familyArchiveSaveHelper = familyArchiveSaveHelperStart >= 0 && familyArchiveSaveHelperEnd > familyArchiveSaveHelperStart
+  ? photoPageSource.slice(familyArchiveSaveHelperStart, familyArchiveSaveHelperEnd)
+  : '';
+assert.ok(
+  familyArchiveSaveHelper.includes('navigator.share({')
+    && familyArchiveSaveHelper.includes('navigator.canShare({ files: [file] })')
+    && familyArchiveSaveHelper.includes("return { status: 'unsupported' }")
+    && familyArchiveSaveHelper.includes("link.download = 'dv-family-photos.zip'")
+    && photoPageSource.includes('saveFamilyArchiveBlob(archive)'),
+  'family ZIP saving uses native file sharing on mobile and an ordinary download on desktop'
+);
+assert.ok(
+  familyArchiveSaveHelper.indexOf('if (isMobileDevice)') >= 0
+    && familyArchiveSaveHelper.indexOf('if (isMobileDevice)') < familyArchiveSaveHelper.indexOf('const objectUrl'),
+  'mobile WebViews never fall through to a raw blob URL when file sharing is unavailable'
+);
+
 
 assert.ok(
   photoPageSource.includes('function getFamilyDefaultRole(index)')
