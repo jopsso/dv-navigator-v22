@@ -1137,7 +1137,8 @@ assert.ok(
   'family roles are assigned in applicant, spouse, then child order'
 );
 assert.ok(
-  photoPageSource.includes("const overallStatus = getPhotoResultStatus({")
+  photoPageSource.includes("const overallStatus = !inspection.image")
+    && photoPageSource.includes("? 'technical-warning'")
     && photoPageSource.includes("technicalStatus: 'pass',"),
   'source format and dimensions cannot trigger a file-error status before JPEG export'
 );
