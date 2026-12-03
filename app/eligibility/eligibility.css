@@ -437,6 +437,13 @@ html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .el
   background: rgba(10,132,255,.18);
   color: #0A84FF;
 }
+
+/* Sit directly above the fixed 72px native tab bar, with no transparent gap. */
+@media (max-width: 700px) {
+  .native-app-shell .service-workspace--eligibility .eligibility-bottom-action-bar {
+    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+  }
+}
 @media (max-width: 380px) {
   .service-workspace--eligibility .eligibility-page-back,
   .service-workspace--eligibility .eligibility-bottom-action-bar {
