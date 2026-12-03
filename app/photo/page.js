@@ -1463,7 +1463,7 @@ export default function PhotoPage() {
                         const faceBottom = pointAt(previewLandmarks?.[152]);
                         const faceLeft = pointAt(previewLandmarks?.[234]);
                         const faceRight = pointAt(previewLandmarks?.[454]);
-                        const hasOtherApplicant = photoBatchResults.some((candidate, candidateIndex) =>
+                        const hasOtherApplicant = selectedRole !== 'Заявитель' && photoBatchResults.some((candidate, candidateIndex) =>
                           candidateIndex !== index && (familyRoles[candidateIndex] ?? candidate.role) === 'Заявитель'
                         );
                         const manualChecks = familyManualChecks[index] || [];
