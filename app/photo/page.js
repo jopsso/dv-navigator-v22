@@ -166,7 +166,7 @@ function createPhotoAnalysisSource(image) {
   };
 }
 
-async function inspectBrowserPhotoFile(file, onProgress = () => {}, { enableAdvancedModels = false } = {}) {
+async function inspectBrowserPhotoFile(file, onProgress = () => {}, { enableAdvancedModels = true } = {}) {
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
   let objectUrl = '';
@@ -301,7 +301,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { enableAdva
   }
 }
 
-async function inspectPreparedPhotoBlob(blob, { fileName = '', enableAdvancedModels = false } = {}) {
+async function inspectPreparedPhotoBlob(blob, { fileName = '', enableAdvancedModels = true } = {}) {
   if (!blob || typeof blob.slice !== 'function') throw new Error('Итоговый JPEG не найден.');
   const headerBytes = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({
