@@ -1104,7 +1104,7 @@ assert.match(photoStylesSource, /\.photo-preview-wrap\.is-original[^\n]*touch-ac
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
 assert.match(photoPageSource, /photo-family-manual-review/);
-assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
+assert.match(photoPageSource, /Скачать архив семьи \(/,
   'the family archive download action remains available after per-member manual review');
 assert.match(photoPageSource, /replaceFamilyPhoto/);
 assert.match(photoPageSource, /removeFamilyPhoto/);
@@ -1128,7 +1128,7 @@ assert.match(photoPageSource, /getPhotoResultActionPresentation\(\{ id: check\.i
   'family AI warnings and unknowns use the same human-readable action copy as single-photo results');
 assert.match(photoPageSource, /photo-family-manual-review/,
   'manual verification remains required for each prepared family JPEG');
-assert.match(photoPageSource, /Скачать готовые фото · ZIP/,
+assert.match(photoPageSource, /Скачать архив семьи \(/,
   'family export remains available after each member review');
 
 assert.ok(
