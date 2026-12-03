@@ -1,0 +1,454 @@
+/* DV eligibility wizard — compact iOS-style controls and result presentation. */
+.service-workspace--eligibility {
+  position: relative;
+  min-width: 0;
+  padding-bottom: calc(164px + env(safe-area-inset-bottom));
+}
+.service-workspace--eligibility .eligibility-page-back {
+  padding: 6px 20px 0;
+}
+.service-workspace--eligibility .eligibility-page-back button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0A84FF;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.service-workspace--eligibility .eligibility-page-back button span {
+  font-size: 27px;
+  line-height: 1;
+}
+.service-workspace--eligibility .eligibility-page-heading {
+  padding-top: 8px;
+}
+.service-workspace--eligibility .eligibility-progress {
+  margin: 0 20px 20px;
+}
+.service-workspace--eligibility .eligibility-step-panel {
+  min-width: 0;
+  padding-bottom: 16px;
+}
+.service-workspace--eligibility .native-field {
+  min-width: 0;
+}
+.service-workspace--eligibility .native-field > span {
+  line-height: 1.4;
+}
+.service-workspace--eligibility .eligibility-select-wrap {
+  position: relative;
+  min-width: 0;
+}
+.service-workspace--eligibility .eligibility-select-wrap::after {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  display: block;
+  color: #8E8E93;
+  content: "⌃\A⌄";
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 7px;
+  white-space: pre;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.service-workspace--eligibility .eligibility-select-wrap .native-select {
+  padding-right: 44px;
+  background-image: none;
+}
+.service-workspace--eligibility .eligibility-segmented {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+}
+.service-workspace--eligibility .eligibility-segmented button {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.service-workspace--eligibility .eligibility-segmented button.is-selected {
+  background: #0A84FF;
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0,0,0,.16);
+}
+.service-workspace--eligibility .eligibility-segmented button:focus-visible,
+.service-workspace--eligibility .eligibility-page-back button:focus-visible,
+.service-workspace--eligibility .eligibility-history-item:focus-visible {
+  outline: 2px solid #0A84FF;
+  outline-offset: 2px;
+}
+.service-workspace--eligibility .native-field > small {
+  margin-top: 7px;
+  line-height: 1.5;
+}
+.service-workspace--eligibility .native-sub-fields {
+  margin-top: 22px;
+}
+.service-workspace--eligibility .native-sub-fields > h3 {
+  margin: 0 0 13px;
+}
+.service-workspace--eligibility .eligibility-spouse-tip {
+  margin: 2px 0 17px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.service-workspace--eligibility .eligibility-spouse-tip p {
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.service-workspace--eligibility .eligibility-spouse-tip button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0A84FF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.service-workspace--eligibility .eligibility-branch-note {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,159,10,.25);
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.service-workspace--eligibility .eligibility-branch-note.is-pass {
+  border-color: rgba(52,199,89,.24);
+  background: rgba(52,199,89,.09);
+  color: var(--success);
+}
+.service-workspace--eligibility .eligibility-branch-note.is-review {
+  border-color: rgba(255,159,10,.25);
+  background: rgba(255,159,10,.09);
+  color: var(--warning);
+}
+.service-workspace--eligibility .eligibility-official-links {
+  margin-top: 22px;
+}
+.service-workspace--eligibility .eligibility-chevron {
+  display: inline-flex;
+  width: 16px;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  color: #8E8E93;
+  font-size: 25px;
+  font-weight: 300;
+  line-height: 1;
+}
+.service-workspace--eligibility .eligibility-onet-link {
+  margin-top: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.service-workspace--eligibility .eligibility-result-banner {
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 16px;
+}
+.service-workspace--eligibility .eligibility-result-banner .result-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 11px;
+}
+.service-workspace--eligibility .eligibility-result-banner .result-content {
+  min-width: 0;
+}
+.service-workspace--eligibility .eligibility-result-banner .result-content h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  line-height: 1.28;
+}
+.service-workspace--eligibility .eligibility-result-banner .result-content p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.service-workspace--eligibility .eligibility-criteria-list {
+  margin-bottom: 24px;
+}
+.service-workspace--eligibility .eligibility-criteria-row {
+  min-height: 72px;
+  align-items: flex-start;
+  padding: 15px 16px;
+  cursor: default;
+}
+.service-workspace--eligibility .eligibility-criteria-row:active {
+  background: var(--surface);
+}
+.service-workspace--eligibility .eligibility-criteria-row .list-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+.service-workspace--eligibility .eligibility-criteria-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.service-workspace--eligibility .eligibility-criteria-heading strong {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.service-workspace--eligibility .eligibility-status-pill {
+  display: inline-flex;
+  min-height: 23px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.service-workspace--eligibility .eligibility-status-pill.is-pass {
+  background: rgba(52,199,89,.14);
+  color: #248A3D;
+}
+.service-workspace--eligibility .eligibility-status-pill.is-fail {
+  background: rgba(255,59,48,.12);
+  color: #C83232;
+}
+.service-workspace--eligibility .eligibility-status-pill.is-review {
+  background: rgba(255,159,10,.15);
+  color: #A76608;
+}
+.service-workspace--eligibility .eligibility-criteria-description {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.service-workspace--eligibility .eligibility-criteria-row small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.service-workspace--eligibility .eligibility-history-section {
+  margin: 25px 0 0;
+}
+.service-workspace--eligibility .eligibility-history-section > h3 {
+  margin: 0 4px 9px;
+  color: #8E8E93;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  line-height: 1.3;
+}
+.service-workspace--eligibility .eligibility-history-list {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.service-workspace--eligibility .eligibility-history-item {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 15px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.service-workspace--eligibility .eligibility-history-item:last-child {
+  border-bottom: 0;
+}
+.service-workspace--eligibility .eligibility-history-item:disabled {
+  cursor: default;
+  opacity: .65;
+}
+.service-workspace--eligibility .eligibility-history-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.service-workspace--eligibility .eligibility-history-main strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+.service-workspace--eligibility .eligibility-history-main small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.service-workspace--eligibility .eligibility-history-trailing {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+.service-workspace--eligibility .eligibility-result-footer {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 14px;
+  padding: 0 2px;
+}
+.service-workspace--eligibility .eligibility-result-footer p {
+  margin: 0;
+  color: #8E8E93;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+.service-workspace--eligibility .eligibility-result-footer a {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 5px;
+  color: #0A84FF;
+  font-size: 12px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.service-workspace--eligibility .eligibility-save-option {
+  margin-top: 24px;
+}
+.service-workspace--eligibility .eligibility-bottom-action-bar {
+  position: fixed;
+  inset: auto 0 calc(61px + env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-top: .5px solid rgba(0,0,0,.1);
+  border-radius: 0;
+  background: rgba(248,248,250,.94);
+  box-shadow: none;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.service-workspace--eligibility .eligibility-bottom-action-bar .btn-primary,
+.service-workspace--eligibility .eligibility-bottom-action-bar .btn-secondary {
+  min-width: 0;
+  min-height: 48px;
+  flex: 1 1 0;
+  padding: 8px 10px;
+  border-radius: 13px;
+  font-size: 15px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.service-workspace--eligibility .eligibility-bottom-action-bar .btn-secondary {
+  background: #E5E5EA;
+  color: #1C1C1E;
+}
+.service-workspace--eligibility .eligibility-bottom-action-bar .btn-primary:disabled {
+  background: rgba(10,132,255,.18);
+  color: #0A84FF;
+  opacity: 1;
+  box-shadow: none;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-segmented {
+  border-color: rgba(84,84,88,.72);
+  background: #2C2C2E;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-segmented button {
+  color: #F5F5F7;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-segmented button.is-selected {
+  background: #0A84FF;
+  color: #FFFFFF;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-spouse-tip,
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-onet-link,
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-history-list {
+  border-color: rgba(84,84,88,.65);
+  background: #1C1C1E;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-history-item {
+  border-color: rgba(84,84,88,.62);
+  background: #1C1C1E;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-history-item:active {
+  background: #242426;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-status-pill.is-pass {
+  background: rgba(52,199,89,.16);
+  color: #68D98A;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-status-pill.is-fail {
+  background: rgba(255,59,48,.16);
+  color: #FF8178;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-status-pill.is-review {
+  background: rgba(255,159,10,.16);
+  color: #FFBE55;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-bottom-action-bar {
+  border-top-color: rgba(255,255,255,.1);
+  background: rgba(28,28,30,.94);
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-bottom-action-bar .btn-secondary {
+  background: #2C2C2E;
+  color: #F5F5F7;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-bottom-action-bar .btn-primary:disabled {
+  background: rgba(10,132,255,.18);
+  color: #0A84FF;
+}
+@media (max-width: 380px) {
+  .service-workspace--eligibility .eligibility-page-back,
+  .service-workspace--eligibility .eligibility-bottom-action-bar {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+  .service-workspace--eligibility .eligibility-segmented button {
+    min-height: 38px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .service-workspace--eligibility .eligibility-criteria-heading {
+    align-items: flex-start;
+  }
+}
