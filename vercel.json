@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "main": true,
       "feature/single-photo-result-redesign": false,
-      "feature/photo-export-result-cleanup": false
+      "feature/photo-export-result-cleanup": false,
+      "refresh/family-photo-checker": false
     }
   },
   "crons": [
