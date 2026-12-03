@@ -13,7 +13,7 @@ assert.match(page, /title: 'Допуск к лотерее'/);
 assert.match(page, /title: 'Проверка фото'/);
 assert.doesNotMatch(page, /Photo Checker/);
 assert.match(page, /AI-анализ лица, позы, фона и подготовка JPEG 600×600/);
-assert.match(page, /description: 'Проверка загранпаспорта и ключевых данных'/);
+assert.match(page, /description: 'Личные данные для заявки и трекер документов после отбора'/);
 assert.match(page, /title: 'AI-помощник'/);
 assert.match(page, /title: 'Новости программы'/);
 assert.match(page, /Icon name="chevron-right" size=\{14\}/);

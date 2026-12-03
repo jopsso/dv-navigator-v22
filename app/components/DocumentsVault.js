@@ -348,7 +348,7 @@ export default function DocumentsVault() {
           <div className="dv-vault__section-title"><h3>Данные семьи</h3><p>Сведения будут доступны для сверки с семейными фотографиями и планом подготовки на этом устройстве.</p></div>
           <div className="dv-vault__group">
             <button type="button" className="dv-vault__family-row" onClick={() => spouse ? openFamilyMember('spouse', spouse) : openFamilyMember('spouse')}>
-              <span className="dv-vault__avatar">♡</span><span className="dv-vault__family-copy"><strong>Супруг / Супруга</strong><small>{spouse ? [spouse.firstName, spouse.lastName].filter(Boolean).join(' ') || 'Данные не заполнены' : 'Добавить данные'}</small></span><span className={spouse ? 'dv-vault__status is-done' : 'dv-vault__status'}>{spouseFilled ? 'Заполнено' : 'Добавить ›'}</span>
+              <span className="dv-vault__avatar">♡</span><span className="dv-vault__family-copy"><strong>Супруг / Супруга</strong><small>{spouse ? [spouse.firstName, spouse.lastName].filter(Boolean).join(' ') || 'Данные не заполнены' : 'Добавить данные'}</small></span><span className={spouseFilled ? 'dv-vault__status is-done' : 'dv-vault__status'}>{spouseFilled ? 'Заполнено' : 'Добавить ›'}</span>
             </button>
             {children.map((child, index) => (
               <button type="button" className="dv-vault__family-row" key={child.id} onClick={() => openFamilyMember('child', child)}>
