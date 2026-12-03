@@ -22,51 +22,40 @@ import './family-photo.css';
 
 async function buildStoredZip(entries) { const table=new Uint32Array(256); for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);table[n]=c>>>0;} const crc=b=>{let c=0xffffffff;for(const v of b)c=table[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}; const enc=new TextEncoder(),local=[],central=[];let offset=0;const w16=(v,p,n)=>v.setUint16(p,n,true),w32=(v,p,n)=>v.setUint32(p,n,true); for(const e of entries){const name=enc.encode(e.name),sum=crc(e.bytes),h=new Uint8Array(30+name.length),v=new DataView(h.buffer);w32(v,0,0x04034b50);w16(v,4,20);w16(v,6,0x0800);w32(v,14,sum);w32(v,18,e.bytes.length);w32(v,22,e.bytes.length);w16(v,26,name.length);h.set(name,30);local.push(h,e.bytes);const d=new Uint8Array(46+name.length),dv=new DataView(d.buffer);w32(dv,0,0x02014b50);w16(dv,4,20);w16(dv,6,20);w16(dv,8,0x0800);w32(dv,16,sum);w32(dv,20,e.bytes.length);w32(dv,24,e.bytes.length);w16(dv,28,name.length);w32(dv,42,offset);d.set(name,46);central.push(d);offset+=h.length+e.bytes.length;}const size=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);w32(ev,0,0x06054b50);w16(ev,8,entries.length);w16(ev,10,entries.length);w32(ev,12,size);w32(ev,16,offset);return new Blob([...local,...central,end],{type:'application/zip'});}
 
-async function saveFamilyArchiveBlob(blob) {
-  const telegramPlatform = typeof window !== 'undefined'
-    ? window.Telegram?.WebApp?.platform
-    : '';
+async function saveFamilyFileBlob(blob, fileName, title, shareText) {
+  const telegramPlatform = typeof window !== 'undefined' ? window.Telegram?.WebApp?.platform : '';
   const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
   const isMobileDevice = ['ios', 'android'].includes(String(telegramPlatform).toLowerCase())
     || /Android|iPhone|iPad|iPod/i.test(userAgent)
     || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  if (isMobileDevice) {
-    if (typeof File === 'undefined' || typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
-      return { status: 'unsupported' };
-    }
-
-    const file = new File([blob], 'dv-family-photos.zip', {
-      type: 'application/zip',
+  if (isMobileDevice && typeof File !== 'undefined' && typeof navigator !== 'undefined'
+    && typeof navigator.share === 'function') {
+    const file = new File([blob], fileName, {
+      type: blob.type || (fileName.endsWith('.zip') ? 'application/zip' : 'image/jpeg'),
       lastModified: Date.now(),
     });
     let canShareFiles = true;
     if (typeof navigator.canShare === 'function') {
-      try {
-        canShareFiles = navigator.canShare({ files: [file] });
-      } catch {
-        canShareFiles = false;
-      }
+      try { canShareFiles = navigator.canShare({ files: [file] }); }
+      catch { canShareFiles = false; }
     }
-    if (!canShareFiles) return { status: 'unsupported' };
-
-    try {
-      await navigator.share({
-        files: [file],
-        title: 'Архив фотографий семьи для DV',
-        text: 'Выберите «Сохранить в Файлы», чтобы сохранить ZIP-архив на устройство.',
-      });
-      return { status: 'shared' };
-    } catch (error) {
-      if (error?.name === 'AbortError') return { status: 'cancelled' };
-      throw error;
+    if (canShareFiles) {
+      try {
+        await navigator.share({ files: [file], title, text: shareText });
+        return { status: 'shared' };
+      } catch (error) {
+        if (error?.name === 'AbortError') return { status: 'cancelled' };
+        // Some embedded browsers expose Web Share but reject local files.
+        // Fall through to a regular download instead of blocking the user.
+      }
     }
   }
 
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = objectUrl;
-  link.download = 'dv-family-photos.zip';
+  link.download = fileName;
   link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
@@ -75,6 +64,14 @@ async function saveFamilyArchiveBlob(blob) {
   return { status: 'downloaded' };
 }
 
+async function saveFamilyArchiveBlob(blob) {
+  return saveFamilyFileBlob(
+    blob,
+    'dv-family-photos.zip',
+    'Архив фотографий семьи для DV',
+    'Архив фотографий семьи. Выберите сохранение в файлы или другое приложение.'
+  );
+}
 
 function NativeSpinner({ label }) {
   return (
@@ -131,6 +128,7 @@ function formatPhotoVerificationDate(value) {
 const PHOTO_FAMILY_MANUAL_CHECKS = PHOTO_SELF_CHECKS.filter(check => ['recent', 'glasses', 'unaltered', 'quality'].includes(check.id));
 
 const PHOTO_ANALYSIS_MAX_DIMENSION = 2400;
+const PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY = 'dv-photo-mediapipe-metrics-consent-v1';
 const PHOTO_CANONICAL_MIME_TYPES = Object.freeze({
   jpeg: 'image/jpeg',
   png: 'image/png',
@@ -404,6 +402,7 @@ function buildFamilyPhotoResult(file, index, inspection) {
     width: inspection.width || inspection.image?.naturalWidth || inspection.image?.width || null,
     height: inspection.height || inspection.image?.naturalHeight || inspection.image?.height || null,
     analysisResolution: inspection.analysisResolution || null,
+    analysisMode: inspection.analysisMode || 'unavailable',
     overallStatus,
     technicalStatus: technical?.technicalStatus || 'fail',
     technicalPassed: technical?.passedCount || 0,
@@ -455,6 +454,8 @@ function getPhotoAnalysisModeLabel(mode) {
       return 'Резервный режим: часть моделей недоступна, непроверенные критерии не считаются пройденными.';
     case 'pixel-only':
       return 'Пиксельный режим: MediaPipe не запускался, модельные критерии требуют ручной сверки.';
+    case 'source-ai-reused':
+      return 'AI-анализ исходного снимка сохранён. Итоговый JPEG проверен по формату, размеру и читаемости без повторного запуска модели.';
     default:
       return 'Режим повторного AI-анализа не удалось определить; проверьте итоговый JPEG вручную.';
   }
@@ -593,15 +594,13 @@ export default function PhotoPage() {
   }, [photoExportUrl]);
 
   const photoBatchSummary = photoBatchResults.reduce((summary, item) => {
-    const status = item.finalBlob
-      ? item.finalTechnicalReport && item.finalVisualReport
-        ? getPhotoResultStatus({
-          technicalStatus: item.finalTechnicalReport.technicalStatus,
-          visualStatus: item.finalVisualReport.visualStatus,
-          warningCount: item.finalVisualReport.warningCount || 0,
-          unknownCount: item.finalVisualReport.unknownCount || 0,
-        })
-        : 'review'
+    const status = item.finalBlob && item.finalTechnicalReport
+      ? getPhotoResultStatus({
+        technicalStatus: item.finalTechnicalReport.technicalStatus,
+        visualStatus: item.finalVisualReport?.visualStatus || item.visualStatus,
+        warningCount: item.finalVisualReport?.warningCount ?? item.visualWarnings ?? 0,
+        unknownCount: item.finalVisualReport?.unknownCount ?? item.visualUnknown ?? 0,
+      })
       : item.overallStatus || 'review';
     summary[status] += 1;
     return summary;
@@ -633,6 +632,16 @@ export default function PhotoPage() {
     observer.observe(target);
     return () => observer.disconnect();
   }, [photoMeta, photoMode, photoVisualReport]);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY) === 'granted') {
+        setPhotoTelemetryConsent(true);
+      }
+    } catch {
+      // Restricted WebViews may not expose persistent storage; session consent still works.
+    }
+  }, []);
 
   useEffect(() => {
     if (!photoExportUrl) return undefined;
@@ -840,6 +849,11 @@ export default function PhotoPage() {
   function handlePhotoConsentChange(event) {
     const allowMediaPipeMetrics = Boolean(event.target.checked);
     setPhotoTelemetryConsent(allowMediaPipeMetrics);
+    try {
+      window.localStorage.setItem(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY, allowMediaPipeMetrics ? 'granted' : 'denied');
+    } catch {
+      // Consent still applies to this session if storage is unavailable.
+    }
     if (photoInspectionBusy || photoBatchBusy) return;
 
     const familyFiles = photoBatchFilesRef.current;
@@ -908,92 +922,103 @@ export default function PhotoPage() {
     setFamilyExportMessage('');
   }
 
-  async function prepareFamilyPhoto(index) {
-    if (familyExportBusy || photoBatchBusy || !hasPremiumAccess) return;
-    const file = photoBatchFilesRef.current[index];
-    if (!file) {
-      setFamilyExportMessage('Исходный файл участника не найден. Замените фотографию.');
-      return;
+  async function createPreparedFamilyPhoto(index, item) {
+    if (!item?.thumbnailUrl) throw new Error('Предпросмотр исходного фото недоступен. Замените фотографию.');
+    const sourceImage = await loadFamilyPreviewImage(item);
+    const sourceWidth = sourceImage.naturalWidth || sourceImage.width;
+    const sourceHeight = sourceImage.naturalHeight || sourceImage.height;
+    const basePlan = getPhotoCropPlan(item.landmarks, sourceWidth, sourceHeight, item.segmentation)
+      || createCenteredPhotoPreviewBasePlan(sourceWidth, sourceHeight);
+    const adjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
+    const plan = basePlan?.previewOnly
+      ? getAdjustedCenteredPhotoPreviewPlan(basePlan, sourceWidth, sourceHeight, adjustment.zoom, adjustment.shift)
+      : basePlan && getAdjustedPhotoCropPlan(basePlan, sourceWidth, sourceHeight, adjustment.zoom, adjustment.shift);
+    if (!plan) throw new Error('Не удалось подготовить квадратный кадр. Настройте кадр вручную или замените фото.');
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 600;
+    const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+    if (!context) throw new Error('Браузер не поддерживает подготовку JPEG.');
+    const colorSpaceObserved = context.getContextAttributes?.()?.colorSpace || null;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 600, 600);
+    context.drawImage(sourceImage, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
+
+    let blob = null;
+    for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
+      blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+      if (blob && blob.size <= PHOTO_MAX_BYTES) break;
     }
-    setFamilyExportBusy(true);
-    setFamilyPreparingIndex(index);
-    setFamilyExportMessage('Готовим JPEG 600 × 600 px для участника…');
-    let sourceImage = null;
-    let outputUrl = '';
+    canvas.width = 0;
+    canvas.height = 0;
+    if (!blob || blob.size > PHOTO_MAX_BYTES) throw new Error('Не удалось подготовить JPEG до 240 КБ. Попробуйте другое фото.');
+
+    const outputUrl = URL.createObjectURL(blob);
     try {
-      // Reuse the local preview and AI landmarks already produced by the family batch.
-      // Only the final JPEG is analysed again after export.
-      sourceImage = await loadFamilyPreviewImage(photoBatchResults[index]);
-      const basePlan = getPhotoCropPlan(
-        photoBatchResults[index].landmarks,
-        sourceImage.naturalWidth,
-        sourceImage.naturalHeight,
-        photoBatchResults[index].segmentation
-      );
-      const adjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
-      const plan = basePlan && getAdjustedPhotoCropPlan(
-        basePlan,
-        sourceImage.naturalWidth,
-        sourceImage.naturalHeight,
-        adjustment.zoom,
-        adjustment.shift
-      );
-      if (!plan) throw new Error('Не удалось автоматически определить квадрат кадрирования. Проверьте исходное фото и повторите попытку.');
-      const canvas = document.createElement('canvas');
-      canvas.width = 600;
-      canvas.height = 600;
-      const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
-      if (!context) throw new Error('Браузер не поддерживает подготовку JPEG.');
-      const colorSpaceObserved = context.getContextAttributes?.()?.colorSpace || null;
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, 600, 600);
-      context.drawImage(sourceImage, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
-      let blob = null;
-      for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
-        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-        if (blob && blob.size <= PHOTO_MAX_BYTES) break;
-      }
-      canvas.width = 0;
-      canvas.height = 0;
-      if (!blob || blob.size > PHOTO_MAX_BYTES) throw new Error('Не удалось уложить готовый JPEG в ограничение 240 КБ.');
+      const decoded = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        image.onerror = () => reject(new Error('Не удалось прочитать готовый JPEG. Повторите скачивание.'));
+        image.src = outputUrl;
+      });
       const header = new Uint8Array(await blob.slice(0, 3).arrayBuffer());
-      const technical = evaluatePhotoMetadata({
+      const technicalReport = evaluatePhotoMetadata({
         jpegSignature: header[0] === 255 && header[1] === 216 && header[2] === 255,
         sizeBytes: blob.size,
-        width: 600,
-        height: 600,
-        readable: true,
+        width: decoded.width,
+        height: decoded.height,
+        readable: decoded.width === 600 && decoded.height === 600,
       });
-      if (technical.technicalStatus !== 'pass') throw new Error('Подготовленный JPEG не прошёл техническую проверку.');
-      const finalAnalysis = await inspectPreparedPhotoBlob(blob, {
-        fileName: 'family-final.jpg',
-        allowMediaPipeMetrics: photoTelemetryConsent,
-      });
-      if (finalAnalysis.technicalReport?.technicalStatus !== 'pass') {
-        throw new Error('Итоговый JPEG не прошёл повторную техническую проверку.');
+      if (technicalReport.technicalStatus !== 'pass') {
+        throw new Error('Готовый JPEG не прошёл техническую проверку. Попробуйте другое фото.');
       }
-      outputUrl = URL.createObjectURL(blob);
-      setPhotoBatchResults(current => current.map((item, itemIndex) => {
-        if (itemIndex !== index) return item;
-        if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
-        return {
-          ...item,
-          finalUrl: outputUrl,
-          finalBlob: blob,
-          finalVisualReport: finalAnalysis.visualReport,
-          finalTechnicalReport: finalAnalysis.technicalReport,
-          finalAnalysisMode: finalAnalysis.analysisMode,
-          finalCropMetrics: getPreparedPhotoCropMetrics(finalAnalysis.visualReport),
-          finalColorSpaceObserved: colorSpaceObserved,
-        };
-      }));
-      setFamilyManualChecks(current => ({ ...current, [index]: [] }));
-      setFamilyPreviewModes(current => ({ ...current, [index]: 'clean' }));
-      setFamilyExportMessage('JPEG 600 × 600 px подготовлен. Осмотрите готовый кадр и завершите ручную сверку.');
-      outputUrl = '';
+      return {
+        finalUrl: outputUrl,
+        finalBlob: blob,
+        finalTechnicalReport: technicalReport,
+        finalVisualReport: null,
+        finalAnalysisMode: 'source-ai-reused',
+        finalCropMetrics: null,
+        finalColorSpaceObserved: colorSpaceObserved,
+      };
     } catch (error) {
-      if (outputUrl) URL.revokeObjectURL(outputUrl);
-      setFamilyExportMessage(error?.message || 'Не удалось подготовить JPEG участника.');
+      URL.revokeObjectURL(outputUrl);
+      throw error;
+    }
+  }
+
+  async function downloadFamilyPhoto(index) {
+    if (familyExportBusy || photoBatchBusy || !photoBatchResults[index]) return;
+    const currentItem = photoBatchResults[index];
+    setFamilyExportBusy(true);
+    setFamilyPreparingIndex(index);
+    setFamilyExportMessage(currentItem.finalBlob
+      ? 'Открываем скачивание фотографии…'
+      : 'Готовим JPEG 600 × 600 px и сразу открываем скачивание…');
+    try {
+      let item = currentItem;
+      if (!item.finalBlob) {
+        const prepared = await createPreparedFamilyPhoto(index, item);
+        item = { ...item, ...prepared };
+        if (currentItem.finalUrl) URL.revokeObjectURL(currentItem.finalUrl);
+        setPhotoBatchResults(current => current.map((candidate, candidateIndex) => candidateIndex === index ? item : candidate));
+      }
+      const label = getFamilyArchiveLabel(familyNames[index], familyRoles[index] || item.role, index, photoBatchResults, familyRoles);
+      const saveResult = await saveFamilyFileBlob(
+        item.finalBlob,
+        label + '-600x600.jpg',
+        'Фотография ' + (familyNames[index] || label) + ' для DV',
+        'Подготовленная фотография JPEG 600 × 600 px. Перед подачей самостоятельно проверьте официальные требования.'
+      );
+      const messages = {
+        shared: 'Открылось меню устройства. Выберите «Сохранить изображение» или «Сохранить в Файлы».',
+        cancelled: 'Скачивание фотографии отменено.',
+        downloaded: 'Скачивание фотографии начато.',
+      };
+      setFamilyExportMessage(messages[saveResult.status] || 'Фотография подготовлена.');
+    } catch (error) {
+      setFamilyExportMessage(error?.message || 'Не удалось скачать фотографию участника.');
     } finally {
       setFamilyExportBusy(false);
       setFamilyPreparingIndex(null);
@@ -1002,145 +1027,45 @@ export default function PhotoPage() {
 
   async function exportFamilyPhotos() {
     if (familyExportBusy || photoBatchBusy || !photoBatchResults.length) return;
-    const alreadyPrepared = photoBatchResults.every(item => item.finalBlob && item.finalUrl);
-    if (alreadyPrepared) {
-      const blockedIndex = photoBatchResults.findIndex(item => (
-        !item.finalTechnicalReport
-        || item.finalTechnicalReport.technicalStatus !== 'pass'
-        || !item.finalVisualReport
-        || (item.finalVisualReport.warningCount || 0) > 0
-      ));
-      if (blockedIndex >= 0) {
-        const blockedItem = photoBatchResults[blockedIndex];
-        const warning = blockedItem.finalVisualReport?.checks?.find(check => check.status === 'warning');
-        setFamilyExportMessage(
-          'Архив пока не сформирован: итоговый JPEG участника ' + (familyNames[blockedIndex] || blockedItem.name)
-          + ' содержит автоматическое замечание. '
-          + (warning?.label ? warning.label + '. ' : '')
-          + (warning?.detail || 'Замените фотографию и выполните проверку повторно.')
-        );
-        return;
-      }
-      const incomplete = photoBatchResults.findIndex((item, index) => (familyManualChecks[index] || []).length !== PHOTO_FAMILY_MANUAL_CHECKS.length);
-      if (incomplete >= 0) {
-        setFamilyExportMessage('Проверьте итоговый JPEG каждого участника и завершите его ручную сверку.');
-        return;
-      }
-      setFamilyExportBusy(true);
-      try {
-        const entries = [];
-        for (let index = 0; index < photoBatchResults.length; index += 1) {
-          const item = photoBatchResults[index];
-          const label = getFamilyArchiveLabel(familyNames[index], familyRoles[index] || item.role, index, photoBatchResults, familyRoles);
-          entries.push({ name: String(index + 1).padStart(2, '0') + '-' + label + '-600x600.jpg', bytes: new Uint8Array(await item.finalBlob.arrayBuffer()) });
-        }
-        const archive = await buildStoredZip(entries);
-        const saveResult = await saveFamilyArchiveBlob(archive);
-        const saveMessages = {
-          shared: 'Системное меню открыто. Выберите «Сохранить в Файлы», чтобы сохранить семейный ZIP-архив.',
-          unsupported: 'Системное меню сохранения ZIP недоступно в этом WebView. Откройте DV Navigator в браузере устройства и повторите попытку.',
-          cancelled: 'Сохранение семейного архива отменено.',
-          downloaded: 'Загрузка семейного ZIP-архива начата.',
-        };
-        setFamilyExportMessage(saveMessages[saveResult.status] || 'Семейный архив подготовлен.');
-      } catch (error) {
-        setFamilyExportMessage(error?.message || 'Не удалось собрать семейный архив.');
-      } finally {
-        setFamilyExportBusy(false);
-      }
-      return;
-    }
-
-    const existingPreparedWarningIndex = photoBatchResults.findIndex(item => (
-      item.finalBlob && (
-        !item.finalTechnicalReport
-        || item.finalTechnicalReport.technicalStatus !== 'pass'
-        || !item.finalVisualReport
-        || (item.finalVisualReport.warningCount || 0) > 0
-      )
-    ));
-    if (existingPreparedWarningIndex >= 0) {
-      const blockedItem = photoBatchResults[existingPreparedWarningIndex];
-      const warning = blockedItem.finalVisualReport?.checks?.find(check => check.status === 'warning');
-      setFamilyExportMessage(
-        'Архив пока не сформирован: готовый JPEG участника '
-        + getFamilyRoleLabel(familyRoles[existingPreparedWarningIndex] || blockedItem.role, existingPreparedWarningIndex, photoBatchResults, familyRoles)
-        + ' требует исправления. ' + (warning?.detail || 'Замените фото и выполните проверку повторно.')
-      );
-      return;
-    }
-
     setFamilyExportBusy(true);
-    setFamilyExportMessage('Подготавливаем JPEG для участников, у которых он ещё не готов…');
-    const prepared = [];
+    setFamilyExportMessage('Подготавливаем недостающие JPEG и собираем семейный архив…');
+    const preparedItems = [...photoBatchResults];
     try {
-      for (let index = 0; index < photoBatchResults.length; index += 1) {
-        const item = photoBatchResults[index];
-        if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue;
-        if (!item.landmarks || item.overallStatus === 'warning' || item.overallStatus === 'technical-warning') {
-          throw new Error('Сначала исправьте автоматические замечания для ' + (familyNames[index] || item.name) + '.');
-        }
-        const file = photoBatchFilesRef.current[index];
-        const inspection = await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });
-        try {
-          const basePlan = getPhotoCropPlan(inspection.visualReport?.landmarks, inspection.image.naturalWidth, inspection.image.naturalHeight, inspection.visualReport?.segmentation);
-          const adjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
-          const plan = basePlan && getAdjustedPhotoCropPlan(basePlan, inspection.image.naturalWidth, inspection.image.naturalHeight, adjustment.zoom, adjustment.shift);
-          if (!plan) throw new Error('Не удалось построить кадр: ' + file.name);
-          const canvas = document.createElement('canvas');
-          canvas.width = 600; canvas.height = 600;
-          const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
-          if (!context) throw new Error('Браузер не поддерживает JPEG.');
-          const colorSpaceObserved = context.getContextAttributes?.()?.colorSpace || null;
-          context.fillStyle = '#fff'; context.fillRect(0, 0, 600, 600);
-          context.drawImage(inspection.image, plan.x, plan.y, plan.size, plan.size, 0, 0, 600, 600);
-          let blob = null;
-          for (const quality of [0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7]) {
-            blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-            if (blob && blob.size <= PHOTO_MAX_BYTES) break;
-          }
-          if (!blob || blob.size > PHOTO_MAX_BYTES) throw new Error('Не удалось подготовить JPEG: ' + file.name);
-          const header = new Uint8Array(await blob.slice(0, 3).arrayBuffer());
-          const technical = evaluatePhotoMetadata({ jpegSignature: header[0] === 255 && header[1] === 216 && header[2] === 255, sizeBytes: blob.size, width: 600, height: 600, readable: true });
-          if (technical.technicalStatus !== 'pass') throw new Error('Итоговый JPEG не прошёл техпроверку: ' + file.name);
-          const finalAnalysis = await inspectPreparedPhotoBlob(blob, {
-            fileName: 'family-final.jpg',
-            allowMediaPipeMetrics: photoTelemetryConsent,
-          });
-          if (finalAnalysis.technicalReport?.technicalStatus !== 'pass') {
-            throw new Error('Итоговый JPEG не прошёл повторную техническую проверку: ' + file.name);
-          }
-          prepared.push({
-            index,
-            blob,
-            url: URL.createObjectURL(blob),
-            finalVisualReport: finalAnalysis.visualReport,
-            finalTechnicalReport: finalAnalysis.technicalReport,
-            finalAnalysisMode: finalAnalysis.analysisMode,
-            finalCropMetrics: getPreparedPhotoCropMetrics(finalAnalysis.visualReport),
-            finalColorSpaceObserved: colorSpaceObserved,
-          });
-        } finally {
-          if (inspection.objectUrl) URL.revokeObjectURL(inspection.objectUrl);
-        }
+      for (let index = 0; index < preparedItems.length; index += 1) {
+        const item = preparedItems[index];
+        if (item.finalBlob) continue;
+        setFamilyExportMessage('Подготавливаем фото ' + (index + 1) + ' из ' + preparedItems.length + '…');
+        const prepared = await createPreparedFamilyPhoto(index, item);
+        preparedItems[index] = { ...item, ...prepared };
       }
-      setPhotoBatchResults(current => current.map((item, index) => {
-        const output = prepared.find(entry => entry.index === index);
-        if (!output) return item;
-        if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
-        return { ...item, finalUrl: output.url, finalBlob: output.blob, finalVisualReport: output.finalVisualReport, finalTechnicalReport: output.finalTechnicalReport, finalAnalysisMode: output.finalAnalysisMode, finalCropMetrics: output.finalCropMetrics, finalColorSpaceObserved: output.finalColorSpaceObserved };
-      }));
-      setFamilyManualChecks(current => {
-        const next = { ...current };
-        prepared.forEach(({ index }) => { next[index] = []; });
-        return next;
-      });
-      setFamilyExportMessage('Итоговые JPEG подготовлены и повторно проверены. Откройте каждую карточку, осмотрите готовый кадр и завершите ручную сверку; затем скачайте архив.');
+
+      const entries = [];
+      for (let index = 0; index < preparedItems.length; index += 1) {
+        const item = preparedItems[index];
+        if (!item.finalBlob) throw new Error('Не удалось подготовить фото участника ' + (index + 1) + '.');
+        const label = getFamilyArchiveLabel(familyNames[index], familyRoles[index] || item.role, index, preparedItems, familyRoles);
+        entries.push({
+          name: String(index + 1).padStart(2, '0') + '-' + label + '-600x600.jpg',
+          bytes: new Uint8Array(await item.finalBlob.arrayBuffer()),
+        });
+      }
+
+      setPhotoBatchResults(current => current.map((item, index) => preparedItems[index] || item));
+      setFamilyExportMessage('Фотографии готовы. Собираем ZIP-архив…');
+      const archive = await buildStoredZip(entries);
+      const saveResult = await saveFamilyArchiveBlob(archive);
+      const messages = {
+        shared: 'Открылось меню устройства. Выберите «Сохранить в Файлы», чтобы сохранить ZIP-архив семьи.',
+        cancelled: 'Скачивание семейного архива отменено.',
+        downloaded: 'Скачивание ZIP-архива семьи начато.',
+      };
+      setFamilyExportMessage(messages[saveResult.status] || 'Семейный архив подготовлен. AI-замечания и ручная сверка не блокировали скачивание.');
     } catch (error) {
-      prepared.forEach(item => URL.revokeObjectURL(item.url));
-      setFamilyExportMessage(error?.message || 'Не удалось подготовить семейные фотографии.');
+      setPhotoBatchResults(current => current.map((item, index) => preparedItems[index] || item));
+      setFamilyExportMessage(error?.message || 'Не удалось собрать семейный архив.');
     } finally {
       setFamilyExportBusy(false);
+      setFamilyPreparingIndex(null);
     }
   }
 
@@ -1383,7 +1308,7 @@ export default function PhotoPage() {
           <div className="photo-result-ai-setting">
             <div>
               <strong>Расширенный AI-анализ</strong>
-              <small>{photoTelemetryConsent ? 'Включён · дополнительные модели для анализа лица и позы' : 'Выключен · включите для дополнительного анализа лица и позы'}</small>
+              <small>{photoTelemetryConsent ? 'Включён · фото обрабатывается на устройстве; Google получает технические метрики MediaPipe, не само изображение.' : 'Выключен. Для 3D-проверки лица и сегментации нужно ваше согласие на передачу Google технических метрик SDK; само фото остаётся на устройстве.'}</small>
             </div>
             <label className="photo-ai-consent-toggle" onClick={event => event.stopPropagation()}>
               <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
@@ -1517,24 +1442,27 @@ export default function PhotoPage() {
                         <div><strong>{photoBatchResults.filter(item => item.finalBlob).length}</strong><span>JPEG подготовлено</span></div>
                       </div>
                       <button type="button" className="btn-primary photo-family-prepare-cta" disabled={photoBatchBusy || familyExportBusy || !photoBatchResults.length} onClick={exportFamilyPhotos}>
-                        {photoBatchResults.every(item => item.finalBlob) ? 'Скачать архив семьи (' + photoBatchResults.length + ' JPEG)' : 'Подготовить архив семьи (' + photoBatchResults.length + ' JPEG)'}
+                        {familyExportBusy ? 'Готовим фотографии…' : 'Скачать все фото семьи (ZIP)'}
                       </button>
+                      <p className="photo-family-export-hint">Недостающие JPEG подготовим автоматически. AI-замечания и ручная сверка не блокируют скачивание.</p>
                     </section>
 
                     <div className="photo-family-result-list">
                       {photoBatchResults.map((item, index) => {
                         const checks = Array.isArray(item.checks) ? item.checks : [];
                         const isPrepared = Boolean(item.finalUrl && item.finalBlob);
-                        const finalAuditAvailable = isPrepared && Boolean(item.finalTechnicalReport && item.finalVisualReport);
-                        const reportVisual = finalAuditAvailable ? item.finalVisualReport : { checks, warningCount: item.visualWarnings || 0, unknownCount: item.visualUnknown || 0 };
+                        const finalAuditAvailable = isPrepared && Boolean(item.finalTechnicalReport);
+                        const reportVisual = finalAuditAvailable && item.finalVisualReport
+                          ? item.finalVisualReport
+                          : { checks, visualStatus: item.visualStatus, warningCount: item.visualWarnings || 0, unknownCount: item.visualUnknown || 0 };
                         const reportChecks = Array.isArray(reportVisual.checks) ? reportVisual.checks : [];
                         const issueChecks = reportChecks.filter(check => check.status === 'warning' && check.id !== 'eye-sharpness' && (check.label || check.detail));
                         const effectiveStatus = finalAuditAvailable
                           ? getPhotoResultStatus({
                             technicalStatus: item.finalTechnicalReport.technicalStatus,
-                            visualStatus: item.finalVisualReport.visualStatus,
-                            warningCount: item.finalVisualReport.warningCount || 0,
-                            unknownCount: item.finalVisualReport.unknownCount || 0,
+                            visualStatus: reportVisual.visualStatus || item.visualStatus,
+                            warningCount: reportVisual.warningCount || 0,
+                            unknownCount: reportVisual.unknownCount || 0,
                           })
                           : item.overallStatus || 'review';
                         const tone = effectiveStatus === 'pass' ? 'clear' : effectiveStatus === 'review' ? 'review' : 'warning';
@@ -1754,8 +1682,8 @@ export default function PhotoPage() {
                               </details>
 
                               <div className="photo-family-card-actions">
-                                <button type="button" className="photo-family-prepare-action" disabled={photoBatchBusy || familyExportBusy || familyPreparingIndex === index || !item.thumbnailUrl} onClick={() => prepareFamilyPhoto(index)}>
-                                  {familyPreparingIndex === index ? 'Готовим JPEG…' : isPrepared ? 'Подготовить JPEG заново' : 'Подготовить JPEG (600 × 600)'}
+                                <button type="button" className="photo-family-prepare-action photo-family-download-action" disabled={photoBatchBusy || familyExportBusy || familyPreparingIndex === index || !item.thumbnailUrl} onClick={() => downloadFamilyPhoto(index)}>
+                                  {familyPreparingIndex === index ? 'Готовим фото…' : isPrepared ? 'Скачать фото' : 'Подготовить и скачать фото'}
                                 </button>
                                 <label className="photo-family-replace">
                                   Заменить фото
