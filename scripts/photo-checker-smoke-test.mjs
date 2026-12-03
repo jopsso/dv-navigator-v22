@@ -881,9 +881,9 @@ assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
 assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
-assert.match(photoPageSource, /const \[photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled\] = useState\(\(\) => \{/,
-  'advanced AI is enabled by default for all users');
-assert.match(photoPageSource, /window\.localStorage\.getItem\(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY\) !== 'disabled'/,
+assert.match(photoPageSource, /const \[photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled\] = useState\(true\)/,
+  'advanced AI starts enabled by default for every user without a hydration mismatch');
+assert.match(photoPageSource, /window\.localStorage\.getItem\(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY\) === 'disabled'[\s\S]{0,100}setPhotoAdvancedAiEnabled\(false\)/,
   'only a user who manually disabled advanced AI keeps it off on that device');
 assert.match(photoPageSource, /async function inspectBrowserPhotoFile\(file, onProgress = \(\) => \{\}, \{ enableAdvancedModels = true \} = \{\}\)/,
   'single and family uploads start with advanced models enabled');
