@@ -270,15 +270,6 @@ export default function PreparationPage() {
     ][nextIncomplete];
 
   const countryOfBirth = getCountryLabel(applicant.birthCountry);
-  const eligibilityName = eligibilityCountryLabel || 'Сначала пройдите проверку допуска';
-  const countryFieldValue = countryOfBirth && eligibilityCountryLabel && countryOfBirth !== eligibilityCountryLabel
-    ? 'Birth: ' + countryOfBirth + ' · Eligibility: ' + eligibilityCountryLabel
-    : countryOfBirth && eligibilityCountryLabel
-      ? 'Birth / Eligibility: ' + countryOfBirth
-      : countryOfBirth || eligibilityName;
-  const middleNameValue = applicant.middleMode === 'passport'
-    ? String(applicant.middleName || '').trim()
-    : 'Нет в паспорте (No Middle Name)';
   const familyComposition = familyMode === 'single'
     ? (family.length ? 'Проверьте: в документах есть члены семьи' : 'Только заявитель')
     : familyMode === 'family'
@@ -392,12 +383,27 @@ export default function PreparationPage() {
   const timerExpired = Boolean(timerStartedAt) && remainingMs === 0;
   const submissionChecksComplete = SUBMISSION_CHECKS.every(item => checkedIds.includes(item.id));
 
-  function renderCopyField(label, value, key) {
+  function renderCountryFields() {
+    if (eligibilityIsReady && countryOfBirth && eligibilityCountryLabel && countryOfBirth !== eligibilityCountryLabel) {
+      return (
+        <>
+          {renderCopyField('Country of Birth', countryOfBirth, 'birth-country')}
+          {renderCopyField('Country of Eligibility', eligibilityCountryLabel, 'eligibility-country')}
+        </>
+      );
+    }
+    if (eligibilityIsReady && eligibilityCountryLabel) {
+      return renderCopyField('Country of Birth / Eligibility', eligibilityCountryLabel, 'country');
+    }
+    return renderCopyField('Country of Birth', countryOfBirth, 'birth-country', Boolean(countryOfBirth));
+  }
+
+  function renderCopyField(label, value, key, canCopy = true) {
     const normalized = String(value || '').trim();
     return (
       <div className="pp-cheat-row" key={key}>
         <span className="pp-cheat-copy"><small>{label}</small><strong>{normalized || 'Заполните в разделе «Документы»'}</strong></span>
-        {normalized && <button type="button" className="pp-copy-button" onClick={() => handleCopy(label, normalized)}>{copiedField === label ? 'Скопировано ✓' : 'Скопировать'}</button>}
+        {normalized && canCopy && <button type="button" className="pp-copy-button" onClick={() => handleCopy(label, normalized)}>{copiedField === label ? 'Скопировано ✓' : 'Скопировать'}</button>}
       </div>
     );
   }
@@ -507,7 +513,7 @@ export default function PreparationPage() {
                   <span className={'pp-step-indicator' + (feeReady ? ' is-complete' : '')}>{feeReady ? <Icon name="check" size={14} /> : '5'}</span>
                 </button>
                 <button type="button" className="pp-step-open" onClick={() => window.open(E_DV_URL, '_blank', 'noopener,noreferrer')}>
-                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Невозвратный сбор оплачивается при регистрации на dvprogram.state.gov. Сбор $1 невозвратный и оплачивается через официальный портал. Это не визовый сбор $330, который оплачивается отдельно при оформлении визы после отбора.</small></span>
+                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается отдельно при оформлении визы после отбора.</small></span>
                   <Icon name="external-link" size={16} />
                 </button>
               </div>
@@ -529,9 +535,9 @@ export default function PreparationPage() {
               <div className="pp-cheat-card">
                 {renderCopyField('Last / Family Name', applicant.lastName, 'last')}
                 {renderCopyField('First Name', applicant.firstName, 'first')}
-                {renderCopyField('Middle Name', middleNameValue, 'middle')}
-                {renderCopyField('City of Birth', applicant.cityUnknown ? 'Неизвестен / не указан' : applicant.birthCity, 'city')}
-                {renderCopyField('Country of Birth / Eligibility', countryFieldValue, 'country')}
+                {renderCopyField('Middle Name', middleNameValue, 'middle', applicant.middleMode === 'passport' && Boolean(String(applicant.middleName || '').trim()))}
+                {renderCopyField('City of Birth', applicant.cityUnknown ? 'Неизвестен / не указан' : applicant.birthCity, 'city', !applicant.cityUnknown && Boolean(applicant.birthCity))}
+                {renderCountryFields()}
                 {renderCopyField('Состав семьи в заявке', familyComposition, 'family')}
                 <p className="pp-muted-note">Сверяйте каждое поле с оригинальными документами. Автоматическая транслитерация не заменяет написание в паспорте.</p>
               </div>

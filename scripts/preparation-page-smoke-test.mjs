@@ -42,6 +42,8 @@ assert.match(page, /официального сбора \$1/);
 assert.match(page, /не визовый сбор \\$330/);
 assert.match(page, /не использованные в прошлых циклах/);
 assert.match(page, /Данные для быстрой вставки в анкету/);
+assert.match(page, /Country of Eligibility/);
+assert.match(page, /renderCountryFields/);
 assert.match(page, /Last \/ Family Name/);
 assert.match(page, /Middle Name/);
 assert.match(page, /Таймер заполнения E-DV/);
