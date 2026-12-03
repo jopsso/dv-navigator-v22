@@ -796,6 +796,12 @@ assert.match(photoPageSource, /photoExportRunRef\.current/,
   'export generation is guarded against concurrent clicks');
 assert.match(photoPageSource, /navigator\.share\(\{[\s\S]{0,180}files: \[file\]/,
   'the Telegram handoff uses the native file-sharing surface when available');
+assert.match(photoPageSource, /const isMobileDevice = \['ios', 'android'\]/,
+  'mobile Telegram and browser clients use a native save path instead of navigating to a blob URL');
+assert.match(photoPageSource, /if \(canShareFiles && \(share \|\| isMobileDevice\)\)[\s\S]{0,260}await navigator\.share/,
+  'the Save JPEG action hands the prepared file directly to the native mobile share/save sheet');
+assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}системное сохранение JPEG недоступно/,
+  'unsupported mobile WebViews never fall back to opening the blob URL as a page');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
 assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
