@@ -1,0 +1,244 @@
+/* Services page — grouped iOS inset lists with truthful saved-state indicators. */
+.native-app-shell .tools-page {
+  min-height: 0;
+  padding-bottom: 18px;
+}
+.native-app-shell .tools-service-header {
+  padding: 8px 20px 18px;
+}
+.native-app-shell .tools-service-header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 760;
+  line-height: 1.12;
+  letter-spacing: -.56px;
+}
+.native-app-shell .tools-service-header p {
+  margin: 7px 0 0;
+  color: #98989D;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.native-app-shell .tools-service-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 20px 18px;
+}
+.native-app-shell .tools-service-section {
+  min-width: 0;
+}
+.native-app-shell .tools-service-group-title {
+  margin: 0 4px 9px;
+  color: #8E8E93;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: .045em;
+}
+.native-app-shell .tools-service-list {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.native-app-shell .tools-service-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.native-app-shell .tools-service-item + .tools-service-item {
+  border-top: 0;
+}
+.native-app-shell .tools-service-item + .tools-service-item::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 68px;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+.native-app-shell .tools-service-item:hover {
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+}
+.native-app-shell .tools-service-item:active {
+  background: var(--bg);
+}
+.native-app-shell .tools-service-item:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+.native-app-shell .tools-service-item > .tools-service-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  margin: 0;
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  box-shadow: 0 4px 11px rgba(20, 35, 55, .12), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.native-app-shell .tools-service-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.native-app-shell .tools-service-icon--eligibility { background: linear-gradient(145deg, #34C759, #249A45); }
+.native-app-shell .tools-service-icon--photo { background: linear-gradient(145deg, #BF5AF2, #6655D9); }
+.native-app-shell .tools-service-icon--documents { background: linear-gradient(145deg, #FF9F0A, #E66A18); }
+.native-app-shell .tools-service-icon--assistant { background: linear-gradient(145deg, #0A84FF, #0058DD); }
+.native-app-shell .tools-service-icon--news { background: linear-gradient(145deg, #FF375F, #D71945); }
+.native-app-shell .tools-service-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+.native-app-shell .tools-service-copy strong {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.native-app-shell .tools-service-copy > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.native-app-shell .tools-service-status {
+  display: inline-flex;
+  max-width: 108px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+.native-app-shell .tools-service-status--success {
+  color: #248A3D;
+  background: rgba(52,199,89,.13);
+}
+.native-app-shell .tools-service-status--warning {
+  color: #A76608;
+  background: rgba(255,159,10,.16);
+}
+.native-app-shell .tools-service-status--danger {
+  color: #C83232;
+  background: rgba(255,59,48,.12);
+}
+.native-app-shell .tools-service-status--neutral {
+  color: var(--muted);
+  background: var(--bg);
+}
+.native-app-shell .tools-service-chevron {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  place-items: center;
+  color: #C7C7CC;
+}
+.native-app-shell .tools-service-chevron svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+.native-app-shell .tools-service-note {
+  margin: -7px 4px 0;
+  padding: 0 0 18px;
+  color: #8E8E93;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-header p,
+html[data-dv-theme="dark"] .native-app-shell .tools-service-group-title,
+html[data-dv-theme="dark"] .native-app-shell .tools-service-note {
+  color: #8E8E93;
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-list {
+  border-color: rgba(84,84,88,.65);
+  background: #1C1C1E;
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-item {
+  background: #1C1C1E;
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-item:hover,
+html[data-dv-theme="dark"] .native-app-shell .tools-service-item:active {
+  background: #242426;
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-copy strong {
+  color: #F5F5F7;
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-copy > span {
+  color: rgba(235,235,245,.62);
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-item + .tools-service-item::before {
+  background: rgba(84,84,88,.62);
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-status--success {
+  color: #68D98A;
+  background: rgba(52,199,89,.16);
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-status--warning {
+  color: #FFBE55;
+  background: rgba(255,159,10,.16);
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-status--danger {
+  color: #FF8178;
+  background: rgba(255,59,48,.16);
+}
+html[data-dv-theme="dark"] .native-app-shell .tools-service-chevron {
+  color: rgba(235,235,245,.3);
+}
+@media (max-width: 520px) {
+  .native-app-shell .tools-service-header { padding: 8px 20px 17px; }
+  .native-app-shell .tools-service-content { gap: 20px; padding: 0 20px 18px; }
+  .native-app-shell .tools-service-item { min-height: 70px; padding: 14px 12px 14px 14px; gap: 11px; }
+  .native-app-shell .tools-service-item + .tools-service-item::before { left: 68px; }
+  .native-app-shell .tools-service-status { max-width: 92px; padding: 5px 6px; font-size: 9px; }
+}
+@media (max-width: 360px) {
+  .native-app-shell .tools-service-header h2 { font-size: 26px; }
+  .native-app-shell .tools-service-content { padding-inline: 16px; }
+  .native-app-shell .tools-service-item { gap: 9px; padding-right: 10px; padding-left: 12px; }
+  .native-app-shell .tools-service-item + .tools-service-item::before { left: 63px; }
+  .native-app-shell .tools-service-status { max-width: 78px; font-size: 9px; }
+}
