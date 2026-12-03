@@ -128,7 +128,7 @@ function formatPhotoVerificationDate(value) {
 const PHOTO_FAMILY_MANUAL_CHECKS = PHOTO_SELF_CHECKS.filter(check => ['recent', 'glasses', 'unaltered', 'quality'].includes(check.id));
 
 const PHOTO_ANALYSIS_MAX_DIMENSION = 2400;
-const PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY = 'dv-photo-mediapipe-metrics-consent-v1';
+const PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY = 'dv-photo-advanced-ai-preference-v1';
 const PHOTO_CANONICAL_MIME_TYPES = Object.freeze({
   jpeg: 'image/jpeg',
   png: 'image/png',
@@ -166,7 +166,7 @@ function createPhotoAnalysisSource(image) {
   };
 }
 
-async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMediaPipeMetrics = false } = {}) {
+async function inspectBrowserPhotoFile(file, onProgress = () => {}, { enableAdvancedModels = false } = {}) {
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
   let objectUrl = '';
@@ -259,7 +259,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
           fileSizeBytes: file.size,
           jpegSignature: assessment.isJpeg,
           onProgress,
-          allowMediaPipeMetrics,
+          enableAdvancedModels,
         });
       } catch (error) {
         // A temporary model/network failure must not discard a valid local image or its preview.
@@ -301,7 +301,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { allowMedia
   }
 }
 
-async function inspectPreparedPhotoBlob(blob, { fileName = '', allowMediaPipeMetrics = false } = {}) {
+async function inspectPreparedPhotoBlob(blob, { fileName = '', enableAdvancedModels = false } = {}) {
   if (!blob || typeof blob.slice !== 'function') throw new Error('Итоговый JPEG не найден.');
   const headerBytes = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({
@@ -325,7 +325,7 @@ async function inspectPreparedPhotoBlob(blob, { fileName = '', allowMediaPipeMet
       fileName,
       fileSizeBytes: blob.size,
       jpegSignature: assessment.isJpeg,
-      allowMediaPipeMetrics,
+      enableAdvancedModels,
     });
     return {
       ...analysis,
@@ -573,7 +573,14 @@ export default function PhotoPage() {
   const [familyExportMessage, setFamilyExportMessage] = useState('');
   const [photoInspectionBusy, setPhotoInspectionBusy] = useState(false);
   const [photoAnalysisProgress, setPhotoAnalysisProgress] = useState(null);
-  const [photoTelemetryConsent, setPhotoTelemetryConsent] = useState(false);
+  const [photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      return window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) !== 'disabled';
+    } catch {
+      return true;
+    }
+  });
   const [photoMode, setPhotoMode] = useState('single');
   const [photoBatchResults, setPhotoBatchResults] = useState([]);
   const [photoBatchBusy, setPhotoBatchBusy] = useState(false);
@@ -634,21 +641,11 @@ export default function PhotoPage() {
   }, [photoMeta, photoMode, photoVisualReport]);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY) === 'granted') {
-        setPhotoTelemetryConsent(true);
-      }
-    } catch {
-      // Restricted WebViews may not expose persistent storage; session consent still works.
-    }
-  }, []);
-
-  useEffect(() => {
     if (!photoExportUrl) return undefined;
     return () => URL.revokeObjectURL(photoExportUrl);
   }, [photoExportUrl]);
 
-  async function inspectPhoto(file, allowMediaPipeMetrics = photoTelemetryConsent) {
+  async function inspectPhoto(file, enableAdvancedModels = photoAdvancedAiEnabled) {
     if (!file || singleInspectionRef.current) return;
     singleInspectionRef.current = true;
     singlePhotoFileRef.current = file;
@@ -659,7 +656,7 @@ export default function PhotoPage() {
     setPhotoInspectionBusy(true);
     setPhotoAnalysisProgress({ stage: 'start', label: 'Подготавливаем локальный анализ', percent: 2 });
     try {
-      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress, { allowMediaPipeMetrics });
+      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress, { enableAdvancedModels });
       setPhotoMeta({
         name: file.name || 'Фотография',
         size: file.size,
@@ -694,7 +691,7 @@ export default function PhotoPage() {
     }
   }
 
-  async function inspectPhotoBatch(files, allowMediaPipeMetrics = photoTelemetryConsent, preserveFamilyMetadata = false) {
+  async function inspectPhotoBatch(files, enableAdvancedModels = photoAdvancedAiEnabled, preserveFamilyMetadata = false) {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
@@ -725,7 +722,7 @@ export default function PhotoPage() {
         try {
           inspection = await inspectBrowserPhotoFile(file, progress => {
             setPhotoBatchMessage('Фото ' + (index + 1) + ' из ' + limitedFiles.length + ': ' + progress.label);
-          }, { allowMediaPipeMetrics });
+          }, { enableAdvancedModels });
           results.push(buildFamilyPhotoResult(file, index, inspection));
         } catch (error) {
           results.push({
@@ -761,7 +758,7 @@ export default function PhotoPage() {
     }
   }
 
-  async function appendFamilyPhotos(files, allowMediaPipeMetrics = photoTelemetryConsent) {
+  async function appendFamilyPhotos(files, enableAdvancedModels = photoAdvancedAiEnabled) {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
@@ -804,7 +801,7 @@ export default function PhotoPage() {
         try {
           inspection = await inspectBrowserPhotoFile(file, progress => {
             setPhotoBatchMessage('Фото ' + (index + 1) + ' из ' + nextFiles.length + ': ' + progress.label);
-          }, { allowMediaPipeMetrics });
+          }, { enableAdvancedModels });
           results.push(buildFamilyPhotoResult(file, index, inspection));
         } catch (error) {
           results.push({
@@ -846,28 +843,28 @@ export default function PhotoPage() {
     }
   }
 
-  function handlePhotoConsentChange(event) {
-    const allowMediaPipeMetrics = Boolean(event.target.checked);
-    setPhotoTelemetryConsent(allowMediaPipeMetrics);
+  function handleAdvancedAiChange(event) {
+    const enableAdvancedModels = Boolean(event.target.checked);
+    setPhotoAdvancedAiEnabled(enableAdvancedModels);
     try {
-      window.localStorage.setItem(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY, allowMediaPipeMetrics ? 'granted' : 'denied');
+      window.localStorage.setItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY, enableAdvancedModels ? 'enabled' : 'disabled');
     } catch {
-      // Consent still applies to this session if storage is unavailable.
+      // The selected AI preference still applies to this session if storage is unavailable.
     }
     if (photoInspectionBusy || photoBatchBusy) return;
 
     const familyFiles = photoBatchFilesRef.current;
     if (familyFiles.length) {
-      inspectPhotoBatch(familyFiles, allowMediaPipeMetrics, true);
+      inspectPhotoBatch(familyFiles, enableAdvancedModels, true);
       return;
     }
 
     if (singlePhotoFileRef.current) {
-      inspectPhoto(singlePhotoFileRef.current, allowMediaPipeMetrics);
+      inspectPhoto(singlePhotoFileRef.current, enableAdvancedModels);
     }
   }
 
-  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyPreviewModes(current=>({...current,[index]:'grid'}));setFamilyCropAdjustments(current=>({...current,[index]:{zoom:1,shift:{x:0,y:0}}}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
+  async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file, undefined, { enableAdvancedModels: photoAdvancedAiEnabled });const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyPreviewModes(current=>({...current,[index]:'grid'}));setFamilyCropAdjustments(current=>({...current,[index]:{zoom:1,shift:{x:0,y:0}}}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
   function updateFamilyCropAdjustment(index, patch) {
     const currentAdjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
     const nextAdjustment = {
@@ -1188,7 +1185,7 @@ export default function PhotoPage() {
 
       const outputAnalysis = await inspectPreparedPhotoBlob(outputBlob, {
         fileName: 'dv-photo-600x600.jpg',
-        allowMediaPipeMetrics: photoTelemetryConsent,
+        enableAdvancedModels: photoAdvancedAiEnabled,
       });
       if (outputAnalysis.technicalReport?.technicalStatus !== 'pass'
         || outputAnalysis.decodedWidth !== 600 || outputAnalysis.decodedHeight !== 600) {
@@ -1294,11 +1291,11 @@ export default function PhotoPage() {
       <details className="photo-result-settings photo-page-settings">
         <summary
           className="photo-result-settings-trigger"
-          aria-label={photoTelemetryConsent ? "Настройки проверки фото" : "Настройки проверки фото. Расширенный AI-анализ выключен"}
-          title={photoTelemetryConsent ? "Настройки фото" : "Расширенный AI-анализ выключен"}
+          aria-label={photoAdvancedAiEnabled ? "Настройки проверки фото" : "Настройки проверки фото. Расширенный AI-анализ выключен"}
+          title={photoAdvancedAiEnabled ? "Настройки фото" : "Расширенный AI-анализ выключен"}
         >
           <Icon name="settings" size={19}/>
-          {!photoTelemetryConsent && <span className="photo-settings-ai-dot" aria-hidden="true"/>}
+          {!photoAdvancedAiEnabled && <span className="photo-settings-ai-dot" aria-hidden="true"/>}
         </summary>
         <div className="photo-result-settings-panel photo-settings-sheet-content" role="dialog" aria-modal="true" aria-label="Настройки проверки фото">
           <div className="photo-settings-sheet-header">
@@ -1308,17 +1305,17 @@ export default function PhotoPage() {
           <div className="photo-result-ai-setting">
             <div>
               <strong>Расширенный AI-анализ</strong>
-              <small>{photoTelemetryConsent ? 'Включён · фото обрабатывается на устройстве; Google получает технические метрики MediaPipe, не само изображение.' : 'Выключен. Для 3D-проверки лица и сегментации нужно ваше согласие на передачу Google технических метрик SDK; само фото остаётся на устройстве.'}</small>
+              <small>{photoAdvancedAiEnabled ? 'Включён по умолчанию · дополнительные модели лица и позы работают на устройстве.' : 'Выключен вручную · доступны базовые локальные проверки. Включите для 3D-анализа лица и сегментации.'}</small>
             </div>
             <label className="photo-ai-consent-toggle" onClick={event => event.stopPropagation()}>
-              <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoTelemetryConsent} onChange={handlePhotoConsentChange} disabled={photoInspectionBusy || photoBatchBusy}/>
+              <input type="checkbox" role="switch" aria-label="Расширенный AI-анализ" checked={photoAdvancedAiEnabled} onChange={handleAdvancedAiChange} disabled={photoInspectionBusy || photoBatchBusy}/>
               <span className="photo-ai-consent-switch" aria-hidden="true"/>
             </label>
           </div>
           <details className="photo-privacy-details">
             <summary>Конфиденциальность обработки</summary>
             <p>Распознавание лица, измерения и кадрирование выполняются на устройстве. Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase для анализа.</p>
-            <p>При согласованном запуске MediaPipe библиотека и модели загружаются с jsDelivr и Google Cloud Storage. Поставщики могут получать технические сведения запроса; SDK может передавать метрики производительности и использования — не само изображение.</p>
+            <p>Текущая Web SDK MediaPipe 1.2.3 выполняет анализ на устройстве: файл фотографии не отправляется в Google. Библиотека и модели загружаются с jsDelivr и Google Cloud Storage, которые могут получать стандартные технические данные запросов. Разработчик MediaPipe отдельно уточнил, что текущая Web SDK не включает телеметрию; общее уведомление Google о метриках относится к MediaPipe Tasks в целом. При обновлении SDK эту особенность нужно проверять повторно.</p>
             <a href="/privacy">Политика конфиденциальности</a>
           </details>
           <details className="photo-requirements-details">
