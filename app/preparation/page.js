@@ -282,7 +282,8 @@ export default function PreparationPage() {
     if (eligibilityIsReady && passportReady) setCheatSheetOpen(true);
   }, [eligibilityIsReady, passportReady]);
 
-  async function setChecklistItem(taskKey, shouldBeChecked) {
+  async function setChecklistItem(taskKey, shouldBeChecked, useHaptic = true) {
+    if (useHaptic) triggerHaptic();
     const currentlyChecked = checkedIds.includes(taskKey);
     if (currentlyChecked === shouldBeChecked || savingIds.includes(taskKey)) return;
     const userId = session?.user?.id;
@@ -314,8 +315,13 @@ export default function PreparationPage() {
 
   async function chooseFamilyMode(mode) {
     triggerHaptic();
-    await setChecklistItem('family_mode_single', mode === 'single');
-    await setChecklistItem('family_mode_family', mode === 'family');
+    if (mode === 'family' && familyMode !== 'family') {
+      for (const key of ['family_spouse_confirmed', 'family_children_confirmed', 'family_documents_confirmed']) {
+        await setChecklistItem(key, false, false);
+      }
+    }
+    await setChecklistItem('family_mode_single', mode === 'single', false);
+    await setChecklistItem('family_mode_family', mode === 'family', false);
   }
 
   function openTool(route) {

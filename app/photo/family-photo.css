@@ -883,3 +883,16 @@ html[data-dv-theme="dark"] .apple-family-sheet-layer > .apple-family-person-body
     padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
   }
 }
+
+
+.photo-plan-target-note {
+  margin: 0 0 12px;
+  padding: 11px 13px;
+  border: 1px solid rgba(10, 132, 255, .22);
+  border-radius: 13px;
+  background: rgba(10, 132, 255, .07);
+  color: var(--ink, #1c1c1e);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.photo-plan-target-note strong { font-weight: 750; }
