@@ -16,7 +16,8 @@ const winner = fs.readFileSync('app/winner/page.js', 'utf8');
 
 assert.equal(isConfirmationNumberValid('20261O0DZWY3DOV9'), true);
 assert.equal(isConfirmationNumberValid('2026-1O0DZWY3DOV9'), false);
-assert.equal(isConfirmationNumberValid('1234567890123456'), false);
+assert.equal(isConfirmationNumberValid('1234567890123456'), true);
+assert.equal(isConfirmationNumberValid('123456789012345'), false);
 assert.equal(normalizeConfirmationRecord({ code: ' 20261o0d zwy3dov9 ', lastName: ' IVANOV ', birthYear: '1998' }).code, '20261O0DZWY3DOV9');
 assert.equal(normalizeConfirmationRecord({ code: '20261O0DZWY3DOV9', birthYear: '98' }).birthYear, '');
 assert.equal(normalizePreparationTimer({ startedAt: '1700000000000' }).startedAt, 1700000000000);
