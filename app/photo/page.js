@@ -871,7 +871,7 @@ export default function PhotoPage() {
       const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
       const isMobileDevice = ['ios', 'android'].includes(String(telegramPlatform).toLowerCase())
         || /Android|iPhone|iPad|iPod/i.test(userAgent)
-        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       let canShareFiles = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
       if (canShareFiles && typeof navigator.canShare === 'function') {
         try {
