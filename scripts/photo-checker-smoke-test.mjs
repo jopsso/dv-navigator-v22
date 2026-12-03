@@ -1168,7 +1168,7 @@ assert.ok(familyPhotoStylesSource.includes('position: fixed !important') && fami
 assert.ok(familyPhotoStylesSource.includes('color: #FF3B30') && familyPhotoStylesSource.includes('background: rgba(255,59,48,.12)'),
   'member deletion uses a distinct red destructive-action treatment');
 assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
-  'the destructive action uses an accessible red treatment in dark mode');  'the destructive action uses an accessible red treatment in dark mode');
+  'the destructive action uses an accessible red treatment in dark mode');
 
 
 // Final entry-screen QA: global full-width tabs, family paywall geometry,
