@@ -816,15 +816,15 @@ assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}Системн�
   'unsupported mobile WebViews never fall back to opening the blob URL as a page');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
-assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+assert.match(photoPageSource, /async function inspectPhoto\(file, enableAdvancedModels = photoAdvancedAiEnabled\)/,
   'single-photo inspection accepts the newly selected consent state immediately');
-assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent, preserveFamilyMetadata = false\)/,
+assert.match(photoPageSource, /async function inspectPhotoBatch\(files, enableAdvancedModels = photoAdvancedAiEnabled, preserveFamilyMetadata = false\)/,
   'family-photo inspection accepts the newly selected consent state immediately');
-assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
+assert.match(photoPageSource, /function handleAdvancedAiChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, enableAdvancedModels\)/,
   'changing MediaPipe consent after upload re-runs the current single photo');
 assert.match(photoPageSource, /function resetPhotoCheck\(\) \{[\s\S]*singlePhotoFileRef\.current = null;[\s\S]*photoBatchFilesRef\.current = \[\];/,
   'resetting the checker releases retained single and family photo references');
-assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics, true\)/,
+assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, enableAdvancedModels, true\)/,
   'changing MediaPipe consent after a family batch re-runs every photo and preserves participant labels');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
@@ -880,10 +880,10 @@ assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
 assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
-assert.match(photoPageSource, /const \[photoTelemetryConsent, setPhotoTelemetryConsent\] = useState\(false\)/,
-  'new users start with advanced AI disabled until they explicitly consent');
-assert.match(photoPageSource, /if \(window\.localStorage\.getItem\(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY\) === 'granted'\) \{\s*setPhotoTelemetryConsent\(true\)/,
-  'only an explicit previous grant restores advanced AI for a returning user');
+assert.match(photoPageSource, /const \[photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled\] = useState\(\(\) => \{/,
+  'advanced AI is enabled by default for all users');
+assert.match(photoPageSource, /window\.localStorage\.getItem\(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY\) !== 'disabled'/,
+  'only a user who manually disabled advanced AI keeps it off on that device');
 assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > \.photo-result-ai-setting[\s\S]{0,120}min-height:64px/,
   'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
@@ -930,12 +930,12 @@ assert.match(photoPageSource, /photo-result-full-report/,
 assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
   'advanced crop controls are collapsed until requested');
 
-assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', allowMediaPipeMetrics = false \}/,
+assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', enableAdvancedModels = false \}/,
   'the final JPEG is decoded from its actual bytes before the second audit');
 assert.doesNotMatch(photoPageSource.slice(photoPageSource.indexOf('async function createPreparedFamilyPhoto'), photoPageSource.indexOf('async function downloadDvPhoto')),
   /inspectPreparedPhotoBlob/,
   'family JPEG export does not repeat the original AI analysis');
-assert.match(photoPageSource, /inspectPreparedPhotoBlob\(outputBlob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
+assert.match(photoPageSource, /inspectPreparedPhotoBlob\(outputBlob, \{[\s\S]{0,180}enableAdvancedModels: photoAdvancedAiEnabled/,
   'single final JPEG audit reuses the current explicit MediaPipe consent');
 assert.match(photoPageSource, /analysisMode: outputAnalysis\.analysisMode/,
   'the final single-photo report records which analysis mode actually ran');
@@ -1241,13 +1241,15 @@ assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSo
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
 assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photoPageSource.includes('setFamilyRoles'),
   'removing a member remaps names, roles and manual-review state to preserve participant associations');
-assert.ok(photoPageSource.includes('PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY'));
-assert.ok(photoPageSource.includes("window.localStorage.setItem(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY, allowMediaPipeMetrics ? 'granted' : 'denied')"),
-  'the explicit MediaPipe decision is remembered on this device');
-assert.ok(photoPageSource.includes("window.localStorage.getItem(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY) === 'granted'"),
-  'only a previously granted MediaPipe consent is restored for returning users');
-assert.ok(photoPageSource.includes('Google получает технические метрики MediaPipe, не само изображение'),
-  'the AI setting explains that photos remain on-device while SDK metrics are sent to Google');
+assert.ok(photoPageSource.includes('PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY'));
+assert.ok(photoPageSource.includes("window.localStorage.setItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY, enableAdvancedModels ? 'enabled' : 'disabled')"),
+  'a user's manual AI on/off preference is remembered on this device');
+assert.ok(photoPageSource.includes("window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) !== 'disabled'"),
+  'new users and users without an explicit off preference get advanced AI enabled');
+assert.ok(photoPageSource.includes('Включён по умолчанию'),
+  'the setting clearly tells users that advanced AI is enabled by default');
+assert.ok(photoPageSource.includes('Текущая Web SDK MediaPipe 1.2.3'),
+  'the privacy details identify the pinned local Web SDK and its on-device processing');
 assert.ok(photoPageSource.includes('photo-page-settings')
   && photoPageSource.includes('Конфиденциальность обработки')
   && !photoPageSource.includes('photo-trust-stack'),
