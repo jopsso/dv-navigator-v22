@@ -602,6 +602,13 @@ export default function PhotoPage() {
   }, []);
 
   useEffect(() => {
+    if (!requestedPhotoParticipant || photoMode !== 'family' || photoBatchBusy) return;
+    if (photoBatchResults.length > requestedPhotoParticipant.index) {
+      setActiveFamilySheetIndex(requestedPhotoParticipant.index);
+    }
+  }, [requestedPhotoParticipant, photoMode, photoBatchBusy, photoBatchResults.length]);
+
+  useEffect(() => {
     try {
       if (window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) === 'disabled') {
         setPhotoAdvancedAiEnabled(false);

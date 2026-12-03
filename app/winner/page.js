@@ -157,7 +157,7 @@ export default function WinnerPage() {
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok || !payload?.ok || !payload?.groups || !payload?.sections || !payload?.stageOptions) {
-          throw new Error(payload?.error || 'Не удалось загрузить Winner Center.');
+          throw new Error(payload?.error || 'Не удалось загрузить маршрут после отбора.');
         }
         if (active) setWinnerContent(payload);
       } catch (error) {
@@ -278,7 +278,7 @@ export default function WinnerPage() {
   return (
     <div className="fullscreen-wizard winner-center-panel">
       <div className="wizard-header-native">
-        <h2>Winner Center</h2>
+        <h2>Маршрут после отбора</h2>
         <p>Персональный маршрут после отбора</p>
       </div>
 
@@ -290,7 +290,7 @@ export default function WinnerPage() {
             <div className="bento-icon" style={{ background: '#FFF2D9', color: '#FF9500', margin: '0 auto 16px', width: 56, height: 56 }}>
               <Icon name="award" size={28} />
             </div>
-            <h3>Winner Center доступен по тарифу Winner Plus</h3>
+            <h3>Расширенный маршрут доступен по тарифу Winner Plus</h3>
             <p>Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы.</p>
             <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>Посмотреть тарифы</button>
           </div>
@@ -316,7 +316,7 @@ export default function WinnerPage() {
               <div className="winner-progress-ring"><strong>{winnerProgress.percent}%</strong></div>
             </div>
 
-            <div className="winner-tabs native-segmented-control" role="tablist" aria-label="Разделы Winner Center">
+            <div className="winner-tabs native-segmented-control" role="tablist" aria-label="Разделы маршрута после отбора">
               {winnerSections.map((item) => (
                 <button
                   type="button"

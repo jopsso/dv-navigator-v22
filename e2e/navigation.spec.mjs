@@ -281,17 +281,40 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await expect(actionBar).toBeVisible();
 });
 
-test('My plan shows the three preparation phases and keeps private confirmation data local', async ({ page }) => {
+test('My plan keeps the three phases readable on 320px and saves its confirmation number locally', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/preparation');
-  await expect(page.getByRole('heading', { name: 'Мой план' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Сборка заявки' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Подача и код' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'После отбора' })).toBeVisible();
-  await expect(page.getByText('Готовность пакета к подаче')).toBeVisible();
+  const plan = page.locator('.preparation-plan');
+  await expect(plan).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Мой план', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Сборка заявки' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.pp-step-row')).toHaveCount(5);
+  const viewportFits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(viewportFits).toBe(true);
+
+  const familyRow = page.locator('.pp-step-row').nth(2);
+  await familyRow.locator('.pp-step-open').click();
+  const familySheet = page.getByRole('dialog', { name: 'Аудит состава семьи' });
+  await expect(familySheet).toBeVisible();
+  await expect(familySheet.getByRole('button', { name: 'Подаю один(а)' })).toBeVisible();
+  await expect(familySheet.getByRole('button', { name: 'Есть супруг(а) или дети' })).toBeVisible();
+  await familySheet.getByRole('button', { name: 'Подаю один(а)' }).click();
+  await familySheet.getByRole('button', { name: 'Готово' }).click();
+
   await page.getByRole('tab', { name: 'Подача и код' }).click();
   await expect(page.getByText('Таймер заполнения E-DV')).toBeVisible();
   await expect(page.getByText('Локальный сейф Confirmation Number')).toBeVisible();
+  await expect(page.locator('.pp-submit-check')).toHaveCount(3);
+  await page.locator('input[placeholder="YYYYXXXXXXXXXXXX"]').fill('20261O0DZWY3DOV9');
+  await page.getByLabel('Last / Family Name').fill('IVANOV');
+  await page.getByLabel('Year of Birth').fill('1998');
+  await page.getByRole('button', { name: 'Сохранить на устройстве' }).click();
+  await expect(page.locator('.pp-confirmation-saved')).toContainText('IVANOV');
+  const savedLocally = await page.evaluate(() => JSON.parse(localStorage.getItem('dv-preparation-confirmation-v1') || 'null'));
+  expect(savedLocally).toEqual({ code: '20261O0DZWY3DOV9', lastName: 'IVANOV', birthYear: '1998' });
+
   await page.getByRole('tab', { name: 'После отбора' }).click();
   await expect(page.getByText('Заполнить DS-260 для каждого заявителя на визу')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Документы · После отбора' })).toBeVisible();
 });
 

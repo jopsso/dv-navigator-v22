@@ -55,6 +55,7 @@ const ESC_URL = 'https://dvprogram.state.gov/ESC/';
 const CEAC_URL = 'https://ceac.state.gov/IV/Login.aspx';
 const DOS_DV_INSTRUCTIONS_URL = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-instructions.html';
 const PASSPORT_RULE_URL = 'https://www.govinfo.gov/content/pkg/FR-2026-03-11/html/2026-04737.htm';
+const DV_ENTRY_FEE_URL = 'https://www.govinfo.gov/app/details/FR-2025-09-16/2025-17851';
 
 function formatDate(value) {
   if (!value) return '';
@@ -187,9 +188,16 @@ export default function PreparationPage() {
   const eligibilityStatus = latestEligibility?.overall_status || '';
   const eligibilityIsReady = eligibilityStatus === 'pass';
   const eligibilityReviewNeeded = eligibilityStatus === 'review';
+  const eligibilityCountryPath = latestEligibility?.result?.country || {};
   const eligibilityCountryLabel = getCountryLabel(
-    latestEligibility?.answers?.birthCountry || eligibilityCountry?.label || eligibilityCountry?.code,
+    eligibilityCountryPath?.spouse?.label
+      || eligibilityCountryPath?.parent?.label
+      || eligibilityCountryPath?.birth?.label
+      || latestEligibility?.answers?.birthCountry
+      || eligibilityCountry?.label
+      || eligibilityCountry?.code,
   );
+  const eligibilityRoute = eligibilityCountryPath?.route || 'Страна рождения';
   const passportExpiryValid = isDateInFuture(applicant.passportExpiry);
   const passportNamesReady = Boolean(String(applicant.lastName || '').trim() && String(applicant.firstName || '').trim());
   const passportReady = passportNamesReady
@@ -264,8 +272,10 @@ export default function PreparationPage() {
   const countryOfBirth = getCountryLabel(applicant.birthCountry);
   const eligibilityName = eligibilityCountryLabel || 'Сначала пройдите проверку допуска';
   const countryFieldValue = countryOfBirth && eligibilityCountryLabel && countryOfBirth !== eligibilityCountryLabel
-    ? 'Рождение: ' + countryOfBirth + ' · Допуск: ' + eligibilityCountryLabel
-    : countryOfBirth || eligibilityName;
+    ? 'Birth: ' + countryOfBirth + ' · Eligibility: ' + eligibilityCountryLabel
+    : countryOfBirth && eligibilityCountryLabel
+      ? 'Birth / Eligibility: ' + countryOfBirth
+      : countryOfBirth || eligibilityName;
   const middleNameValue = applicant.middleMode === 'passport'
     ? String(applicant.middleName || '').trim()
     : 'Нет в паспорте (No Middle Name)';
@@ -444,7 +454,7 @@ export default function PreparationPage() {
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/eligibility')}>
                   <span className="pp-step-copy"><strong>Право на участие и страна приписки</strong><small>{eligibilityLoading ? 'Загружаем результат проверки…' : eligibilityIsReady
-                    ? 'Страна приписки: ' + (eligibilityCountryLabel || 'указана') + ' · Образование проверено'
+                    ? 'Страна приписки: ' + (eligibilityCountryLabel || 'указана') + (eligibilityRoute !== 'Страна рождения' ? ' · ' + eligibilityRoute : '') + ' · Образование проверено'
                     : eligibilityReviewNeeded ? 'Требуется ручная проверка результата'
                       : eligibilityStatus === 'fail' ? 'В последней проверке найдено возможное несоответствие'
                         : 'Проверка ещё не пройдена'}</small></span>
@@ -563,7 +573,7 @@ export default function PreparationPage() {
           <section className="pp-section">
             <div className="pp-section-heading"><h2>Локальный сейф Confirmation Number</h2><span className="pp-local-tag">Только на устройстве</span></div>
             <form className="pp-confirmation-form" onSubmit={saveConfirmation}>
-              <label><span>Confirmation Number · 16 символов</span><input value={confirmationDraft.code} onChange={event => setConfirmationDraft(current => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, '').slice(0, 16) }))} placeholder="2026XXXXXXXXXXXX" maxLength={16} autoCapitalize="characters" spellCheck={false} /></label>
+              <label><span>Confirmation Number · 16 символов</span><input value={confirmationDraft.code} onChange={event => setConfirmationDraft(current => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, '').slice(0, 16) }))} placeholder="YYYYXXXXXXXXXXXX" maxLength={16} autoCapitalize="characters" spellCheck={false} /></label>
               <label><span>Last / Family Name</span><input value={confirmationDraft.lastName} onChange={event => setConfirmationDraft(current => ({ ...current, lastName: event.target.value.slice(0, 80) }))} placeholder="Фамилия точно как в заявке" autoComplete="family-name" /></label>
               <label><span>Year of Birth</span><input value={confirmationDraft.birthYear} onChange={event => setConfirmationDraft(current => ({ ...current, birthYear: event.target.value.replace(/\D/g, '').slice(0, 4) }))} placeholder="1998" inputMode="numeric" maxLength={4} /></label>
               <button type="submit" className="pp-primary-button">Сохранить на устройстве</button>
@@ -614,7 +624,7 @@ export default function PreparationPage() {
 
       <footer className="pp-footer">
         <p>DV Navigator помогает организовать подготовку, но не принимает решений о допуске или выдаче визы и не заменяет официальные инструкции Госдепартамента США.</p>
-        <div><a href={PASSPORT_RULE_URL} target="_blank" rel="noreferrer noopener">Правило о паспорте ↗</a><a href={DOS_DV_INSTRUCTIONS_URL} target="_blank" rel="noreferrer noopener">Инструкции DV ↗</a></div>
+        <div><a href={DV_ENTRY_FEE_URL} target="_blank" rel="noreferrer noopener">Правило о сборе $1 ↗</a><a href={PASSPORT_RULE_URL} target="_blank" rel="noreferrer noopener">Правило о паспорте ↗</a><a href={DOS_DV_INSTRUCTIONS_URL} target="_blank" rel="noreferrer noopener">Инструкции DV ↗</a></div>
       </footer>
 
       {familySheetOpen && (
