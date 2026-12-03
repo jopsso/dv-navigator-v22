@@ -56,6 +56,8 @@ assert.match(page, /aria-labelledby="apple-apps-title"/);
 assert.doesNotMatch(page, /Быстрый доступ|Diversity Visa Program/);
 assert.match(page, /Статус программы DV/);
 assert.match(page, /news\[0\]\?\.title/);
+assert.match(page, /<strong>Последнее обновление<\\/strong>/);
+assert.doesNotMatch(page, /Последнее обновление[^<]*news\[0\]\.cycle/);
 assert.match(page, /apple-info-leading-icon/);
 assert.match(page, /chevron-right/);
 assert.match(page, /Страна допуска, образование и условия цикла/);
