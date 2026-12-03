@@ -58,8 +58,8 @@ assert.match(photo, /photo-result-checklist/);
 assert.match(photo, /photo-result-manual-row/);
 assert.match(photo, /photo-export-audit-disclosure/);
 assert.match(photo, /photoExportMeta\.technicalReport\?\.checks/);
-assert.match(photo, /PHOTO_SELF_CHECKS\.map/,
-  'per-person manual review remains available in family mode');
+assert.match(photo, /PHOTO_FAMILY_MANUAL_CHECKS\.map/,
+  'the four primary manual checks remain available for each family member');
 assert.match(photo, /photoExportBusy/);
 assert.match(photo, /inspectBrowserPhotoFile/);
 assert.match(photo, /getPhotoFileAssessment/);

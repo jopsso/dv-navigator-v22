@@ -1,0 +1,345 @@
+/* Family Photo Checker — cohesive iOS-style member sheet and compact dashboard */
+.photo-workspace .photo-batch-card.photo-family-hero.is-unlocked {
+  display: block;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.photo-family-unlocked-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--photo-line, rgba(60,60,67,.12));
+  border-radius: 16px;
+  background: var(--photo-surface, #fff);
+}
+.photo-family-unlocked-toolbar > div { display: grid; gap: 3px; min-width: 0; }
+.photo-family-unlocked-toolbar > div strong { color: var(--photo-ink, #1C1C1E); font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+.photo-family-unlocked-toolbar > div small { color: var(--photo-secondary, #6E6E73); font-size: 12px; }
+.photo-family-add-compact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  color: #007AFF;
+  background: rgba(0,122,255,.09);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.photo-family-add-compact input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.photo-family-add-compact[aria-disabled="true"] { opacity: .48; pointer-events: none; }
+
+.apple-family-results { margin-top: 8px !important; }
+.apple-family-results .photo-family-results-heading { align-items: center; margin-bottom: 12px; }
+.apple-family-results .photo-family-results-heading h3 { font-size: 22px !important; }
+.apple-family-results .photo-family-overview {
+  gap: 12px !important;
+  padding: 13px !important;
+  border-radius: 17px !important;
+}
+.apple-family-results .photo-family-overview-main { align-items: flex-start !important; }
+.apple-family-results .photo-family-overview h4 { font-size: 14px !important; }
+.apple-family-results .photo-family-overview p { display: none !important; }
+.apple-family-results .photo-family-overview-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px !important;
+  width: 100%;
+}
+.apple-family-results .photo-family-overview-stats > div {
+  min-width: 0;
+  padding: 8px 3px !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.74) !important;
+}
+.apple-family-results .photo-family-overview-stats > div:first-child strong { color: #248A4B !important; }
+.apple-family-results .photo-family-overview-stats > div:nth-child(2) strong { color: #D97706 !important; }
+.apple-family-results .photo-family-overview-stats > div:nth-child(3) strong { color: var(--apple-secondary) !important; }
+.apple-family-results .photo-family-overview-stats > div:nth-child(4) strong { color: var(--apple-blue) !important; }
+.apple-family-results .photo-family-dashboard-toolbar {
+  align-items: stretch !important;
+  flex-direction: column;
+  gap: 9px !important;
+  margin: 12px 0 !important;
+  padding: 12px !important;
+  border-radius: 15px !important;
+  background: var(--apple-fill) !important;
+}
+.apple-family-results .photo-family-prepare-cta { width: 100%; min-height: 44px !important; font-size: 13px !important; }
+
+.apple-family-results .photo-family-result-list {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0 !important;
+  overflow: visible;
+  border-top: 1px solid var(--apple-line);
+}
+.apple-family-results .photo-family-result-card {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--apple-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.apple-family-person-details { position: static !important; }
+.apple-family-person-details > summary {
+  display: flex !important;
+  align-items: center;
+  gap: 11px !important;
+  min-height: 72px !important;
+  padding: 10px 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  list-style: none;
+  cursor: pointer;
+}
+.apple-family-person-details > summary::-webkit-details-marker { display: none; }
+.apple-family-person-summary-photo {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--apple-secondary);
+  background: var(--apple-fill);
+}
+.apple-family-person-summary-photo img { width: 100%; height: 100%; object-fit: cover; }
+.apple-family-person-summary-copy { display: grid; flex: 1 1 auto; gap: 4px; min-width: 0; }
+.apple-family-person-summary-copy strong {
+  overflow: hidden;
+  color: var(--apple-ink) !important;
+  font-size: 14px !important;
+  font-weight: 680 !important;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.apple-family-person-summary-copy small {
+  overflow: hidden;
+  color: var(--apple-tertiary) !important;
+  font-size: 11px !important;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.apple-family-results .apple-family-person-summary .photo-family-status {
+  flex: 0 0 auto;
+  padding: 5px 8px !important;
+  border-radius: 8px !important;
+  font-size: 10px !important;
+}
+.apple-family-results .apple-family-person-summary .photo-family-status.is-clear { color: #248A4B !important; background: rgba(52,199,89,.11) !important; }
+.apple-family-results .apple-family-person-summary .photo-family-status.is-clear i { background: #248A4B !important; }
+.apple-family-results .apple-family-person-summary .photo-family-status.is-warning { color: #A85D00 !important; background: rgba(255,159,10,.13) !important; }
+.apple-family-person-chevron { color: var(--apple-tertiary); font-size: 24px; line-height: 1; }
+.apple-family-person-body { display: grid; gap: 15px; }
+
+.apple-family-person-details[open] { position: static !important; }
+.apple-family-person-details[open]::before {
+  content: "";
+  position: fixed;
+  z-index: 10020;
+  inset: 0;
+  background: rgba(0,0,0,.48);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.apple-family-person-details[open] > .apple-family-person-body {
+  position: fixed !important;
+  z-index: 10021;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 760px);
+  height: min(92dvh, 920px);
+  max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 13px 20px calc(22px + env(safe-area-inset-bottom)) !important;
+  border-radius: 25px 25px 0 0;
+  border: 1px solid rgba(128,128,128,.16);
+  background: var(--apple-bg, #fff);
+  box-shadow: 0 -10px 44px rgba(0,0,0,.18);
+  transform: translateX(-50%);
+  -webkit-overflow-scrolling: touch;
+}
+.apple-family-sheet-header {
+  position: sticky;
+  z-index: 3;
+  top: -13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -13px -20px 0;
+  padding: 18px 20px 13px;
+  border-bottom: 1px solid var(--apple-line);
+  background: var(--apple-bg, #fff);
+}
+.apple-family-sheet-header > div { display: grid; gap: 3px; min-width: 0; }
+.apple-family-sheet-header .photo-family-eyebrow { color: var(--apple-tertiary) !important; font-size: 9px !important; letter-spacing: .1em; }
+.apple-family-sheet-header > div > strong { color: var(--apple-ink); font-size: 18px; font-weight: 720; letter-spacing: -.035em; }
+.apple-family-sheet-done {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 10px;
+  color: #007AFF;
+  background: rgba(0,122,255,.10);
+  font-size: 13px;
+  font-weight: 680;
+}
+.apple-family-person-edit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.apple-family-person-edit label { display: grid; gap: 6px; min-width: 0; }
+.apple-family-person-edit label > span { color: var(--apple-secondary); font-size: 11px; font-weight: 630; }
+.apple-family-person-edit .photo-family-name-input,
+.apple-family-person-edit .photo-family-role-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px !important;
+  padding: 0 11px !important;
+  border: 1px solid var(--apple-line) !important;
+  border-radius: 11px !important;
+  color: var(--apple-ink) !important;
+  background: var(--apple-fill) !important;
+  font-size: 14px !important;
+}
+.apple-family-person-edit .photo-family-name-input::placeholder { color: var(--apple-tertiary); opacity: 1; font-size: 12px; }
+.apple-family-person-body .photo-family-member-overview { margin: 0 !important; }
+.photo-family-preview-toggle { margin: 0 !important; }
+.photo-family-member-preview { display: grid !important; gap: 7px !important; width: min(100%,420px); margin: 0 auto !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+.photo-family-member-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #F2F2F7;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+}
+.photo-family-member-image-layer { position: absolute; }
+.photo-family-member-image-layer img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.photo-family-biometric-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.photo-family-biometric-overlay line { fill: none; stroke-width: .65; vector-effect: non-scaling-stroke; }
+.photo-family-member-grid-overlay { position: absolute; inset: 0; pointer-events: none; }
+.photo-family-member-grid-overlay::before,
+.photo-family-member-grid-overlay::after { content: ""; position: absolute; background: rgba(255,255,255,.58); box-shadow: 0 0 1px rgba(0,0,0,.5); }
+.photo-family-member-grid-overlay::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+.photo-family-member-grid-overlay::after { left: 0; right: 0; top: 50%; height: 1px; }
+.photo-family-member-grid-overlay span:first-child { position: absolute; z-index: 1; left: 9%; right: 9%; top: 29%; height: 15%; border: 1px dashed rgba(255,255,255,.9); border-radius: 5px; }
+.photo-family-member-grid-overlay span:last-child { position: absolute; z-index: 1; inset: 6%; border: 1px solid rgba(255,255,255,.72); border-radius: 8px; }
+.photo-family-member-preview figcaption { color: var(--apple-secondary) !important; font-size: 11px !important; text-align: center; }
+.photo-family-file-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; color: var(--apple-secondary); font-size: 11px; }
+.photo-family-file-meta strong { flex-basis: 100%; color: var(--apple-ink); font-size: 12px; }
+.photo-family-automated-checks,
+.photo-family-full-report { border-top: 1px solid var(--apple-line); border-bottom: 1px solid var(--apple-line); }
+.photo-family-automated-checks > summary,
+.photo-family-full-report > summary { display: flex; align-items: center; min-height: 50px; padding: 9px 1px; list-style: none; cursor: pointer; }
+.photo-family-automated-checks > summary::-webkit-details-marker,
+.photo-family-full-report > summary::-webkit-details-marker { display: none; }
+.photo-family-automated-checks > summary > span,
+.photo-family-full-report > summary > span { display: grid; gap: 3px; }
+.photo-family-automated-checks > summary strong,
+.photo-family-full-report > summary strong { color: var(--apple-ink); font-size: 13px; font-weight: 660; }
+.photo-family-automated-checks > summary small,
+.photo-family-full-report > summary small { color: var(--apple-secondary); font-size: 11px; }
+.photo-family-checklist label.is-disabled { opacity: .5; }
+.photo-family-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px !important; padding: 6px 0 0; }
+.photo-family-card-actions > * { min-width: 0; min-height: 42px !important; justify-content: center; }
+.photo-family-card-actions .photo-family-prepare-action {
+  grid-column: 1 / -1;
+  min-height: 48px !important;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: #007AFF;
+  font-size: 14px;
+  font-weight: 690;
+}
+.photo-family-card-actions .photo-family-prepared-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  color: #248A4B;
+  font-size: 12px;
+  font-weight: 650;
+}
+.photo-family-card-actions .photo-family-save-action {
+  border: 0;
+  border-radius: 10px;
+  color: #007AFF;
+  background: rgba(0,122,255,.1);
+  font-size: 13px;
+  font-weight: 680;
+}
+.photo-family-card-actions .photo-family-danger-action {
+  border: 0 !important;
+  border-radius: 10px;
+  color: #FF3B30 !important;
+  background: rgba(255,59,48,.12) !important;
+  font-size: 13px;
+  font-weight: 680;
+}
+.photo-family-card-actions .photo-family-danger-action:disabled { opacity: .4; }
+
+html[data-dv-theme="dark"] .photo-family-unlocked-toolbar,
+html[data-dv-theme="dark"] .apple-family-person-details[open] > .apple-family-person-body,
+html[data-dv-theme="dark"] .apple-family-sheet-header { background: #1C1C1E !important; }
+html[data-dv-theme="dark"] .photo-family-unlocked-toolbar > div strong { color: #F5F5F7; }
+html[data-dv-theme="dark"] .apple-family-person-edit .photo-family-name-input,
+html[data-dv-theme="dark"] .apple-family-person-edit .photo-family-role-select { background: #2C2C2E !important; border-color: rgba(255,255,255,.13) !important; color: #F5F5F7 !important; }
+html[data-dv-theme="dark"] .photo-family-add-compact,
+html[data-dv-theme="dark"] .apple-family-sheet-done,
+html[data-dv-theme="dark"] .photo-family-card-actions .photo-family-save-action { color: #70B7FF; background: rgba(10,132,255,.16); }
+html[data-dv-theme="dark"] .photo-family-card-actions .photo-family-danger-action { color: #FF453A !important; background: rgba(255,69,58,.14) !important; }
+html[data-dv-theme="dark"] .photo-family-member-frame { background: #2C2C2E; }
+html[data-dv-theme="dark"] .apple-family-results .photo-family-overview-stats > div { background: rgba(255,255,255,.06) !important; }
+
+@media (max-width: 520px) {
+  .photo-family-unlocked-toolbar { padding: 10px 11px; }
+  .photo-family-add-compact { min-height: 36px; padding: 0 10px; font-size: 12px; }
+  .apple-family-results .photo-family-results-heading h3 { font-size: 21px !important; }
+  .apple-family-person-details > summary { gap: 8px !important; }
+  .apple-family-person-summary-photo { flex-basis: 46px; width: 46px; height: 46px; }
+  .apple-family-results .apple-family-person-summary .photo-family-status { padding: 4px 6px !important; font-size: 9px !important; }
+  .apple-family-person-details[open] > .apple-family-person-body {
+    width: 100%;
+    height: 92dvh;
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+    border-radius: 22px 22px 0 0;
+  }
+  .apple-family-sheet-header { margin-right: -16px; margin-left: -16px; padding-right: 16px; padding-left: 16px; }
+}
+@media (max-width: 380px) {
+  .apple-family-results .photo-family-overview-stats { gap: 4px !important; }
+  .apple-family-results .photo-family-overview-stats > div { padding: 7px 1px !important; }
+  .apple-family-results .photo-family-overview-stats strong { font-size: 15px !important; }
+  .apple-family-results .photo-family-overview-stats span { font-size: 9px !important; }
+  .apple-family-person-summary-copy strong { font-size: 13px !important; }
+  .apple-family-person-summary-copy small { font-size: 10px !important; }
+  .apple-family-results .apple-family-person-summary .photo-family-status { max-width: 88px; white-space: normal; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .apple-family-person-details[open] > .apple-family-person-body { animation: family-sheet-enter .2s ease-out; }
+  @keyframes family-sheet-enter { from { opacity: .7; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
+}

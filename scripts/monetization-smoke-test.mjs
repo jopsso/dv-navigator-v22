@@ -58,15 +58,16 @@ assert.match(migration, /set expires_at = v_new_expiry/);
 assert.match(accessSql, /p_required_tier = 'photo_pass'/);
 assert.match(refundSql, /tier in \('photo_pass', 'premium', 'winner_plus'\)/);
 
-assert.match(photoPage, /technicalIssues:\s*\(technical\?\.checks \|\| \[\]\)\.filter/);
-assert.match(photoPage, /const technicalIssues = finalAuditAvailable[\s\S]*item\.technicalIssues \|\| \[\]/,
-  'family photo issues use final JPEG technical findings after export, and source findings before export');
-assert.match(photoPage, /const reportChecks = finalAuditAvailable/);
+assert.match(photoPage, /sourceTechnicalIssues:[\s\S]*technicalIssues: \[\]/);
+assert.match(photoPage, /const reportVisual = finalAuditAvailable[\s\S]*const issueChecks = reportChecks/,
+  'family visual findings drive the participant result without treating source-file metadata as an output failure');
+assert.match(photoPage, /const reportChecks = Array\.isArray\(reportVisual\.checks\)/);
 assert.match(photoPage, /const issueChecks = reportChecks\.filter/);
 assert.match(photoPage, /item\.finalTechnicalReport\.checks \|\| \[\]/,
   'family output validation is based on the prepared JPEG, not duplicated source findings');
-assert.match(photoPage, /technicalIssues\.map/);
-assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current\) return/);
+assert.match(photoPage, /photo-family-automated-checks[\s\S]*item\.finalTechnicalReport\.checks \|\| \[\]/,
+  'technical file findings are shown only in the collapsed final-JPEG disclosure');
+assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current \|\| familyExportBusy\) return/);
 assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
 assert.match(photoPage, /Подготовить файл для DV/);
 assert.match(photoPage, /Техническая и визуальная проверка остаётся бесплатной|photo-result-overview/);
