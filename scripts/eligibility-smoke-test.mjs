@@ -36,6 +36,7 @@ for (const [name, form, config, expected] of tests) {
 }
 
 assert.equal(isBirthCountryEligible('US', verified), true, 'verified eligible country should skip chargeability step');
+assert.equal(isBirthCountryEligible('RU', verified), true, 'Russia should skip chargeability when the verified cycle list does not exclude it');
 assert.equal(isBirthCountryEligible('BD', verified), false, 'excluded country must retain chargeability step');
 assert.equal(isBirthCountryEligible('US', unverified), false, 'unverified cycle list must not skip chargeability step');
 assert.equal(isBirthCountryEligible('PR', verified), false, 'dependent territory must retain manual review');
@@ -43,7 +44,8 @@ console.log('PASS conditional chargeability branch rules');
 
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: '', parentBornOrResidentInBirthCountry: 'unknown' }), false, 'marriage must be explicitly answered');
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: '' }), false, 'parent path must be explicitly answered');
-assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'yes', spouseCountry: '', spouseWillEnterTogether: 'yes', parentBornOrResidentInBirthCountry: 'yes' }), false, 'spouse country is required when married');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'yes', spouseCountry: '', spouseWillEnterTogether: 'yes', parentBornOrResidentInBirthCountry: 'yes' }), false, 'spouse country is required when the spouse route may apply');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'yes', spouseCountry: '', spouseWillEnterTogether: 'no', parentBornOrResidentInBirthCountry: 'yes' }), true, 'spouse country is not required when the spouse route is explicitly unavailable');
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'yes', spouseCountry: 'US', spouseWillEnterTogether: 'unknown', parentBornOrResidentInBirthCountry: 'yes' }), true, 'explicit unknown answer is allowed and results in review');
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: 'no', motherCountry: 'US', fatherCountry: '' }), false, 'both parent birth countries are required on parent path');
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: 'no', motherCountry: 'US', fatherCountry: 'CA' }), true, 'complete parent path answers are accepted');
@@ -78,4 +80,4 @@ assert.ok(page.indexOf('Официальные инструкции <span') < pa
 console.log('PASS eligibility wizard and result UI regression checks');
 
 console.log('PASS country metadata (' + COUNTRIES.length + ' entries)');
-console.log('All ' + (tests.length + 2) + ' eligibility behavior and UI checks passed.');
+console.log('All ' + (tests.length + 10) + ' eligibility behavior, validation and UI checks passed.');

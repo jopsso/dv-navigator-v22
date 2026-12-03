@@ -519,9 +519,9 @@ export default function EligibilityPage() {
               <div className="native-sub-fields eligibility-work-alternative">
                 <h3>Альтернатива: трудовой опыт</h3>
                 <div className="native-field">
-                  <span>Есть ли у вас не менее двух лет квалифицируемого опыта за последние пять лет?</span>
+                  <span>Есть ли у вас не менее 2 лет опыта по этой профессии за последние 5 лет?</span>
                   <SegmentedChoice
-                    label="Есть ли у вас не менее двух лет опыта за последние пять лет?"
+                    label="Есть ли у вас не менее 2 лет опыта по этой профессии за последние 5 лет?"
                     value={eligibilityForm.workTwoYearsLastFive}
                     onChange={value => updateEligibilityField('workTwoYearsLastFive', value)}
                     options={YES_NO}
