@@ -1261,8 +1261,10 @@ assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-pre
   'auto-crop and precision controls are presented as equal-width buttons');
 assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-precision-panel > summary::after[\s\S]{0,130}content: "⌄"/,
   'the precision adjustment control has a visible disclosure arrow');
-assert.match(photoPageSource, /Наклон вверх\\\/вниз .*смотрите прямо в камеру и держите голову ровно/,
+assert.ok(photoPageSource.includes("return 'Наклон вверх/вниз ' + pitch.toFixed(1) + '° — смотрите прямо в камеру и держите голову ровно.'"),
   'head-tilt warning copy does not repeat its card title');
+assert.doesNotMatch(photoPageSource, /Положение головы: наклон/,
+  'family warning details do not repeat the title already shown above them');
 assert.ok(familyPhotoStylesSource.includes('color: #FF453A')
   && familyPhotoStylesSource.includes('photo-family-danger-action')
   && familyPhotoStylesSource.includes('background: transparent !important'),
