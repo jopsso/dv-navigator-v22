@@ -94,7 +94,7 @@ export default function EligibilityPage() {
   const [eligibilityResult, setEligibilityResult] = useState(null);
   const [eligibilityError, setEligibilityError] = useState('');
   const [eligibilitySaving, setEligibilitySaving] = useState(false);
-  const [saveEligibilityToProfile, setSaveEligibilityToProfile] = useState(false);
+  const [saveEligibilityToProfile, setSaveEligibilityToProfile] = useState(true);
   const [eligibilityHistory, setEligibilityHistory] = useState([]);
   const [eligibilityHistoryMessage, setEligibilityHistoryMessage] = useState('');
   const [cycleConfig, setCycleConfig] = useState(null);
@@ -167,6 +167,7 @@ export default function EligibilityPage() {
 
   const skipChargeabilityStep = cycleConfigCycle === eligibilityForm.cycle
     && isBirthCountryEligible(eligibilityForm.birthCountry, cycleConfig);
+  const showUnverifiedChargeabilityHint = cycleConfigCycle !== eligibilityForm.cycle || !cycleConfig?.is_verified;
   const totalSteps = skipChargeabilityStep ? 2 : 3;
   const visibleStep = eligibilityStep === 0
     ? 1
@@ -298,7 +299,7 @@ export default function EligibilityPage() {
     setEligibilityStep(0);
     setEligibilityResult(null);
     setEligibilityError('');
-    setSaveEligibilityToProfile(false);
+    setSaveEligibilityToProfile(true);
   }
 
   function openHistoryItem(item) {
@@ -340,7 +341,7 @@ export default function EligibilityPage() {
           <>
             <div className="native-info-box">
               <Icon name="info" size={22} />
-              <p>Для участия в программе DV страна допуска обычно определяется местом рождения, а не текущим гражданством или страной проживания.</p>
+              <p>Для DV важна страна рождения, а не гражданство или место проживания.</p>
             </div>
 
             <label className="native-field">
@@ -398,7 +399,13 @@ export default function EligibilityPage() {
           <>
             <div className="native-info-box">
               <Icon name="info" size={22} />
-              <p>Этот шаг нужен, если страна рождения исключена из списка или требует ручной проверки. В отдельных случаях можно использовать страну рождения супруга или родителя.</p>
+              <p>
+                {showUnverifiedChargeabilityHint
+                  ? eligibilityForm.cycle === 'DV-2027'
+                    ? 'Официальный список стран для DV-2027 ещё не опубликован, поэтому оценка по стране пока предварительная. При необходимости можно проверить альтернативный путь через супруга или родителей.'
+                    : 'Для выбранного цикла в приложении пока нет подтверждённого списка стран. Оценка по стране предварительная; при необходимости можно проверить альтернативный путь через супруга или родителей.'
+                  : 'Этот шаг нужен, если страна рождения указана в списке исключений. В отдельных случаях можно использовать страну рождения супруга или родителя.'}
+              </p>
             </div>
 
             <div className="native-sub-fields">

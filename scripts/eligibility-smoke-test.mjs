@@ -16,6 +16,7 @@ const base = {
 };
 const verified = { cycle: 'DV-2027', is_verified: true, excluded_country_codes: ['BD'] };
 const unverified = { ...verified, is_verified: false };
+const dv2027UnverifiedReview = evaluateDvEligibility(base, unverified);
 const tests = [
   ['eligible country with a verified cycle list', base, verified, 'pass'],
   ['unverified cycle list must not guess', base, unverified, 'review'],
@@ -40,7 +41,17 @@ assert.equal(isBirthCountryEligible('RU', verified), true, 'Russia should skip c
 assert.equal(isBirthCountryEligible('BD', verified), false, 'excluded country must retain chargeability step');
 assert.equal(isBirthCountryEligible('US', unverified), false, 'unverified cycle list must not skip chargeability step');
 assert.equal(isBirthCountryEligible('PR', verified), false, 'dependent territory must retain manual review');
-console.log('PASS conditional chargeability branch rules');
+assert.equal(
+  dv2027UnverifiedReview.summary,
+  'Официальный список стран для цикла DV-2027 ещё не опубликован, поэтому статус по стране предварительный. По образованию требования выполнены.',
+  'DV-2027 unverified country-list result must explain the preliminary status while acknowledging that education passed',
+);
+assert.equal(
+  evaluateDvEligibility({ ...base, cycle: 'DV-2028' }, unverified).summary.includes('DV-2027'),
+  false,
+  'the DV-2027-specific summary must not leak into other cycles',
+);
+console.log('PASS conditional chargeability branch rules and cycle-specific result summary');
 
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: '', parentBornOrResidentInBirthCountry: 'unknown' }), false, 'marriage must be explicitly answered');
 assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: '' }), false, 'parent path must be explicitly answered');
@@ -67,6 +78,10 @@ assert.match(page, /parentBornOrResidentInBirthCountry: ''/, 'parent-path choice
 assert.match(page, /workQualificationConfirmed: ''/, 'combined O*NET choice must start unselected');
 assert.match(page, /hasCompleteChargeabilityAnswers\(eligibilityForm\)/, 'chargeability step must block until required answers are complete');
 assert.match(page, /hasCompleteQualificationAnswers\(eligibilityForm\)/, 'qualification step must block until required answers are complete');
+assert.match(page, /setSaveEligibilityToProfile\(true\)/, 'new checks must save to profile by default');
+assert.match(page, /useState\(true\);\n  const \[eligibilityHistory/, 'save-to-profile checkbox must be checked on first render');
+assert.match(page, /Для DV важна страна рождения, а не гражданство или место проживания\./, 'first-step info copy must be short');
+assert.match(page, /Официальный список стран для DV-2027 ещё не опубликован/, 'unverified DV-2027 chargeability step must explain why it still appears');
 assert.doesNotMatch(page, /Не уверен\(а\)/, 'segmented controls must use the compact Не знаю label');
 assert.doesNotMatch(page, /workSvp7Plus/, 'current UI must not show a separate SVP question');
 const spouseSection = page.split('<h3>Через супруга / супругу</h3>')[1]?.split('<h3>Через родителей</h3>')[0] || '';
@@ -79,6 +94,13 @@ assert.match(page, /Предварительно: вы подходите/, 'res
 assert.doesNotMatch(page, /Проверить соответствие/, 'primary action must remain a single-line label');
 assert.doesNotMatch(page, /подтверждён администратором/, 'internal admin wording must not reach users');
 assert.ok(page.indexOf('Официальные инструкции <span') < page.indexOf('Оценка носит информационный характер'), 'official instructions must appear before the final disclaimer');
+assert.match(
+  page,
+  /Страна рождения супруга \/ супруги[\s\S]*?eligibility-select-wrap[\s\S]*?eligibility-spouse-tip/,
+  'spouse country selector must remain directly after the marriage choice and before explanatory content',
+);
+assert.match(css, /eligibility-save-option input\s*\{[^}]*width: 22px[^}]*height: 22px[^}]*border-radius: 50%/s, 'save checkbox must be a 22px circle');
+assert.match(css, /eligibility-step-panel > \.native-info-box:first-child\s*\{[^}]*padding: 12px 14px/s, 'first-step info box must use compact vertical padding');
 console.log('PASS eligibility wizard and result UI regression checks');
 
 console.log('PASS country metadata (' + COUNTRIES.length + ' entries)');

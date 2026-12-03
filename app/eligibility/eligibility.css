@@ -481,3 +481,55 @@ html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .el
 html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-criteria-list .eligibility-criteria-row + .eligibility-criteria-row {
   border-top-color: rgba(84,84,88,.62);
 }
+
+
+/* Compact first-step guidance so both official links stay visible on short phones. */
+.service-workspace--eligibility .eligibility-step-panel > .native-info-box:first-child {
+  padding: 12px 14px;
+  gap: 10px;
+}
+.service-workspace--eligibility .eligibility-step-panel > .native-info-box:first-child p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* Circular 22px native save control, aligned with the other form elements. */
+.service-workspace--eligibility .eligibility-save-option input {
+  display: grid;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-content: center;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid #8E8E93;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.service-workspace--eligibility .eligibility-save-option input::before {
+  width: 5px;
+  height: 9px;
+  border: solid #FFFFFF;
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg) scale(0);
+  transition: transform .12s ease;
+}
+.service-workspace--eligibility .eligibility-save-option input:checked {
+  border-color: #0A84FF;
+  background: #0A84FF;
+}
+.service-workspace--eligibility .eligibility-save-option input:checked::before {
+  transform: rotate(45deg) scale(1);
+}
+.service-workspace--eligibility .eligibility-save-option input:focus-visible {
+  outline: 2px solid #0A84FF;
+  outline-offset: 3px;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-save-option input:not(:checked) {
+  border-color: #98989D;
+}
