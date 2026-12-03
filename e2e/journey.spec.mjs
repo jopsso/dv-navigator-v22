@@ -137,75 +137,61 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
     .toHaveAttribute('aria-current', 'page');
 });
 
-test('mobile preparation checklist keeps task text in a flexible column', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('mobile preparation pipeline keeps each step label in a flexible column', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/preparation');
 
-  const row = page.locator('.native-check-row').first();
-  const mark = row.locator(':scope > .native-checkmark');
-  const copy = row.locator(':scope > .native-check-copy');
-  const tag = row.locator('.native-check-copy > .native-task-tag');
-
+  const row = page.locator('.preparation-plan .pp-step-row').first();
+  const open = row.locator('.pp-step-open');
+  const copy = open.locator('.pp-step-copy');
+  const indicator = row.locator('.pp-step-indicator');
   await expect(row).toBeVisible();
-  await expect(mark).toBeVisible();
-  await expect(copy.locator('strong')).toContainText('Проверить предварительное соответствие');
-  await expect(copy.locator('small')).toContainText('Страна допуска');
-  await expect(tag).toContainText('Старт');
+  await expect(copy.locator('strong')).toContainText('Право на участие и страна приписки');
+  await expect(indicator).toBeVisible();
 
   const layout = await row.evaluate(element => {
-    const copyElement = element.querySelector(':scope > .native-check-copy');
-    const markElement = element.querySelector(':scope > .native-checkmark');
-    const tagElement = copyElement.querySelector(':scope > .native-task-tag');
-    const copyStyle = getComputedStyle(copyElement);
+    const action = element.querySelector('.pp-step-open');
+    const copyElement = element.querySelector('.pp-step-copy');
     return {
       rowWidth: element.getBoundingClientRect().width,
+      actionWidth: action.getBoundingClientRect().width,
       copyWidth: copyElement.getBoundingClientRect().width,
-      markWidth: markElement.getBoundingClientRect().width,
-      tagWidth: tagElement.getBoundingClientRect().width,
-      copyOverflowWrap: copyStyle.overflowWrap,
-      copyWordBreak: copyStyle.wordBreak,
-      rowDisplay: getComputedStyle(element).display,
-      copyFlexGrow: copyStyle.flexGrow,
-      copyMinWidth: copyStyle.minWidth,
+      actionFlex: getComputedStyle(action).flex,
+      actionMinWidth: getComputedStyle(action).minWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
     };
   });
-
-  expect(layout.rowWidth).toBeGreaterThan(300);
-  expect(layout.copyWidth).toBeGreaterThan(130);
-  expect(layout.markWidth).toBeGreaterThanOrEqual(20);
-  expect(layout.tagWidth).toBeGreaterThan(0);
-  expect(layout.rowDisplay).toBe('flex');
-  expect(layout.copyFlexGrow).toBe('1');
-  expect(layout.copyMinWidth).toBe('0px');
-  expect(layout.copyOverflowWrap).toBe('break-word');
-  expect(layout.copyWordBreak).toBe('normal');
-  await expect(row.locator('input[type="checkbox"]')).toBeAttached();
+  expect(layout.rowWidth).toBeGreaterThan(280);
+  expect(layout.actionWidth).toBeGreaterThan(220);
+  expect(layout.copyWidth).toBeGreaterThan(170);
+  expect(layout.actionMinWidth).toBe('0px');
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
 });
 
-test('preparation plan updates journey progress after a local checklist action', async ({ page }) => {
+test('preparation family audit updates the five-step readiness tracker', async ({ page }) => {
   await page.goto('/preparation');
-  const journey = page.locator('.native-preparation-page .hero-card.personal-journey-card');
-  const progress = journey.getByRole('progressbar', { name: 'Прогресс персонального маршрута' });
-  await expect(journey).toBeVisible();
-  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('.pp-step-row')).toHaveCount(5);
+  await expect(page.locator('.pp-progress-track')).toHaveAttribute('aria-valuenow', '0');
 
-  const firstTask = page.locator('.check-row').first();
-  await firstTask.click();
-  await expect(firstTask.locator('input')).toBeChecked();
-  await expect(progress).toHaveAttribute('aria-valuenow', '17');
-  await expect(page.locator('.native-checklist-group')).toBeVisible();
-  await expect(page.locator('.native-info-box.native-sync-box')).toContainText(/Без входа отметки действуют только в этой сессии/);
-  await expect(page.getByText(/Откройте Mini App через Telegram/)).toBeVisible();
+  const familyRow = page.locator('.pp-step-row').nth(2);
+  await familyRow.locator('.pp-step-open').click();
+  const sheet = page.getByRole('dialog', { name: 'Аудит состава семьи' });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: 'Подаю один(а)' }).click();
+  await sheet.getByRole('button', { name: 'Готово' }).click();
+
+  await expect(familyRow).toContainText('Только заявитель · Состав подтверждён');
+  await expect(page.locator('.pp-progress-track')).toHaveAttribute('aria-valuenow', '20');
 });
 
-test('Winner Center keeps its access boundary for a guest', async ({ page }) => {
+test('Winner Plus keeps its access boundary for a guest', async ({ page }) => {
   await page.goto('/winner');
-  await expect(page.getByRole('heading', { name: 'Winner Center доступен по тарифу Winner Plus' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Расширенный маршрут доступен по тарифу Winner Plus' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Посмотреть тарифы' })).toBeVisible();
   await expect(page.locator('.winner-tabs')).toHaveCount(0, 'Winner Plus tabs must not render for guests');
   await expect(page.getByRole('tablist')).toHaveCount(0);
 });
-
 
 test('Documents Vault separates entry data from the post-selection checklist and stores fields locally', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
