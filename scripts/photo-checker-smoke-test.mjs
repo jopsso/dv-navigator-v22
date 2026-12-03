@@ -1159,7 +1159,7 @@ assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSo
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
 assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photoPageSource.includes('setFamilyRoles'),
   'removing a member remaps names, roles and manual-review state to preserve participant associations');
-assert.ok(photoPageSource.includes('photoMode !== \'family\' && !(photoMeta && photoMode === "single")'),
+assert.ok(photoPageSource.includes('photoMode !== "family" && !(photoMeta && photoMode === "single")'),
   'duplicated privacy and AI trust cards are hidden inside family mode');
 assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && photoPageSource.includes("finalTechnicalReport.technicalStatus !== 'pass'"),
   'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
