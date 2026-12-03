@@ -841,8 +841,8 @@ assert.match(photoPageSource, /photo-mode-switch/,
   'single and family upload paths are separated by a compact mode selector');
 assert.match(photoPageSource, /photo-upload-hero/,
   'the primary upload action is presented as the hero of the initial screen');
-assert.match(photoPageSource, /Фото обрабатывается на вашем устройстве/,
-  'the privacy summary describes the actual local processing path');
+assert.match(photoPageSource, /Конфиденциальность обработки/,
+  'the shared settings sheet explains the actual local processing path');
 assert.match(photoPageSource, /jsDelivr и Google Cloud Storage/,
   'the expanded privacy disclosure names the external model providers');
 assert.match(photoPageSource, /role="switch" aria-label="Расширенный AI-анализ"/,
