@@ -12,6 +12,8 @@ test('Photo Checker prioritizes upload and keeps single and family modes distinc
   const uploadBounds = await uploadAction.boundingBox();
   expect(uploadBounds.y + uploadBounds.height).toBeLessThanOrEqual(844);
   await page.locator('.photo-page-settings > summary').click();
+  const settingsPanel = page.locator('.photo-settings-sheet-content');
+  await expect(settingsPanel).toBeVisible();
   await expect(page.locator('.photo-privacy-details')).toBeVisible();
   const aiSwitch = page.getByRole('switch', { name: 'Расширенный AI-анализ' });
   await expect(aiSwitch).not.toBeChecked();
