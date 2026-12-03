@@ -185,7 +185,7 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://storage.googleapis.com/**', route => route.abort());
   await page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }).click();
-  await page.getByRole('button', { name: /Photo Checker/ }).click();
+  await page.getByRole('button', { name: /Проверка фото/ }).click();
   await expect(page.locator('.bottom-action-bar')).toHaveCount(0,
     'Photo Checker shows its fixed action bar only after a file has been selected');
   await page.locator('.photo-dropzone input[type="file"]').setInputFiles({
@@ -260,9 +260,13 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await page.goto('/tools');
 
   await expect(page.getByRole('heading', { name: 'Сервисы', exact: true })).toBeVisible();
+  const serviceGroups = page.locator('.tools-service-section');
+  await expect(serviceGroups).toHaveCount(2);
+  await expect(serviceGroups.nth(0).locator('.tools-service-group-title')).toHaveText('ПРОВЕРКИ И ПОДГОТОВКА');
+  await expect(serviceGroups.nth(1).locator('.tools-service-group-title')).toHaveText('ПОМОЩЬ И ОБНОВЛЕНИЯ');
   const serviceRows = page.locator('.tools-service-list > button.tools-service-item');
   await expect(serviceRows).toHaveCount(5);
-  for (const title of ['Допуск к лотерее', 'Photo Checker', 'Документы', 'AI-помощник', 'Новости программы']) {
+  for (const title of ['Допуск к лотерее', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
     await expect(serviceRows.filter({ hasText: title })).toHaveCount(1);
   }
   const note = page.locator('.tools-service-note');
