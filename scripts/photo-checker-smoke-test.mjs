@@ -800,7 +800,7 @@ assert.match(photoPageSource, /const isMobileDevice = \['ios', 'android'\]/,
   'mobile Telegram and browser clients use a native save path instead of navigating to a blob URL');
 assert.match(photoPageSource, /if \(canShareFiles && \(share \|\| isMobileDevice\)\)[\s\S]{0,260}await navigator\.share/,
   'the Save JPEG action hands the prepared file directly to the native mobile share/save sheet');
-assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}системное сохранение JPEG недоступно/,
+assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}Системное меню сохранения недоступно в этом WebView/,
   'unsupported mobile WebViews never fall back to opening the blob URL as a page');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
