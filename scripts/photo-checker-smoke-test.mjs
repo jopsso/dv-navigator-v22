@@ -1281,7 +1281,7 @@ assert.match(photoPageSource, /imageBitmapFallback\?\.close\?\.\(\)/);
 
 assert.match(photoPageSource, /preserveFamilyMetadata = false/,
   'family rechecks can preserve participant names and roles');
-assert.match(familyPhotoSource, /photo-family-overview \.photo-family-prepare-cta/,
+assert.match(familyPhotoStylesSource, /photo-family-overview \.photo-family-prepare-cta/,
   'the family archive action is styled within the summary card');
-assert.match(familyPhotoSource, /photo-settings-ai-dot/,
+assert.match(familyPhotoStylesSource, /photo-settings-ai-dot/,
   'the universal settings action has an AI-off indicator');
