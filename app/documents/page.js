@@ -1,7 +1,7 @@
 'use client';
 
 import DocumentsVault from '../components/DocumentsVault';
-import './documents-vault.css';
+import '../components/documents-vault.css';
 
 export default function DocumentsPage() {
   return (

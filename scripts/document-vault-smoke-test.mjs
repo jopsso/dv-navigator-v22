@@ -89,7 +89,7 @@ const eligibility = read('../app/eligibility/page.js');
 const tools = read('../app/tools/page.js');
 
 assert.match(page, /<DocumentsVault/);
-assert.match(page, /documents-vault\.css/);
+assert.match(page, /components\/documents-vault\.css/);
 assert.match(component, /Хранится только на устройстве/);
 assert.match(component, /Для заявки/);
 assert.match(component, /После отбора/);
