@@ -1528,8 +1528,7 @@ export default function PhotoPage() {
                         const finalAuditAvailable = isPrepared && Boolean(item.finalTechnicalReport && item.finalVisualReport);
                         const reportVisual = finalAuditAvailable ? item.finalVisualReport : { checks, warningCount: item.visualWarnings || 0, unknownCount: item.visualUnknown || 0 };
                         const reportChecks = Array.isArray(reportVisual.checks) ? reportVisual.checks : [];
-                        const issueChecks = reportChecks.filter(check => check.status !== 'pass' && check.id !== 'eye-sharpness' && (check.label || check.detail));
-                        const primaryIssueCheck = issueChecks.find(check => check.id === 'frontal' && check.status === 'warning') || issueChecks.find(check => check.status === 'warning') || issueChecks[0] || null;
+                        const issueChecks = reportChecks.filter(check => check.status === 'warning' && check.id !== 'eye-sharpness' && (check.label || check.detail));
                         const effectiveStatus = finalAuditAvailable
                           ? getPhotoResultStatus({
                             technicalStatus: item.finalTechnicalReport.technicalStatus,
@@ -1630,12 +1629,12 @@ export default function PhotoPage() {
                                 </span>
                                 <div className="photo-family-member-status-copy">
                                   <h4>{effectiveStatus === 'warning' ? 'Есть замечания к кадру' : effectiveStatus === 'technical-warning' ? 'Не удалось прочитать фото' : effectiveStatus === 'review' ? 'Нужна ручная сверка' : 'Кадр подходит · проверьте 4 детали'}</h4>
-                                  <p>{effectiveStatus === 'warning' && primaryIssueCheck
-                                    ? (primaryIssueCheck.label ? primaryIssueCheck.label + ': ' : '') + (primaryIssueCheck.detail || 'Проверьте отмеченное замечание и выровняйте положение головы.')
+                                  <p>{effectiveStatus === 'warning'
+                                    ? 'AI выявил замечание. Краткая рекомендация приведена ниже.'
                                     : effectiveStatus === 'technical-warning'
                                       ? statusSummaries['technical-warning']
                                       : effectiveStatus === 'review'
-                                        ? 'Некоторые критерии нельзя подтвердить автоматически. Проверьте их по пунктам ниже.'
+                                        ? 'Некоторые критерии нельзя подтвердить автоматически. Проверьте четыре пункта ниже.'
                                         : 'AI не отметил замечаний к лицу и композиции. Сверьте четыре пункта, которые требуют участия человека.'}</p>
                                 </div>
                               </section>
@@ -1675,7 +1674,7 @@ export default function PhotoPage() {
                                   <Icon name="refresh-cw" size={15}/> Автокадрирование
                                 </button>
                                 <details className="photo-family-precision-panel">
-                                  <summary><span>Точная подстройка</span><small>Масштаб и положение кадра</small></summary>
+                                  <summary><span>Точная подстройка</span></summary>
                                   <div className="photo-family-crop-controls">
                                     <label>
                                       <span>Масштаб <output>{Math.round((previewCrop?.zoom || cropAdjustment.zoom || 1) * 100)}%</output></span>

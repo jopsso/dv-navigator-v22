@@ -1130,8 +1130,18 @@ assert.match(photoPageSource, /photo-family-member-overview/,
   'each family member has a human-readable result summary');
 assert.match(photoPageSource, /photo-family-preview-grid/,
   'source and prepared family photos receive a visible preview');
+assert.match(familyPhotoStylesSource, /grid-template-columns: minmax\(0, 1fr\) !important[\s\S]{0,180}max-width: 320px !important/,
+  'the participant photo preview occupies one centered full-width column rather than half of a two-column grid');
+assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-member-preview[\s\S]{0,180}width: 100% !important/,
+  'the preview figure stretches to the full width of its centered 320px column');
 assert.match(photoPageSource, /photo-family-next-steps/,
   'family results surface actionable warnings before technical details');
+assert.match(photoPageSource, /reportChecks\.filter\(check => check\.status === 'warning'/,
+  'the participant recommendation list contains only real AI warnings, not unknown/informational checks');
+assert.doesNotMatch(photoPageSource, /Масштаб и положение кадра/,
+  'the precision control does not concatenate a duplicate subtitle beside its title');
+assert.match(photoPageSource, /AI выявил замечание\. Краткая рекомендация приведена ниже\./,
+  'the status panel avoids repeating raw pose metrics that are explained in the AI warning row');
 assert.match(photoPageSource, /<details className="photo-family-full-report"/,
   'full family diagnostics are collapsed by default');
 assert.match(photoPageSource, /Подробный отчёт AI \+/,
@@ -1231,6 +1241,16 @@ assert.ok(familyPhotoStylesSource.includes('top: max(12px, env(safe-area-inset-t
   'member details open in a full-height sheet positioned below the Telegram viewport header');
 assert.ok(familyPhotoStylesSource.includes('position: fixed !important') && familyPhotoStylesSource.includes('overflow-y: auto'),
   'the member sheet scrolls independently and preserves the family list position');
+assert.match(familyPhotoStylesSource, /height: auto !important[\s\S]{0,140}max-height: calc\(100dvh - max\(12px, env\(safe-area-inset-top\)\)\)/,
+  'the mobile member sheet fills down to the viewport bottom instead of stopping at 92dvh');
+assert.match(familyPhotoStylesSource, /body:has\(\.apple-family-person-details\[open\]\) \.native-app-shell \.mobile-nav/,
+  'the bottom tab bar is hidden while the participant sheet is open');
+assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-member-overview[\s\S]{0,180}flex-direction: row !important/,
+  'the participant status icon and copy remain on one horizontal line on mobile');
+assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-manual-review[\s\S]{0,150}border: 0 !important/,
+  'the manual checklist has no empty divider above or below the group');
+assert.match(familyPhotoStylesSource, /\.apple-family-results \.photo-family-checklist > label \+ label[\s\S]{0,100}border-top: 1px solid/,
+  'checklist separators appear only between adjacent rows');
 assert.ok(familyPhotoStylesSource.includes('color: #FF453A')
   && familyPhotoStylesSource.includes('photo-family-danger-action')
   && familyPhotoStylesSource.includes('background: transparent !important'),

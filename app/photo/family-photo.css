@@ -246,13 +246,34 @@
 .apple-family-person-edit .photo-family-name-input::placeholder { color: var(--apple-tertiary); opacity: 1; font-size: 12px; }
 .apple-family-person-body .photo-family-member-overview { margin: 0 !important; }
 .photo-family-preview-toggle { margin: 0 !important; }
-.photo-family-member-preview { display: grid !important; gap: 7px !important; width: min(100%,420px); margin: 0 auto !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+.apple-family-results .photo-family-preview-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: 320px !important;
+  margin: 0 auto !important;
+  gap: 7px !important;
+}
+.apple-family-results .photo-family-member-preview {
+  display: grid !important;
+  grid-column: 1 / -1 !important;
+  gap: 7px !important;
+  width: 100% !important;
+  max-width: 320px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
 .photo-family-member-frame {
   position: relative;
   width: 100%;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 17px;
+  border-radius: 18px;
   background: #F2F2F7;
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
 }
@@ -345,11 +366,16 @@ html[data-dv-theme="dark"] .apple-family-results .photo-family-overview-stats > 
   .apple-family-person-summary-photo { flex-basis: 46px; width: 46px; height: 46px; }
   .apple-family-results .apple-family-person-summary .photo-family-status { padding: 4px 6px !important; font-size: 9px !important; }
   .apple-family-person-details[open] > .apple-family-person-body {
+    top: max(12px, env(safe-area-inset-top)) !important;
+    right: 0;
+    bottom: 0 !important;
+    left: 50%;
     width: 100%;
-    height: 92dvh;
+    height: auto !important;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top))) !important;
     padding-right: 16px !important;
     padding-left: 16px !important;
-    border-radius: 22px 22px 0 0;
+    border-radius: 20px 20px 0 0;
   }
   .apple-family-sheet-header { margin-right: -16px; margin-left: -16px; padding-right: 16px; padding-left: 16px; }
 }
@@ -526,4 +552,74 @@ html[data-dv-theme="dark"] .apple-family-results .photo-family-card-actions .pho
   }
   .apple-family-sheet-header { margin-right: -16px; margin-left: -16px; padding-right: 16px; padding-left: 16px; }
   .apple-family-preview-actions { grid-template-columns: 1fr 1fr; }
+}
+
+/* Final family participant sheet polish — full-width photo, clean status and contained navigation. */
+.apple-family-results .photo-family-precision-panel > summary {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+}
+.apple-family-results .photo-family-precision-panel > summary > span {
+  display: block;
+  line-height: 1.25;
+  text-align: center;
+}
+.apple-family-results .photo-family-member-overview {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+.apple-family-results .photo-family-member-status-icon {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 1px 0 0 !important;
+}
+.apple-family-results .photo-family-member-status-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.apple-family-results .photo-family-manual-review {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.apple-family-results .photo-family-checklist {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  border: 0 !important;
+}
+.apple-family-results .photo-family-checklist > label {
+  padding: 10px 2px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.apple-family-results .photo-family-checklist > label + label {
+  border-top: 1px solid var(--apple-line) !important;
+}
+body:has(.apple-family-person-details[open]) .native-app-shell .mobile-nav {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (max-width: 700px) {
+  .apple-family-results .photo-family-member-overview {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+  }
+  .apple-family-results .photo-family-preview-grid,
+  .apple-family-results .photo-family-member-preview {
+    width: 100% !important;
+    max-width: 320px !important;
+    margin-right: auto !important;
+    margin-left: auto !important;
+  }
 }
