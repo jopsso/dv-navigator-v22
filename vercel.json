@@ -15,7 +15,8 @@
       "fix/family-sheet-pinned-header-viewport": false,
       "feature/home-dashboard-first-screen": false,
       "fix/home-news-heading-no-cycle": false,
-      "feature/tools-page-information-architecture": false
+      "feature/tools-page-information-architecture": false,
+      "fix/services-status-badge-layout": false
     }
   },
   "crons": [
