@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COUNTRIES } from '../lib/countries.mjs';
-import { evaluateDvEligibility, isBirthCountryEligible } from '../lib/eligibility.mjs';
+import {
+  evaluateDvEligibility,
+  hasCompleteChargeabilityAnswers,
+  hasCompleteQualificationAnswers,
+  isBirthCountryEligible,
+} from '../lib/eligibility.mjs';
 
 const base = {
   cycle: 'DV-2027', birthCountry: 'US', marriedAtEntry: 'no', spouseCountry: '',
-  spouseWillEnterTogether: 'unknown', motherCountry: '', fatherCountry: '',
+  spouseWillEnterTogether: '', motherCountry: '', fatherCountry: '',
   parentBornOrResidentInBirthCountry: 'unknown', education: 'completed',
-  workTwoYearsLastFive: 'unknown', workJobZone45: 'unknown', workSvp7Plus: 'unknown', occupation: '',
+  workTwoYearsLastFive: '', workQualificationConfirmed: '', occupation: '',
 };
 const verified = { cycle: 'DV-2027', is_verified: true, excluded_country_codes: ['BD'] };
 const unverified = { ...verified, is_verified: false };
@@ -19,7 +24,8 @@ const tests = [
   ['excluded birth country without alternate route', { ...base, birthCountry: 'BD', parentBornOrResidentInBirthCountry: 'yes' }, verified, 'fail'],
   ['GED alone and no qualifying job', { ...base, education: 'ged_only', workTwoYearsLastFive: 'no' }, verified, 'fail'],
   ['uncertain education remains review even if stale work answers are yes', { ...base, education: 'unsure', workTwoYearsLastFive: 'yes', workJobZone45: 'yes', workSvp7Plus: 'yes' }, verified, 'review'],
-  ['work route with all required answers', { ...base, education: 'not_completed', workTwoYearsLastFive: 'yes', workJobZone45: 'yes', workSvp7Plus: 'yes' }, verified, 'pass'],
+  ['work route with consolidated O*NET qualification answer', { ...base, education: 'not_completed', workTwoYearsLastFive: 'yes', workQualificationConfirmed: 'yes' }, verified, 'pass'],
+  ['legacy saved work route remains readable', { ...base, education: 'not_completed', workTwoYearsLastFive: 'yes', workJobZone45: 'yes', workSvp7Plus: 'yes' }, verified, 'pass'],
   ['dependent territory requires manual review', { ...base, birthCountry: 'PR' }, verified, 'review'],
 ];
 
@@ -35,12 +41,32 @@ assert.equal(isBirthCountryEligible('US', unverified), false, 'unverified cycle 
 assert.equal(isBirthCountryEligible('PR', verified), false, 'dependent territory must retain manual review');
 console.log('PASS conditional chargeability branch rules');
 
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: '', parentBornOrResidentInBirthCountry: 'unknown' }), false, 'marriage must be explicitly answered');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: '' }), false, 'parent path must be explicitly answered');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'yes', spouseCountry: '', spouseWillEnterTogether: 'yes', parentBornOrResidentInBirthCountry: 'yes' }), false, 'spouse country is required when married');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'yes', spouseCountry: 'US', spouseWillEnterTogether: 'unknown', parentBornOrResidentInBirthCountry: 'yes' }), true, 'explicit unknown answer is allowed and results in review');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: 'no', motherCountry: 'US', fatherCountry: '' }), false, 'both parent birth countries are required on parent path');
+assert.equal(hasCompleteChargeabilityAnswers({ ...base, marriedAtEntry: 'no', parentBornOrResidentInBirthCountry: 'no', motherCountry: 'US', fatherCountry: 'CA' }), true, 'complete parent path answers are accepted');
+
+assert.equal(hasCompleteQualificationAnswers({ ...base, education: '' }), false, 'education must be answered');
+assert.equal(hasCompleteQualificationAnswers({ ...base, education: 'completed' }), true, 'education Yes is a complete qualification answer');
+assert.equal(hasCompleteQualificationAnswers({ ...base, education: 'not_completed' }), false, 'work-path questions must be answered after education No');
+assert.equal(hasCompleteQualificationAnswers({ ...base, education: 'not_completed', workTwoYearsLastFive: 'yes', workQualificationConfirmed: 'unknown' }), true, 'explicit O*NET uncertainty is accepted for a review result');
+console.log('PASS mandatory-answer validation');
+
 assert.equal(COUNTRIES.find(item => item.code === 'US')?.territory, false, 'US must not be marked as a territory');
 assert.equal(COUNTRIES.find(item => item.code === 'BD')?.territory, false, 'Bangladesh must not be marked as a territory');
 assert.equal(COUNTRIES.find(item => item.code === 'HK')?.territory, true, 'Hong Kong must be manually reviewed');
 
 const page = readFileSync(new URL('../app/eligibility/page.js', import.meta.url), 'utf8');
 assert.match(page, /isBirthCountryEligible\(eligibilityForm\.birthCountry, cycleConfig\)/, 'wizard must use verified country status for conditional branching');
+assert.match(page, /marriedAtEntry: ''/, 'marriage choice must start unselected');
+assert.match(page, /parentBornOrResidentInBirthCountry: ''/, 'parent-path choice must start unselected');
+assert.match(page, /workQualificationConfirmed: ''/, 'combined O*NET choice must start unselected');
+assert.match(page, /hasCompleteChargeabilityAnswers\(eligibilityForm\)/, 'chargeability step must block until required answers are complete');
+assert.match(page, /hasCompleteQualificationAnswers\(eligibilityForm\)/, 'qualification step must block until required answers are complete');
+assert.doesNotMatch(page, /Не уверен\(а\)/, 'segmented controls must use the compact Не знаю label');
+assert.doesNotMatch(page, /workSvp7Plus/, 'current UI must not show a separate SVP question');
 assert.match(page, /eligibilityForm\.education === 'not_completed'/, 'work alternative must appear only after No');
 assert.match(page, /<SegmentedChoice/, 'short yes/no questions must use segmented controls');
 assert.match(page, /‹<\/span> Сервисы/, 'wizard and results must include Services navigation');
@@ -48,6 +74,7 @@ assert.match(page, /eligibility-history-item/, 'history entries must be actionab
 assert.match(page, /Предварительно: вы подходите/, 'result must use preliminary wording');
 assert.doesNotMatch(page, /Проверить соответствие/, 'primary action must remain a single-line label');
 assert.doesNotMatch(page, /подтверждён администратором/, 'internal admin wording must not reach users');
+assert.ok(page.indexOf('Официальные инструкции <span') < page.indexOf('Оценка носит информационный характер'), 'official instructions must appear before the final disclaimer');
 console.log('PASS eligibility wizard and result UI regression checks');
 
 console.log('PASS country metadata (' + COUNTRIES.length + ' entries)');
