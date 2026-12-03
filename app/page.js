@@ -289,7 +289,7 @@ export default function HomePage() {
             <Icon name="bell" size={18} />
           </span>
           <span className="apple-info-copy">
-            <strong>{news[0]?.cycle ? 'Последнее обновление · ' + news[0].cycle : 'Последнее обновление'}</strong>
+            <strong>Последнее обновление</strong>
             <small>{news[0]?.title || 'Новые публикации и объявления появятся здесь'}</small>
           </span>
           <Icon name="chevron-right" size={16} />
