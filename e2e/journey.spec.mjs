@@ -178,8 +178,18 @@ test('preparation family audit updates the five-step readiness tracker', async (
   await familyRow.locator('.pp-step-open').click();
   const sheet = page.getByRole('dialog', { name: 'Аудит состава семьи' });
   await expect(sheet).toBeVisible();
+  await expect(page.locator('.mobile-nav')).toBeHidden();
+
+  await sheet.getByRole('button', { name: 'Есть супруг(а) или дети' }).click();
+  const familyChecks = sheet.locator('.pp-family-confirmations input');
+  await expect(familyChecks).toHaveCount(3);
+  await expect(familyChecks.nth(0)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(familyChecks.nth(1)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const checkboxBorder = await familyChecks.nth(0).evaluate(element => getComputedStyle(element).border);
+  expect(checkboxBorder).toContain('rgba(255, 255, 255, 0.28)');
+
   await sheet.getByRole('button', { name: 'Подаю один(а)' }).click();
-  await sheet.getByRole('button', { name: 'Готово' }).click();
+  await sheet.getByRole('button', { name: 'Подтвердить и закрыть' }).click();
 
   await expect(familyRow).toContainText('Только заявитель · Состав подтверждён');
   await expect(page.locator('.pp-progress-track')).toHaveAttribute('aria-valuenow', '20');

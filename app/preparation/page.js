@@ -405,7 +405,7 @@ export default function PreparationPage() {
   }
 
   return (
-    <div className="fullscreen-wizard preparation-plan">
+    <div className={'fullscreen-wizard preparation-plan' + (familySheetOpen ? ' has-family-sheet-open' : '')}>
       <header className="pp-header">
         <h1>Мой план</h1>
         <span
@@ -511,7 +511,15 @@ export default function PreparationPage() {
                 </button>
                 <button type="button" className="pp-step-open" onClick={() => window.open(E_DV_URL, '_blank', 'noopener,noreferrer')}>
                   <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается после отбора.</small></span>
-                  <Icon name="external-link" size={16} />
+                  <Icon name="chevron-right" size={17} />
+                </button>
+              </div>
+              <div className="pp-step-followup">
+                <button
+                  type="button"
+                  onClick={() => openTool('/assistant?prompt=' + encodeURIComponent('Какие способы оплаты доступны для официального регистрационного сбора $1 за участие в DV и как безопасно оплатить его на официальном сайте?'))}
+                >
+                  Спросить AI об оплате <span aria-hidden="true">›</span>
                 </button>
               </div>
             </div>
@@ -574,7 +582,7 @@ export default function PreparationPage() {
           </section>
 
           <section className="pp-section">
-            <div className="pp-section-heading"><h2>Локальный сейф Confirmation Number</h2><span className="pp-local-tag">Только на устройстве</span></div>
+            <div className="pp-section-heading"><h2>Сейф Confirmation Number</h2><span className="pp-local-tag">Только на устройстве</span></div>
             <form className="pp-confirmation-form" onSubmit={saveConfirmation}>
               <label><span>Confirmation Number · 16 символов</span><input value={confirmationDraft.code} onChange={event => setConfirmationDraft(current => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, '').slice(0, 16) }))} placeholder="YYYYXXXXXXXXXXXX" maxLength={16} autoCapitalize="characters" spellCheck={false} /></label>
               <label><span>Last / Family Name</span><input value={confirmationDraft.lastName} onChange={event => setConfirmationDraft(current => ({ ...current, lastName: event.target.value.slice(0, 80) }))} placeholder="Фамилия точно как в заявке" autoComplete="family-name" /></label>
@@ -588,7 +596,7 @@ export default function PreparationPage() {
               </div>
             )}
             {confirmationMessage && <p className="pp-feedback" role="status">{confirmationMessage}</p>}
-            <p className="pp-security-note">Код, фамилия и год рождения не передаются в Supabase и не синхронизируются с облаком. Они записываются в локальное хранилище браузера без шифрования: не используйте общий компьютер, включите блокировку устройства и сохраните копию в надёжном месте.</p>
+            <p className="pp-security-note">Код, фамилия и год рождения не передаются на серверы приложения и не синхронизируются с облаком. Они записываются в локальное хранилище браузера без шифрования: не используйте общий компьютер, включите блокировку устройства и сохраните копию в надёжном месте.</p>
           </section>
           <section className="pp-note-card">
             <strong>Сохраните подтверждение сразу</strong>
@@ -606,19 +614,55 @@ export default function PreparationPage() {
           </section>
           <div className="pp-selected-list">
             <article className="pp-selected-card">
-              <span className="pp-selected-number">1</span>
+              <button
+                type="button"
+                className={'pp-selected-number' + (checkedIds.includes('selected_result_confirmed') ? ' is-complete' : '')}
+                aria-label={checkedIds.includes('selected_result_confirmed') ? 'Снять отметку: Подтвердить результат отбора' : 'Отметить этап выполненным: Подтвердить результат отбора'}
+                aria-pressed={checkedIds.includes('selected_result_confirmed')}
+                disabled={savingIds.includes('selected_result_confirmed')}
+                onClick={() => setChecklistItem('selected_result_confirmed', !checkedIds.includes('selected_result_confirmed'))}
+              >
+                {checkedIds.includes('selected_result_confirmed') ? <Icon name="check" size={14} /> : '1'}
+              </button>
               <div><strong>Подтвердить результат отбора</strong><p>Откройте Entrant Status Check и сохраните своё уведомление. Не доверяйте письмам и сообщениям, обещающим выигрыш.</p><a href={ESC_URL} target="_blank" rel="noreferrer noopener">Официальный Entrant Status Check ↗</a></div>
             </article>
             <article className="pp-selected-card">
-              <span className="pp-selected-number">2</span>
+              <button
+                type="button"
+                className={'pp-selected-number' + (checkedIds.includes('selected_ds260_submitted') ? ' is-complete' : '')}
+                aria-label={checkedIds.includes('selected_ds260_submitted') ? 'Снять отметку: Заполнить DS-260' : 'Отметить этап выполненным: Заполнить DS-260'}
+                aria-pressed={checkedIds.includes('selected_ds260_submitted')}
+                disabled={savingIds.includes('selected_ds260_submitted')}
+                onClick={() => setChecklistItem('selected_ds260_submitted', !checkedIds.includes('selected_ds260_submitted'))}
+              >
+                {checkedIds.includes('selected_ds260_submitted') ? <Icon name="check" size={14} /> : '2'}
+              </button>
               <div><strong>Заполнить DS-260 для каждого заявителя на визу</strong><p>Ответы сверяйте с паспортами и документами. После отправки сохраните отдельную страницу подтверждения для каждого заявителя.</p><div className="pp-link-row"><a href={CEAC_URL} target="_blank" rel="noreferrer noopener">Открыть CEAC / DS-260 ↗</a><button type="button" onClick={() => openTool('/winner?tab=ds260')}>Маршрут и памятка DS-260</button></div></div>
             </article>
             <article className="pp-selected-card">
-              <span className="pp-selected-number">3</span>
+              <button
+                type="button"
+                className={'pp-selected-number' + (checkedIds.includes('selected_documents_prepared') ? ' is-complete' : '')}
+                aria-label={checkedIds.includes('selected_documents_prepared') ? 'Снять отметку: Собрать гражданские документы' : 'Отметить этап выполненным: Собрать гражданские документы'}
+                aria-pressed={checkedIds.includes('selected_documents_prepared')}
+                disabled={savingIds.includes('selected_documents_prepared')}
+                onClick={() => setChecklistItem('selected_documents_prepared', !checkedIds.includes('selected_documents_prepared'))}
+              >
+                {checkedIds.includes('selected_documents_prepared') ? <Icon name="check" size={14} /> : '3'}
+              </button>
               <div><strong>Собрать гражданские документы</strong><p>Перечень зависит от вашей страны и личной истории. Не отправляйте документы в KCC, пока Госдепартамент не даст соответствующих инструкций.</p><button type="button" onClick={() => openTool('/documents?from=preparation&tab=after-selection')}>Документы · После отбора</button></div>
             </article>
             <article className="pp-selected-card">
-              <span className="pp-selected-number">4</span>
+              <button
+                type="button"
+                className={'pp-selected-number' + (checkedIds.includes('selected_interview_prepared') ? ' is-complete' : '')}
+                aria-label={checkedIds.includes('selected_interview_prepared') ? 'Снять отметку: Подготовиться к медосмотру и интервью' : 'Отметить этап выполненным: Подготовиться к медосмотру и интервью'}
+                aria-pressed={checkedIds.includes('selected_interview_prepared')}
+                disabled={savingIds.includes('selected_interview_prepared')}
+                onClick={() => setChecklistItem('selected_interview_prepared', !checkedIds.includes('selected_interview_prepared'))}
+              >
+                {checkedIds.includes('selected_interview_prepared') ? <Icon name="check" size={14} /> : '4'}
+              </button>
               <div><strong>Подготовиться к медосмотру и интервью</strong><p>Используйте список уполномоченных врачей и требования именно вашего консульства. Возьмите оригиналы документов и подтверждения DS-260.</p><button type="button" onClick={() => openTool('/winner?tab=interview')}>Открыть маршрут подготовки</button></div>
             </article>
           </div>
@@ -656,7 +700,7 @@ export default function PreparationPage() {
               <p className="pp-family-placeholder">Выберите один из вариантов, чтобы пройти проверку состава семьи.</p>
             )}
             <p className="pp-family-warning">Ошибки или пропуск существовавшего супруга либо ребёнка в первоначальной заявке могут привести к дисквалификации. Если семейная ситуация нестандартная, сверьтесь с официальными инструкциями или обратитесь к квалифицированному иммиграционному юристу.</p>
-            <button type="button" className="pp-primary-button" onClick={() => setFamilySheetOpen(false)}>Готово</button>
+            <button type="button" className="pp-primary-button" onClick={() => setFamilySheetOpen(false)}>Подтвердить и закрыть</button>
           </section>
         </div>
       )}
