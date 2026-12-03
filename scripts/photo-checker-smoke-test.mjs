@@ -761,6 +761,7 @@ const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
+const smartPhotoValidatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
 assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 5,
   'single upload, family batch, family append, and direct photo replacement use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
@@ -884,6 +885,12 @@ assert.match(photoPageSource, /const \[photoAdvancedAiEnabled, setPhotoAdvancedA
   'advanced AI is enabled by default for all users');
 assert.match(photoPageSource, /window\.localStorage\.getItem\(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY\) !== 'disabled'/,
   'only a user who manually disabled advanced AI keeps it off on that device');
+assert.match(photoPageSource, /async function inspectBrowserPhotoFile\(file, onProgress = \(\) => \{\}, \{ enableAdvancedModels = true \} = \{\}\)/,
+  'single and family uploads start with advanced models enabled');
+assert.match(smartPhotoValidatorSource, /enableAdvancedModels = true/,
+  'the shared photo analysis engine enables advanced models when no preference is supplied');
+assert.doesNotMatch(photoPageSource, /согласие на отправку технических метрик|MediaPipe consent/,
+  'the advanced AI toggle is a processing preference, not a false consent gate');
 assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > \.photo-result-ai-setting[\s\S]{0,120}min-height:64px/,
   'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
@@ -930,8 +937,8 @@ assert.match(photoPageSource, /photo-result-full-report/,
 assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
   'advanced crop controls are collapsed until requested');
 
-assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', enableAdvancedModels = false \}/,
-  'the final JPEG is decoded from its actual bytes before the second audit');
+assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', enableAdvancedModels = true \}/,
+  'the final JPEG receives advanced AI analysis by default unless the user manually switches it off');
 assert.doesNotMatch(photoPageSource.slice(photoPageSource.indexOf('async function createPreparedFamilyPhoto'), photoPageSource.indexOf('async function downloadDvPhoto')),
   /inspectPreparedPhotoBlob/,
   'family JPEG export does not repeat the original AI analysis');
