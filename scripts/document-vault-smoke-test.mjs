@@ -36,8 +36,8 @@ globalThis.window = {
 
 const empty = createEmptyDocumentVaultProfile();
 assert.equal(empty.applicant.middleMode, 'none');
-assert.equal(empty.originalChecks.length, 0);
-assert.equal(empty.afterSelectionChecks.length, 0);
+assert.equal(empty.originalChecks.length, 4);
+assert.equal(empty.afterSelectionChecks.length, 8);
 assert.equal(transliterateToLatin('Иванов-Петров'), 'IVANOV-PETROV');
 assert.equal(transliterateToLatin('Ёлкин'), 'YOLKIN');
 
