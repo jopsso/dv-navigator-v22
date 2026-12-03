@@ -21,7 +21,7 @@ async function setDarkThemeAfterBootstrap(page) {
 const publicRoutes = [
   { path: '/', surface: '.home-focus-card.personal-journey-card', heading: '.home-focus-card h2', action: '.home-focus-button' },
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
-  { path: '/preparation', surface: '.native-checklist-group', heading: '.wizard-header-native h2', action: '.native-preparation-page .home-focus-button' },
+  { path: '/preparation', surface: '.pp-progress-card', heading: '.pp-header h1' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
   { path: '/photo', surface: '.photo-dropzone', heading: '.wizard-header-native h2' },
   { path: '/documents', surface: '.dv-vault__card', heading: '.dv-vault__header h2' },

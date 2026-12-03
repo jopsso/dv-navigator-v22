@@ -27,6 +27,8 @@ assert.ok(COUNTRIES.length >= 200, 'country selector uses the shared country/are
 assert.equal(new Set(countryCodes).size, countryCodes.length, 'country dictionary ISO codes are unique');
 assert.ok(COUNTRIES.every((country) => country.code && country.label), 'country options have stable keys and labels');
 assert.match(winnerPage, /className="fullscreen-wizard winner-center-panel"/, 'Winner page activates its scoped design system');
+assert.match(winnerPage, /Маршрут после отбора/);
+assert.doesNotMatch(winnerPage, /Winner Center/);
 assert.match(winnerPage, /className="winner-tabs native-segmented-control"/, 'Winner tabs use their scoped segmented-control styles');
 assert.match(winnerPage, /className="winner-profile-form"/, 'profile form uses its grid layout contract');
 assert.match(winnerPage, /import \{ COUNTRIES \} from '\.\.\/\.\.\/lib\/countries\.mjs'/, 'country dictionary import is wired');

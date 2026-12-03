@@ -237,21 +237,18 @@ test('Phase 13 Profile reset control stays in its four-column grid on narrow pho
   expect(layout.resetRight).toBeLessThanOrEqual(layout.right + 1);
 });
 
-test('Phase 13 Preparation reminder uses the neutral native calendar icon', async ({ page }) => {
+test('My plan starts with the compact three-stage header and readiness tracker', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto('/');
-  await page.locator('.mobile-nav button').filter({ hasText: 'Мой план' }).click();
+  await page.goto('/preparation');
 
-  const icon = page.locator('.native-preparation-reminder .list-icon');
-  await expect(icon).toBeVisible();
-  const colors = await icon.evaluate(element => {
-    const style = getComputedStyle(element);
-    return { background: style.backgroundColor, color: style.color };
-  });
-  expect(colors.background).toBe('rgb(235, 240, 245)');
-  expect(colors.color).toBe('rgb(0, 88, 221)');
+  await expect(page.getByRole('heading', { name: 'Мой план', exact: true })).toBeVisible();
+  await expect(page.locator('.pp-stage-switch')).toBeVisible();
+  await expect(page.locator('.pp-stage-switch [role="tab"]')).toHaveCount(3);
+  await expect(page.locator('.pp-progress-card')).toBeVisible();
+  await expect(page.locator('.pp-progress-heading')).toContainText('Готовность пакета к подаче');
+  await expect(page.locator('.pp-step-row')).toHaveCount(5);
+  await expect(page.locator('.pp-footer')).toBeVisible();
 });
-
 
 test('Phase 14 Tools use native grouped rows and wizard actions yield to the mobile keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
@@ -281,109 +278,43 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await expect(actionBar).toBeVisible();
 });
 
-test('Preparation removes the redundant home action, matches the Home Apple hero card, and keeps readable accessible Reminders checkboxes', async ({ page }) => {
+test('My plan stage switcher navigates all three phases on a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto('/');
-
-  const homeHero = page.locator('.apple-home .hero-card.personal-journey-card');
-  await expect(homeHero).toBeVisible();
-  const readHeroStyle = element => {
-    const card = getComputedStyle(element);
-    const title = getComputedStyle(element.querySelector('h2'));
-    const description = getComputedStyle(element.querySelector('p'));
-    return {
-      backgroundImage: card.backgroundImage,
-      boxShadow: card.boxShadow,
-      titleColor: title.color,
-      descriptionColor: description.color,
-    };
-  };
-  const homeHeroStyle = await homeHero.evaluate(readHeroStyle);
-
   await page.goto('/preparation');
-  await expect(page.getByRole('heading', { name: 'План подготовки', exact: true })).toBeVisible();
 
-  const preparationHero = page.locator('.native-preparation-page .hero-card.personal-journey-card');
-  await expect(preparationHero).toBeVisible();
-  expect(await preparationHero.evaluate(readHeroStyle)).toEqual(homeHeroStyle);
-  await expect(preparationHero.locator('.hero-card-art')).toHaveCount(1);
-  await expect(preparationHero.locator('.home-focus-icon')).toHaveCount(0);
-  await expect(preparationHero.locator('h2')).toHaveCount(1);
-  await expect(page.locator('.native-preparation-page h3').filter({ hasText: 'Ваш маршрут' })).toHaveCount(0);
-  await expect(page.locator('.bottom-action-bar')).toHaveCount(0);
-  await expect(page.locator('.content-wrap')).toHaveClass(/has-mobile-nav-only/);
-  await expect(page.locator('.mobile-nav')).toBeVisible();
-  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' }))
-    .toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.preparation-plan')).toBeVisible();
+  await expect(page.locator('.pp-step-row')).toHaveCount(5);
+  const viewportFits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(viewportFits).toBe(true);
 
-  const rows = page.locator('.native-preparation-page .native-check-row');
-  await expect(rows).toHaveCount(6);
-  const first = rows.first();
-  const checkbox = first.locator('input[type="checkbox"]');
-  const mark = first.locator('.native-checkmark');
-  const copy = first.locator('.native-check-copy');
-  const title = copy.locator('strong');
-  const detail = copy.locator('small');
+  await page.getByRole('tab', { name: 'Подача и код' }).click();
+  await expect(page.getByText('Таймер заполнения E-DV')).toBeVisible();
+  await expect(page.locator('.pp-submit-check')).toHaveCount(3);
 
-  const layout = await first.evaluate(element => {
-    const check = element.querySelector('.native-checkmark');
-    const text = element.querySelector('.native-check-copy');
-    const titleElement = text.querySelector('strong');
-    const detailElement = text.querySelector('small');
-    const wordRectCounts = node => {
-      const textNode = node.firstChild;
-      if (!textNode) return [];
-      return [...node.textContent.matchAll(/\S+/g)].map(match => {
-        const range = document.createRange();
-        range.setStart(textNode, match.index);
-        range.setEnd(textNode, match.index + match[0].length);
-        return range.getClientRects().length;
-      });
-    };
-    return {
-      rowDisplay: getComputedStyle(element).display,
-      markWidth: check.offsetWidth,
-      markHeight: check.offsetHeight,
-      markRadius: getComputedStyle(check).borderRadius,
-      copyFlexGrow: getComputedStyle(text).flexGrow,
-      copyMinWidth: getComputedStyle(text).minWidth,
-      titleWordBreak: getComputedStyle(titleElement).wordBreak,
-      detailWordBreak: getComputedStyle(detailElement).wordBreak,
-      titleWordRectCounts: wordRectCounts(titleElement),
-      detailWordRectCounts: wordRectCounts(detailElement),
-      copyOverflow: text.scrollWidth > text.clientWidth + 1,
-    };
-  });
+  await page.getByRole('tab', { name: 'После отбора' }).click();
+  await expect(page.getByText('Заполнить DS-260 для каждого заявителя на визу')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Документы · После отбора' })).toBeVisible();
 
-  expect(layout.rowDisplay).toBe('flex');
-  expect(layout.markWidth).toBe(26);
-  expect(layout.markHeight).toBe(26);
-  expect(layout.markRadius).toBe('50%');
-  expect(layout.copyFlexGrow).toBe('1');
-  expect(layout.copyMinWidth).toBe('0px');
-  expect(layout.titleWordBreak).toBe('normal');
-  expect(layout.detailWordBreak).toBe('normal');
-  expect(layout.titleWordRectCounts.every(count => count === 1)).toBe(true);
-  expect(layout.detailWordRectCounts.every(count => count === 1)).toBe(true);
-  expect(layout.copyOverflow).toBe(false);
-
-  await first.click();
-  await expect(checkbox).toBeChecked();
-  await expect(first).toHaveClass(/checked/);
-  await expect(title).toHaveCSS('text-decoration-line', 'line-through');
-  await expect(copy).toHaveCSS('opacity', '0.62');
-  await expect(mark).toHaveCSS('border-radius', '50%');
-
-  await first.click();
-  await expect(checkbox).not.toBeChecked();
-  await expect(first).not.toHaveClass(/checked/);
-  await expect(title).toHaveCSS('text-decoration-line', 'none');
-
-  await expect(rows.last().locator('.native-task-tag')).toBeVisible();
-  await expect(rows.last().locator('.native-check-copy .native-task-tag')).toHaveCount(1);
-
-  const winnerLink = page.getByRole('button', { name: /Открыть Winner Center/ });
-  await expect(winnerLink).toBeVisible();
-  await winnerLink.click();
-  await expect(page).toHaveURL(/winner$/);
+  await page.getByRole('tab', { name: 'Сборка заявки' }).click();
+  await expect(page.locator('.pp-step-row')).toHaveCount(5);
 });
+
+test('Confirmation Number validates and saves only in local browser storage', async ({ page }) => {
+  await page.goto('/preparation');
+  await page.getByRole('tab', { name: 'Подача и код' }).click();
+
+  const code = page.locator('input[placeholder="YYYYXXXXXXXXXXXX"]');
+  const lastName = page.locator('input[placeholder="Фамилия точно как в заявке"]');
+  const birthYear = page.locator('input[placeholder="1998"]');
+  await expect(code).toBeVisible();
+  await code.fill('20261O0DZWY3DOV9');
+  await lastName.fill('IVANOV');
+  await birthYear.fill('1998');
+  await page.getByRole('button', { name: 'Сохранить на устройстве' }).click();
+
+  await expect(page.locator('.pp-confirmation-saved')).toContainText('IVANOV');
+  const savedLocally = await page.evaluate(() => JSON.parse(localStorage.getItem('dv-preparation-confirmation-v1') || 'null'));
+  expect(savedLocally).toEqual({ code: '20261O0DZWY3DOV9', lastName: 'IVANOV', birthYear: '1998' });
+});
+
+

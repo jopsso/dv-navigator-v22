@@ -36,13 +36,14 @@ globalThis.window = {
 
 const empty = createEmptyDocumentVaultProfile();
 assert.equal(empty.applicant.middleMode, 'none');
+assert.equal(empty.applicant.passportScanPrepared, false);
 assert.equal(empty.originalChecks.length, 4);
 assert.equal(empty.afterSelectionChecks.length, 8);
 assert.equal(transliterateToLatin('Иванов-Петров'), 'IVANOV-PETROV');
 assert.equal(transliterateToLatin('Ёлкин'), 'YOLKIN');
 
 const normalized = normalizeDocumentVaultProfile({
-  applicant: { firstName: 'IVAN', lastName: 'IVANOV', passportExpiry: '2028-12-30' },
+  applicant: { firstName: 'IVAN', lastName: 'IVANOV', passportExpiry: '2028-12-30', passportScanPrepared: true },
   family: [
     { id: 'spouse-1', role: 'spouse', firstName: 'ANNA', lastName: 'IVANOVA' },
     { id: 'child-1', role: 'child', firstName: 'PETR', lastName: 'IVANOV' },
@@ -51,6 +52,7 @@ const normalized = normalizeDocumentVaultProfile({
   afterSelectionChecks: [true, true, false],
 });
 assert.equal(normalized.family.length, 2);
+assert.equal(normalized.applicant.passportScanPrepared, true);
 assert.equal(normalized.originalChecks.length, 4);
 assert.equal(normalized.afterSelectionChecks.length, 8);
 assert.equal(normalized.afterSelectionChecks[0], true);
@@ -78,6 +80,7 @@ assert.equal(DOCUMENT_VAULT_EVENT, 'dv-document-vault-updated');
 const photoParticipants = getDocumentVaultPhotoParticipants();
 assert.deepEqual(photoParticipants.map(person => person.role), ['Заявитель', 'Супруг / Супруга', 'Ребёнок']);
 assert.deepEqual(photoParticipants.map(person => person.displayName), ['IVAN IVANOV', 'ANNA IVANOVA', 'PETR IVANOV']);
+assert.deepEqual(photoParticipants.map(person => person.id), ['applicant', 'spouse-1', 'child-1']);
 unsubscribe();
 
 const page = read('../app/documents/page.js');
@@ -104,6 +107,10 @@ assert.doesNotMatch(component, /DS-260 confirmation page/);
 assert.match(component, /срока действия паспорта/);
 assert.match(component, /10 апреля 2026 года/);
 assert.match(component, /загрузку скана биографической и подписной страниц/);
+assert.ok(component.includes('JPEG/JFIF-скан биографической и подписной страниц (до 5 МБ) подготовлен на устройстве'));
+assert.match(component, /PDF не принимается/);
+assert.match(component, /passportScanPrepared/);
+assert.match(component, /params\.get\('tab'\) === 'after-selection'/);
 assert.match(component, /подписанным заявлением переводчика/);
 assert.match(component, /ДД\.ММ\.ГГГГ/);
 assert.match(component, /Скопировано ✓/);

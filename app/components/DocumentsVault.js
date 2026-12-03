@@ -198,7 +198,9 @@ export default function DocumentsVault() {
     }
     setProfile(initial);
     setLoaded(true);
-    setFromPreparation(new URLSearchParams(window.location.search).get('from') === 'preparation');
+    const params = new URLSearchParams(window.location.search);
+    setFromPreparation(params.get('from') === 'preparation');
+    if (params.get('tab') === 'after-selection') setActiveTab('selected');
   }, []);
 
   useEffect(() => {
@@ -344,9 +346,14 @@ export default function DocumentsVault() {
             </label>
             <div className="dv-vault__rule-callout">
               <strong>Важно для подачи DV</strong>
-              <p>С 10 апреля 2026 года для основной заявки требуется действующий паспорт; электронная форма предусматривает ввод паспортных данных и загрузку скана биографической и подписной страниц. В приложении не вводите номер паспорта и не загружайте его скан.</p>
+              <p>С 10 апреля 2026 года для основной заявки требуется действующий паспорт; электронная форма предусматривает ввод паспортных данных и загрузку скана биографической и подписной страниц. Требуемый формат скана — JPEG/JFIF до 5 МБ; PDF не принимается. В приложении не вводите номер паспорта и не загружайте файл.</p>
               <a href={DV_PASSPORT_RULE_URL} target="_blank" rel="noreferrer noopener">Официальное правило в Federal Register ↗</a>
             </div>
+            <label className="dv-vault__inline-check dv-vault__scan-ready-check">
+              <input type="checkbox" checked={Boolean(profile.applicant.passportScanPrepared)} onChange={event => updateApplicant('passportScanPrepared', event.target.checked)} />
+              <span>JPEG/JFIF-скан биографической и подписной страниц (до 5 МБ) подготовлен на устройстве</span>
+            </label>
+            <small className="dv-vault__hint">Отметка означает, что JPEG/JFIF-файл размером до 5 МБ готов к загрузке в E-DV; PDF не принимается. Сам паспортный скан не загружается в DV Navigator и не передаётся в приложение.</small>
           </div>
           <div className="dv-vault__subsection">
             <div className="dv-vault__subheading">Место рождения</div>
