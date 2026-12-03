@@ -57,7 +57,7 @@ const SELECTION_GROUPS = [
     items: [
       {
         title: 'Справки о несудимости — по правилам для каждой страны',
-        detail: 'Обычно: страна гражданства и страна текущего проживания при проживании более 6 месяцев после 16 лет; другие страны — при проживании более 12 месяцев после 16 лет; страна ареста — независимо от срока. Уточните исключения и доступность документа по country reciprocity.',
+        detail: 'Обычно: страна гражданства и страна текущего проживания при проживании более 6 месяцев после 16 лет; другие страны — при проживании более 12 месяцев после 16 лет; страна ареста — независимо от срока. Уточните исключения и доступность документа по правилам взаимности и требованиям к документам конкретной страны.',
       },
       {
         title: 'Военные, судебные и тюремные документы — если применимо',
@@ -66,11 +66,11 @@ const SELECTION_GROUPS = [
     ],
   },
   {
-    title: 'Образование, стаж и пакет для интервью',
+    title: 'Образование, паспорт и подтверждение интервью',
     items: [
       {
         title: 'Подтверждение требуемого образования или квалифицируемого опыта',
-        detail: 'Основной заявитель: среднее образование, эквивалентное американскому high school, ИЛИ 2 года квалифицируемого опыта за последние 5 лет по работе с Job Zone 4 или 5 и SVP 7.0 или выше по O*NET.',
+        detail: 'Основной заявитель: среднее образование, эквивалентное окончанию средней школы в США, ИЛИ 2 года квалифицируемого опыта за последние 5 лет по работе с Job Zone 4 или 5 и SVP 7.0 или выше по O*NET.',
       },
       {
         title: 'Паспорт, DS-260 confirmation page и уведомление о собеседовании',
@@ -137,10 +137,15 @@ function passportExpiryMessage(expiry, noPassport) {
 }
 
 function CopyButton({ value, label, onCopied }) {
+  const [isCopied, setIsCopied] = useState(false);
+  if (!String(value || '').trim()) return null;
+
   return (
-    <button type="button" className="dv-vault__copy" disabled={!value} onClick={async () => {
+    <button type="button" className="dv-vault__copy" onClick={async () => {
+      let didCopy = false;
       try {
         await navigator.clipboard.writeText(value);
+        didCopy = true;
       } catch {
         const area = document.createElement('textarea');
         area.value = value;
@@ -148,12 +153,16 @@ function CopyButton({ value, label, onCopied }) {
         area.style.opacity = '0';
         document.body.appendChild(area);
         area.select();
-        try { document.execCommand('copy'); } catch {}
+        try { didCopy = document.execCommand('copy'); } catch {}
         area.remove();
       }
-      onCopied(label);
+      if (didCopy) {
+        setIsCopied(true);
+        window.setTimeout(() => setIsCopied(false), 1500);
+        onCopied(label);
+      }
     }}>
-      Скопировать
+      {isCopied ? 'Скопировано ✓' : 'Скопировать'}
     </button>
   );
 }
@@ -295,7 +304,7 @@ export default function DocumentsVault() {
             <div className="dv-vault__field">
               <span>Отчество · Middle Name</span>
               <div className="dv-vault__segmented" role="group" aria-label="Указание отчества в паспорте">
-                <button type="button" className={profile.applicant.middleMode === 'none' ? 'is-active' : ''} aria-pressed={profile.applicant.middleMode === 'none'} onClick={() => updateApplicant('middleMode', 'none')}>Нет в латинице паспорта</button>
+                <button type="button" className={profile.applicant.middleMode === 'none' ? 'is-active' : ''} aria-pressed={profile.applicant.middleMode === 'none'} onClick={() => updateApplicant('middleMode', 'none')}>Нет в паспорте</button>
                 <button type="button" className={profile.applicant.middleMode === 'passport' ? 'is-active' : ''} aria-pressed={profile.applicant.middleMode === 'passport'} onClick={() => updateApplicant('middleMode', 'passport')}>Указано в паспорте</button>
               </div>
               {profile.applicant.middleMode === 'passport' && (
@@ -308,17 +317,31 @@ export default function DocumentsVault() {
             <div className="dv-vault__subheading">Срок действия загранпаспорта</div>
             <label className="dv-vault__field">
               <span>Действителен до</span>
-              <input type="date" value={profile.applicant.passportExpiry} disabled={profile.applicant.noPassport} onChange={event => updateApplicant('passportExpiry', event.target.value)} />
+              <div className="dv-vault__date-control">
+                <input
+                  className={profile.applicant.passportExpiry ? 'is-populated' : 'is-empty'}
+                  type="date"
+                  value={profile.applicant.passportExpiry}
+                  disabled={profile.applicant.noPassport}
+                  aria-label="Действителен до"
+                  onChange={event => updateApplicant('passportExpiry', event.target.value)}
+                />
+                {!profile.applicant.passportExpiry && <span className="dv-vault__date-placeholder">ДД.ММ.ГГГГ</span>}
+                <svg className="dv-vault__date-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </div>
             </label>
+            {expiryStatus && (
+              <div className={'dv-vault__expiry is-' + expiryStatus.tone} role="status" aria-live="polite">
+                <strong>{expiryStatus.title}</strong><p>{expiryStatus.detail}</p>
+              </div>
+            )}
             <label className="dv-vault__inline-check">
               <input type="checkbox" checked={profile.applicant.noPassport} onChange={event => updateApplicant('noPassport', event.target.checked)} />
               <span>Пока нет действующего паспорта</span>
             </label>
-            {expiryStatus && (
-              <div className={'dv-vault__expiry is-' + expiryStatus.tone} role="status">
-                <strong>{expiryStatus.title}</strong><p>{expiryStatus.detail}</p>
-              </div>
-            )}
             <div className="dv-vault__rule-callout">
               <strong>Важно для подачи DV</strong>
               <p>С 10 апреля 2026 года для основной заявки требуется действующий паспорт; электронная форма предусматривает ввод паспортных данных и загрузку скана биографической и подписной страниц. В приложении не вводите номер паспорта и не загружайте его скан.</p>
@@ -393,7 +416,7 @@ export default function DocumentsVault() {
             </div>}
           </div>
         </section>
-        <p className="dv-vault__footnote">Сведения сохраняются локально в хранилище браузера на этом устройстве и не отправляются в DV Navigator. Это не зашифрованный парольный сейф: не храните здесь номер паспорта или сканы. Очистка данных сайта или браузера может удалить записи. Приложение помогает подготовить сведения, но не заменяет инструкции Госдепартамента.</p>
+        <p className="dv-vault__footnote">Сверяйте сведения с официальными инструкциями Госдепартамента. DV Navigator помогает организовать подготовку, но не подтверждает соответствие требованиям.</p>
       </>
     );
   }
@@ -437,12 +460,11 @@ export default function DocumentsVault() {
           <p>Для каждого заявителя проверьте оригинал паспорта и срок действия — по инструкции Госдепартамента он должен быть действителен не менее 6 месяцев после предполагаемой даты въезда. Возьмите DS-260 confirmation page, информацию о назначенном интервью и оригиналы или заверенные копии требуемых гражданских документов.</p>
         </div>
         <div className="dv-vault__official-links">
-          <a href={DOS_SUPPORTING_DOCS_URL} target="_blank" rel="noreferrer noopener">Supporting documents для DV ↗</a>
+          <a href={DOS_SUPPORTING_DOCS_URL} target="_blank" rel="noreferrer noopener">Подтверждающие документы для DV ↗</a>
           <a href={DOS_INTERVIEW_URL} target="_blank" rel="noreferrer noopener">Инструкции перед интервью ↗</a>
           <a href={DOS_COUNTRY_DOCS_URL} target="_blank" rel="noreferrer noopener">Справочник документов по странам ↗</a>
         </div>
-        <p className="dv-vault__footnote">Отметки и данные пакета сохраняются в локальном хранилище браузера на этом устройстве, не отправляются в DV Navigator и не зашифрованы как в парольном менеджере. Очистка данных сайта может удалить записи.</p>
-        <p className="dv-vault__footnote">Не отправляйте оригиналы документов в KCC, если официальная инструкция прямо этого не требует. Состав пакета зависит от страны выдачи документов и консульского поста. Этот список — трекер, а не подтверждение готовности дела.</p>
+        <p className="dv-vault__footnote">Не отправляйте оригиналы в KCC без прямого указания. Перечень зависит от страны выдачи и консульского поста; отметки — личный трекер, а не подтверждение готовности дела.</p>
       </>
     );
   }
