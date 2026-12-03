@@ -8,7 +8,8 @@
       "refresh/family-photo-checker": false,
       "fix/family-photo-settings-layout": false,
       "fix/family-member-review-sheet": false,
-      "fix/family-member-sheet-polish": false
+      "fix/family-member-sheet-polish": false,
+      "fix/family-member-sheet-release-polish": false
     }
   },
   "crons": [
