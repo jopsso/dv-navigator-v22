@@ -74,6 +74,8 @@ function formatPhotoVerificationDate(value) {
   return match ? match[3] + '.' + match[2] + '.' + match[1] : String(value || '');
 }
 
+const PHOTO_FAMILY_MANUAL_CHECKS = PHOTO_SELF_CHECKS.filter(check => ['recent', 'glasses', 'unaltered', 'quality'].includes(check.id));
+
 const PHOTO_ANALYSIS_MAX_DIMENSION = 2400;
 const PHOTO_CANONICAL_MIME_TYPES = Object.freeze({
   jpeg: 'image/jpeg',
@@ -904,7 +906,7 @@ export default function PhotoPage() {
         );
         return;
       }
-      const incomplete = photoBatchResults.findIndex((item, index) => (familyManualChecks[index] || []).length !== PHOTO_SELF_CHECKS.length);
+      const incomplete = photoBatchResults.findIndex((item, index) => (familyManualChecks[index] || []).length !== PHOTO_FAMILY_MANUAL_CHECKS.length);
       if (incomplete >= 0) {
         setFamilyExportMessage('Проверьте итоговый JPEG каждого участника и завершите его ручную сверку.');
         return;
@@ -1387,14 +1389,14 @@ export default function PhotoPage() {
                         <div><strong>{photoBatchSummary.pass}</strong><span>готовы</span></div>
                         <div><strong>{photoBatchSummary.warning + photoBatchSummary['technical-warning']}</strong><span>требуют правки</span></div>
                         <div><strong>{photoBatchSummary.review}</strong><span>нужна сверка</span></div>
-                        <div><strong>{photoBatchResults.filter(item => item.finalBlob).length}</strong><span>JPEG сохранено</span></div>
+                        <div><strong>{photoBatchResults.filter(item => item.finalBlob).length}</strong><span>JPEG подготовлено</span></div>
                       </div>
                     </section>
 
                     <div className="photo-family-dashboard-toolbar">
                       <div>
                         <strong>{photoBatchResults.length} фото обработано</strong>
-                        <small>{photoBatchResults.filter(item => item.finalBlob).length} JPEG подготовлено · {photoBatchResults.filter((item, index) => item.finalBlob && (familyManualChecks[index] || []).length === PHOTO_SELF_CHECKS.length).length} ручных сверок завершено</small>
+                        <small>{photoBatchResults.filter(item => item.finalBlob).length} JPEG подготовлено · {photoBatchResults.filter((item, index) => item.finalBlob && (familyManualChecks[index] || []).length === PHOTO_FAMILY_MANUAL_CHECKS.length).length} ручных сверок завершено</small>
                       </div>
                       <button type="button" className="btn-primary photo-family-prepare-cta" disabled={photoBatchBusy || familyExportBusy || !photoBatchResults.length} onClick={exportFamilyPhotos}>
                         {photoBatchResults.every(item => item.finalBlob) ? 'Скачать архив семьи (' + photoBatchResults.length + ' JPEG)' : 'Подготовить архив семьи (' + photoBatchResults.length + ' JPEG)'}
@@ -1477,7 +1479,7 @@ export default function PhotoPage() {
                               </span>
                               <span className="apple-family-person-summary-copy">
                                 <strong>{memberName}</strong>
-                                <small>{item.name || 'Исходное фото'} · {isPrepared ? 'JPEG 600 × 600' : (item.width && item.height ? item.width + ' × ' + item.height + ' px' : 'исходный файл')}</small>
+                                <small>{familyNames[index]?.trim() ? roleLabel + ' · ' : ''}{item.name || 'Исходное фото'} · {isPrepared ? 'JPEG 600 × 600' : (item.width && item.height ? item.width + ' × ' + item.height + ' px' : 'исходный файл')}</small>
                               </span>
                               <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[effectiveStatus] || 'Нужна сверка'}</span>
                               <span className="apple-family-person-chevron" aria-hidden="true">›</span>
@@ -1618,12 +1620,12 @@ export default function PhotoPage() {
                               <section className="photo-family-manual-review">
                                 <div className="photo-family-section-heading">
                                   <div><span className="photo-result-eyebrow">РУЧНАЯ СВЕРКА</span><h4>Проверьте готовое фото</h4></div>
-                                  <span className="photo-family-count">{manualChecks.length}/{PHOTO_SELF_CHECKS.length}</span>
+                                  <span className="photo-family-count">{manualChecks.length}/{PHOTO_FAMILY_MANUAL_CHECKS.length}</span>
                                 </div>
                                 <p>{isPrepared ? 'Проверьте именно подготовленный квадрат выше.' : 'После подготовки JPEG отметьте эти четыре пункта на готовом кадре.'}</p>
-                                <div className="photo-family-progress"><span style={{ width: ((manualChecks.length / PHOTO_SELF_CHECKS.length) * 100) + '%' }} /></div>
+                                <div className="photo-family-progress"><span style={{ width: ((manualChecks.length / PHOTO_FAMILY_MANUAL_CHECKS.length) * 100) + '%' }} /></div>
                                 <div className="photo-family-checklist">
-                                  {PHOTO_SELF_CHECKS.map(check => <label key={check.id} className={!isPrepared ? 'is-disabled' : ''}>
+                                  {PHOTO_FAMILY_MANUAL_CHECKS.map(check => <label key={check.id} className={!isPrepared ? 'is-disabled' : ''}>
                                     <input type="checkbox" disabled={!isPrepared} checked={manualChecks.includes(check.id)} onChange={() => setFamilyManualChecks(current => {
                                       const next = [...(current[index] || [])];
                                       return { ...current, [index]: next.includes(check.id) ? next.filter(id => id !== check.id) : [...next, check.id] };
