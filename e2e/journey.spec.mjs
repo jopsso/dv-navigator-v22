@@ -5,7 +5,7 @@ test('home next-step action opens the relevant preparation task', async ({ page 
   const journey = page.locator('.home-dashboard .personal-journey-card');
   await expect(journey).toBeVisible();
   await expect(journey.getByRole('progressbar', { name: 'Прогресс персонального маршрута' })).toBeVisible();
-  await journey.getByRole('button', { name: /Перейти к шагу|Открыть мой план/ }).click();
+  await journey.getByRole('button', { name: /Начать проверку|Перейти к шагу|Открыть мой план/ }).click();
   await expect(page).toHaveURL(/\/(eligibility|preparation)$/);
 });
 
@@ -29,15 +29,17 @@ test('mobile home uses a three-column Apple app grid and a floating glass dock',
       cardTitle: fontSize(card.querySelector('h2')),
       description: fontSize(card.querySelector(':scope > p')),
       action: fontSize(card.querySelector('.home-focus-button')),
-      footnote: fontSize(card.querySelector('.home-focus-footnote')),
+      disclaimer: fontSize(document.querySelector('.apple-home-disclaimer')),
     };
   });
-  expect(typography.greeting).toBeGreaterThanOrEqual(29);
-  expect(typography.subtitle).toBeGreaterThanOrEqual(14);
-  expect(typography.cardTitle).toBeGreaterThanOrEqual(23);
-  expect(typography.description).toBeGreaterThanOrEqual(15);
+  expect(typography.greeting).toBeGreaterThanOrEqual(25);
+  expect(typography.subtitle).toBeGreaterThanOrEqual(13);
+  expect(typography.cardTitle).toBeGreaterThanOrEqual(21);
+  expect(typography.description).toBeGreaterThanOrEqual(13);
   expect(typography.action).toBeGreaterThanOrEqual(14);
-  expect(typography.footnote).toBeGreaterThanOrEqual(11);
+  expect(typography.disclaimer).toBeGreaterThanOrEqual(12);
+  await expect(journey.locator('.home-focus-footnote')).toHaveCount(0);
+  await expect(page.locator('.apple-home-disclaimer')).toHaveCount(1);
 
   const apps = page.locator('.ios-app-grid .ios-app-item');
   await expect(apps).toHaveCount(6);

@@ -9,7 +9,7 @@ import { Icon } from './components/AppUi';
 import PersonalJourneyCard from './components/PersonalJourneyCard';
 
 const tasks = [
-  { id: 'eligibility', title: 'Проверить предварительное соответствие', detail: 'Страна допуска, образование и условия выбранного цикла', tag: 'Старт' },
+  { id: 'eligibility', title: 'Проверить право на участие', detail: 'Страна допуска, образование и условия цикла', tag: 'Старт' },
   { id: 'passport', title: 'Сверить паспортные требования', detail: 'Проверить правила и исключения для нужного цикла DV', tag: 'Документы' },
   { id: 'documents', title: 'Собрать и сверить supporting documents', detail: 'Документы заявителя и семьи, условные справки, переводы и требования страны', tag: 'Документы' },
   { id: 'photo', title: 'Подготовить фотографию', detail: 'Формат, разрешение, фон и кадрирование', tag: 'Фото' },
@@ -19,7 +19,7 @@ const tasks = [
 
 export default function HomePage() {
   const router = useRouter();
-  const { session, displayName, telegramUser, hasWinnerPlusAccess } = useGlobal();
+  const { session, displayName, telegramUser, hasWinnerPlusAccess, hasPhotoPassAccess, hasPremiumAccess, isAdmin } = useGlobal();
 
   const [news, setNews] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -59,6 +59,11 @@ export default function HomePage() {
     : currentProgram?.status === 'registration_open'
       ? 'positive'
       : 'neutral';
+  const accessLabel = isAdmin || hasPremiumAccess
+    ? 'Полный доступ ★'
+    : hasPhotoPassAccess
+      ? 'Доступ · Фото'
+      : 'Тариф · Базовый';
 
   const handleNav = (id) => {
     triggerHaptic();
@@ -219,6 +224,8 @@ export default function HomePage() {
   );
 
   const personalJourney = winnerJourney || preparationJourney;
+  const isEligibilityStart = personalJourney?.type === 'preparation'
+    && personalJourney.title === 'Проверить право на участие';
 
   function openPersonalJourney() {
     triggerHaptic();
@@ -229,11 +236,16 @@ export default function HomePage() {
     <div className="apple-home home-dashboard">
       <header className="apple-home-header fade-slide-up">
         <div className="apple-home-heading">
-          <h1 className="apple-home-title">{greetingTime}{userName ? <>,<br />{userName}</> : ''}</h1>
-          <p className="apple-home-subtitle">Ваш помощник по подготовке к DV</p>
+          <h1 className="apple-home-title">{greetingTime}{userName ? ', ' + userName : ''}</h1>
+          <p className="apple-home-subtitle">Подготовка к лотерее DV</p>
         </div>
-        <button type="button" className="apple-avatar-btn" aria-label="Открыть профиль" onClick={() => handleNav('profile')}>
-          {userName ? userName.slice(0, 1).toUpperCase() : <Icon name="user" size={20} />}
+        <button
+          type="button"
+          className="apple-home-access-pill"
+          aria-label="Посмотреть тариф и доступные возможности"
+          onClick={() => handleNav('premium')}
+        >
+          {accessLabel}
         </button>
       </header>
 
@@ -241,33 +253,52 @@ export default function HomePage() {
         journey={personalJourney}
         onOpen={openPersonalJourney}
         showIcon={false}
+        compact
+        showFootnote={false}
+        titleOverride={isEligibilityStart ? 'Проверить право на участие' : undefined}
+        descriptionOverride={isEligibilityStart ? 'Страна допуска, образование и условия цикла' : undefined}
+        buttonLabelOverride={isEligibilityStart ? 'Начать проверку' : undefined}
         className="hero-card fade-slide-up"
       />
 
       <section className="apple-app-section" aria-labelledby="apple-apps-title">
-        <div className="apple-section-heading"><h2 id="apple-apps-title">Инструменты</h2><span>Быстрый доступ</span></div>
+        <div className="apple-section-heading"><h2 id="apple-apps-title">Инструменты</h2></div>
         <div className="ios-app-grid">
           <button type="button" className="ios-app-item" onClick={() => handleNav('eligibility')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #34C759, #249A45)' }}><Icon name="check" size={30} /></span><span className="ios-app-label">Допуск</span></button>
           <button type="button" className="ios-app-item" onClick={() => handleNav('photo')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #BF5AF2, #6655D9)' }}><Icon name="camera" size={29} /></span><span className="ios-app-label">Фото</span></button>
           <button type="button" className="ios-app-item" onClick={() => handleNav('assistant')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #0A84FF, #0058DD)' }}><Icon name="spark" size={30} /></span><span className="ios-app-label">AI-помощник</span></button>
           <button type="button" className="ios-app-item" onClick={() => handleNav('documents')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #FF9F0A, #E66A18)' }}><Icon name="folder" size={29} /></span><span className="ios-app-label">Документы</span></button>
-          <button type="button" className="ios-app-item" onClick={() => handleNav('library')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #30D158, #218C50)' }}><Icon name="book" size={29} /></span><span className="ios-app-label">Библиотека</span></button>
+          <button type="button" className="ios-app-item" onClick={() => handleNav('library')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #32ADE6, #087FA8)' }}><Icon name="book" size={29} /></span><span className="ios-app-label">Библиотека</span></button>
           <button type="button" className="ios-app-item" onClick={() => handleNav('news')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #FF375F, #D71945)' }}><Icon name="news" size={29} /></span><span className="ios-app-label">Новости</span></button>
         </div>
       </section>
 
       <section className="apple-home-info" aria-label="Актуальная информация программы DV">
         <button type="button" className="apple-info-row" onClick={() => handleNav('news')}>
-          <span className={'apple-info-dot ' + statusTone} />
-          <span className="apple-info-copy"><strong>{currentProgram?.cycle || 'Diversity Visa Program'}</strong><small>{currentProgram?.status_label || 'Статус программы пока не опубликован'}</small></span>
-          <Icon name="arrow" size={16} />
+          <span className={'apple-info-leading-icon apple-info-program ' + statusTone}>
+            <Icon name="calendar" size={18} />
+          </span>
+          <span className="apple-info-copy">
+            <strong>Статус программы DV</strong>
+            <small>{currentProgram?.status_label || 'Статус программы пока не опубликован'}</small>
+          </span>
+          <Icon name="chevron-right" size={16} />
         </button>
-        {news[0] ? <button type="button" className="apple-info-row apple-news-row" onClick={() => handleNav('news')}>
-          <span className="apple-news-mark"><Icon name="news" size={17} /></span>
-          <span className="apple-info-copy"><strong>Последнее обновление</strong><small>{news[0].title}</small></span>
-          <Icon name="arrow" size={16} />
-        </button> : null}
+        <button type="button" className="apple-info-row apple-news-row" onClick={() => handleNav('news')}>
+          <span className="apple-info-leading-icon apple-info-latest">
+            <Icon name="bell" size={18} />
+          </span>
+          <span className="apple-info-copy">
+            <strong>{news[0]?.cycle ? 'Последнее обновление · ' + news[0].cycle : 'Последнее обновление'}</strong>
+            <small>{news[0]?.title || 'Новые публикации и объявления появятся здесь'}</small>
+          </span>
+          <Icon name="chevron-right" size={16} />
+        </button>
       </section>
+
+      <p className="apple-home-disclaimer">
+        Личный прогресс в приложении помогает организовать подготовку, но не является юридической консультацией и не заменяет официальные правила Госдепартамента США.
+      </p>
     </div>
   );
 }

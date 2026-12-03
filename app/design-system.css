@@ -11144,3 +11144,270 @@ html[data-dv-theme="dark"] .photo-result-sticky-action-bar {
 .content-wrap.has-fixed-action-bar:has(#photo-export-success) {
   padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;
 }
+
+
+/* Home first screen: compact route card, all six tools visible, and aligned status rows. */
+.apple-home .apple-home-header {
+  align-items: center;
+  gap: 12px;
+  padding: 8px 2px 13px;
+}
+.apple-home .apple-home-title {
+  font-size: clamp(25px, 6.7vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.apple-home .apple-home-subtitle {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.apple-home-access-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  max-width: 142px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-blue);
+  box-shadow: var(--shadow-sm);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.apple-home-access-pill:active { transform: scale(.97); }
+.apple-home-access-pill:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.apple-home .hero-card.home-focus-compact {
+  min-height: 0;
+  gap: 0;
+  margin: 0 0 17px;
+  padding: 15px 17px 16px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.apple-home .hero-card.home-focus-compact .home-focus-compact-head {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 9px;
+}
+.apple-home .hero-card.home-focus-compact .home-focus-compact-step {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 999px;
+  background: rgba(255,255,255,.14);
+  color: rgba(255,255,255,.96);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.apple-home .hero-card.home-focus-compact .home-focus-compact-percent {
+  flex: 0 0 auto;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.apple-home .hero-card.home-focus-compact h2 {
+  max-width: 100%;
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: clamp(21px, 5.4vw, 23px);
+  font-weight: 780;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+}
+.apple-home .hero-card.home-focus-compact > p {
+  max-width: 100%;
+  margin: 0;
+  color: rgba(255,255,255,.83);
+  font-size: 13px;
+  line-height: 1.38;
+}
+.apple-home .hero-card.home-focus-compact .home-focus-track {
+  width: 100%;
+  height: 4px;
+  margin-top: 11px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,.24);
+}
+.apple-home .hero-card.home-focus-compact .home-focus-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+.apple-home .hero-card.home-focus-compact .home-focus-button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.96);
+  border-radius: 12px;
+  background: #fff;
+  color: #0757bd;
+  font-size: 14px;
+  font-weight: 720;
+  line-height: 1;
+}
+.apple-home .apple-app-section { margin-bottom: 17px; }
+.apple-home .apple-section-heading { margin: 0 4px 10px; }
+.apple-home .apple-section-heading h2 { font-size: 20px; }
+.apple-home .ios-app-grid {
+  gap: 14px 12px;
+  padding: 0 4px 7px;
+}
+.apple-home .ios-app-item { gap: 6px; }
+.apple-home .ios-app-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+}
+.apple-home .ios-app-icon svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.8px;
+}
+.apple-home .ios-app-label {
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1.25;
+}
+.apple-home .apple-home-info {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.apple-home .apple-info-row {
+  min-height: 64px;
+  gap: 12px;
+  padding: 11px 14px;
+}
+.apple-home .apple-info-row + .apple-info-row {
+  position: relative;
+  border-top: 0;
+}
+.apple-home .apple-info-row + .apple-info-row::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 62px;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+.apple-home .apple-info-leading-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 10px;
+}
+.apple-home .apple-info-program {
+  color: #D98712;
+  background: rgba(255,159,10,.13);
+}
+.apple-home .apple-info-program.positive {
+  color: #269B54;
+  background: rgba(52,199,89,.14);
+}
+.apple-home .apple-info-program.warning {
+  color: #D98712;
+  background: rgba(255,159,10,.15);
+}
+.apple-home .apple-info-latest {
+  color: #087FA8;
+  background: rgba(50,173,230,.13);
+}
+.apple-home .apple-info-copy { gap: 4px; }
+.apple-home .apple-info-copy strong {
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.apple-home .apple-info-copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.apple-home .apple-info-row > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted-2);
+  stroke-width: 1.8px;
+}
+.apple-home-disclaimer {
+  margin: 11px 4px 0;
+  padding: 0 4px 20px;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home-info {
+  border-color: var(--line);
+  background: #1C1C1E;
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-copy strong {
+  color: #F5F5F7;
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-copy small,
+html[data-dv-theme="dark"] .native-app-shell .apple-home-disclaimer {
+  color: rgba(235,235,245,.62);
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home-access-pill {
+  border-color: rgba(84,84,88,.65);
+  background: #1C1C1E;
+  color: #70B7FF;
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-program {
+  color: #FFB84D;
+  background: rgba(255,159,10,.15);
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-program.positive {
+  color: #56D879;
+  background: rgba(50,215,75,.15);
+}
+html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-latest {
+  color: #61C5EE;
+  background: rgba(50,173,230,.15);
+}
+@media (max-width: 380px) {
+  .apple-home .apple-home-header { gap: 8px; padding-bottom: 11px; }
+  .apple-home .apple-home-title { font-size: clamp(23px, 6.4vw, 26px); }
+  .apple-home-access-pill { max-width: 126px; padding-inline: 9px; font-size: 9px; }
+  .apple-home .hero-card.home-focus-compact { padding: 14px 15px 15px; }
+  .apple-home .ios-app-grid { gap: 12px 8px; }
+  .apple-home .ios-app-icon { width: 56px; height: 56px; border-radius: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apple-home-access-pill { transition: none !important; }
+}
