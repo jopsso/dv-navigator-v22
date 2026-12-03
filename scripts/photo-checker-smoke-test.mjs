@@ -1131,7 +1131,7 @@ assert.match(photoPageSource, /photo-family-manual-review/,
 assert.match(photoPageSource, /Скачать архив семьи \(/,
   'family export remains available after each member review');
 const familyArchiveSaveHelperStart = photoPageSource.indexOf('async function saveFamilyArchiveBlob(blob)');
-const familyArchiveSaveHelperEnd = photoPageSource.indexOf('\\n}', familyArchiveSaveHelperStart);
+const familyArchiveSaveHelperEnd = photoPageSource.indexOf(String.fromCharCode(10) + '}', familyArchiveSaveHelperStart);
 const familyArchiveSaveHelper = familyArchiveSaveHelperStart >= 0 && familyArchiveSaveHelperEnd > familyArchiveSaveHelperStart
   ? photoPageSource.slice(familyArchiveSaveHelperStart, familyArchiveSaveHelperEnd)
   : '';
