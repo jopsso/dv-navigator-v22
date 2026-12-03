@@ -107,7 +107,7 @@ assert.doesNotMatch(component, /DS-260 confirmation page/);
 assert.match(component, /срока действия паспорта/);
 assert.match(component, /10 апреля 2026 года/);
 assert.match(component, /загрузку скана биографической и подписной страниц/);
-assert.match(component, /JPEG\\/JFIF-скан биографической и подписной страниц \\(до 5 МБ\\) подготовлен на устройстве/);
+assert.ok(component.includes('JPEG/JFIF-скан биографической и подписной страниц (до 5 МБ) подготовлен на устройстве'));
 assert.match(component, /PDF не принимается/);
 assert.match(component, /passportScanPrepared/);
 assert.match(component, /params\.get\('tab'\) === 'after-selection'/);

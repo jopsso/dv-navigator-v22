@@ -42,7 +42,7 @@ assert.match(page, /Паспорт, латиница ФИО и скан разв
 assert.match(page, /Аудит состава семьи/);
 assert.match(page, /Пакет фотографий 600/);
 assert.match(page, /54–240 КБ/);
-assert.match(page, /JPEG\\/JFIF до 5 МБ/);
+assert.ok(page.includes('JPEG/JFIF до 5 МБ'));
 assert.match(page, /PDF не принимается/);
 assert.match(page, /не использовано в прошлых циклах/);
 assert.match(page, /официального сбора \$1/);
