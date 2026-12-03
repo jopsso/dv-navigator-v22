@@ -40,7 +40,7 @@ const SUBMISSION_CHECKS = [
   {
     id: 'submission_files_ready',
     title: 'Подготовить актуальные фото и скан паспорта',
-    detail: 'Свежие фото каждого участника — JPEG 600 × 600 px, не использованные в прошлых циклах. Скан биографической и подписной страниц паспорта нужен основному заявителю, если не действует официальное исключение.',
+    detail: 'Фото каждого участника: JPEG 600 × 600 px, 54–240 КБ, сделано не ранее чем за 6 месяцев до подачи и не использовано в прошлых циклах. Скан биографической и подписной страниц паспорта основного заявителя: JPEG/JFIF до 5 МБ; PDF не принимается, кроме официальных исключений.',
   },
   {
     id: 'submission_confirmation_saved',
@@ -456,7 +456,7 @@ export default function PreparationPage() {
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/eligibility')}>
                   <span className="pp-step-copy"><strong>Право на участие и страна приписки</strong><small>{eligibilityLoading ? 'Загружаем результат проверки…' : eligibilityIsReady
-                    ? 'Страна приписки: ' + (eligibilityCountryLabel || 'указана') + (eligibilityRoute !== 'Страна рождения' ? ' · ' + eligibilityRoute : '') + ' · Образование проверено'
+                    ? (latestEligibility?.cycle ? latestEligibility.cycle + ' · ' : '') + 'Страна приписки: ' + (eligibilityCountryLabel || 'указана') + (eligibilityRoute !== 'Страна рождения' ? ' · ' + eligibilityRoute : '') + ' · Образование проверено'
                     : eligibilityReviewNeeded ? 'Требуется ручная проверка результата'
                       : eligibilityStatus === 'fail' ? 'В последней проверке найдено возможное несоответствие'
                         : 'Проверка ещё не пройдена'}</small></span>
@@ -472,7 +472,8 @@ export default function PreparationPage() {
                   <span className="pp-step-copy"><strong>Паспорт, латиница ФИО и скан разворота</strong><small>{passportNamesReady
                     ? [applicant.lastName, applicant.firstName].filter(Boolean).join(' ') + (applicant.passportExpiry ? ' · Паспорт до ' + formatDate(applicant.passportExpiry) : ' · Укажите срок действия')
                     : 'Добавьте фамилию и имя латиницей в разделе «Документы»'}
-                    {!passportReady ? ' · ' + (!passportExpiryValid ? 'Проверьте срок действия' : !applicant.passportScanPrepared ? 'Отметьте готовность JPEG-скана' : 'Сверьте ФИО по MRZ') : ''}
+                    {!passportReady ? ' · ' + (applicant.noPassport ? 'Проверьте применимость официального исключения' : !passportExpiryValid ? 'Проверьте срок действия' : !applicant.passportScanPrepared ? 'Отметьте готовность JPEG-скана' : 'Сверьте ФИО по MRZ') : ''}
+                    {' · Скан: JPEG/JFIF до 5 МБ, PDF не принимается'}
                   </small></span>
                   <Icon name="chevron-right" size={17} />
                 </button>
@@ -499,7 +500,7 @@ export default function PreparationPage() {
                   {allPhotosReady ? <Icon name="check" size={14} /> : '4'}
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/photo?participant=' + encodeURIComponent(missingPhotoParticipant?.id || 'applicant'))}>
-                  <span className="pp-step-copy"><strong>Пакет фотографий 600 × 600 JPEG</strong><small>Готово {preparedPhotoCount} из {participants.length} фото · {participants.map(person => (person.displayName || person.role) + (preparedPhotoIds.has(person.id) ? ' ✓' : ' — нужно фото')).join(' · ')}</small></span>
+                  <span className="pp-step-copy"><strong>Пакет фотографий 600 × 600 JPEG</strong><small>Готово {preparedPhotoCount} из {participants.length} фото · {participants.map(person => (person.displayName || person.role) + (preparedPhotoIds.has(person.id) ? ' ✓' : ' — нужно фото')).join(' · ')}</small><small className="pp-step-rule">Официальный формат: 54–240 КБ, фото сделано в течение 6 месяцев до подачи и не использовалось в прошлых циклах.</small></span>
                   <Icon name="chevron-right" size={17} />
                 </button>
               </div>
@@ -509,7 +510,7 @@ export default function PreparationPage() {
                   <span className={'pp-step-indicator' + (feeReady ? ' is-complete' : '')}>{feeReady ? <Icon name="check" size={14} /> : '5'}</span>
                 </button>
                 <button type="button" className="pp-step-open" onClick={() => window.open(E_DV_URL, '_blank', 'noopener,noreferrer')}>
-                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается отдельно при оформлении визы после отбора.</small></span>
+                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается после отбора.</small></span>
                   <Icon name="external-link" size={16} />
                 </button>
               </div>

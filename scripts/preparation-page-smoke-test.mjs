@@ -28,6 +28,8 @@ const photos = normalizePreparedPhotoEntries([
   { participantId: 'applicant', width: 600, height: 600, sizeBytes: 140000, role: 'Заявитель' },
 ]);
 assert.equal(photos.length, 1);
+assert.equal(normalizePreparedPhotoEntries([{ participantId: 'too-large', width: 600, height: 600, sizeBytes: 240001 }]).length, 0);
+assert.equal(normalizePreparedPhotoEntries([{ participantId: 'too-small', width: 600, height: 600, sizeBytes: 53999 }]).length, 0);
 assert.equal(photos[0].sizeBytes, 140000);
 
 assert.match(page, /Мой план/);
@@ -39,6 +41,10 @@ assert.match(page, /Право на участие и страна припис�
 assert.match(page, /Паспорт, латиница ФИО и скан разворота/);
 assert.match(page, /Аудит состава семьи/);
 assert.match(page, /Пакет фотографий 600/);
+assert.match(page, /54–240 КБ/);
+assert.match(page, /JPEG\\/JFIF до 5 МБ/);
+assert.match(page, /PDF не принимается/);
+assert.match(page, /не использовано в прошлых циклах/);
 assert.match(page, /официального сбора \$1/);
 assert.ok(page.includes('не визовый сбор $330'));
 assert.match(page, /не использованные в прошлых циклах/);

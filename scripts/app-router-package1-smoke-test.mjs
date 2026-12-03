@@ -60,13 +60,16 @@ assert.match(assistant, /onQuotaUpdate=\{setAiQuotaSnapshot\}/);
 assert.match(assistant, /session=\{session\}/);
 
 assert.match(preparation, /useChecklistProgress\(\)/);
-assert.match(preparation, /preparationChecklist\.toggle\(taskId, persist\)/);
+assert.match(preparation, /const result = await checklist\.toggle\(taskKey, persist\)/);
 assert.match(preparation, /\.upsert\(/);
 assert.match(preparation, /\.delete\(\)/);
-assert.match(preparation, /savingTaskIds\.includes\(task\.id\)/);
-assert.match(preparation, /buildPreparationJourney\(/);
+assert.match(preparation, /savingIds\.includes\(taskKey\)/);
+assert.match(preparation, /const STAGES = \[/);
+assert.match(preparation, /TIMER_DURATION_MS = 60 \* 60 \* 1000/);
+assert.match(preparation, /readConfirmationRecord/);
+assert.match(preparation, /readPreparedPhotoEntries/);
 assert.match(preparation, /from '\.\.\/\.\.\/lib\/supabase'/);
-assert.match(preparation, /from '\.\.\/\.\.\/lib\/dv-journey\.mjs'/);
+assert.match(preparation, /from '\.\.\/\.\.\/lib\/preparation-plan\.mjs'/);
 
 assert.match(news, /\.eq\('status', 'published'\)/);
 assert.match(news, /setNewsCycleFilter/);
