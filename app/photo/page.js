@@ -526,9 +526,9 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
     const match = pattern.exec(detail);
     return match ? Number(match[1].replace(',', '.')) : 0;
   };
-  const yaw = readAngle(/поворот\\s+([\\d.,]+)°/i);
-  const pitch = readAngle(/наклон вверх\\/вниз\\s+([\\d.,]+)°/i);
-  const roll = readAngle(/наклон в сторону\\s+([\\d.,]+)°/i);
+  const yaw = readAngle(/поворот\s+([\d.,]+)°/i);
+  const pitch = readAngle(/наклон вверх\/вниз\s+([\d.,]+)°/i);
+  const roll = readAngle(/наклон в сторону\s+([\d.,]+)°/i);
   if (roll > 5) return 'Положение головы: наклон в сторону ' + roll.toFixed(1) + '° — держите голову прямо.';
   if (pitch > 10) return 'Положение головы: наклон вверх/вниз ' + pitch.toFixed(1) + '° — держите голову прямо.';
   if (yaw > 10) return 'Положение головы: поворот ' + yaw.toFixed(1) + '° — смотрите прямо в объектив.';
