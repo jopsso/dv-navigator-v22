@@ -3,6 +3,18 @@ name: Photo Model Validation
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'app/photo/**'
+      - 'app/components/PassportReadinessChecker.js'
+      - 'e2e/photo-*.spec.mjs'
+      - 'lib/dv-smart-photo-validator.mjs'
+      - 'lib/photo-*.mjs'
+      - 'public/model-notices/**'
+      - 'public/photo-accessory-inference-worker.js'
+      - 'scripts/photo-*.mjs'
+      - 'playwright.photo-model.config.mjs'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
