@@ -7,6 +7,7 @@ const shell = read('app/components/NativeShell.js');
 const css = read('app/design-system.css');
 const journeyCard = read('app/components/PersonalJourneyCard.js');
 const pkg = JSON.parse(read('package.json'));
+const vercel = JSON.parse(read('vercel.json'));
 
 assert.match(page, /const \[greetingTime, setGreetingTime\] = useState/);
 assert.match(page, /new Date\(\)\.getHours\(\)/);
@@ -98,6 +99,8 @@ assert.match(css, /\.native-app-shell \.bottom-action-bar \{ bottom: calc\(94px/
 
 assert.match(read('app/components/AppUi.js'), /'chevron-right': <path d="m9 18 6-6-6-6"\/>/);
 assert.match(read('app/components/AppUi.js'), /bell: <><path d="M18 8a6 6 0 0 0-12 0/);
+assert.equal(vercel.git.deploymentEnabled['feature/home-dashboard-first-screen'], false,
+  'the home redesign branch must not create Vercel Preview deployments');
 assert.equal(pkg.scripts['test:apple-home'], 'node scripts/apple-home-smoke-test.mjs');
 assert.match(pkg.scripts.build, /test:apple-home/);
 
