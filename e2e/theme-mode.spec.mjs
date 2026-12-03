@@ -25,7 +25,7 @@ const publicRoutes = [
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
   { path: '/photo', surface: '.photo-dropzone', heading: '.wizard-header-native h2' },
   { path: '/documents', surface: '.passport-checker-card', heading: '.wizard-header-native h2' },
-  { path: '/assistant', surface: '.dv-assistant-composer', surfaceColor: 'rgba(28, 28, 30, 0.92)', heading: '.wizard-header-native h2' },
+  { path: '/assistant', surface: '.dv-assistant-composer', surfaceColor: 'rgba(28, 28, 30, 0.92)', heading: '.dv-assistant-page-heading h2' },
   { path: '/library', surface: '.native-library-locked-panel', heading: '.wizard-header-native h2' },
   { path: '/news', surface: '.service-workspace--news .service-step-panel', heading: '.wizard-header-native h2' },
   { path: '/profile', surface: '.native-profile-identity-group', heading: '.wizard-header-native h2' },

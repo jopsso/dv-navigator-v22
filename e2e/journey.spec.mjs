@@ -229,8 +229,8 @@ test('AI assistant keeps Telegram auth and API-backed chat inside the native wra
   await expect(page.getByRole('heading', { name: 'AI-помощник', exact: true })).toBeVisible();
   await expect(page.locator('.native-assistant-wrapper .dv-assistant-panel')).toBeVisible();
   await expect(page.locator('.dv-assistant-login')).toContainText(/Войдите через Telegram/);
-  await expect(page.getByRole('button', { name: 'Задать вопрос' })).toBeDisabled();
-  await expect(page.locator('.dv-assistant-form textarea')).toHaveAttribute('maxlength', '1800');
+  await expect(page.getByRole('button', { name: 'Отправить вопрос' })).toBeDisabled();
+  await expect(page.locator('.dv-assistant-composer textarea')).toHaveAttribute('maxlength', '1800');
 });
 
 test('profile uses native settings groups and preserves account, privacy and quota controls', async ({ page }) => {

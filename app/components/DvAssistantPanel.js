@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './AppUi';
 import { useGlobal } from '../GlobalProvider';
@@ -22,21 +23,107 @@ const STARTER_QUESTIONS = [
   'Как проверять актуальность Visa Bulletin?',
 ];
 
-export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUpdate }) {
+function ExternalLinkIcon() {
+  return (
+    <svg
+      className="dv-assistant-external-icon"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 4h6v6" />
+      <path d="m20 4-9 9" />
+      <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
+    </svg>
+  );
+}
+
+function SendArrowIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </svg>
+  );
+}
+
+function resizeComposer(element) {
+  if (!element) return;
+  element.style.height = '40px';
+  const nextHeight = Math.min(110, Math.max(40, element.scrollHeight));
+  element.style.height = nextHeight + 'px';
+  element.style.overflowY = element.scrollHeight > 110 ? 'auto' : 'hidden';
+}
+
+export default function DvAssistantPanel({
+  session,
+  cycle = 'DV-2027',
+  onQuotaUpdate,
+  quotaSnapshot = null,
+}) {
   const { hasPremiumAccess } = useGlobal();
   const dailyLimit = hasPremiumAccess ? 20 : 2;
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [quotaResetAt, setQuotaResetAt] = useState(null);
+  const [quotaRemaining, setQuotaRemaining] = useState(
+    typeof quotaSnapshot?.remaining === 'number' ? quotaSnapshot.remaining : null
+  );
+  const [quotaDailyLimit, setQuotaDailyLimit] = useState(
+    Number(quotaSnapshot?.dailyLimit) || dailyLimit
+  );
   const [question, setQuestion] = useState('');
   const [selectedCycle, setSelectedCycle] = useState(cycle);
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const endOfThreadRef = useRef(null);
+  const threadRef = useRef(null);
+  const composerInputRef = useRef(null);
 
-  const remainingLabel = hasPremiumAccess
-    ? 'До 20 вопросов в сутки'
-    : '2 бесплатных вопроса в сутки';
+  const remainingLabel = quotaRemaining !== null
+    ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов'
+    : 'До ' + dailyLimit + ' вопросов в сутки';
+
+  useEffect(() => {
+    const snapshotLimit = Number(quotaSnapshot?.dailyLimit);
+    if (
+      typeof quotaSnapshot?.remaining === 'number' &&
+      snapshotLimit === dailyLimit
+    ) {
+      setQuotaRemaining(Math.max(0, quotaSnapshot.remaining));
+      setQuotaDailyLimit(snapshotLimit);
+      return;
+    }
+    if (quotaSnapshot) {
+      setQuotaRemaining(null);
+      setQuotaDailyLimit(dailyLimit);
+    }
+  }, [quotaSnapshot, dailyLimit]);
+
+  useEffect(() => {
+    resizeComposer(composerInputRef.current);
+  }, [question]);
+
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (!thread) return;
+    thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+  }, [messages, busy]);
 
   async function submitQuestion(event, preparedQuestion) {
     event?.preventDefault();
@@ -71,12 +158,15 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
 
       if (!response.ok || !payload?.ok) {
         if (response.status === 429) {
+          const receivedLimit = Number(payload?.dailyLimit) || dailyLimit;
           const upgradeRequired = Boolean(payload?.upgradeRequired) && !hasPremiumAccess;
           setQuotaBlocked(upgradeRequired);
           setQuotaResetAt(payload?.resetsAt || null);
+          setQuotaRemaining(0);
+          setQuotaDailyLimit(receivedLimit);
           onQuotaUpdate?.({
             remaining: 0,
-            dailyLimit: Number(payload?.dailyLimit) || dailyLimit,
+            dailyLimit: receivedLimit,
             accessTier: payload?.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
             upgradeRequired,
             resetsAt: payload?.resetsAt || null,
@@ -86,26 +176,28 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
         throw new Error(payload?.error || 'Помощник временно недоступен. Повторите попытку позже.');
       }
 
-      setQuotaBlocked(false);
-      setQuotaResetAt(payload?.resetsAt || null);
+      const receivedLimit = Number(payload.dailyLimit) || dailyLimit;
       if (typeof payload.remaining === 'number') {
+        setQuotaRemaining(payload.remaining);
+        setQuotaDailyLimit(receivedLimit);
         onQuotaUpdate?.({
           remaining: payload.remaining,
-          dailyLimit: Number(payload.dailyLimit) || dailyLimit,
+          dailyLimit: receivedLimit,
           accessTier: payload.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
           upgradeRequired: false,
           resetsAt: payload.resetsAt || null,
           checkedAt: new Date().toISOString(),
         });
       }
+
+      setQuotaBlocked(false);
+      setQuotaResetAt(payload?.resetsAt || null);
       setMessages(current => [
         ...current.slice(0, -1),
         {
           role: 'assistant',
           text: payload.answer,
           sources: payload.sources || [],
-          remaining: payload.remaining,
-          dailyLimit: Number(payload.dailyLimit) || dailyLimit,
         },
       ]);
     } catch (requestError) {
@@ -121,28 +213,77 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
     if (!busy) void submitQuestion(undefined, item);
   }
 
-  useEffect(() => {
-    endOfThreadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, busy]);
+  function startNewChat() {
+    if (busy) return;
+    setMessages([]);
+    setQuestion('');
+    setError('');
+    setQuotaBlocked(false);
+    setQuotaResetAt(null);
+    composerInputRef.current?.blur();
+  }
 
   return (
-    <section className="dv-assistant-panel dv-assistant-panel--modern">
-      <div className="dv-assistant-trust">
-        <Icon name="shield" size={16}/>
-        <span>Ответы основаны на официальных источниках. Перед важными решениями сверяйтесь с инструкциями ведомств; помощник не заменяет консультацию адвоката.</span>
+    <section className="dv-assistant-panel dv-assistant-panel--modern" aria-label="AI-помощник">
+      <div className="dv-assistant-navigation">
+        <Link className="dv-assistant-back-link" href="/tools">
+          <span aria-hidden="true">‹</span>
+          Сервисы
+        </Link>
+        <div className="dv-assistant-header-actions">
+          <label className="dv-assistant-cycle-control">
+            <select
+              aria-label="Цикл программы"
+              value={selectedCycle}
+              onChange={event => setSelectedCycle(event.target.value)}
+              disabled={busy}
+            >
+              <option value="DV-2026">DV-2026</option>
+              <option value="DV-2027">DV-2027</option>
+              <option value="DV-2028">DV-2028</option>
+            </select>
+          </label>
+          {messages.length > 0 && (
+            <button
+              className="dv-assistant-new-chat"
+              type="button"
+              aria-label="Новый чат"
+              title="Новый чат"
+              disabled={busy}
+              onClick={startNewChat}
+            >
+              <Icon name="plus" size={16} />
+              <span>Новый чат</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      <header className="dv-assistant-page-heading">
+        <h2>AI-помощник</h2>
+        <p>Ответы с опорой на инструкции Госдепартамента</p>
+      </header>
+
+      {messages.length === 0 && (
+        <div className="dv-assistant-trust">
+          <Icon name="shield" size={16} />
+          <span>
+            Ответы основаны на официальных источниках. Перед важными решениями сверяйтесь с инструкциями ведомств. Помощник не заменяет консультацию адвоката.
+          </span>
+        </div>
+      )}
 
       {!session?.access_token && (
         <div className="dv-assistant-login">
-          <Icon name="lock" size={18}/>
+          <Icon name="lock" size={18} />
           <p>Войдите через Telegram, чтобы задавать вопросы и использовать личную квоту.</p>
           <a href="https://t.me/DVNavigatorAppBot" target="_blank" rel="noreferrer noopener">
-            Открыть бота DV Navigator <Icon name="arrow" size={13}/>
+            Открыть бота DV Navigator <Icon name="arrow" size={13} />
           </a>
         </div>
       )}
 
-      <div className="dv-assistant-thread" aria-live="polite" aria-relevant="additions text">
+      <div className="dv-assistant-thread" ref={threadRef} aria-live="polite" aria-relevant="additions text">
         {messages.length === 0 && (
           <div className="dv-assistant-welcome">
             <span className="dv-assistant-welcome-kicker">НАЧНИТЕ ДИАЛОГ</span>
@@ -156,7 +297,8 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
                   disabled={!session?.access_token || busy}
                   onClick={() => handleStarterQuestion(item)}
                 >
-                  {item}
+                  <span>{item}</span>
+                  <Icon name="chevron-right" size={15} />
                 </button>
               ))}
             </div>
@@ -165,34 +307,36 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
 
         {messages.map((message, index) => (
           <article className={'dv-assistant-message is-' + message.role} key={index}>
-            <span className="dv-assistant-message-role">{message.role === 'user' ? 'ВЫ' : 'DV NAVIGATOR AI'}</span>
+            {message.role === 'assistant' && (
+              <span className="dv-assistant-message-role">DV NAVIGATOR AI</span>
+            )}
             <p>{message.text}</p>
             {message.sources?.length > 0 && (
               <div className="dv-assistant-sources">
                 <strong>Источники ответа</strong>
-                {message.sources.map(source => (
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    key={source.citation || source.url || source.title}
-                  >
-                    <span className="dv-assistant-source-number">[{source.citation}]</span>
-                    <span className="dv-assistant-source-copy">
-                      {source.title}
-                      <small>{sourceFreshness(source)}</small>
-                    </span>
-                    <Icon name="arrow" size={13}/>
-                  </a>
-                ))}
+                <div className="dv-assistant-source-list">
+                  {message.sources.map(source => (
+                    <a
+                      className="dv-assistant-source-row"
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      key={source.citation || source.url || source.title}
+                      aria-label={'Открыть источник: ' + source.title}
+                    >
+                      <span className="dv-assistant-source-number">[{source.citation}]</span>
+                      <span className="dv-assistant-source-copy">
+                        {source.title}
+                        <small>{sourceFreshness(source)}</small>
+                      </span>
+                      <ExternalLinkIcon />
+                    </a>
+                  ))}
+                </div>
               </div>
-            )}
-            {typeof message.remaining === 'number' && (
-              <small className="dv-assistant-remaining">Осталось сегодня: {message.remaining} из {message.dailyLimit || dailyLimit} вопросов</small>
             )}
           </article>
         ))}
-        <div ref={endOfThreadRef}/>
       </div>
 
       {quotaBlocked && !hasPremiumAccess && (
@@ -212,19 +356,9 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
 
       {(!quotaBlocked || hasPremiumAccess) && (
         <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
-          <div className="dv-assistant-composer-top">
-            <label className="dv-assistant-cycle-control">
-              <span>ЦИКЛ</span>
-              <select value={selectedCycle} onChange={event => setSelectedCycle(event.target.value)} disabled={busy}>
-                <option value="DV-2026">DV-2026</option>
-                <option value="DV-2027">DV-2027</option>
-                <option value="DV-2028">DV-2028</option>
-              </select>
-            </label>
-            <small>{remainingLabel}</small>
-          </div>
           <div className="dv-assistant-composer-main">
             <textarea
+              ref={composerInputRef}
               value={question}
               onChange={event => setQuestion(event.target.value)}
               onKeyDown={event => {
@@ -234,21 +368,27 @@ export default function DvAssistantPanel({ session, cycle = 'DV-2027', onQuotaUp
                 }
               }}
               maxLength={1800}
-              rows={2}
+              rows={1}
               aria-label="Ваш вопрос AI-помощнику"
-              placeholder="Спросите о документах, интервью или сроках…"
+              placeholder="Задайте вопрос по DV..."
               disabled={!session?.access_token || busy}
             />
             <button
+              className={question.trim() ? 'is-ready' : ''}
               type="submit"
-              aria-label="Задать вопрос"
+              aria-label="Отправить вопрос"
               disabled={!session?.access_token || busy || !question.trim()}
             >
-              {busy ? <Icon name="clock" size={19}/> : <Icon name="arrow" size={19}/>}
+              {busy ? <Icon name="clock" size={18} /> : <SendArrowIcon />}
             </button>
           </div>
           <div className="dv-assistant-composer-bottom">
-            <span className="dv-assistant-caution-note"><Icon name="lock" size={12}/> Не отправляйте номера паспортов и другие секретные данные.</span>
+            <span className="dv-assistant-caution-note">
+              <Icon name="lock" size={12} />
+              Не вводите паспортные данные
+            </span>
+            <span className="dv-assistant-composer-separator" aria-hidden="true">·</span>
+            <small aria-live="polite">{remainingLabel}</small>
             {error && <p className="dv-assistant-error" role="alert">{error}</p>}
           </div>
         </form>

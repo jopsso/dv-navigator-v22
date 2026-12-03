@@ -1,0 +1,634 @@
+/* AI Assistant — mobile-first native chat layout. */
+.assistant-app-shell {
+  width: 100%;
+  height: var(--dv-app-viewport-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+}
+.assistant-app-shell > .main-area {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.assistant-app-shell > .main-area > .content-wrap {
+  display: flex;
+  width: min(1080px, calc(100% - 48px));
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 20px 0 22px;
+  overflow: hidden;
+}
+.service-workspace--assistant {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+.service-workspace--assistant .native-assistant-wrapper--edge-to-edge {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+}
+.native-app-shell .service-workspace--assistant .dv-assistant-panel--modern {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+.service-workspace--assistant .dv-assistant-navigation {
+  display: flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.service-workspace--assistant .dv-assistant-back-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 5px;
+  color: #0A84FF;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.service-workspace--assistant .dv-assistant-back-link span {
+  font-size: 29px;
+  font-weight: 400;
+  line-height: .8;
+}
+.service-workspace--assistant .dv-assistant-header-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.service-workspace--assistant .dv-assistant-cycle-control {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+}
+.service-workspace--assistant .dv-assistant-cycle-control select {
+  min-width: 94px;
+  min-height: 34px !important;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+  background: var(--surface) !important;
+  color: var(--brand-blue) !important;
+  font-size: 12px !important;
+  font-weight: 750;
+  box-shadow: none !important;
+}
+.service-workspace--assistant .dv-assistant-new-chat {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-blue);
+  font-size: 11px;
+  font-weight: 700;
+}
+.service-workspace--assistant .dv-assistant-new-chat:disabled {
+  opacity: .5;
+}
+.service-workspace--assistant .dv-assistant-page-heading {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 3px;
+  margin: 0;
+}
+.service-workspace--assistant .dv-assistant-page-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.8px;
+}
+.service-workspace--assistant .dv-assistant-page-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.service-workspace--assistant .dv-assistant-trust {
+  display: flex;
+  min-height: 0;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.service-workspace--assistant .dv-assistant-trust svg {
+  flex: 0 0 16px;
+  color: var(--brand-blue);
+}
+.service-workspace--assistant .dv-assistant-trust span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.service-workspace--assistant .dv-assistant-login {
+  flex: 0 0 auto;
+}
+.service-workspace--assistant .dv-assistant-thread {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 2px 1px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.service-workspace--assistant .dv-assistant-welcome {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+.service-workspace--assistant .dv-assistant-welcome-kicker {
+  color: var(--brand-blue);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+.service-workspace--assistant .dv-assistant-welcome > strong {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.3;
+}
+.service-workspace--assistant .dv-assistant-welcome > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.service-workspace--assistant .dv-assistant-starters {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+.service-workspace--assistant .dv-assistant-starters button {
+  display: flex;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+.service-workspace--assistant .dv-assistant-starters button svg {
+  flex: 0 0 auto;
+  color: var(--brand-blue);
+}
+.service-workspace--assistant .dv-assistant-starters button:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+}
+.service-workspace--assistant .dv-assistant-message {
+  display: grid;
+  width: fit-content;
+  max-width: min(92%, 760px);
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.service-workspace--assistant .dv-assistant-message.is-user {
+  align-self: flex-end;
+  margin-left: auto;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px 18px 4px 18px;
+  background: #0A84FF;
+}
+.service-workspace--assistant .dv-assistant-message.is-assistant {
+  align-self: flex-start;
+  margin-right: auto;
+  border-radius: 16px 16px 16px 4px;
+}
+.service-workspace--assistant .dv-assistant-message-role {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.service-workspace--assistant .dv-assistant-message p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.service-workspace--assistant .dv-assistant-message.is-user p {
+  color: #fff;
+}
+.service-workspace--assistant .dv-assistant-sources {
+  display: grid;
+  gap: 7px;
+  margin-top: 7px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.service-workspace--assistant .dv-assistant-sources > strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+.service-workspace--assistant .dv-assistant-source-list {
+  display: grid;
+}
+.service-workspace--assistant .dv-assistant-source-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 14px;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--brand-blue);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.service-workspace--assistant .dv-assistant-source-row:last-child {
+  border-bottom: 0;
+}
+.service-workspace--assistant .dv-assistant-source-number {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.service-workspace--assistant .dv-assistant-source-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.service-workspace--assistant .dv-assistant-source-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.service-workspace--assistant .dv-assistant-external-icon {
+  flex: 0 0 14px;
+  justify-self: end;
+  color: #0A84FF;
+}
+.service-workspace--assistant .dv-assistant-quota-wall {
+  max-height: 42%;
+  flex: 0 1 auto;
+  overflow-y: auto;
+}
+.service-workspace--assistant .dv-assistant-composer {
+  position: static !important;
+  display: grid;
+  min-width: 0;
+  flex: 0 0 auto;
+  gap: 7px;
+  margin: 0;
+  padding: 9px 10px 7px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 22px;
+  background: var(--surface) !important;
+  box-shadow: 0 8px 24px rgba(20, 35, 50, .09);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.service-workspace--assistant .dv-assistant-composer-main {
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  gap: 8px;
+}
+.service-workspace--assistant .dv-assistant-composer-main textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px !important;
+  height: 40px;
+  max-height: 110px;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  padding: 9px 13px !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  outline: 0;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font: inherit;
+  font-size: 16px !important;
+  line-height: 1.4;
+  resize: none;
+  box-shadow: none !important;
+}
+.service-workspace--assistant .dv-assistant-composer-main textarea:focus {
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, .18) !important;
+}
+.service-workspace--assistant .dv-assistant-composer-main textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.service-workspace--assistant .dv-assistant-composer-main > button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #D1D1D6;
+  color: #fff;
+  transition: background .16s ease, transform .16s ease;
+}
+.service-workspace--assistant .dv-assistant-composer-main > button.is-ready {
+  background: #0A84FF;
+}
+.service-workspace--assistant .dv-assistant-composer-main > button:disabled {
+  cursor: not-allowed;
+}
+.service-workspace--assistant .dv-assistant-composer-main > button:active:not(:disabled) {
+  transform: scale(.94);
+}
+.service-workspace--assistant .dv-assistant-composer-bottom {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  padding: 0 3px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.service-workspace--assistant .dv-assistant-caution-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.service-workspace--assistant .dv-assistant-caution-note svg {
+  flex: 0 0 auto;
+}
+.service-workspace--assistant .dv-assistant-composer-separator {
+  color: var(--muted);
+}
+.service-workspace--assistant .dv-assistant-composer-bottom > small {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.service-workspace--assistant .dv-assistant-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.45;
+}
+@media (max-width: 700px) {
+  .assistant-app-shell > .main-area > .content-wrap {
+    width: 100%;
+    padding: 10px 12px calc(78px + env(safe-area-inset-bottom));
+  }
+  .assistant-app-shell[data-keyboard-open="true"] > .main-area > .content-wrap {
+    padding-bottom: 8px;
+  }
+  .service-workspace--assistant {
+    gap: 8px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-panel--modern {
+    gap: 9px;
+  }
+  .service-workspace--assistant .dv-assistant-navigation {
+    min-height: 34px;
+  }
+  .service-workspace--assistant .dv-assistant-page-heading h2 {
+    font-size: 27px;
+  }
+  .service-workspace--assistant .dv-assistant-trust {
+    padding: 8px 10px;
+  }
+  .service-workspace--assistant .dv-assistant-trust span {
+    font-size: 10px;
+  }
+  .service-workspace--assistant .dv-assistant-thread {
+    padding-bottom: 4px;
+  }
+  .service-workspace--assistant .dv-assistant-welcome {
+    padding: 12px;
+    gap: 6px;
+  }
+  .service-workspace--assistant .dv-assistant-starters {
+    gap: 5px;
+  }
+  .service-workspace--assistant .dv-assistant-starters button {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+  .service-workspace--assistant .dv-assistant-composer {
+    padding: 8px 9px 6px !important;
+  }
+  .service-workspace--assistant .dv-assistant-composer-bottom,
+  .service-workspace--assistant .dv-assistant-caution-note,
+  .service-workspace--assistant .dv-assistant-composer-bottom > small {
+    font-size: 10px;
+  }
+  .assistant-app-shell .mobile-nav {
+    transition: transform .18s ease, opacity .18s ease;
+  }
+  .assistant-app-shell[data-keyboard-open="true"] .mobile-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+@media (max-width: 360px) {
+  .service-workspace--assistant .dv-assistant-page-heading h2 {
+    font-size: 25px;
+  }
+  .service-workspace--assistant .dv-assistant-composer-bottom {
+    column-gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-workspace--assistant .dv-assistant-composer-main > button,
+  .assistant-app-shell .mobile-nav {
+    transition: none !important;
+  }
+}
+
+
+/* Override the older assistant rules that previously fixed the composer over the tab bar. */
+@media (max-width: 700px) {
+  .native-app-shell .service-workspace--assistant {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .native-app-shell .service-workspace--assistant .native-assistant-wrapper--edge-to-edge {
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-thread {
+    display: flex;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 0;
+    flex-direction: column;
+    padding-bottom: 4px !important;
+    overflow-y: auto;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-welcome {
+    padding: 12px !important;
+    gap: 6px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-welcome > p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-starters {
+    display: grid;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-starters button {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-message.is-user {
+    align-self: flex-end;
+    margin: 0 0 0 auto !important;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 18px 18px 4px 18px;
+    background: #0A84FF;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-message.is-user .dv-assistant-message-role {
+    display: none !important;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-sources a.dv-assistant-source-row {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) 14px;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-sources a.dv-assistant-source-row:last-child {
+    border-bottom: 0;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-source-row .dv-assistant-source-copy {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    line-height: 1.4;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-source-row .dv-assistant-external-icon {
+    justify-self: end;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8px 9px 6px !important;
+    z-index: 30;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer-main textarea {
+    box-sizing: border-box !important;
+    min-height: 40px !important;
+    height: 40px;
+    max-height: 110px;
+    padding: 9px 13px !important;
+    overflow-y: hidden;
+    resize: none;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer-main > button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex: 0 0 36px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer-bottom {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 7px;
+  }
+}
+@media (max-width: 360px) {
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer {
+    padding: 8px 8px 6px !important;
+  }
+}

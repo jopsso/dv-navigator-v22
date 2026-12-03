@@ -100,11 +100,11 @@ assert.match(aiRoute, /upgradeRequired: !access\.premium/);
 assert.match(aiRoute, /accessTier/);
 assert.match(aiRoute, /deriveDvAccess/);
 assert.doesNotMatch(aiRoute, /const DAILY_LIMIT = 15/);
-assert.match(assistantPanel, /2 бесплатных вопроса в сутки/);
-assert.match(assistantPanel, /До 20 вопросов в сутки/);
+assert.match(assistantPanel, /В бесплатном доступе доступны 2 вопроса в сутки/);
+assert.ok(assistantPanel.includes('const dailyLimit = hasPremiumAccess ? 20 : 2'));
 assert.match(assistantPanel, /quotaBlocked/);
 assert.match(assistantPanel, /premium_30d/);
-assert.match(assistantPanel, /Осталось сегодня: \{message\.remaining\} из \{message\.dailyLimit/);
+assert.doesNotMatch(assistantPanel, /Осталось сегодня:/);
 
 assert.match(quickPurchase, /buyPremiumProduct\(productKey\)/);
 assert.match(quickPurchase, /telegramApp\.openInvoice/);
