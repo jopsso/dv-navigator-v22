@@ -7,6 +7,17 @@ const OLED = {
   blue: 'rgb(10, 132, 255)',
 };
 
+async function setDarkThemeAfterBootstrap(page) {
+  // GlobalProvider sets the initial Telegram/system theme on mount.
+  // Wait for that one-time sync before overriding it for this visual test.
+  await expect(page.locator('html')).toHaveAttribute('data-dv-theme', /^(light|dark)$/);
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('data-dv-theme', 'dark');
+    document.documentElement.style.colorScheme = 'dark';
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-dv-theme', 'dark');
+}
+
 const publicRoutes = [
   { path: '/', surface: '.home-focus-card.personal-journey-card', heading: '.home-focus-card h2', action: '.home-focus-button' },
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
@@ -31,9 +42,7 @@ test('OLED applies to every public app section and the shared navigation', async
   for (const route of publicRoutes) {
     const response = await page.goto(route.path);
     expect(response?.ok(), route.path + ' returns HTTP success').toBeTruthy();
-    await page.evaluate(() => {
-      document.documentElement.setAttribute('data-dv-theme', 'dark');
-    });
+    await setDarkThemeAfterBootstrap(page);
 
     const surface = page.locator(route.surface).first();
     const heading = page.locator(route.heading).first();
@@ -110,14 +119,14 @@ test('legal pages and separately bundled administration screens use dark surface
 
   for (const path of ['/privacy', '/terms', '/paysupport']) {
     await page.goto(path);
-    await page.evaluate(() => document.documentElement.setAttribute('data-dv-theme', 'dark'));
+    await setDarkThemeAfterBootstrap(page);
     await expect(page.locator('.terms-page-card')).toHaveCSS('background-color', OLED.surface);
     await expect(page.locator('.terms-page-card h1')).toHaveCSS('color', OLED.text);
   }
 
   await page.goto('/admin/analytics');
+  await setDarkThemeAfterBootstrap(page);
   await page.evaluate(() => {
-    document.documentElement.setAttribute('data-dv-theme', 'dark');
     const host = document.querySelector('.aa-page') || document.querySelector('.native-app-shell');
     const sample = document.createElement('section');
     sample.className = 'aa-section';
@@ -128,8 +137,8 @@ test('legal pages and separately bundled administration screens use dark surface
   await expect(page.locator('.aa-page')).toHaveCSS('color', OLED.text);
 
   await page.goto('/admin/refunds');
+  await setDarkThemeAfterBootstrap(page);
   await page.evaluate(() => {
-    document.documentElement.setAttribute('data-dv-theme', 'dark');
     const host = document.querySelector('.rc-page') || document.querySelector('.native-app-shell');
     const sample = document.createElement('section');
     sample.className = 'rc-workspace';

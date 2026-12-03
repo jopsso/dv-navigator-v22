@@ -486,8 +486,8 @@ withRawPhoto.cases[0].photoUrl = 'https://example.invalid/photo.jpg';
 assert.throws(() => validatePhotoModelEvaluationDataset(withRawPhoto), /Raw photos/i);
 
 const validatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
-assert.ok(validatorSource.includes('allowMediaPipeMetrics = false'));
-assert.ok(validatorSource.includes('metrics-consent-not-granted'));
+assert.ok(validatorSource.includes('enableAdvancedModels = true'));
+assert.ok(validatorSource.includes('advanced-ai-disabled-by-user'));
 assert.ok(validatorSource.includes("? 'pixel-only'"));
 
 const photoPage = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
@@ -495,13 +495,18 @@ assert.ok(photoPage.includes('Распознавание лица, измере�
 assert.ok(photoPage.includes('Файл изображения не отправляется на серверы DV Navigator, Vercel или Supabase'));
 assert.ok(photoPage.includes('role="progressbar"'));
 assert.ok(photoPage.includes('photoAnalysisProgress'));
-assert.ok(photoPage.includes('photoTelemetryConsent'));
+assert.ok(photoPage.includes('photoAdvancedAiEnabled'));
 assert.ok(photoPage.includes('role="switch" aria-label="Расширенный AI-анализ"'));
-assert.ok(photoPage.includes('checked={photoTelemetryConsent}'));
-assert.ok(photoPage.includes('SDK может передавать метрики производительности и использования'));
+assert.ok(photoPage.includes('checked={photoAdvancedAiEnabled}'));
+assert.ok(photoPage.includes('Включён по умолчанию'));
+assert.ok(photoPage.includes('Текущая Web SDK MediaPipe 1.2.3'));
+assert.doesNotMatch(photoPage, /согласие на отправку технических метрик/);
 
 const privacyPage = readFileSync(new URL('../app/privacy/page.js', import.meta.url), 'utf8');
-assert.ok(privacyPage.includes('метрики производительности и использования API'));
+assert.ok(privacyPage.includes('текущая Web SDK не включает телеметрию'));
+assert.ok(privacyPage.includes('Расширенный AI-анализ включён по умолчанию'));
+assert.ok(privacyPage.includes('общее <a href="https://developers.google.com/edge/mediapipe/solutions/privacy"'));
+assert.ok(privacyPage.includes('перед каждым обновлением Web SDK'));
 assert.ok(privacyPage.includes('Сам файл фотографии и пиксели изображения не отправляются'));
 
 console.log('Stage C privacy/model-integrity and Stage D regional quality diagnostics smoke tests passed.');

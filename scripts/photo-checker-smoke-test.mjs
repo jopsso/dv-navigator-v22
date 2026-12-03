@@ -761,7 +761,8 @@ const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta
 const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
-assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 6,
+const smartPhotoValidatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
+assert.equal((photoPageSource.match(/inspectBrowserPhotoFile\(file(?:,|\))/g) || []).length, 5,
   'single upload, family batch, family append, and direct photo replacement use the same inspection pipeline');
 assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
@@ -816,15 +817,15 @@ assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}Системн�
   'unsupported mobile WebViews never fall back to opening the blob URL as a page');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
-assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
+assert.match(photoPageSource, /async function inspectPhoto\(file, enableAdvancedModels = photoAdvancedAiEnabled\)/,
   'single-photo inspection accepts the newly selected consent state immediately');
-assert.match(photoPageSource, /async function inspectPhotoBatch\(files, allowMediaPipeMetrics = photoTelemetryConsent, preserveFamilyMetadata = false\)/,
+assert.match(photoPageSource, /async function inspectPhotoBatch\(files, enableAdvancedModels = photoAdvancedAiEnabled, preserveFamilyMetadata = false\)/,
   'family-photo inspection accepts the newly selected consent state immediately');
-assert.match(photoPageSource, /function handlePhotoConsentChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, allowMediaPipeMetrics\)/,
+assert.match(photoPageSource, /function handleAdvancedAiChange\([\s\S]*inspectPhoto\(singlePhotoFileRef\.current, enableAdvancedModels\)/,
   'changing MediaPipe consent after upload re-runs the current single photo');
 assert.match(photoPageSource, /function resetPhotoCheck\(\) \{[\s\S]*singlePhotoFileRef\.current = null;[\s\S]*photoBatchFilesRef\.current = \[\];/,
   'resetting the checker releases retained single and family photo references');
-assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, allowMediaPipeMetrics, true\)/,
+assert.match(photoPageSource, /inspectPhotoBatch\(familyFiles, enableAdvancedModels, true\)/,
   'changing MediaPipe consent after a family batch re-runs every photo and preserves participant labels');
 assert.match(photoPageSource, /disabled=\{photoInspectionBusy \|\| photoBatchBusy\}/,
   'consent cannot change midway through an active photo analysis');
@@ -880,8 +881,16 @@ assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
 assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
-assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
-  'AI telemetry consent is never enabled automatically');
+assert.match(photoPageSource, /const \[photoAdvancedAiEnabled, setPhotoAdvancedAiEnabled\] = useState\(true\)/,
+  'advanced AI starts enabled by default for every user without a hydration mismatch');
+assert.match(photoPageSource, /window\.localStorage\.getItem\(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY\) === 'disabled'[\s\S]{0,100}setPhotoAdvancedAiEnabled\(false\)/,
+  'only a user who manually disabled advanced AI keeps it off on that device');
+assert.match(photoPageSource, /async function inspectBrowserPhotoFile\(file, onProgress = \(\) => \{\}, \{ enableAdvancedModels = true \} = \{\}\)/,
+  'single and family uploads start with advanced models enabled');
+assert.match(smartPhotoValidatorSource, /enableAdvancedModels = true/,
+  'the shared photo analysis engine enables advanced models when no preference is supplied');
+assert.doesNotMatch(photoPageSource, /согласие на отправку технических метрик|MediaPipe consent/,
+  'the advanced AI toggle is a processing preference, not a false consent gate');
 assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > \.photo-result-ai-setting[\s\S]{0,120}min-height:64px/,
   'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
@@ -928,26 +937,33 @@ assert.match(photoPageSource, /photo-result-full-report/,
 assert.match(photoPageSource, /photo-crop-workbench--disclosure/,
   'advanced crop controls are collapsed until requested');
 
-assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', allowMediaPipeMetrics = false \}/,
-  'the final JPEG is decoded from its actual bytes before the second audit');
-assert.match(photoPageSource, /inspectPreparedPhotoBlob\(blob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
-  'family final JPEG audit reuses the current explicit MediaPipe consent');
-assert.match(photoPageSource, /inspectPreparedPhotoBlob\(outputBlob, \{[\s\S]{0,180}allowMediaPipeMetrics: photoTelemetryConsent/,
+assert.match(photoPageSource, /async function inspectPreparedPhotoBlob\(blob, \{ fileName = '', enableAdvancedModels = true \}/,
+  'the final JPEG receives advanced AI analysis by default unless the user manually switches it off');
+assert.doesNotMatch(photoPageSource.slice(photoPageSource.indexOf('async function createPreparedFamilyPhoto'), photoPageSource.indexOf('async function downloadDvPhoto')),
+  /inspectPreparedPhotoBlob/,
+  'family JPEG export does not repeat the original AI analysis');
+assert.match(photoPageSource, /inspectPreparedPhotoBlob\(outputBlob, \{[\s\S]{0,180}enableAdvancedModels: photoAdvancedAiEnabled/,
   'single final JPEG audit reuses the current explicit MediaPipe consent');
 assert.match(photoPageSource, /analysisMode: outputAnalysis\.analysisMode/,
   'the final single-photo report records which analysis mode actually ran');
-assert.match(photoPageSource, /finalAnalysisMode: finalAnalysis\.analysisMode/,
-  'the final family report records which analysis mode actually ran');
+assert.match(photoPageSource, /finalAnalysisMode: 'source-ai-reused'/,
+  'family JPEG export keeps the AI result from the source photo instead of rerunning it');
 assert.match(photoPageSource, /decodedWidth !== 600 \|\| outputAnalysis\.decodedHeight !== 600/,
   'the final single-photo audit verifies decoded output dimensions rather than assuming the canvas size');
-assert.match(photoPageSource, /finalVisualReport: finalAnalysis\.visualReport/,
-  'family cards retain the final JPEG visual audit instead of discarding its findings');
-assert.match(photoPageSource, /blockedIndex = photoBatchResults\.findIndex\(item => \([\s\S]{0,180}!item\.finalTechnicalReport[\s\S]{0,180}item\.finalTechnicalReport\.technicalStatus !== 'pass'[\s\S]{0,180}!item\.finalVisualReport/,
-  'family ZIP export fails closed if the prepared JPEG audit is missing or has technical errors');
-assert.match(photoPageSource, /item\.finalVisualReport\.warningCount \|\| 0\) > 0/,
-  'family archive export remains blocked while the prepared JPEG has automatic warnings');
-assert.match(photoPageSource, /Архив пока не сформирован: итоговый JPEG/,
-  'family archive gives a specific explanation when final photo audit blocks the ZIP');
+const familyPhotoExportStart = photoPageSource.indexOf('async function createPreparedFamilyPhoto(index, item)');
+const familyPhotoExportEnd = photoPageSource.indexOf('async function downloadDvPhoto', familyPhotoExportStart);
+const familyPhotoExportSource = familyPhotoExportStart >= 0 && familyPhotoExportEnd > familyPhotoExportStart
+  ? photoPageSource.slice(familyPhotoExportStart, familyPhotoExportEnd)
+  : '';
+assert.ok(familyPhotoExportSource.includes('evaluatePhotoMetadata({')
+  && familyPhotoExportSource.includes('finalTechnicalReport: technicalReport')
+  && familyPhotoExportSource.includes('finalVisualReport: null'),
+  'family JPEG export performs a technical validation while reusing the source visual report');
+assert.doesNotMatch(familyPhotoExportSource, /warningCount|familyManualChecks|finalAnalysis\.visualReport|inspectPreparedPhotoBlob/,
+  'AI findings and manual review never block or trigger a second family JPEG export audit');
+assert.ok(photoPageSource.includes('Скачать все фото семьи (ZIP)'),
+  'family ZIP download stays available regardless of AI warnings');
+
 assert.doesNotMatch(photoPageSource, /photoExportInsights\.actions\.map\(action/,
   'single-photo prepared results do not duplicate visual guidance already shown before export');
 assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
@@ -962,8 +978,9 @@ assert.match(photoPageSource, /analysisResolution/,
   'the selected model input resolution is surfaced for diagnostics');
 assert.match(photoPageSource, /getPreparedPhotoCropMetrics\(outputAnalysis\.visualReport\)/,
   'the final single JPEG is measured from its own decoded output, not only from the source photo');
-assert.match(photoPageSource, /getPreparedPhotoCropMetrics\(finalAnalysis\.visualReport\)/,
-  'each family JPEG receives crop metrics from its own final decoded output');
+assert.doesNotMatch(photoPageSource.slice(photoPageSource.indexOf('async function createPreparedFamilyPhoto'), photoPageSource.indexOf('async function downloadDvPhoto')),
+  /getPreparedPhotoCropMetrics|inspectPreparedPhotoBlob/,
+  'family JPEG downloads reuse the source photo analysis instead of rerunning AI on the exported file');
 assert.match(photoPageSource, /PHOTO_DV_REQUIREMENTS\.version/,
   'the UI shows the versioned official DV rules used for the audit');
 assert.match(photoPageSource, /getContextAttributes\?\.\(\)\?\.colorSpace/,
@@ -1114,8 +1131,14 @@ assert.match(photoStylesSource, /\.photo-preview-wrap\.is-original[^\n]*touch-ac
 assert.match(photoPageSource, /photoCropShift/);
 assert.match(photoPageSource, /onPointerMove/);
 assert.match(photoPageSource, /photo-family-manual-review/);
-assert.match(photoPageSource, /Скачать архив семьи \(/,
-  'the family archive download action remains available after per-member manual review');
+assert.ok(photoPageSource.includes('Скачать все фото семьи (ZIP)'),
+  'the family summary always exposes a clear ZIP download action');
+assert.match(photoPageSource, /Подготовить и скачать фото/,
+  'each participant can generate and download an individual JPEG in one action');
+assert.ok(photoPageSource.includes('async function downloadFamilyPhoto(index)'),
+  'each participant has an individual download handler');
+assert.ok(photoPageSource.includes('async function createPreparedFamilyPhoto(index, item)'),
+  'individual and ZIP downloads share the same JPEG preparation path');
 assert.match(photoPageSource, /replaceFamilyPhoto/);
 assert.match(photoPageSource, /removeFamilyPhoto/);
 
@@ -1174,25 +1197,20 @@ assert.doesNotMatch(photoPageSource, /Сохранить изменения/,
   'participant name, role and checklist edits are retained without a separate save action');
 assert.match(photoPageSource, /photo-family-replace/,
   'the replacement action remains visible for all participant review statuses');
-assert.match(photoPageSource, /Скачать архив семьи \(/,
+assert.ok(photoPageSource.includes('Скачать все фото семьи (ZIP)'),
   'family export remains available after each member review');
-const familyArchiveSaveHelperStart = photoPageSource.indexOf('async function saveFamilyArchiveBlob(blob)');
-const familyArchiveSaveHelperEnd = photoPageSource.indexOf(String.fromCharCode(10) + '}', familyArchiveSaveHelperStart);
-const familyArchiveSaveHelper = familyArchiveSaveHelperStart >= 0 && familyArchiveSaveHelperEnd > familyArchiveSaveHelperStart
-  ? photoPageSource.slice(familyArchiveSaveHelperStart, familyArchiveSaveHelperEnd)
+const familyFileSaveStart = photoPageSource.indexOf('async function saveFamilyFileBlob(blob, fileName, title, shareText)');
+const familyFileSaveEnd = photoPageSource.indexOf(String.fromCharCode(10) + '}', familyFileSaveStart);
+const familyFileSaveSource = familyFileSaveStart >= 0 && familyFileSaveEnd > familyFileSaveStart
+  ? photoPageSource.slice(familyFileSaveStart, familyFileSaveEnd)
   : '';
 assert.ok(
-  familyArchiveSaveHelper.includes('navigator.share({')
-    && familyArchiveSaveHelper.includes('navigator.canShare({ files: [file] })')
-    && familyArchiveSaveHelper.includes("return { status: 'unsupported' }")
-    && familyArchiveSaveHelper.includes("link.download = 'dv-family-photos.zip'")
-    && photoPageSource.includes('saveFamilyArchiveBlob(archive)'),
-  'family ZIP saving uses native file sharing on mobile and an ordinary download on desktop'
-);
-assert.ok(
-  familyArchiveSaveHelper.indexOf('if (isMobileDevice)') >= 0
-    && familyArchiveSaveHelper.indexOf('if (isMobileDevice)') < familyArchiveSaveHelper.indexOf('const objectUrl'),
-  'mobile WebViews never fall through to a raw blob URL when file sharing is unavailable'
+  familyFileSaveSource.includes('navigator.share({ files: [file], title, text: shareText })')
+    && familyFileSaveSource.includes('navigator.canShare({ files: [file] })')
+    && familyFileSaveSource.includes('link.download = fileName')
+    && photoPageSource.includes('saveFamilyArchiveBlob(archive)')
+    && photoPageSource.includes('saveFamilyFileBlob('),
+  'individual JPEGs and ZIPs use native mobile sharing with a browser-download fallback'
 );
 
 
@@ -1212,10 +1230,13 @@ assert.ok(photoPageSource.includes('sourceTechnicalIssues:') && photoPageSource.
 assert.ok(photoPageSource.includes('photo-family-unlocked-toolbar') && photoPageSource.includes('Добавить фото'),
   'unlocked family access replaces the marketing hero with a compact upload toolbar');
 assert.ok(photoPageSource.includes('async function loadFamilyPreviewImage(item)')
-  && photoPageSource.includes('sourceImage = await loadFamilyPreviewImage(photoBatchResults[index])'),
+  && photoPageSource.includes('const sourceImage = await loadFamilyPreviewImage(item)'),
   'per-member JPEG preparation reuses the batch preview instead of repeating source AI analysis');
-assert.ok(photoPageSource.includes('async function prepareFamilyPhoto(index)') && photoPageSource.includes('inspectPreparedPhotoBlob'),
-  'each participant can independently prepare and re-audit a 600px JPEG');
+assert.ok(photoPageSource.includes('async function createPreparedFamilyPhoto(index, item)')
+  && photoPageSource.includes('evaluatePhotoMetadata({')
+  && photoPageSource.includes("finalAnalysisMode: 'source-ai-reused'")
+  && !photoPageSource.includes('async function prepareFamilyPhoto(index)'),
+  'family export creates a technically valid JPEG without forcing a second AI analysis');
 assert.ok(photoPageSource.includes('getFamilyArchiveLabel(familyNames[index]') && photoPageSource.includes('600x600.jpg'),
   'family ZIP filenames use the entered name or participant role instead of the source filename');
 assert.ok(photoPageSource.includes('option value="Заявитель" disabled={hasOtherApplicant}'),
@@ -1227,14 +1248,30 @@ assert.ok(photoPageSource.includes('Сетка проверки') && photoPageSo
   'the family member preview offers the same guide and clean-frame modes as single-photo review');
 assert.ok(photoPageSource.includes('function removeFamilyPhoto(index)') && photoPageSource.includes('setFamilyRoles'),
   'removing a member remaps names, roles and manual-review state to preserve participant associations');
+assert.ok(photoPageSource.includes('PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY'));
+assert.ok(photoPageSource.includes("window.localStorage.setItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY, enableAdvancedModels ? 'enabled' : 'disabled')"),
+  "a user's manual AI on/off preference is remembered on this device");
+assert.ok(photoPageSource.includes("window.localStorage.getItem(PHOTO_ADVANCED_AI_PREFERENCE_STORAGE_KEY) === 'disabled'"),
+  'only a saved manual opt-out overrides the enabled-by-default state');
+assert.ok(photoPageSource.includes('Включён по умолчанию'),
+  'the setting clearly tells users that advanced AI is enabled by default');
+assert.ok(photoPageSource.includes('Текущая Web SDK MediaPipe 1.2.3'),
+  'the privacy details identify the pinned local Web SDK and its on-device processing');
 assert.ok(photoPageSource.includes('photo-page-settings')
   && photoPageSource.includes('Конфиденциальность обработки')
   && !photoPageSource.includes('photo-trust-stack'),
   'privacy and AI controls live once in the shared page-level settings sheet for both modes');
-assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && photoPageSource.includes("finalTechnicalReport.technicalStatus !== 'pass'"),
-  'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
-assert.ok(photoPageSource.includes('if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue'),
-  'family archive preparation preserves already prepared member JPEGs');
+const familyExportHandlerStart = photoPageSource.indexOf('async function exportFamilyPhotos()');
+const familyExportHandlerEnd = photoPageSource.indexOf('async function downloadDvPhoto', familyExportHandlerStart);
+const familyExportHandler = familyExportHandlerStart >= 0 && familyExportHandlerEnd > familyExportHandlerStart
+  ? photoPageSource.slice(familyExportHandlerStart, familyExportHandlerEnd)
+  : '';
+assert.ok(familyExportHandler.includes('if (item.finalBlob) continue')
+  && familyExportHandler.includes('createPreparedFamilyPhoto(index, item)')
+  && familyExportHandler.includes('buildStoredZip(entries)'),
+  'ZIP export preserves prepared JPEGs and automatically prepares only missing files');
+assert.doesNotMatch(familyExportHandler, /familyManualChecks|warningCount|ручную сверку|Сначала исправьте автоматические замечания/,
+  'AI warnings and the manual checklist do not block family export');
 assert.ok(familyPhotoStylesSource.includes('top: max(12px, env(safe-area-inset-top))')
   && familyPhotoStylesSource.includes('bottom: 0;')
   && familyPhotoStylesSource.includes('max-height: calc(100dvh - max(12px, env(safe-area-inset-top)))'),

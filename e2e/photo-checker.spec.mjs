@@ -16,7 +16,15 @@ test('Photo Checker prioritizes upload and keeps single and family modes distinc
   await expect(settingsPanel).toBeVisible();
   await expect(page.locator('.photo-privacy-details')).toBeVisible();
   const aiSwitch = page.getByRole('switch', { name: 'Расширенный AI-анализ' });
+  await expect(aiSwitch).toBeChecked();
+  const visibleAiSwitch = page.locator('.photo-ai-consent-toggle .photo-ai-consent-switch');
+  await expect(visibleAiSwitch).toBeVisible();
+  await visibleAiSwitch.click();
   await expect(aiSwitch).not.toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('dv-photo-advanced-ai-preference-v1'))).toBe('disabled');
+  await visibleAiSwitch.click();
+  await expect(aiSwitch).toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('dv-photo-advanced-ai-preference-v1'))).toBe('enabled');
   const switchBounds = await page.locator('.photo-ai-consent-switch').boundingBox();
   expect(switchBounds.width).toBeGreaterThanOrEqual(50);
   expect(switchBounds.height).toBeGreaterThanOrEqual(30);
@@ -388,7 +396,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     actions.className = 'photo-family-card-actions';
     const prepare = document.createElement('button');
     prepare.className = 'photo-family-prepare-action';
-    prepare.textContent = 'Подготовить JPEG (600 × 600)';
+    prepare.textContent = 'Подготовить и скачать фото';
     const replace = document.createElement('label');
     replace.className = 'photo-family-replace';
     replace.textContent = 'Заменить фото';
