@@ -23,7 +23,7 @@ assert.match(eligibility, /^'use client';/);
 assert.match(eligibility, /from '\.\.\/\.\.\/lib\/supabase'/);
 assert.match(eligibility, /from '\.\.\/\.\.\/lib\/countries\.mjs'/);
 assert.match(eligibility, /from '\.\.\/\.\.\/lib\/eligibility\.mjs'/);
-assert.match(eligibility, /evaluateDvEligibility\(eligibilityForm, cycleConfig, configError\)/);
+assert.match(eligibility, /evaluateDvEligibility\(eligibilityForm, activeCycleConfig, configError\)/);
 assert.match(eligibility, /dv_cycle_country_lists/);
 assert.match(eligibility, /user_eligibility_checks/);
 assert.match(eligibility, /saveEligibilityToProfile/);
@@ -38,7 +38,7 @@ assert.match(eligibility, /OFFICIAL_DV_QUALIFICATIONS/);
 assert.match(eligibility, /ONET_SEARCH/);
 assert.match(eligibility, /cycleListLastVerifiedAt/);
 assert.match(eligibility, /cycleListSource/);
-assert.match(eligibility, /native-info-box warning/);
+assert.match(eligibility, /eligibility-result-footer/);
 assert.match(eligibility, /Окончательное решение принимает Госдепартамент США/);
 
 assert.match(photo, /^'use client';/);
