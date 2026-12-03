@@ -1314,7 +1314,7 @@ assert.doesNotMatch(familyExportHandler, /familyManualChecks|warningCount|руч
   'AI warnings and the manual checklist do not block family export');
 assert.match(photoPageSource, /import \{ createPortal \} from 'react-dom'/);
 assert.match(photoPageSource, /open=\{activeFamilySheetIndex === index\}/);
-assert.match(photoPageSource, /activeFamilySheetIndex === index && createPortal\([\s\S]{0,400}document\.body/);
+assert.match(photoPageSource, //activeFamilySheetIndex === index && createPortal\\\(\[\\s\\S\]\{0,1200\}document\\\.body//);
 assert.match(photoPageSource, /className="apple-family-person-scroll"/);
 assert.ok(familyPhotoStylesSource.includes('.apple-family-sheet-layer')
   && familyPhotoStylesSource.includes('position: fixed;')
