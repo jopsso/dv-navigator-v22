@@ -880,8 +880,10 @@ assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
 assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUIREMENTS\.verifiedOn\)/g) || []).length, 3,
   'both visible verification dates use the localized date format');
-assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
-  'AI telemetry consent is never enabled automatically');
+assert.match(photoPageSource, /const \[photoTelemetryConsent, setPhotoTelemetryConsent\] = useState\(false\)/,
+  'new users start with advanced AI disabled until they explicitly consent');
+assert.match(photoPageSource, /if \(window\.localStorage\.getItem\(PHOTO_MEDIAPIPE_CONSENT_STORAGE_KEY\) === 'granted'\) \{\s*setPhotoTelemetryConsent\(true\)/,
+  'only an explicit previous grant restores advanced AI for a returning user');
 assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > \.photo-result-ai-setting[\s\S]{0,120}min-height:64px/,
   'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
