@@ -72,7 +72,7 @@ assert.ok(qualitySearchCanvas.qualities.length <= 17, 'quality search is bounded
 const belowMinimumCanvas = createMockJpegCanvas(quality => 20_000 + quality * 25_000);
 await assert.rejects(
   () => createDvJpegBlob(belowMinimumCanvas),
-  /даже при максимальном качестве/,
+  /При максимальном качестве/,
   'the exporter explains when the browser encoder cannot meet the minimum implied by 20:1'
 );
 
