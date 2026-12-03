@@ -954,7 +954,7 @@ assert.ok(familyPhotoExportSource.includes('evaluatePhotoMetadata({')
   'family JPEG export performs a technical validation while reusing the source visual report');
 assert.doesNotMatch(familyPhotoExportSource, /warningCount|familyManualChecks|finalAnalysis\.visualReport|inspectPreparedPhotoBlob/,
   'AI findings and manual review never block or trigger a second family JPEG export audit');
-assert.match(photoPageSource, /Скачать все фото семьи \\(ZIP\\)/,
+assert.ok(photoPageSource.includes('Скачать все фото семьи (ZIP)'),
   'family ZIP download stays available regardless of AI warnings');
 
 assert.doesNotMatch(photoPageSource, /photoExportInsights\.actions\.map\(action/,
