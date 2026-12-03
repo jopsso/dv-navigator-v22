@@ -27,7 +27,7 @@ assert.match(page, /compact/);
 assert.match(page, /showFootnote=\{false\}/);
 assert.match(page, /apple-home-disclaimer/);
 assert.doesNotMatch(page, /apple-home-eyebrow|DV NAVIGATOR|DV Navigator/);
-assert.match(page, /Ваш помощник по подготовке к DV/);
+assert.match(page, /Подготовка к лотерее DV/);
 assert.match(page, /showIcon=\{false\}/);
 assert.match(journeyCard, /showIcon = true/);
 assert.match(journeyCard, /showIcon \? \([\s\S]*home-focus-icon[\s\S]*\) : null/);
