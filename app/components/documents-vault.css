@@ -210,8 +210,8 @@
   font-size: 11px;
   font-weight: 700;
 }
-.dv-vault__copy:disabled {
-  opacity: .4;
+.dv-vault__copy:active {
+  background: rgba(10, 132, 255, .08);
 }
 .dv-vault__segmented {
   display: grid;
@@ -264,10 +264,89 @@
   font-size: 12px;
   font-weight: 550;
 }
-.dv-vault__inline-check input {
+.dv-vault__inline-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
   width: 18px;
   height: 18px;
-  accent-color: #0A84FF;
+  flex: 0 0 18px;
+  place-items: center;
+  margin: 0;
+  border: 1.5px solid rgba(255, 255, 255, .28);
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.dv-vault__inline-check input[type="checkbox"]::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform .12s ease;
+}
+.dv-vault__inline-check input[type="checkbox"]:checked {
+  border-color: #0A84FF;
+  background: #0A84FF;
+}
+.dv-vault__inline-check input[type="checkbox"]:checked::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+.dv-vault__inline-check input[type="checkbox"]:focus-visible {
+  outline: 3px solid rgba(10, 132, 255, .24);
+  outline-offset: 2px;
+}
+.dv-vault__inline-check input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.dv-vault__date-control {
+  position: relative;
+  min-width: 0;
+}
+.dv-vault__date-control input[type="date"] {
+  padding-right: 44px;
+}
+.dv-vault__date-control input[type="date"].is-empty {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.dv-vault__date-control input[type="date"].is-empty::-webkit-datetime-edit,
+.dv-vault__date-control input[type="date"].is-empty::-webkit-datetime-edit-fields-wrapper {
+  color: transparent;
+}
+.dv-vault__date-control input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dv-vault__date-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: #8E8E93;
+  font-size: 15px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.dv-vault__date-icon {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: #8E8E93;
+  pointer-events: none;
 }
 .dv-vault__expiry {
   display: grid;
