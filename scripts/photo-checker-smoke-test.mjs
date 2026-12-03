@@ -1210,7 +1210,7 @@ assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
 
 
 // Final entry-screen QA: global full-width tabs, family paywall geometry,
-// isolated AI privacy disclosure, and natural agreement language.
+// shared AI settings sheet and natural agreement language.
 assert.match(nativeShellSource, /photo-entry-shell/);
 assert.match(nativeShellSource, /photo-mobile-nav/);
 const globalMobileNavCss = photoDesignSource.slice(photoDesignSource.lastIndexOf('/* GLOBAL NATIVE MOBILE NAV'), photoDesignSource.indexOf('/* Family paywall:'));
@@ -1228,7 +1228,7 @@ assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-checkbox[\
 assert.match(purchasePanelSource, /circularTerms && <span className="quick-purchase-checkbox"/);
 assert.match(photoPageSource, /circularTerms/);
 assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-button[\s\S]{0,240}height: 48px !important[\s\S]{0,180}border-radius: 12px/);
-assert.match(photoPageSource, /Подробнее <svg viewBox="0 0 12 12" width="12" height="12"/);
+assert.match(photoPageSource, /photo-settings-ai-dot/);
 assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
 assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
 assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);
