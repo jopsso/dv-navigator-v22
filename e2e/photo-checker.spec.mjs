@@ -16,7 +16,13 @@ test('Photo Checker prioritizes upload and keeps single and family modes distinc
   await expect(settingsPanel).toBeVisible();
   await expect(page.locator('.photo-privacy-details')).toBeVisible();
   const aiSwitch = page.getByRole('switch', { name: 'Расширенный AI-анализ' });
+  await expect(aiSwitch).toBeChecked();
+  await aiSwitch.uncheck();
   await expect(aiSwitch).not.toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('dv-photo-advanced-ai-preference-v1'))).toBe('disabled');
+  await aiSwitch.check();
+  await expect(aiSwitch).toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('dv-photo-advanced-ai-preference-v1'))).toBe('enabled');
   const switchBounds = await page.locator('.photo-ai-consent-switch').boundingBox();
   expect(switchBounds.width).toBeGreaterThanOrEqual(50);
   expect(switchBounds.height).toBeGreaterThanOrEqual(30);
