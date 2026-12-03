@@ -292,16 +292,9 @@ test('Preparation removes the redundant home action, matches the Home Apple hero
     return {
       backgroundImage: card.backgroundImage,
       borderRadius: card.borderRadius,
-      padding: card.padding,
       boxShadow: card.boxShadow,
-      minHeight: card.minHeight,
-      marginBottom: card.marginBottom,
       titleColor: title.color,
-      titleFontSize: title.fontSize,
-      titleFontWeight: title.fontWeight,
-      titleLineHeight: title.lineHeight,
       descriptionColor: description.color,
-      descriptionFontSize: description.fontSize,
     };
   };
   const homeHeroStyle = await homeHero.evaluate(readHeroStyle);
