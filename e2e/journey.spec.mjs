@@ -108,12 +108,12 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
     fontWeight: getComputedStyle(element).fontWeight,
     lineHeight: getComputedStyle(element).lineHeight,
   }));
-  expect(titleStyle.fontSize).toBe('32px');
-  expect(titleStyle.fontWeight).toBe('800');
+  expect(titleStyle.fontSize).toBe('28px');
+  expect(titleStyle.fontWeight).toBe('760');
 
   const rows = page.locator('.tools-service-list > button.tools-service-item');
   await expect(rows).toHaveCount(5);
-  for (const title of ['Допуск к лотерее', 'Photo Checker', 'Документы', 'AI-помощник', 'Новости программы']) {
+  for (const title of ['Допуск к лотерее', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
     await expect(rows.filter({ hasText: title })).toHaveCount(1);
   }
 
@@ -126,12 +126,12 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
   expect(rowSemantics.tagName).toBe('BUTTON');
   expect(rowSemantics.iconBackground).toContain('linear-gradient');
   expect(rowSemantics.iconColor).toBe('rgb(255, 255, 255)');
-  expect(rowSemantics.iconSize).toBe(42);
+  expect(rowSemantics.iconSize).toBe(40);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.topbar')).toHaveCount(0);
   await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' })).toBeVisible();
-  await rows.filter({ hasText: 'Photo Checker' }).click();
+  await rows.filter({ hasText: 'Проверка фото' }).click();
   await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
   await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }))
     .toHaveAttribute('aria-current', 'page');
