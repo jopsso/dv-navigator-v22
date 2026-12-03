@@ -774,8 +774,8 @@ assert.match(photoPageSource, /selectedFiles\.slice\(0, availableSlots\)/,
   'adding a family participant preserves existing results and respects the eight-photo limit');
 assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
   'family analysis can be stopped after the current file');
-assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
-  'failed family images can be rechecked individually');
+assert.match(photoPageSource, /async function replaceFamilyPhoto\(index,file\)[\s\S]{0,350}inspectBrowserPhotoFile\(file/,
+  'replacing a family image automatically runs the shared inspection pipeline again');
 assert.doesNotMatch(photoPageSource, /photoExportDownloadAllowed|canDownloadPhotoExport/,
   'the single-photo JPEG download is not locked behind a second manual checklist');
 assert.doesNotMatch(photoPageSource, /Ручная сверка итогового файла/,
