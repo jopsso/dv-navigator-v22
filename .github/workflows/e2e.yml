@@ -37,8 +37,28 @@ jobs:
       - name: Install pinned Playwright without changing project manifests
         run: npm install --no-save --no-audit --no-fund @playwright/test@1.65.1
 
-      - name: Install Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
+      - name: Restore Playwright browser cache
+        id: playwright-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.65.1-${{ hashFiles('package-lock.json') }}-chromium
+          restore-keys: |
+            ${{ runner.os }}-playwright-1.65.1-
+
+      - name: Install Chromium system dependencies
+        run: npx playwright install-deps chromium
+
+      - name: Install Chromium browser
+        id: playwright-install
+        run: npx playwright install chromium
+
+      - name: Save Playwright browser cache
+        if: steps.playwright-install.outcome == 'success' && steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.65.1-${{ hashFiles('package-lock.json') }}-chromium
 
       - name: Run unit and production-build checks
         run: npm run build
