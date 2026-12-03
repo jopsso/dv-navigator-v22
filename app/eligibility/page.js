@@ -12,7 +12,7 @@ import './eligibility.css';
 const EMPTY_ELIGIBILITY_FORM = {
   cycle: 'DV-2027',
   birthCountry: '',
-  marriedAtEntry: 'no',
+  marriedAtEntry: 'unknown',
   spouseCountry: '',
   spouseWillEnterTogether: 'unknown',
   motherCountry: '',
