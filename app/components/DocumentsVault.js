@@ -18,7 +18,7 @@ const DV_PASSPORT_RULE_URL = 'https://www.govinfo.gov/content/pkg/FR-2026-03-11/
 const ORIGINAL_CHECKS = [
   {
     title: 'Фамилия и имя сверены по нижней машиносчитываемой строке (MRZ)',
-    detail: 'Латинское написание в анкете должно совпадать с паспортом. Проверьте символы в строках внизу страницы.',
+    detail: 'Латинское написание в анкете должно совпадать с паспортом. Сверьте символы в строках внизу страницы (например, P<RUS...).',
   },
   {
     title: 'Дата и место рождения совпадают со свидетельством о рождении',
@@ -203,6 +203,7 @@ export default function DocumentsVault() {
     [profile.applicant.passportExpiry, profile.applicant.noPassport],
   );
   const spouse = profile.family.find(item => item.role === 'spouse');
+  const spouseFilled = Boolean(spouse?.firstName || spouse?.lastName);
   const children = profile.family.filter(item => item.role === 'child');
 
   function updateApplicant(field, value) {
@@ -290,6 +291,7 @@ export default function DocumentsVault() {
           <div className="dv-vault__fields">
             <NameField label="Фамилия · Last / Family Name" value={profile.applicant.lastName} placeholder="IVANOV" onChange={value => updateApplicant('lastName', value)} copyLabel="Фамилия" onCopied={notifyCopied} />
             <NameField label="Имя · First Name" value={profile.applicant.firstName} placeholder="IVAN" onChange={value => updateApplicant('firstName', value)} copyLabel="Имя" onCopied={notifyCopied} />
+            <small className="dv-vault__hint">Автотранслитерация — только черновая подсказка. Перед подачей сверьте каждую букву с латинским написанием в действующем паспорте.</small>
             <div className="dv-vault__field">
               <span>Отчество · Middle Name</span>
               <div className="dv-vault__segmented" role="group" aria-label="Указание отчества в паспорте">
@@ -346,7 +348,7 @@ export default function DocumentsVault() {
           <div className="dv-vault__section-title"><h3>Данные семьи</h3><p>Сведения будут доступны для сверки с семейными фотографиями и планом подготовки на этом устройстве.</p></div>
           <div className="dv-vault__group">
             <button type="button" className="dv-vault__family-row" onClick={() => spouse ? openFamilyMember('spouse', spouse) : openFamilyMember('spouse')}>
-              <span className="dv-vault__avatar">♡</span><span className="dv-vault__family-copy"><strong>Супруг / Супруга</strong><small>{spouse ? [spouse.firstName, spouse.lastName].filter(Boolean).join(' ') || 'Данные не заполнены' : 'Добавить данные'}</small></span><span className={spouse ? 'dv-vault__status is-done' : 'dv-vault__status'}>{spouse ? 'Заполнено' : 'Добавить ›'}</span>
+              <span className="dv-vault__avatar">♡</span><span className="dv-vault__family-copy"><strong>Супруг / Супруга</strong><small>{spouse ? [spouse.firstName, spouse.lastName].filter(Boolean).join(' ') || 'Данные не заполнены' : 'Добавить данные'}</small></span><span className={spouse ? 'dv-vault__status is-done' : 'dv-vault__status'}>{spouseFilled ? 'Заполнено' : 'Добавить ›'}</span>
             </button>
             {children.map((child, index) => (
               <button type="button" className="dv-vault__family-row" key={child.id} onClick={() => openFamilyMember('child', child)}>
