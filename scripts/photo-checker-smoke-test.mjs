@@ -1180,7 +1180,7 @@ assert.doesNotMatch(photoPageSource, /Сохранить изменения/,
   'participant name, role and checklist edits are retained without a separate save action');
 assert.match(photoPageSource, /photo-family-replace/,
   'the replacement action remains visible for all participant review statuses');
-assert.match(photoPageSource, /Скачать архив семьи \(/,
+assert.ok(photoPageSource.includes('Скачать все фото семьи (ZIP)'),
   'family export remains available after each member review');
 const familyFileSaveStart = photoPageSource.indexOf('async function saveFamilyFileBlob(blob, fileName, title, shareText)');
 const familyFileSaveEnd = photoPageSource.indexOf(String.fromCharCode(10) + '}', familyFileSaveStart);
