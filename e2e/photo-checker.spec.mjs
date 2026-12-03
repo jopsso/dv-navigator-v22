@@ -329,10 +329,10 @@ test('family photo batch remains access-gated for guests', async ({ page }) => {
 });
 
 
-test('family member review sheet stays below the Telegram header and presents three clear actions', async ({ page }) => {
+test('family member sheet uses a full-width preview, clean status row and hides the tab bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/photo');
-  const sheetStyles = await page.evaluate(() => {
+  const metrics = await page.evaluate(() => {
     const root = document.createElement('section');
     root.className = 'apple-family-results';
     const wrapper = document.createElement('details');
@@ -342,7 +342,34 @@ test('family member review sheet stays below the Telegram header and presents th
     sheet.className = 'apple-family-person-body';
     const header = document.createElement('div');
     header.className = 'apple-family-sheet-header';
-    sheet.appendChild(header);
+    const status = document.createElement('section');
+    status.className = 'photo-family-member-overview is-warning';
+    const icon = document.createElement('span');
+    icon.className = 'photo-family-member-status-icon';
+    const copy = document.createElement('div');
+    copy.className = 'photo-family-member-status-copy';
+    copy.innerHTML = '<h4>Есть замечания к кадру</h4><p>Проверьте рекомендацию ниже.</p>';
+    status.append(icon, copy);
+    const previewGrid = document.createElement('div');
+    previewGrid.className = 'photo-family-preview-grid';
+    const preview = document.createElement('figure');
+    preview.className = 'photo-family-preview-item photo-family-member-preview';
+    const frame = document.createElement('div');
+    frame.className = 'photo-family-member-frame';
+    preview.appendChild(frame);
+    previewGrid.appendChild(preview);
+    const manual = document.createElement('section');
+    manual.className = 'photo-family-manual-review';
+    const checklist = document.createElement('div');
+    checklist.className = 'photo-family-checklist';
+    const rows = [];
+    for (let i = 0; i < 4; i += 1) {
+      const label = document.createElement('label');
+      label.textContent = 'Пункт ' + (i + 1);
+      checklist.appendChild(label);
+      rows.push(label);
+    }
+    manual.appendChild(checklist);
     const actions = document.createElement('div');
     actions.className = 'photo-family-card-actions';
     const prepare = document.createElement('button');
@@ -355,13 +382,23 @@ test('family member review sheet stays below the Telegram header and presents th
     remove.className = 'photo-family-danger-action';
     remove.textContent = 'Удалить участника';
     actions.append(prepare, replace, remove);
-    sheet.append(header, actions);
+    sheet.append(header, status, previewGrid, manual, actions);
     wrapper.appendChild(sheet);
     root.appendChild(wrapper);
     document.body.appendChild(root);
+
     const sheetStyle = getComputedStyle(sheet);
     const headerStyle = getComputedStyle(header);
     const actionsStyle = getComputedStyle(actions);
+    const statusStyle = getComputedStyle(status);
+    const previewGridStyle = getComputedStyle(previewGrid);
+    const previewBounds = preview.getBoundingClientRect();
+    const frameBounds = frame.getBoundingClientRect();
+    const manualStyle = getComputedStyle(manual);
+    const firstRowStyle = getComputedStyle(rows[0]);
+    const secondRowStyle = getComputedStyle(rows[1]);
+    const lastRowStyle = getComputedStyle(rows[3]);
+    const nav = document.querySelector('.native-app-shell .mobile-nav');
     const result = {
       top: sheetStyle.top,
       bottom: sheetStyle.bottom,
@@ -375,20 +412,45 @@ test('family member review sheet stays below the Telegram header and presents th
       primaryBackground: getComputedStyle(prepare).backgroundColor,
       secondaryBackground: getComputedStyle(replace).backgroundColor,
       destructiveColor: getComputedStyle(remove).color,
+      previewColumns: previewGridStyle.gridTemplateColumns,
+      previewWidth: previewBounds.width,
+      frameWidth: frameBounds.width,
+      frameHeight: frameBounds.height,
+      statusDirection: statusStyle.flexDirection,
+      statusAlign: statusStyle.alignItems,
+      manualTopBorder: manualStyle.borderTopWidth,
+      firstRowTopBorder: firstRowStyle.borderTopWidth,
+      firstRowBottomBorder: firstRowStyle.borderBottomWidth,
+      secondRowTopBorder: secondRowStyle.borderTopWidth,
+      lastRowBottomBorder: lastRowStyle.borderBottomWidth,
+      navVisibility: nav ? getComputedStyle(nav).visibility : 'missing',
+      navPointerEvents: nav ? getComputedStyle(nav).pointerEvents : 'missing',
     };
     root.remove();
     return result;
   });
-  expect(sheetStyles.top).toMatch(/12px/);
-  expect(sheetStyles.bottom).toBe('0px');
-  expect(sheetStyles.overflowY).toBe('auto');
-  expect(sheetStyles.headerPosition).toBe('sticky');
-  expect(sheetStyles.headerTop).toBe('0px');
-  expect(sheetStyles.headerHeight).toBe('52px');
-  expect(sheetStyles.headerZ).toBeGreaterThanOrEqual(30);
-  expect(sheetStyles.actionCount).toBe(3);
-  expect(sheetStyles.actionLayout).toBe('grid');
-  expect(sheetStyles.primaryBackground).toBe('rgb(10, 132, 255)');
-  expect(sheetStyles.secondaryBackground).toBe('rgb(229, 229, 234)');
-  expect(sheetStyles.destructiveColor).toBe('rgb(255, 69, 58)');
+  expect(metrics.top).toMatch(/12px/);
+  expect(metrics.bottom).toBe('0px');
+  expect(metrics.overflowY).toBe('auto');
+  expect(metrics.headerPosition).toBe('sticky');
+  expect(metrics.headerTop).toBe('0px');
+  expect(metrics.headerHeight).toBe('52px');
+  expect(metrics.headerZ).toBeGreaterThanOrEqual(30);
+  expect(metrics.actionCount).toBe(3);
+  expect(metrics.actionLayout).toBe('grid');
+  expect(metrics.primaryBackground).toBe('rgb(10, 132, 255)');
+  expect(metrics.secondaryBackground).toBe('rgb(229, 229, 234)');
+  expect(metrics.destructiveColor).toBe('rgb(255, 69, 58)');
+  expect(metrics.previewWidth).toBeGreaterThanOrEqual(300);
+  expect(metrics.frameWidth).toBeGreaterThanOrEqual(300);
+  expect(metrics.frameHeight).toBeCloseTo(metrics.frameWidth, 1);
+  expect(metrics.statusDirection).toBe('row');
+  expect(['flex-start', 'flow-start']).toContain(metrics.statusAlign);
+  expect(metrics.manualTopBorder).toBe('0px');
+  expect(metrics.firstRowTopBorder).toBe('0px');
+  expect(metrics.firstRowBottomBorder).toBe('0px');
+  expect(metrics.secondRowTopBorder).toBe('1px');
+  expect(metrics.lastRowBottomBorder).toBe('0px');
+  expect(metrics.navVisibility).toBe('hidden');
+  expect(metrics.navPointerEvents).toBe('none');
 });
