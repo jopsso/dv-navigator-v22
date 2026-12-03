@@ -498,7 +498,7 @@ assert.ok(photoPage.includes('photoAnalysisProgress'));
 assert.ok(photoPage.includes('photoTelemetryConsent'));
 assert.ok(photoPage.includes('role="switch" aria-label="Расширенный AI-анализ"'));
 assert.ok(photoPage.includes('checked={photoTelemetryConsent}'));
-assert.ok(photoPage.includes('Google может получать технические метрики'));
+assert.ok(photoPage.includes('SDK может передавать метрики производительности и использования'));
 
 const privacyPage = readFileSync(new URL('../app/privacy/page.js', import.meta.url), 'utf8');
 assert.ok(privacyPage.includes('метрики производительности и использования API'));
