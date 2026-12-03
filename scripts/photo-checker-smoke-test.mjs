@@ -1229,7 +1229,7 @@ assert.match(purchasePanelSource, /circularTerms && <span className="quick-purch
 assert.match(photoPageSource, /circularTerms/);
 assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-button[\s\S]{0,240}height: 48px !important[\s\S]{0,180}border-radius: 12px/);
 assert.match(photoPageSource, /photo-settings-ai-dot/);
-assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
+assert.match(photoPageSource, /photo-ai-consent-toggle" onClick=\{event => event\.stopPropagation\(\)\}/);
 assert.match(purchasePanelSource, /Принимаю <a href="\/terms"[^>]*>условия использования<\/a> и <a href="\/privacy"[^>]*>политику конфиденциальности<\/a>/);
 assert.doesNotMatch(purchasePanelSource, /ознакомился\(ась\)/);
 
