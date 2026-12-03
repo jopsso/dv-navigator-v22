@@ -231,7 +231,7 @@ html[data-dv-theme="dark"] .native-app-shell .tools-service-chevron {
 @media (max-width: 520px) {
   .native-app-shell .tools-service-header { padding: 8px 20px 17px; }
   .native-app-shell .tools-service-content { gap: 20px; padding: 0 20px 18px; }
-  .native-app-shell .tools-service-item { min-height: 70px; padding: 14px 12px 14px 14px; gap: 11px; }
+  .native-app-shell .tools-service-item { min-height: 70px; padding: 14px 12px 14px 16px; gap: 12px; }
   .native-app-shell .tools-service-item + .tools-service-item::before { left: 68px; }
   .native-app-shell .tools-service-status { max-width: 92px; padding: 5px 6px; font-size: 9px; }
 }
@@ -239,6 +239,6 @@ html[data-dv-theme="dark"] .native-app-shell .tools-service-chevron {
   .native-app-shell .tools-service-header h2 { font-size: 26px; }
   .native-app-shell .tools-service-content { padding-inline: 16px; }
   .native-app-shell .tools-service-item { gap: 9px; padding-right: 10px; padding-left: 12px; }
-  .native-app-shell .tools-service-item + .tools-service-item::before { left: 63px; }
+  .native-app-shell .tools-service-item + .tools-service-item::before { left: 61px; }
   .native-app-shell .tools-service-status { max-width: 78px; font-size: 9px; }
 }
