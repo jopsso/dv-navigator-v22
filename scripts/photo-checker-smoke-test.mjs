@@ -1225,12 +1225,16 @@ assert.ok(photoPageSource.includes('const existingPreparedWarningIndex') && phot
   'an existing prepared family JPEG cannot enter the archive after a failed technical audit');
 assert.ok(photoPageSource.includes('if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue'),
   'family archive preparation preserves already prepared member JPEGs');
-assert.ok(familyPhotoStylesSource.includes('height: min(92dvh, 920px)'),
-  'member details open in a near-full-screen bottom sheet');
+assert.ok(familyPhotoStylesSource.includes('top: max(12px, env(safe-area-inset-top))')
+  && familyPhotoStylesSource.includes('bottom: 0;')
+  && familyPhotoStylesSource.includes('max-height: calc(100dvh - max(12px, env(safe-area-inset-top)))'),
+  'member details open in a full-height sheet positioned below the Telegram viewport header');
 assert.ok(familyPhotoStylesSource.includes('position: fixed !important') && familyPhotoStylesSource.includes('overflow-y: auto'),
   'the member sheet scrolls independently and preserves the family list position');
-assert.ok(familyPhotoStylesSource.includes('color: #FF3B30') && familyPhotoStylesSource.includes('background: rgba(255,59,48,.12)'),
-  'member deletion uses a distinct red destructive-action treatment');
+assert.ok(familyPhotoStylesSource.includes('color: #FF453A')
+  && familyPhotoStylesSource.includes('photo-family-danger-action')
+  && familyPhotoStylesSource.includes('background: transparent !important'),
+  'member deletion uses a distinct red text action separated from the primary and secondary buttons');
 assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
   'the destructive action uses an accessible red treatment in dark mode');
 
