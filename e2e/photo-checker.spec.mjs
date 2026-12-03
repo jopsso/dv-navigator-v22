@@ -347,9 +347,11 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     wrapper.className = 'apple-family-person-details';
     wrapper.open = true;
     const sheet = document.createElement('div');
-    sheet.className = 'apple-family-person-body';
+    sheet.className = 'apple-family-person-body apple-family-results';
     const header = document.createElement('div');
     header.className = 'apple-family-sheet-header';
+    const scroll = document.createElement('div');
+    scroll.className = 'apple-family-person-scroll';
     const status = document.createElement('section');
     status.className = 'photo-family-member-overview is-warning';
     const icon = document.createElement('span');
@@ -404,13 +406,19 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     remove.className = 'photo-family-danger-action';
     remove.textContent = 'Удалить участника';
     actions.append(prepare, replace, remove);
-    sheet.append(header, status, previewGrid, previewActions, manual, actions);
-    wrapper.appendChild(sheet);
+    scroll.append(status, previewGrid, previewActions, manual, actions);
+    sheet.append(header, scroll);
+    const layer = document.createElement('div');
+    layer.className = 'apple-family-sheet-layer';
+    const backdrop = document.createElement('button');
+    backdrop.className = 'apple-family-sheet-backdrop';
+    layer.append(backdrop, sheet);
     root.appendChild(wrapper);
-    document.body.appendChild(root);
+    document.body.append(root, layer);
 
     const sheetStyle = getComputedStyle(sheet);
     const headerStyle = getComputedStyle(header);
+    const scrollStyle = getComputedStyle(scroll);
     const actionsStyle = getComputedStyle(actions);
     const previewActionsStyle = getComputedStyle(previewActions);
     const autoCropBounds = autoCrop.getBoundingClientRect();
@@ -420,7 +428,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     precision.open = true;
     const precisionOpenArrow = getComputedStyle(precisionSummary, '::after').content;
     const statusStyle = getComputedStyle(status);
-    const backdropStyle = getComputedStyle(wrapper, '::before');
+    const backdropStyle = getComputedStyle(backdrop);
     const previewGridStyle = getComputedStyle(previewGrid);
     const previewBounds = preview.getBoundingClientRect();
     const frameBounds = frame.getBoundingClientRect();
@@ -432,11 +440,12 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     const result = {
       top: sheetStyle.top,
       bottom: sheetStyle.bottom,
-      overflowY: sheetStyle.overflowY,
+      overflowY: scrollStyle.overflowY,
       headerPosition: headerStyle.position,
       headerTop: headerStyle.top,
       headerHeight: headerStyle.minHeight,
       headerZ: Number(headerStyle.zIndex),
+      headerOutsideScroller: !scroll.contains(header),
       actionCount: actions.children.length,
       actionLayout: actionsStyle.display,
       primaryBackground: getComputedStyle(prepare).backgroundColor,
@@ -458,7 +467,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
       left: sheetStyle.left,
       right: sheetStyle.right,
       width: sheetStyle.width,
-      paddingBottom: Number.parseFloat(sheetStyle.paddingBottom),
+      paddingBottom: Number.parseFloat(scrollStyle.paddingBottom),
       marginBottom: sheetStyle.marginBottom,
       borderBottomWidth: sheetStyle.borderBottomWidth,
       borderBottomLeftRadius: sheetStyle.borderBottomLeftRadius,
@@ -477,15 +486,17 @@ test('family member sheet uses a full-width preview, clean status row and hides 
       checklistBorderBottom: getComputedStyle(checklist).borderBottomWidth,
     };
     root.remove();
+    layer.remove();
     return result;
   });
   expect(metrics.top).toMatch(/12px/);
   expect(metrics.bottom).toBe('0px');
   expect(metrics.overflowY).toBe('auto');
-  expect(metrics.headerPosition).toBe('sticky');
+  expect(metrics.headerPosition).toBe('relative');
   expect(metrics.headerTop).toBe('0px');
-  expect(metrics.headerHeight).toBe('52px');
-  expect(metrics.headerZ).toBeGreaterThanOrEqual(30);
+  expect(metrics.headerHeight).toBe('56px');
+  expect(metrics.headerZ).toBeGreaterThanOrEqual(2);
+  expect(metrics.headerOutsideScroller).toBe(true);
   expect(metrics.actionCount).toBe(3);
   expect(metrics.actionLayout).toBe('grid');
   expect(metrics.primaryBackground).toBe('rgb(10, 132, 255)');

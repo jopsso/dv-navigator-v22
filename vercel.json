@@ -11,7 +11,8 @@
       "fix/family-member-sheet-polish": false,
       "fix/family-member-sheet-release-polish": false,
       "fix/family-photo-download-easy-consent": false,
-      "fix/family-jpeg-compression-ratio": false
+      "fix/family-jpeg-compression-ratio": false,
+      "fix/family-sheet-pinned-header-viewport": false
     }
   },
   "crons": [

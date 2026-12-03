@@ -783,3 +783,103 @@ html[data-dv-theme="dark"] .apple-family-person-details[open] > .apple-family-pe
 .apple-family-results .photo-family-card-actions .photo-family-download-action {
   gap: 8px;
 }
+
+
+/* Stable family review sheet: render above the app shell, with a permanently visible header. */
+.apple-family-sheet-layer {
+  position: fixed;
+  z-index: 10030;
+  inset: 0;
+  isolation: isolate;
+}
+.apple-family-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(0,0,0,.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.apple-family-sheet-layer > .apple-family-person-body {
+  position: absolute !important;
+  z-index: 1;
+  top: max(12px, env(safe-area-inset-top));
+  bottom: 0;
+  left: 50%;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0 !important;
+  width: min(100%, 760px);
+  height: auto;
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid rgba(128,128,128,.16);
+  border-radius: 24px 24px 0 0;
+  background: var(--apple-bg, #fff);
+  box-shadow: 0 -10px 44px rgba(0,0,0,.18);
+  transform: translateX(-50%);
+}
+.apple-family-person-body > .apple-family-sheet-header {
+  position: relative !important;
+  z-index: 2;
+  top: auto !important;
+  flex: 0 0 56px;
+  min-height: 56px;
+  margin: 0 !important;
+  padding: 0 20px !important;
+  background: rgba(28,28,30,.97);
+}
+.apple-family-person-scroll {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 20px calc(28px + env(safe-area-inset-bottom));
+}
+html[data-dv-theme="dark"] .apple-family-sheet-layer > .apple-family-person-body {
+  --apple-ink: #F5F5F7;
+  --apple-secondary: rgba(235,235,245,.68);
+  --apple-tertiary: rgba(235,235,245,.42);
+  --apple-blue: #0A84FF;
+  --apple-green: #32D74B;
+  --apple-orange: #FF9F0A;
+  --apple-line: rgba(84,84,88,.65);
+  --apple-fill: #1C1C1E;
+  --apple-fill-2: #2C2C2E;
+  --apple-bg: #1C1C1E;
+  color: var(--apple-ink);
+  background: #1C1C1E !important;
+}
+@media (max-width: 520px) {
+  .apple-family-sheet-layer > .apple-family-person-body {
+    top: max(12px, env(safe-area-inset-top));
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+    border: 0;
+    border-radius: 24px 24px 0 0;
+    transform: none;
+  }
+  .apple-family-person-body > .apple-family-sheet-header {
+    padding: 0 16px !important;
+  }
+  .apple-family-person-scroll {
+    padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+}

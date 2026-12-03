@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
@@ -564,6 +565,7 @@ export default function PhotoPage() {
   const [photoCropZoom, setPhotoCropZoom] = useState(1);
   const [photoGuideVisibility, setPhotoGuideVisibility] = useState({ eye: true, center: true, head: true });
   const [photoIssueFocus, setPhotoIssueFocus] = useState('');
+  const [activeFamilySheetIndex, setActiveFamilySheetIndex] = useState(null);
   const [familyNames, setFamilyNames] = useState({});
   const [familyRoles, setFamilyRoles] = useState({});
   const [familyManualChecks, setFamilyManualChecks] = useState({});
@@ -1516,8 +1518,8 @@ export default function PhotoPage() {
                         );
                         const manualChecks = familyManualChecks[index] || [];
                         return <article className={"photo-family-result-card apple-family-person-card tone-" + tone + " status-" + effectiveStatus} key={item.id}>
-                          <details className="apple-family-person-details">
-                            <summary className="apple-family-person-summary" aria-label={"Открыть результат участника " + memberName}>
+                          <details className="apple-family-person-details" open={activeFamilySheetIndex === index}>
+                            <summary className="apple-family-person-summary" aria-label={"Открыть результат участника " + memberName} onClick={event => { event.preventDefault(); setActiveFamilySheetIndex(current => current === index ? null : index); }}>
                               <span className="apple-family-person-summary-photo">
                                 {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" /> : <span>{index + 1}</span>}
                               </span>
@@ -1528,15 +1530,18 @@ export default function PhotoPage() {
                               <span className={"photo-family-status is-" + tone}><i aria-hidden="true"/>{statusLabels[effectiveStatus] || 'Нужна сверка'}</span>
                               <span className="apple-family-person-chevron" aria-hidden="true">›</span>
                             </summary>
-                            <div className="apple-family-person-body" role="dialog" aria-modal="true" aria-label={"Проверка участника " + memberName}>
+                            {activeFamilySheetIndex === index && createPortal(
+                              <div className="apple-family-sheet-layer">
+                                <button type="button" className="apple-family-sheet-backdrop" aria-label="Закрыть карточку участника" onClick={() => setActiveFamilySheetIndex(null)}/>
+                                <div className="apple-family-person-body apple-family-results" role="dialog" aria-modal="true" aria-label={"Проверка участника " + memberName}>
                               <div className="apple-family-sheet-header">
                                 <div className="apple-family-sheet-title">
                                   <strong>{roleLabel}</strong>
                                   <small>{familyNames[index]?.trim() || 'Участник ' + (index + 1) + ' из ' + photoBatchResults.length}</small>
                                 </div>
-                                <button type="button" className="apple-family-sheet-done" onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>Готово</button>
+                                <button type="button" className="apple-family-sheet-done" onClick={() => setActiveFamilySheetIndex(null)}>Готово</button>
                               </div>
-
+                              <div className="apple-family-person-scroll">
                               <div className="apple-family-person-edit">
                                 <label>
                                   <span>Имя</span>
@@ -1690,11 +1695,15 @@ export default function PhotoPage() {
                                   Заменить фото
                                   <input type="file" accept="image/*" disabled={photoBatchBusy || familyExportBusy} onChange={event => { replaceFamilyPhoto(index, event.target.files?.[0]); event.target.value = ''; }}/>
                                 </label>
-                                <button type="button" className="photo-family-danger-action" disabled={photoBatchBusy || familyExportBusy} onClick={() => { if (window.confirm('Удалить участника «' + memberName + '» из семейной проверки?')) removeFamilyPhoto(index); }}>
+                                <button type="button" className="photo-family-danger-action" disabled={photoBatchBusy || familyExportBusy} onClick={() => { if (window.confirm('Удалить участника «' + memberName + '» из семейной проверки?')) { setActiveFamilySheetIndex(null); removeFamilyPhoto(index); } }}>
                                   Удалить участника
                                 </button>
                               </div>
-                            </div>
+                              </div>
+                                </div>
+                              </div>,
+                              document.body
+                            )}
                           </details>
                         </article>;
                       })}

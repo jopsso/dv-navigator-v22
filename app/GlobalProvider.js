@@ -37,6 +37,7 @@ export function GlobalProvider({ children }) {
     const previousViewportHeight = html.style.getPropertyValue('--dv-app-viewport-height');
     const initialViewportHeight = Math.max(
       Number(window.innerHeight) || 0,
+      Number(telegramApp?.viewportStableHeight) || 0,
       Number(telegramApp?.viewportHeight) || 0,
     );
     let keyboardFocusActive = false;
@@ -46,7 +47,6 @@ export function GlobalProvider({ children }) {
 
     try {
       telegramApp?.ready?.();
-      telegramApp?.expand?.();
     } catch {}
 
     const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
@@ -81,17 +81,9 @@ export function GlobalProvider({ children }) {
 
     const syncViewportHeight = () => {
       const visualHeight = Number(window.visualViewport?.height);
+      const stableTelegramHeight = Number(telegramApp?.viewportStableHeight);
       const telegramHeight = Number(telegramApp?.viewportHeight);
       const fallbackHeight = Number(window.innerHeight);
-      const height = Number.isFinite(visualHeight) && visualHeight > 0
-        ? visualHeight
-        : Number.isFinite(telegramHeight) && telegramHeight > 0
-          ? telegramHeight
-          : fallbackHeight;
-
-      if (Number.isFinite(height) && height > 0) {
-        html.style.setProperty('--dv-app-viewport-height', Math.round(height) + 'px');
-      }
 
       const activeElement = document.activeElement;
       const textEntryFocused = activeElement instanceof HTMLElement && (
@@ -103,6 +95,20 @@ export function GlobalProvider({ children }) {
 
       if (textEntryFocused) keyboardFocusActive = true;
       if (!viewportReduced) keyboardFocusActive = false;
+
+      const height = keyboardFocusActive && viewportReduced
+        ? visualHeight
+        : Number.isFinite(stableTelegramHeight) && stableTelegramHeight > 0
+          ? stableTelegramHeight
+          : Number.isFinite(telegramHeight) && telegramHeight > 0
+            ? telegramHeight
+            : Number.isFinite(visualHeight) && visualHeight > 0
+              ? visualHeight
+              : fallbackHeight;
+
+      if (Number.isFinite(height) && height > 0) {
+        html.style.setProperty('--dv-app-viewport-height', Math.round(height) + 'px');
+      }
 
       const shell = document.querySelector('.native-app-shell');
       if (keyboardFocusActive && viewportReduced) shell?.setAttribute('data-keyboard-open', 'true');
@@ -117,6 +123,10 @@ export function GlobalProvider({ children }) {
     try {
       telegramApp?.onEvent?.('viewportChanged', syncViewportHeight);
     } catch {}
+    try {
+      telegramApp?.expand?.();
+    } catch {}
+    syncViewportHeight();
 
     return () => {
       window.removeEventListener('resize', syncViewportHeight);
