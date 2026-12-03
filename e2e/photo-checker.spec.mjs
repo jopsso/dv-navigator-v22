@@ -327,3 +327,38 @@ test('family photo batch remains access-gated for guests', async ({ page }) => {
   await expect(familyCard).toContainText('Проверка всей семьи');
   await expect(familyCard.locator('input[type="file"][multiple]')).toHaveCount(0);
 });
+
+
+test('family member review sheet stays below the Telegram viewport header and exposes its action hierarchy', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/photo');
+  const sheetStyles = await page.evaluate(() => {
+    const sheet = document.createElement('div');
+    sheet.className = 'apple-family-person-body';
+    const header = document.createElement('div');
+    header.className = 'apple-family-sheet-header';
+    sheet.appendChild(header);
+    document.body.appendChild(sheet);
+    const sheetStyle = getComputedStyle(sheet);
+    const headerStyle = getComputedStyle(header);
+    const result = {
+      top: sheetStyle.top,
+      bottom: sheetStyle.bottom,
+      overflowY: sheetStyle.overflowY,
+      headerPosition: headerStyle.position,
+      headerTop: headerStyle.top,
+      headerHeight: headerStyle.minHeight,
+      headerZ: Number(headerStyle.zIndex),
+    };
+    sheet.remove();
+    return result;
+  });
+  expect(sheetStyles.top).toMatch(/12px/);
+  expect(sheetStyles.bottom).toBe('0px');
+  expect(sheetStyles.overflowY).toBe('auto');
+  expect(sheetStyles.headerPosition).toBe('sticky');
+  expect(sheetStyles.headerTop).toBe('0px');
+  expect(sheetStyles.headerHeight).toBe('52px');
+  expect(sheetStyles.headerZ).toBeGreaterThanOrEqual(30);
+  await expect(page.locator('.photo-family-hero')).toBeVisible();
+});

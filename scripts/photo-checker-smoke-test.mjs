@@ -954,8 +954,8 @@ assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
   'the prepared single-photo card shows the four concrete technical JPEG checks');
 assert.match(photoPageSource, /photo-export-audit-disclosure/,
   'the prepared single-photo technical audit is collapsed until requested');
-assert.match(photoPageSource, /photo-family-automated-checks/,
-  'family cards show the final JPEG re-analysis inside a collapsed automated-check disclosure');
+assert.doesNotMatch(photoPageSource, /photo-family-automated-checks/,
+  'family technical checks are consolidated into one collapsed AI report');
 assert.match(photoPageSource, /PHOTO_ANALYSIS_MAX_DIMENSION = 2400/,
   'high-resolution uploads are reduced for model inference while the original remains available for export');
 assert.match(photoPageSource, /analysisResolution/,
@@ -1067,8 +1067,8 @@ assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
   'family next steps use the final JPEG audit after the output has been prepared');
 assert.match(photoPageSource, /photo-family-preview-heading/,
   'family photo comparisons have a readable title and explanation');
-assert.match(photoPageSource, /photo-family-prepared-note/,
-  'the family final-file status is summarized in one compact place');
+assert.match(photoPageSource, /photo-family-prepare-action/,
+  'the JPEG preparation action remains available even when a participant already has a prepared file');
 assert.match(photoDesignSystemSource, /\.photo-result-action-copy strong \{[\s\S]{0,180}font-size:15px/,
   'single-photo corrective action titles use comfortably readable text');
 assert.match(photoDesignSystemSource, /\.photo-result-overview-copy p \{[\s\S]{0,180}font-size:15px/,
@@ -1134,10 +1134,36 @@ assert.match(photoPageSource, /photo-family-next-steps/,
   'family results surface actionable warnings before technical details');
 assert.match(photoPageSource, /<details className="photo-family-full-report"/,
   'full family diagnostics are collapsed by default');
+assert.match(photoPageSource, /Подробный отчёт AI \+/,
+  'raw AI diagnostics live behind one explicitly expandable report');
+assert.match(photoPageSource, /check\.id !== 'eye-sharpness'/,
+  'uncalibrated eye sharpness indices do not appear in the visible recommendation list');
+assert.match(photoPageSource, /Визуальная сверка кадра/,
+  'the manual family checklist is phrased for the frame currently being reviewed');
+assert.match(photoPageSource, /Например, Анна"/,
+  'the family member name placeholder stays short and visible');
+assert.match(photoPageSource, /photo-family-precision-panel/,
+  'family participants can precisely adjust crop zoom and position');
+assert.match(photoPageSource, /getAdjustedPhotoCropPlan\(basePlan,[\s\S]{0,180}adjustment\.shift/,
+  'the same participant crop adjustment is used for JPEG preparation');
+assert.match(photoPageSource, /updateFamilyCropAdjustment/,
+  'editing crop values invalidates an outdated prepared JPEG and saves new crop settings');
+assert.match(photoPageSource, /apple-family-sheet-title/,
+  'the member role and name stay visible inside the sticky sheet header');
+assert.match(photoPageSource, /top: max\(12px, env\(safe-area-inset-top\)\)/,
+  'the participant sheet stays below the Telegram viewport top boundary');
+assert.match(photoPageSource, /className="photo-family-danger-action"/,
+  'the participant destructive action remains available in every review state');
 assert.match(photoPageSource, /getPhotoResultActionPresentation\(\{ id: check\.id/,
   'family AI warnings and unknowns use the same human-readable action copy as single-photo results');
 assert.match(photoPageSource, /photo-family-manual-review/,
-  'manual verification remains required for each prepared family JPEG');
+  'manual verification remains available before and after JPEG preparation');
+assert.doesNotMatch(photoPageSource, /Повторить проверку/,
+  'the redundant manual retry action is removed because replacement and AI-setting changes trigger re-analysis');
+assert.doesNotMatch(photoPageSource, /Сохранить изменения/,
+  'participant name, role and checklist edits are retained without a separate save action');
+assert.match(photoPageSource, /photo-family-replace/,
+  'the replacement action remains visible for all participant review statuses');
 assert.match(photoPageSource, /Скачать архив семьи \(/,
   'family export remains available after each member review');
 const familyArchiveSaveHelperStart = photoPageSource.indexOf('async function saveFamilyArchiveBlob(blob)');
