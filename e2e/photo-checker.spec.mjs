@@ -388,7 +388,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
     actions.className = 'photo-family-card-actions';
     const prepare = document.createElement('button');
     prepare.className = 'photo-family-prepare-action';
-    prepare.textContent = 'Подготовить JPEG (600 × 600)';
+    prepare.textContent = 'Подготовить и скачать фото';
     const replace = document.createElement('label');
     replace.className = 'photo-family-replace';
     replace.textContent = 'Заменить фото';
