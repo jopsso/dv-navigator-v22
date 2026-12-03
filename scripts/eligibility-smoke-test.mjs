@@ -69,6 +69,8 @@ assert.match(page, /hasCompleteChargeabilityAnswers\(eligibilityForm\)/, 'charge
 assert.match(page, /hasCompleteQualificationAnswers\(eligibilityForm\)/, 'qualification step must block until required answers are complete');
 assert.doesNotMatch(page, /Не уверен\(а\)/, 'segmented controls must use the compact Не знаю label');
 assert.doesNotMatch(page, /workSvp7Plus/, 'current UI must not show a separate SVP question');
+const spouseSection = page.split('<h3>Через супруга / супругу</h3>')[1]?.split('<h3>Через родителей</h3>')[0] || '';
+assert.ok(spouseSection.indexOf('Страна рождения супруга / супруги') < spouseSection.indexOf('eligibility-spouse-tip'), 'spouse birth-country selector must appear immediately after the marriage choice and before the explanatory tip');
 assert.match(page, /eligibilityForm\.education === 'not_completed'/, 'work alternative must appear only after No');
 assert.match(page, /<SegmentedChoice/, 'short yes/no questions must use segmented controls');
 assert.match(page, /‹<\/span> Сервисы/, 'wizard and results must include Services navigation');

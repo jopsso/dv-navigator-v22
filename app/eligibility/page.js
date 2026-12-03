@@ -414,16 +414,9 @@ export default function EligibilityPage() {
               </div>
 
               {eligibilityForm.marriedAtEntry === 'yes' && (
-                <div className="eligibility-spouse-tip">
-                  <p>Если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора.</p>
-                  <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <span aria-hidden="true">›</span></button>
-                </div>
-              )}
-
-              {eligibilityForm.marriedAtEntry === 'yes' && (
                 <>
                   <label className="native-field">
-                    <span>Страна рождения супруга(и)</span>
+                    <span>Страна рождения супруга / супруги</span>
                     <div className="eligibility-select-wrap">
                       <select className="native-select" value={eligibilityForm.spouseCountry} onChange={event => updateEligibilityField('spouseCountry', event.target.value)}>
                         <option value="">Выберите страну</option>
@@ -440,6 +433,10 @@ export default function EligibilityPage() {
                       options={YES_NO_UNKNOWN}
                     />
                     <small>Для этого пути оба супруга должны быть указаны в одной заявке и въехать в США вместе.</small>
+                  </div>
+                  <div className="eligibility-spouse-tip">
+                    <p>Если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора.</p>
+                    <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <span aria-hidden="true">›</span></button>
                   </div>
                 </>
               )}
