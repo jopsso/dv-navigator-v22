@@ -899,7 +899,7 @@ export default function PhotoPage() {
 
       // Do not send mobile users to a raw blob: page when the WebView cannot share files.
       if (isMobileDevice) {
-        setPhotoDownloadMessage('На этом устройстве системное сохранение JPEG недоступно. Используйте кнопку «Отправить себе в Telegram», чтобы передать файл в чат.');
+        setPhotoDownloadMessage('Системное меню сохранения недоступно в этом WebView. Откройте DV Navigator в браузере устройства и повторите попытку.');
         return;
       }
 
