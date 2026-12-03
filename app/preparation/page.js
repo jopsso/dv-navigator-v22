@@ -40,7 +40,7 @@ const SUBMISSION_CHECKS = [
   {
     id: 'submission_files_ready',
     title: 'Подготовить актуальные фото и скан паспорта',
-    detail: 'Фото каждого участника — JPEG 600 × 600 px. Скан биографической и подписной страниц паспорта нужен основному заявителю, если не действует официальное исключение.',
+    detail: 'Свежие фото каждого участника — JPEG 600 × 600 px, не использованные в прошлых циклах. Скан биографической и подписной страниц паспорта нужен основному заявителю, если не действует официальное исключение.',
   },
   {
     id: 'submission_confirmation_saved',
@@ -507,7 +507,7 @@ export default function PreparationPage() {
                   <span className={'pp-step-indicator' + (feeReady ? ' is-complete' : '')}>{feeReady ? <Icon name="check" size={14} /> : '5'}</span>
                 </button>
                 <button type="button" className="pp-step-open" onClick={() => window.open(E_DV_URL, '_blank', 'noopener,noreferrer')}>
-                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Невозвратный сбор оплачивается при регистрации на dvprogram.state.gov. Проверьте поддержку международных платежей.</small></span>
+                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Невозвратный сбор оплачивается при регистрации на dvprogram.state.gov. Сбор $1 невозвратный и оплачивается через официальный портал. Это не визовый сбор $330, который оплачивается отдельно при оформлении визы после отбора.</small></span>
                   <Icon name="external-link" size={16} />
                 </button>
               </div>

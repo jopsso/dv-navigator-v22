@@ -39,6 +39,8 @@ assert.match(page, /Паспорт, латиница ФИО и скан разв
 assert.match(page, /Аудит состава семьи/);
 assert.match(page, /Пакет фотографий 600/);
 assert.match(page, /официального сбора \$1/);
+assert.match(page, /не визовый сбор \\$330/);
+assert.match(page, /не использованные в прошлых циклах/);
 assert.match(page, /Данные для быстрой вставки в анкету/);
 assert.match(page, /Last \/ Family Name/);
 assert.match(page, /Middle Name/);
