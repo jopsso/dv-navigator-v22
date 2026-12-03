@@ -515,3 +515,121 @@
     transition: none !important;
   }
 }
+
+
+/* Override the older assistant rules that previously fixed the composer over the tab bar. */
+@media (max-width: 700px) {
+  .native-app-shell .service-workspace--assistant {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .native-app-shell .service-workspace--assistant .native-assistant-wrapper--edge-to-edge {
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-thread {
+    display: flex;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 0;
+    flex-direction: column;
+    padding-bottom: 4px !important;
+    overflow-y: auto;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-welcome {
+    padding: 12px !important;
+    gap: 6px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-welcome > p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-starters {
+    display: grid;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-starters button {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-message.is-user {
+    align-self: flex-end;
+    margin: 0 0 0 auto !important;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 18px 18px 4px 18px;
+    background: #0A84FF;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-message.is-user .dv-assistant-message-role {
+    display: none !important;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-sources a.dv-assistant-source-row {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) 14px;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-sources a.dv-assistant-source-row:last-child {
+    border-bottom: 0;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-source-row .dv-assistant-source-copy {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    line-height: 1.4;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-source-row .dv-assistant-external-icon {
+    justify-self: end;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8px 9px 6px !important;
+    z-index: 30;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer-main textarea {
+    min-height: 40px !important;
+    height: 40px;
+    max-height: 110px;
+    padding: 9px 13px !important;
+    overflow-y: hidden;
+    resize: none;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer-main > button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex: 0 0 36px;
+  }
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer-bottom {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 7px;
+  }
+}
+@media (max-width: 360px) {
+  .native-app-shell .service-workspace--assistant .dv-assistant-composer {
+    padding: 8px 8px 6px !important;
+  }
+}
