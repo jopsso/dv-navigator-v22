@@ -9,7 +9,8 @@
       "fix/family-photo-settings-layout": false,
       "fix/family-member-review-sheet": false,
       "fix/family-member-sheet-polish": false,
-      "fix/family-member-sheet-release-polish": false
+      "fix/family-member-sheet-release-polish": false,
+      "fix/family-photo-download-easy-consent": false
     }
   },
   "crons": [
