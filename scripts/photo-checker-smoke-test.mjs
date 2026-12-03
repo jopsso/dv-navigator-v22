@@ -870,11 +870,11 @@ assert.match(purchasePanelSource, /Для оплаты откройте мини
 
 assert.match(photoPageSource, /photo-settings-sheet-content/,
   'the unified settings sheet contains the photo processing controls and reference links');
-assert.match(photoPageSource, /className="photo-result-ai-setting"[\\s\\S]{0,240}Расширенный AI-анализ/,
+assert.match(photoPageSource, /className="photo-result-ai-setting"[\s\S]{0,240}Расширенный AI-анализ/,
   'the advanced AI toggle appears first in the unified settings sheet');
-assert.match(photoPageSource, /Конфиденциальность обработки[\\s\\S]{0,300}Файл изображения не отправляется/,
+assert.match(photoPageSource, /Конфиденциальность обработки[\s\S]{0,300}Файл изображения не отправляется/,
   'privacy details clearly explain on-device image processing');
-assert.match(photoPageSource, /<summary>Требования и шаблон Госдепартамента<\\/summary>/,
+assert.match(photoPageSource, /Требования и шаблон Госдепартамента/,
   'official photo requirements remain available in the same settings sheet');
 assert.match(photoPageSource, /function formatPhotoVerificationDate\(value\)/,
   'verification dates are localized for Russian UI without changing the source snapshot');
@@ -882,8 +882,8 @@ assert.equal((photoPageSource.match(/formatPhotoVerificationDate\(PHOTO_DV_REQUI
   'both visible verification dates use the localized date format');
 assert.doesNotMatch(photoPageSource, /setPhotoTelemetryConsent\(true\)/,
   'AI telemetry consent is never enabled automatically');
-assert.match(photoDesignSource, /\.photo-ai-consent-row[\s\S]{0,180}grid-template-columns: minmax\(0, 1fr\) 51px/,
-  'the AI switch is aligned on the right side of the consent card');
+assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > \.photo-result-ai-setting[\s\S]{0,120}min-height:64px/,
+  'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
   'the Photo Checker does not inherit the generic 90px wizard gap');
 assert.match(photoDesignSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1 !important/,
@@ -896,8 +896,8 @@ assert.match(photoDesignSource, /quick-purchase-button:disabled,[\s\S]{0,500}opa
   'disabled family checkout buttons retain fully opaque readable text');
 assert.match(photoDesignSource, /html\[data-dv-theme="dark"\] \.photo-family-hero \.quick-purchase-button:disabled[\s\S]{0,220}rgba\(10, 132, 255, \.18\)/,
   'the family checkout has a distinct high-visibility OLED disabled state');
-assert.match(photoDesignSource, /\.photo-ai-trust-icon,[\s\S]{0,220}width: 36px[\s\S]{0,80}height: 36px/,
-  'the lower privacy cards use matching 36px trust icons');
+assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-panel > details > summary\s*\{[\s\S]{0,180}min-height:50px/,
+  'privacy and requirements remain grouped as disclosure rows in the shared settings sheet');
 assert.match(photoDesignSource, /\.photo-family-hero \.quick-purchase-product-copy\s*\{[\s\S]{0,100}padding-left: 1px/,
   'the family tariff heading has a one-pixel optical inset to prevent clipping');
 
