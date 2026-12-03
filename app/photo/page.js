@@ -929,12 +929,32 @@ export default function PhotoPage() {
       return;
     }
 
+    const existingPreparedWarningIndex = photoBatchResults.findIndex(item => (
+      item.finalBlob && (
+        !item.finalTechnicalReport
+        || item.finalTechnicalReport.technicalStatus !== 'pass'
+        || !item.finalVisualReport
+        || (item.finalVisualReport.warningCount || 0) > 0
+      )
+    ));
+    if (existingPreparedWarningIndex >= 0) {
+      const blockedItem = photoBatchResults[existingPreparedWarningIndex];
+      const warning = blockedItem.finalVisualReport?.checks?.find(check => check.status === 'warning');
+      setFamilyExportMessage(
+        'Архив пока не сформирован: готовый JPEG участника '
+        + getFamilyRoleLabel(familyRoles[existingPreparedWarningIndex] || blockedItem.role, existingPreparedWarningIndex, photoBatchResults, familyRoles)
+        + ' требует исправления. ' + (warning?.detail || 'Замените фото и выполните проверку повторно.')
+      );
+      return;
+    }
+
     setFamilyExportBusy(true);
-    setFamilyExportMessage('Подготавливаем отдельный JPEG для каждого заявителя…');
+    setFamilyExportMessage('Подготавливаем JPEG для участников, у которых он ещё не готов…');
     const prepared = [];
     try {
       for (let index = 0; index < photoBatchResults.length; index += 1) {
         const item = photoBatchResults[index];
+        if (item.finalBlob && item.finalUrl && item.finalTechnicalReport && item.finalVisualReport) continue;
         if (!item.landmarks || item.overallStatus === 'warning' || item.overallStatus === 'technical-warning') {
           throw new Error('Сначала исправьте автоматические замечания для ' + (familyNames[index] || item.name) + '.');
         }
@@ -986,7 +1006,11 @@ export default function PhotoPage() {
         if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
         return { ...item, finalUrl: output.url, finalBlob: output.blob, finalVisualReport: output.finalVisualReport, finalTechnicalReport: output.finalTechnicalReport, finalAnalysisMode: output.finalAnalysisMode, finalCropMetrics: output.finalCropMetrics, finalColorSpaceObserved: output.finalColorSpaceObserved };
       }));
-      setFamilyManualChecks({});
+      setFamilyManualChecks(current => {
+        const next = { ...current };
+        prepared.forEach(({ index }) => { next[index] = []; });
+        return next;
+      });
       setFamilyExportMessage('Итоговые JPEG подготовлены и повторно проверены. Откройте каждую карточку, осмотрите готовый кадр и завершите ручную сверку; затем скачайте архив.');
     } catch (error) {
       prepared.forEach(item => URL.revokeObjectURL(item.url));
