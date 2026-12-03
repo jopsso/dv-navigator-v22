@@ -5,23 +5,27 @@ import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import { COUNTRIES } from '../../lib/countries.mjs';
-import { evaluateDvEligibility, isBirthCountryEligible } from '../../lib/eligibility.mjs';
+import {
+  evaluateDvEligibility,
+  hasCompleteChargeabilityAnswers,
+  hasCompleteQualificationAnswers,
+  isBirthCountryEligible,
+} from '../../lib/eligibility.mjs';
 import { Icon } from '../components/AppUi';
 import './eligibility.css';
 
 const EMPTY_ELIGIBILITY_FORM = {
   cycle: 'DV-2027',
   birthCountry: '',
-  marriedAtEntry: 'unknown',
+  marriedAtEntry: '',
   spouseCountry: '',
-  spouseWillEnterTogether: 'unknown',
+  spouseWillEnterTogether: '',
   motherCountry: '',
   fatherCountry: '',
-  parentBornOrResidentInBirthCountry: 'unknown',
+  parentBornOrResidentInBirthCountry: '',
   education: '',
-  workTwoYearsLastFive: 'unknown',
-  workJobZone45: 'unknown',
-  workSvp7Plus: 'unknown',
+  workTwoYearsLastFive: '',
+  workQualificationConfirmed: '',
   occupation: '',
 };
 
@@ -29,9 +33,13 @@ const OFFICIAL_DV_INSTRUCTIONS = 'https://travel.state.gov/content/travel/en/us-
 const OFFICIAL_DV_QUALIFICATIONS = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-if-you-are-selected/diversity-visa-confirm-your-qualifications.html';
 const ONET_SEARCH = 'https://www.onetonline.org/find/';
 
-const YES_NO_UNKNOWN = [
+const YES_NO = [
   { value: 'yes', label: 'Да' },
   { value: 'no', label: 'Нет' },
+];
+
+const YES_NO_UNKNOWN = [
+  ...YES_NO,
   { value: 'unknown', label: 'Не знаю' },
 ];
 
@@ -201,6 +209,10 @@ export default function EligibilityPage() {
       setEligibilityStep(skipChargeabilityStep ? 2 : 1);
       return;
     }
+    if (eligibilityStep === 1 && !hasCompleteChargeabilityAnswers(eligibilityForm)) {
+      setEligibilityError('Ответьте на обязательные вопросы и укажите страны родителей, если выбрали этот путь.');
+      return;
+    }
     setEligibilityError('');
     setEligibilityStep(2);
   }
@@ -212,8 +224,10 @@ export default function EligibilityPage() {
       setEligibilityStep(0);
       return;
     }
-    if (!eligibilityForm.education) {
-      setEligibilityError('Укажите образование.');
+    if (!hasCompleteQualificationAnswers(eligibilityForm)) {
+      setEligibilityError(!eligibilityForm.education
+        ? 'Укажите образование.'
+        : 'Ответьте на вопросы о трудовом опыте и квалификации профессии.');
       setEligibilityStep(2);
       return;
     }
@@ -395,21 +409,14 @@ export default function EligibilityPage() {
                   label="Состоите ли вы в законном браке?"
                   value={eligibilityForm.marriedAtEntry}
                   onChange={value => updateEligibilityField('marriedAtEntry', value)}
-                  options={YES_NO_UNKNOWN}
+                  options={YES_NO}
                 />
               </div>
 
               {eligibilityForm.marriedAtEntry === 'yes' && (
-                <div className="eligibility-spouse-tip">
-                  <p>Если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора.</p>
-                  <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <span aria-hidden="true">›</span></button>
-                </div>
-              )}
-
-              {eligibilityForm.marriedAtEntry === 'yes' && (
                 <>
                   <label className="native-field">
-                    <span>Страна рождения супруга(и)</span>
+                    <span>Страна рождения супруга / супруги</span>
                     <div className="eligibility-select-wrap">
                       <select className="native-select" value={eligibilityForm.spouseCountry} onChange={event => updateEligibilityField('spouseCountry', event.target.value)}>
                         <option value="">Выберите страну</option>
@@ -426,6 +433,10 @@ export default function EligibilityPage() {
                       options={YES_NO_UNKNOWN}
                     />
                     <small>Для этого пути оба супруга должны быть указаны в одной заявке и въехать в США вместе.</small>
+                  </div>
+                  <div className="eligibility-spouse-tip">
+                    <p>Если каждый супруг самостоятельно соответствует требованиям DV, муж и жена могут подать отдельные заявки, указав друг друга и всех соответствующих детей. Это создаёт для семьи две отдельные возможности отбора.</p>
+                    <button type="button" onClick={() => handleNav('photo')}>Подготовить семейные фото <span aria-hidden="true">›</span></button>
                   </div>
                 </>
               )}
@@ -453,7 +464,7 @@ export default function EligibilityPage() {
                     <span>Страна рождения матери</span>
                     <div className="eligibility-select-wrap">
                       <select className="native-select" value={eligibilityForm.motherCountry} onChange={event => updateEligibilityField('motherCountry', event.target.value)}>
-                        <option value="">Не указывать</option>
+                        <option value="">Выберите страну</option>
                         {COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
                       </select>
                     </div>
@@ -462,7 +473,7 @@ export default function EligibilityPage() {
                     <span>Страна рождения отца</span>
                     <div className="eligibility-select-wrap">
                       <select className="native-select" value={eligibilityForm.fatherCountry} onChange={event => updateEligibilityField('fatherCountry', event.target.value)}>
-                        <option value="">Не указывать</option>
+                        <option value="">Выберите страну</option>
                         {COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
                       </select>
                     </div>
@@ -495,7 +506,7 @@ export default function EligibilityPage() {
                 options={[
                   { value: 'completed', label: 'Да' },
                   { value: 'not_completed', label: 'Нет' },
-                  { value: 'unsure', label: 'Не уверен(а)' },
+                  { value: 'unsure', label: 'Не знаю' },
                 ]}
               />
               <small>Речь о формальном начальном и среднем образовании или его признанном эквиваленте. GED и только заочное обучение сами по себе не заменяют это требование.</small>
@@ -505,44 +516,35 @@ export default function EligibilityPage() {
               <div className="native-sub-fields eligibility-work-alternative">
                 <h3>Альтернатива: трудовой опыт</h3>
                 <div className="native-field">
-                  <span>Есть ли у вас не менее двух лет квалифицируемого опыта за последние пять лет?</span>
+                  <span>Есть ли у вас не менее 2 лет опыта по этой профессии за последние 5 лет?</span>
                   <SegmentedChoice
-                    label="Есть ли у вас не менее двух лет опыта за последние пять лет?"
+                    label="Есть ли у вас не менее 2 лет опыта по этой профессии за последние 5 лет?"
                     value={eligibilityForm.workTwoYearsLastFive}
                     onChange={value => updateEligibilityField('workTwoYearsLastFive', value)}
-                    options={YES_NO_UNKNOWN}
-                  />
-                </div>
-                <div className="native-field">
-                  <span>Требует ли ваша профессия значительной подготовки или длительного обучения (Job Zone 4–5 в O*NET)?</span>
-                  <SegmentedChoice
-                    label="Относится ли профессия к Job Zone 4 или 5 в O*NET?"
-                    value={eligibilityForm.workJobZone45}
-                    onChange={value => updateEligibilityField('workJobZone45', value)}
-                    options={YES_NO_UNKNOWN}
-                  />
-                </div>
-                <div className="native-field">
-                  <span>Требует ли профессия не менее двух лет подготовки или опыта (SVP 7.0 или выше)?</span>
-                  <SegmentedChoice
-                    label="Требует ли профессия не менее двух лет подготовки или опыта?"
-                    value={eligibilityForm.workSvp7Plus}
-                    onChange={value => updateEligibilityField('workSvp7Plus', value)}
-                    options={YES_NO_UNKNOWN}
+                    options={YES_NO}
                   />
                 </div>
                 <label className="native-field">
-                  <span>Название вашей профессии (необязательно)</span>
+                  <span>Название вашей профессии</span>
                   <input className="native-input" value={eligibilityForm.occupation} onChange={event => updateEligibilityField('occupation', event.target.value)} placeholder="Например: инженер-механик" />
                 </label>
                 <a className="native-list-item eligibility-onet-link" href={ONET_SEARCH} target="_blank" rel="noreferrer">
                   <div className="list-icon"><Icon name="search" size={18} /></div>
                   <div className="list-body">
                     <strong>Проверить профессию в O*NET</strong>
-                    <span>Официальная база профессий США</span>
+                    <span>Найдите профессию и сверьте её категорию</span>
                   </div>
                   <span className="eligibility-chevron" aria-hidden="true">›</span>
                 </a>
+                <div className="native-field">
+                  <span>Подтверждён ли уровень профессии в O*NET (Job Zone 4–5 / SVP ≥ 7.0)?</span>
+                  <SegmentedChoice
+                    label="Подтверждён ли уровень профессии в O*NET (Job Zone 4–5 / SVP 7.0 или выше)?"
+                    value={eligibilityForm.workQualificationConfirmed}
+                    onChange={value => updateEligibilityField('workQualificationConfirmed', value)}
+                    options={YES_NO_UNKNOWN}
+                  />
+                </div>
               </div>
             )}
 
@@ -625,10 +627,10 @@ export default function EligibilityPage() {
             )}
 
             <div className="eligibility-result-footer">
-              <p>Оценка носит информационный характер. Окончательное решение принимает Госдепартамент США.</p>
               <a href={eligibilityResult.cycleListSource || OFFICIAL_DV_INSTRUCTIONS} target="_blank" rel="noreferrer">
                 Официальные инструкции <span aria-hidden="true">›</span>
               </a>
+              <p>Оценка носит информационный характер. Окончательное решение принимает Госдепартамент США.</p>
             </div>
           </>
         )}
@@ -652,12 +654,15 @@ export default function EligibilityPage() {
                 className="btn-primary"
                 type="button"
                 onClick={continueEligibility}
-                disabled={eligibilityStep === 0 && (!eligibilityForm.birthCountry || cycleConfigLoading || cycleConfigCycle !== eligibilityForm.cycle)}
+                disabled={
+                  (eligibilityStep === 0 && (!eligibilityForm.birthCountry || cycleConfigLoading || cycleConfigCycle !== eligibilityForm.cycle))
+                  || (eligibilityStep === 1 && !hasCompleteChargeabilityAnswers(eligibilityForm))
+                }
               >
                 Продолжить
               </button>
             ) : (
-              <button className="btn-primary" type="button" onClick={runEligibilityCheck} disabled={eligibilitySaving || !eligibilityForm.education}>
+              <button className="btn-primary" type="button" onClick={runEligibilityCheck} disabled={eligibilitySaving || !hasCompleteQualificationAnswers(eligibilityForm)}>
                 {eligibilitySaving && <span className="native-spinner native-spinner-inline" aria-hidden="true" />}
                 {eligibilitySaving ? 'Проверяем...' : 'Проверить'}
               </button>

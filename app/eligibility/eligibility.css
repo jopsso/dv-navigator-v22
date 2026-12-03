@@ -459,3 +459,25 @@ html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .el
     align-items: flex-start;
   }
 }
+
+
+/* Keep the two final eligibility criteria inside one native grouped card. */
+.service-workspace--eligibility .eligibility-criteria-list {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.service-workspace--eligibility .eligibility-criteria-list .eligibility-criteria-row {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.service-workspace--eligibility .eligibility-criteria-list .eligibility-criteria-row + .eligibility-criteria-row {
+  border-top: .5px solid var(--line);
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-criteria-list {
+  background: #1C1C1E;
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-criteria-list .eligibility-criteria-row + .eligibility-criteria-row {
+  border-top-color: rgba(84,84,88,.62);
+}

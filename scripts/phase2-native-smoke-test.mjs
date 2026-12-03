@@ -31,7 +31,7 @@ assert.match(eligibility, /eligibilityHistoryMessage/);
 for (const field of [
   'birthCountry', 'marriedAtEntry', 'spouseCountry', 'spouseWillEnterTogether',
   'motherCountry', 'fatherCountry', 'parentBornOrResidentInBirthCountry',
-  'education', 'workTwoYearsLastFive', 'workJobZone45', 'workSvp7Plus', 'occupation',
+  'education', 'workTwoYearsLastFive', 'workQualificationConfirmed', 'occupation',
 ]) assert.ok(eligibility.includes(field), `Eligibility form retains ${field}`);
 
 assert.match(eligibility, /OFFICIAL_DV_QUALIFICATIONS/);
