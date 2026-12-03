@@ -493,7 +493,7 @@ test('family member sheet uses a full-width preview, clean status row and hides 
   expect(metrics.bottom).toBe('0px');
   expect(metrics.overflowY).toBe('auto');
   expect(metrics.headerPosition).toBe('relative');
-  expect(metrics.headerTop).toBe('auto');
+  expect(metrics.headerTop).toBe('0px');
   expect(metrics.headerHeight).toBe('56px');
   expect(metrics.headerZ).toBeGreaterThanOrEqual(2);
   expect(metrics.headerOutsideScroller).toBe(true);
