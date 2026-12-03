@@ -89,7 +89,7 @@ assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAud
 assert.match(photoPage, /photo-export-result-card/,
   'the final single-photo result uses the compact prepared JPEG card');
 assert.match(photoPage, /photoBatchCancelRef\.current = true/);
-assert.match(photoPage, /retryPhotoBatchItem\(index\)/);
+assert.match(photoPage, /async function replaceFamilyPhoto\(index,file\)[\s\S]{0,350}inspectBrowserPhotoFile\(file/);
 assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAudit/,
   'single-photo export does not use the removed manual-check download gate');
 assert.doesNotMatch(photoPage, /hasJpegName|nameLooksJpeg/);
