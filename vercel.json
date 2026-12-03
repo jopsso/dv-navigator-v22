@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "main": true,
-      "feature/single-photo-result-redesign": false
+      "feature/single-photo-result-redesign": false,
+      "feature/photo-export-result-cleanup": false
     }
   },
   "crons": [

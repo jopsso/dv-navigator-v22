@@ -51,8 +51,8 @@ async function waitForPhotoResultWithDiagnostics(page, scenario) {
       isClosed: page.isClosed(),
       pageErrors,
       consoleErrors,
-      body: await page.locator('body').innerText().catch(() => '<body unavailable>'),
-      progress: await page.locator('[aria-label="Стадия AI-анализа"]').innerText().catch(() => null),
+      body: await page.locator('body').innerText({ timeout: 1000 }).catch(() => '<body unavailable>'),
+      progress: await page.locator('[aria-label="Стадия AI-анализа"]').innerText({ timeout: 1000 }).catch(() => null),
       uploadInputCount: await page.locator('.photo-dropzone input[type="file"]').count().catch(() => -1),
     };
     console.log('PHOTO RESULT DEBUG ' + JSON.stringify(debug));
@@ -78,6 +78,10 @@ async function makeImageFile(page, mimeType) {
 }
 
 test('Photo Checker trusts file signatures and keeps diagnostics behind the detailed report', async ({ page }) => {
+  // This scenario covers upload, settings, disclosures, crop controls and replacement on mobile.
+  test.setTimeout(90_000);
+  page.setDefaultTimeout(7000);
+  const checkpoint = label => console.log('PHOTO E2E CHECKPOINT: ' + label);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://storage.googleapis.com/**', route => route.abort());
@@ -94,6 +98,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
 
   // Local decoding and AI checks finish before the result view appears; allow the full analysis window.
   await waitForPhotoResultWithDiagnostics(page, 'signature-mismatch');
+  checkpoint('result rendered');
   await expect(page.locator('.photo-preview-wrap img')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.photo-crop-stage')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.photo-result-guidance')).toBeVisible();
@@ -108,15 +113,28 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-result-action-count')).toHaveText('0/4');
   await expect(page.locator('.photo-result-more-checks > summary')).toContainText('Все требования к внешнему виду (6)');
   await expect(page.locator('.photo-result-purchase')).toContainText('Подготовить файл · 129 ★');
+  checkpoint('result assertions passed');
 
-  const settings = page.locator('.photo-result-settings');
+  await expect(page.locator('.photo-result-overview .photo-result-settings')).toHaveCount(0);
+  const titleRow = page.locator('.photo-page-title-row');
+  await expect(titleRow.getByRole('heading', { name: 'Проверка фото' })).toBeVisible();
+  const settings = page.locator('.photo-page-settings');
+  await expect(settings).toBeVisible();
   await settings.locator(':scope > summary').click();
-  const settingsPanel = page.locator('.photo-result-settings-panel');
+  const settingsPanel = page.locator('.photo-settings-sheet-content');
   await expect(settingsPanel).toBeVisible();
+  await expect(settingsPanel).toHaveAttribute('role', 'dialog');
+  await expect(settingsPanel).toContainText('Конфиденциальность обработки');
+  await expect(settingsPanel).toContainText('Расширенный AI-анализ');
+  await expect(settingsPanel).toContainText('Требования и шаблон Госдепартамента');
+  await expect(settingsPanel.locator('.photo-result-purchase-export')).toHaveCount(0);
   const settingsBounds = await settingsPanel.boundingBox();
-  expect(settingsBounds.x).toBeGreaterThanOrEqual(15);
-  expect(settingsBounds.x + settingsBounds.width).toBeLessThanOrEqual(376);
-  await settings.locator(':scope > summary').click();
+  expect(Math.abs(settingsBounds.x)).toBeLessThanOrEqual(1);
+  expect(settingsBounds.width).toBeGreaterThanOrEqual(389);
+  expect(settingsBounds.y + settingsBounds.height).toBeGreaterThanOrEqual(843);
+  await settingsPanel.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(settings).not.toHaveJSProperty('open', true);
+  checkpoint('settings sheet opened and closed via its visible close action');
 
   const precision = page.locator('.photo-result-precision-panel');
   await precision.locator(':scope > summary').click();
@@ -129,6 +147,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   expect(precisionLayout.panelWidth).toBeGreaterThanOrEqual(precisionLayout.actionsWidth - 1);
   expect(precisionLayout.offset).toBeLessThanOrEqual(1);
   await precision.locator(':scope > summary').click();
+  checkpoint('precision disclosure passed');
 
   const automatedChecks = page.locator('.photo-result-automated-checks');
   await automatedChecks.locator(':scope > summary').click();
@@ -138,6 +157,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   );
   expect(automatedIndicator).toBe('−');
   await automatedChecks.locator(':scope > summary').click();
+  checkpoint('automated checks disclosure passed');
 
   await page.locator('.photo-result-purchase').scrollIntoViewIfNeeded();
   await expect(page.locator('.photo-result-sticky-action-bar .btn-primary')).toHaveCount(0);
@@ -162,6 +182,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   expect(resultOrder.preview).toBeLessThan(resultOrder.guidance);
   expect(resultOrder.guidance).toBeLessThan(resultOrder.purchase);
   expect(resultOrder.previewBeforeChecklist).toBe(true);
+  checkpoint('sticky bar and result order passed');
 
   const gridToggle = page.getByRole('button', { name: 'Сетка проверки' });
   const cleanToggle = page.getByRole('button', { name: 'Чистый кадр' });
@@ -175,6 +196,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await gridToggle.click();
   await expect(gridToggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.photo-crop-guide-layer')).toBeVisible();
+  checkpoint('crop toggles passed');
 
   const fullReport = page.locator('.photo-result-full-report');
   await expect(fullReport).toHaveJSProperty('open', false);
@@ -191,8 +213,10 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-result-source-note')).toContainText('не означают, что готовый файл не соответствует требованиям');
   await expect(page.locator('.photo-result-file-meta')).toContainText('PNG');
   await expect(page.locator('.photo-result-file-meta')).toContainText('600 × 800 px');
+  checkpoint('detailed report passed');
 
   await page.getByRole('button', { name: 'Заменить' }).click();
+  checkpoint('replace action passed');
   const jpegBytes = await makeImageFile(page, 'image/jpeg');
   await page.locator('.photo-dropzone input[type="file"]').setInputFiles({
     name: 'portrait.png',
@@ -202,6 +226,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-crop-stage')).toBeVisible();
   await expect(page.locator('.photo-result-overview')).toBeVisible();
   await expect(page.locator('.photo-result-output-spec')).toBeVisible();
+  checkpoint('replacement upload passed');
 });
 test('high-resolution mobile uploads use a capped local inference copy and keep file metadata in the detailed report', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

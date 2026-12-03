@@ -46,8 +46,28 @@ jobs:
       - name: Install pinned Playwright without changing project manifests
         run: npm install --no-save --no-audit --no-fund @playwright/test@1.65.1
 
-      - name: Install Chromium and WebKit for mobile browser profiles
-        run: npx playwright install --with-deps chromium webkit
+      - name: Restore Playwright browser cache
+        id: playwright-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.65.1-${{ hashFiles('package-lock.json') }}-chromium-webkit
+          restore-keys: |
+            ${{ runner.os }}-playwright-1.65.1-
+
+      - name: Install Chromium and WebKit system dependencies
+        run: npx playwright install-deps chromium webkit
+
+      - name: Install Chromium and WebKit browsers
+        id: playwright-install
+        run: npx playwright install chromium webkit
+
+      - name: Save Playwright browser cache
+        if: steps.playwright-install.outcome == 'success' && steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.65.1-${{ hashFiles('package-lock.json') }}-chromium-webkit
 
       - name: Test ONNX worker in iPhone Safari and Pixel Chromium emulation
         run: npx playwright test --config=playwright.photo-model.config.mjs e2e/photo-accessory-mobile.spec.mjs

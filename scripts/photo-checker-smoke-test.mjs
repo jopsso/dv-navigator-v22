@@ -776,9 +776,26 @@ assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
   'family analysis can be stopped after the current file');
 assert.match(photoPageSource, /retryPhotoBatchItem\(index\)/,
   'failed family images can be rechecked individually');
-assert.match(photoPageSource, /canDownloadPhotoExport\(\{ audit: photoExportAudit/);
+assert.doesNotMatch(photoPageSource, /photoExportDownloadAllowed|canDownloadPhotoExport/,
+  'the single-photo JPEG download is not locked behind a second manual checklist');
+assert.doesNotMatch(photoPageSource, /Ручная сверка итогового файла/,
+  'the prepared single-photo card does not repeat the preview checklist');
+assert.doesNotMatch(photoPageSource, /photoExportAudit\?\.checks/,
+  'the prepared JPEG card does not render a duplicate long audit list');
+assert.match(photoPageSource, /photo-page-settings/,
+  'single-photo settings live in the page heading');
+assert.match(photoPageSource, /photo-export-result-card/,
+  'the final JPEG uses the compact prepared-file card');
+assert.match(photoPageSource, /photo-export-audit-disclosure/,
+  'technical JPEG details stay behind one collapsed disclosure');
+assert.match(photoPageSource, /Сохранить JPEG/,
+  'the prepared JPEG can be saved directly');
+assert.match(photoPageSource, /Отправить себе в Telegram/,
+  'the prepared JPEG offers native file sharing');
 assert.match(photoPageSource, /photoExportRunRef\.current/,
   'export generation is guarded against concurrent clicks');
+assert.match(photoPageSource, /navigator\.share\(\{[\s\S]{0,180}files: \[file\]/,
+  'the Telegram handoff uses the native file-sharing surface when available');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
 assert.match(photoPageSource, /async function inspectPhoto\(file, allowMediaPipeMetrics = photoTelemetryConsent\)/,
@@ -877,8 +894,12 @@ assert.match(photoPageSource, /apple-photo-export-success/,
 assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-result-preview-card") && /order:2/.test(photoDesignSource),
   'the photo preview is prioritized ahead of the recommendation list');
 
-assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-export-audit") && /order:11/.test(photoDesignSource),
-  'the final JPEG audit remains below the main photo and guidance');
+assert.ok(photoDesignSource.includes(".photo-export-result-card") && photoDesignSource.includes(".photo-export-audit-disclosure"),
+  'the compact prepared JPEG card presents the technical audit only on demand');
+assert.ok(photoDesignSource.includes(".photo-page-settings .photo-result-settings-panel") && photoDesignSource.includes("bottom:0!important") && photoDesignSource.includes("width:100%!important"),
+  'single-photo settings open as a full-width bottom sheet');
+assert.ok(photoDesignSource.includes("rgba(28,28,30,.92)") && photoDesignSource.includes(".photo-result-sticky-action-bar.is-export-ready"),
+  'the prepared-photo action bar stays opaque in dark mode and fits three actions');
 assert.ok(photoDesignSource.includes(".apple-photo-result-screen .photo-result-guidance") && /order:3/.test(photoDesignSource),
   'the recommendation list follows the photo preview');
 
@@ -911,8 +932,12 @@ assert.match(photoPageSource, /item\.finalVisualReport\.warningCount \|\| 0\) > 
   'family archive export remains blocked while the prepared JPEG has automatic warnings');
 assert.match(photoPageSource, /Архив пока не сформирован: итоговый JPEG/,
   'family archive gives a specific explanation when final photo audit blocks the ZIP');
-assert.match(photoPageSource, /photoExportInsights\.actions\.map\(action/,
-  'single-photo results show corrective guidance from the final JPEG audit, not only from the source image');
+assert.doesNotMatch(photoPageSource, /photoExportInsights\.actions\.map\(action/,
+  'single-photo prepared results do not duplicate visual guidance already shown before export');
+assert.match(photoPageSource, /photoExportMeta\.technicalReport\?\.checks/,
+  'the prepared single-photo card shows the four concrete technical JPEG checks');
+assert.match(photoPageSource, /photo-export-audit-disclosure/,
+  'the prepared single-photo technical audit is collapsed until requested');
 assert.match(photoPageSource, /photo-family-final-audit/,
   'family cards show the re-analysis results for each prepared JPEG');
 assert.match(photoPageSource, /PHOTO_ANALYSIS_MAX_DIMENSION = 2400/,
@@ -934,8 +959,10 @@ assert.match(photoPageSource, /className="bottom-action-bar(?: photo-result-stic
   'the standard bottom action bar remains unchanged');
 assert.doesNotMatch(photoPageSource, /is-replace-only/,
   'Photo Checker must not apply a special replace-only bottom-bar layout');
-assert.match(photoPageSource, /Ручная сверка итогового файла/,
-  'manual review is positioned with the final cropped photo');
+assert.match(photoPageSource, /photo-result-guidance photo-result-checklist/,
+  'manual visual review stays on the source-photo preview stage before export');
+assert.doesNotMatch(photoPageSource, /Ручная сверка итогового файла/,
+  'the prepared JPEG does not repeat the preview-stage manual checklist');
 assert.doesNotMatch(photoPageSource, /photoExportMeta\.(?:downloadAllowed|finalStatus|checks|passedCount|warningCount|unknownCount)/,
   'the UI must always derive export status from current manual-check state');
 
@@ -1145,7 +1172,7 @@ assert.ok(photoPageSource.includes('photo-result-settings-panel'));
 assert.ok(!photoPageSource.includes('Что можно улучшить'));
 assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
 
-assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className="bottom-action-bar photo-result-sticky-action-bar"/);
+assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className=\{["']bottom-action-bar photo-result-sticky-action-bar/);
 assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVisualReport\) && <div className="bottom-action-bar">/);
 
 assert.ok(photoDesignSystemSource.includes('.apple-photo-result-screen .photo-result-preview-card { order:1;'));
