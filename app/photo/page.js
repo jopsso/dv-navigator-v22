@@ -837,31 +837,6 @@ export default function PhotoPage() {
     }
   }
 
-  async function retryPhotoBatchItem(index) {
-    if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
-    const file = photoBatchFilesRef.current[index];
-    if (!file) return;
-    photoBatchRunRef.current = true;
-    setPhotoBatchBusy(true);
-    setPhotoBatchMessage('Повторно проверяем ' + (file.name || 'фото') + '…');
-    let inspection = null;
-    try {
-      inspection = await inspectBrowserPhotoFile(file, progress => {
-        setPhotoBatchMessage('Повторная проверка: ' + progress.label);
-      }, { allowMediaPipeMetrics: photoTelemetryConsent });
-      const nextResult = buildFamilyPhotoResult(file, index, inspection);
-      setPhotoBatchResults(current => { const previous = current[index]; if (previous?.thumbnailUrl) URL.revokeObjectURL(previous.thumbnailUrl); if (previous?.finalUrl) URL.revokeObjectURL(previous.finalUrl); return current.map((item, itemIndex) => itemIndex === index ? nextResult : item); });
-      setFamilyManualChecks(current => ({ ...current, [index]: [] }));
-      setPhotoBatchMessage('Повторная проверка завершена: ' + (file.name || 'фото') + '.');
-    } catch (error) {
-      setPhotoBatchMessage(error?.message || 'Не удалось повторить проверку этого фото.');
-    } finally {
-      // The replacement thumbnail remains live until its card is removed.
-      setPhotoBatchBusy(false);
-      photoBatchRunRef.current = false;
-    }
-  }
-
   async function replaceFamilyPhoto(index,file){if(!file||photoBatchRunRef.current)return;const old=photoBatchResults[index];const files=[...photoBatchFilesRef.current];files[index]=file;photoBatchFilesRef.current=files;setPhotoBatchBusy(true);let inspection;try{inspection=await inspectBrowserPhotoFile(file, undefined, { allowMediaPipeMetrics: photoTelemetryConsent });const next=buildFamilyPhotoResult(file,index,inspection);if(old?.thumbnailUrl)URL.revokeObjectURL(old.thumbnailUrl);if(old?.finalUrl)URL.revokeObjectURL(old.finalUrl);setPhotoBatchResults(current=>current.map((item,i)=>i===index?next:item));setFamilyManualChecks(current=>({...current,[index]:[]}));setFamilyPreviewModes(current=>({...current,[index]:'grid'}));setFamilyCropAdjustments(current=>({...current,[index]:{zoom:1,shift:{x:0,y:0}}}));setPhotoBatchMessage('Фотография заменена и проверена.');}catch(error){setPhotoBatchMessage(error?.message||'Не удалось заменить фото.');}finally{setPhotoBatchBusy(false);}}
   function updateFamilyCropAdjustment(index, patch) {
     const currentAdjustment = familyCropAdjustments[index] || { zoom: 1, shift: { x: 0, y: 0 } };
@@ -1538,10 +1513,7 @@ export default function PhotoPage() {
                         const reportVisual = finalAuditAvailable ? item.finalVisualReport : { checks, warningCount: item.visualWarnings || 0, unknownCount: item.visualUnknown || 0 };
                         const reportChecks = Array.isArray(reportVisual.checks) ? reportVisual.checks : [];
                         const issueChecks = reportChecks.filter(check => check.status !== 'pass' && check.id !== 'eye-sharpness' && (check.label || check.detail));
-                        const technicalIssues = finalAuditAvailable
-                          ? (item.finalTechnicalReport.checks || []).filter(check => !check.passed)
-                            .map(check => (check.label ? check.label + ': ' : '') + (check.detail || 'Необходимо проверить параметр файла.'))
-                          : [];
+                        const primaryIssueCheck = issueChecks.find(check => check.status === 'warning') || issueChecks[0] || null;
                         const effectiveStatus = finalAuditAvailable
                           ? getPhotoResultStatus({
                             technicalStatus: item.finalTechnicalReport.technicalStatus,
@@ -1556,12 +1528,6 @@ export default function PhotoPage() {
                           'technical-warning': 'Не удалось прочитать',
                           warning: 'Нужна правка',
                           review: 'Нужна сверка',
-                        };
-                        const statusHeadlines = {
-                          pass: isPrepared ? 'JPEG готов к проверке' : 'Кадр подходит',
-                          'technical-warning': 'Не удалось прочитать фотографию',
-                          warning: 'Есть замечания к кадру',
-                          review: 'Нужна ручная сверка',
                         };
                         const statusSummaries = {
                           pass: 'AI не отметил замечаний к лицу и композиции. При подготовке исходник будет преобразован в JPEG 600 × 600 px.',
@@ -1648,8 +1614,8 @@ export default function PhotoPage() {
                                 </span>
                                 <div className="photo-family-member-status-copy">
                                   <h4>{effectiveStatus === 'warning' ? 'Есть замечания к кадру' : effectiveStatus === 'technical-warning' ? 'Не удалось прочитать фото' : effectiveStatus === 'review' ? 'Нужна ручная сверка' : 'Кадр подходит · проверьте 4 детали'}</h4>
-                                  <p>{effectiveStatus === 'warning' && issueChecks[0]
-                                    ? (issueChecks[0].label ? issueChecks[0].label + ': ' : '') + (issueChecks[0].detail || 'Проверьте отмеченное замечание и выровняйте положение головы.')
+                                  <p>{effectiveStatus === 'warning' && primaryIssueCheck
+                                    ? (primaryIssueCheck.label ? primaryIssueCheck.label + ': ' : '') + (primaryIssueCheck.detail || 'Проверьте отмеченное замечание и выровняйте положение головы.')
                                     : effectiveStatus === 'technical-warning'
                                       ? statusSummaries['technical-warning']
                                       : effectiveStatus === 'review'

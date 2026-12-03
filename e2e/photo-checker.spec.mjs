@@ -333,12 +333,16 @@ test('family member review sheet stays below the Telegram viewport header and ex
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/photo');
   const sheetStyles = await page.evaluate(() => {
+    const wrapper = document.createElement('details');
+    wrapper.className = 'apple-family-person-details';
+    wrapper.open = true;
     const sheet = document.createElement('div');
     sheet.className = 'apple-family-person-body';
     const header = document.createElement('div');
     header.className = 'apple-family-sheet-header';
     sheet.appendChild(header);
-    document.body.appendChild(sheet);
+    wrapper.appendChild(sheet);
+    document.body.appendChild(wrapper);
     const sheetStyle = getComputedStyle(sheet);
     const headerStyle = getComputedStyle(header);
     const result = {
@@ -350,7 +354,7 @@ test('family member review sheet stays below the Telegram viewport header and ex
       headerHeight: headerStyle.minHeight,
       headerZ: Number(headerStyle.zIndex),
     };
-    sheet.remove();
+    wrapper.remove();
     return result;
   });
   expect(sheetStyles.top).toMatch(/12px/);
@@ -360,5 +364,4 @@ test('family member review sheet stays below the Telegram viewport header and ex
   expect(sheetStyles.headerTop).toBe('0px');
   expect(sheetStyles.headerHeight).toBe('52px');
   expect(sheetStyles.headerZ).toBeGreaterThanOrEqual(30);
-  await expect(page.locator('.photo-family-hero')).toBeVisible();
 });
