@@ -45,6 +45,9 @@ assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS
 
 assert.ok(home.includes('<h1 className="t-display">DV Navigator</h1>'));
 assert.ok(home.includes('<strong className="t-title-sm">Допуск к DV-2027</strong>'));
+assert.ok(home.includes('home-tool-half home-tool-eligibility'), 'Home eligibility tile must retain the half-width bento layout');
+assert.ok(home.includes('home-tool-status t-badge t-num'));
+assert.ok(home.includes('<b className="t-title-lg t-num">399 ⭐</b>'));
 assert.ok(profile.includes('<h1 className="t-display">Профиль</h1>'));
 assert.ok(profile.includes('className="t-title-sm">Сейф и кэш</strong>'));
 assert.ok(profile.includes('className="t-h2">'));
