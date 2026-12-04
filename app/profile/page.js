@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useGlobal, triggerHaptic } from '../GlobalProvider';
+import { useGlobal, useProfile, useQuota, triggerHaptic } from '../GlobalProvider';
 import { supabase, supabaseConfigured } from '../../lib/supabase';
 import { signInWithTelegram } from '../../lib/telegram-auth';
 import { useChecklistProgress } from '../hooks/use-checklist-progress';
@@ -73,8 +73,6 @@ export default function ProfilePage() {
   const {
     session,
     telegramUser,
-    displayName,
-    setDisplayName,
     isAdmin,
     currentPlanId,
     hasPhotoPassAccess,
@@ -83,9 +81,10 @@ export default function ProfilePage() {
     premiumEntitlements,
     accessLoading,
     accessClock,
-    aiQuotaSnapshot,
     openMainPaywall,
   } = useGlobal();
+  const { displayName, setDisplayName } = useProfile();
+  const { aiQuotaSnapshot } = useQuota();
 
   const checklist = useChecklistProgress();
   const checkedIds = checklist.checkedIds;

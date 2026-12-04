@@ -5,6 +5,10 @@ const read = (path) => fs.readFileSync(path, 'utf8');
 const provider = read('app/GlobalProvider.js');
 const shell = read('app/components/NativeShell.js');
 const paywallHost = read('app/components/PaywallSheetHost.js');
+const home = read('app/page.js');
+const profilePage = read('app/profile/page.js');
+const assistantPage = read('app/assistant/page.js');
+const assistantPanel = read('app/components/DvAssistantPanel.js');
 const workflow = read('.github/workflows/e2e.yml');
 const packageJson = JSON.parse(read('package.json'));
 
@@ -30,6 +34,22 @@ const checks = [
     !shell.includes('useGlobal') &&
     paywallHost.includes('usePaywall') &&
     paywallHost.includes('const { paywallRequest } = usePaywall();')],
+  ['Profile and quota state are isolated from the shared global context',
+    provider.includes('const ProfileContext = createContext({});') &&
+    provider.includes('const QuotaContext = createContext({});') &&
+    provider.includes('export const useProfile = () => useContext(ProfileContext);') &&
+    provider.includes('export const useQuota = () => useContext(QuotaContext);') &&
+    provider.includes('const profileContextValue = useMemo(() => ({') &&
+    provider.includes('const quotaContextValue = useMemo(() => ({') &&
+    provider.includes('<ProfileContext.Provider value={profileContextValue}>') &&
+    provider.includes('<QuotaContext.Provider value={quotaContextValue}>') &&
+    !['displayName', 'dvAlertsEnabled', 'hasLinkedTelegramAccount', 'aiQuotaSnapshot', 'updateAiQuotaSnapshot'].some((field) =>
+      provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).includes(field)
+    )],
+  ['Pages and assistant components subscribe only to the profile/quota domains they use',
+    home.includes('useProfile') && home.includes('useQuota') &&
+    profilePage.includes('useProfile') && profilePage.includes('useQuota') &&
+    assistantPage.includes('useQuota') && assistantPanel.includes('useQuota')],
   ['The focused render-isolation guard is registered in CI',
     packageJson.scripts['test:global-provider-performance'] === 'node scripts/global-provider-performance-smoke-test.mjs' &&
     workflow.includes('npm run test:global-provider-performance')],

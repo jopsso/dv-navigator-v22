@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useGlobal, triggerHaptic } from './GlobalProvider';
+import { useGlobal, useProfile, useQuota, triggerHaptic } from './GlobalProvider';
 import { supabase } from '../lib/supabase';
 import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
 import { derivePreparationProgress } from '../lib/preparation-progress.mjs';
@@ -80,12 +80,10 @@ export default function HomePage() {
     currentPlanId,
     isAdmin,
     isTelegramMiniApp,
-    aiQuotaSnapshot,
     openMainPaywall,
-    dvAlertsEnabled,
-    setDvAlertsEnabled,
-    hasLinkedTelegramAccount,
   } = useGlobal();
+  const { aiQuotaSnapshot } = useQuota();
+  const { dvAlertsEnabled, setDvAlertsEnabled, hasLinkedTelegramAccount } = useProfile();
 
   const [documentProfile, setDocumentProfile] = useState(null);
   const [preparedPhotos, setPreparedPhotos] = useState([]);
