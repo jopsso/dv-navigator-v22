@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { deriveDvAccess, getNextAccessBoundary } from '../lib/access-control.mjs';
@@ -8,7 +8,9 @@ import { getThemeChromeColors, resolveThemeMode } from '../lib/theme-mode.mjs';
 import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
 
 const GlobalContext = createContext({});
+const PaywallContext = createContext({ paywallRequest: null });
 export const useGlobal = () => useContext(GlobalContext);
+export const usePaywall = () => useContext(PaywallContext);
 
 export function triggerHaptic() {
   if (typeof window === 'undefined') return;
@@ -397,40 +399,67 @@ export function GlobalProvider({ children }) {
   }, []);
 
 
+  const globalContextValue = useMemo(() => ({
+    session,
+    telegramUser,
+    displayName,
+    setDisplayName,
+    dvAlertsEnabled,
+    setDvAlertsEnabled,
+    hasLinkedTelegramAccount,
+    isAdmin,
+    premiumEntitlements,
+    currentPlanId,
+    aiQuotaSnapshot,
+    isTelegramMiniApp,
+    openMainPaywall,
+    openAgencyPaywall,
+    openWinnerPaywall,
+    closePaywall,
+    accessClock,
+    accessLoading,
+    refreshAccessData,
+    updateAiQuotaSnapshot,
+    premiumTermsAccepted,
+    setPremiumTermsAccepted,
+    hasPhotoPassAccess: derivedAccess.photoPass,
+    hasPremiumAccess: derivedAccess.premium,
+    hasWinnerPlusAccess: derivedAccess.winnerPlus,
+    setAiQuotaSnapshot,
+    selectedCycle,
+    setSelectedCycle,
+    supabaseConfigured,
+  }), [
+    session,
+    telegramUser,
+    displayName,
+    dvAlertsEnabled,
+    hasLinkedTelegramAccount,
+    isAdmin,
+    premiumEntitlements,
+    currentPlanId,
+    aiQuotaSnapshot,
+    isTelegramMiniApp,
+    openMainPaywall,
+    openAgencyPaywall,
+    openWinnerPaywall,
+    closePaywall,
+    accessClock,
+    accessLoading,
+    refreshAccessData,
+    updateAiQuotaSnapshot,
+    premiumTermsAccepted,
+    derivedAccess.photoPass,
+    derivedAccess.premium,
+    derivedAccess.winnerPlus,
+  ]);
+  const paywallContextValue = useMemo(() => ({ paywallRequest }), [paywallRequest]);
+
   return (
-    <GlobalContext.Provider value={{
-      session,
-      telegramUser,
-      displayName,
-      setDisplayName,
-      dvAlertsEnabled,
-      setDvAlertsEnabled,
-      hasLinkedTelegramAccount,
-      isAdmin,
-      premiumEntitlements,
-      currentPlanId,
-      aiQuotaSnapshot,
-      paywallRequest,
-      isTelegramMiniApp,
-      openMainPaywall,
-      openAgencyPaywall,
-      openWinnerPaywall,
-      closePaywall,
-      accessClock,
-      accessLoading,
-      refreshAccessData,
-      updateAiQuotaSnapshot,
-      premiumTermsAccepted,
-      setPremiumTermsAccepted,
-      hasPhotoPassAccess: derivedAccess.photoPass,
-      hasPremiumAccess: derivedAccess.premium,
-      hasWinnerPlusAccess: derivedAccess.winnerPlus,
-      setAiQuotaSnapshot,
-      selectedCycle,
-      setSelectedCycle,
-      supabaseConfigured,
-    }}>
-      {children}
-    </GlobalContext.Provider>
+    <PaywallContext.Provider value={paywallContextValue}>
+      <GlobalContext.Provider value={globalContextValue}>
+        {children}
+      </GlobalContext.Provider>
+    </PaywallContext.Provider>
   );
 }

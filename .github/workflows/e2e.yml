@@ -52,6 +52,9 @@ jobs:
       - name: Run focused auth regression check
         run: npm run test:admin-auth
 
+      - name: Run GlobalProvider render-isolation regression check
+        run: npm run test:global-provider-performance
+
       - name: Run Home dashboard regression check
         run: npm run test:home-dashboard
 
