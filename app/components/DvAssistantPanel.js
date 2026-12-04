@@ -417,8 +417,8 @@ export default function DvAssistantPanel({
         </div>
       )}
 
-      {(!quotaBlocked || (hasPremiumAccess && Number(quotaRemaining) > 0)) && (
-        <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
+      <div className="dv-assistant-quota-indicator" aria-live="polite">{remainingLabel}</div>
+      <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
           <div className="dv-assistant-composer-main">
             <textarea
               ref={composerInputRef}
@@ -451,12 +451,10 @@ export default function DvAssistantPanel({
               Не вводите паспортные данные
             </span>
             <span className="dv-assistant-composer-separator" aria-hidden="true">·</span>
-            <small aria-live="polite">{remainingLabel}</small>
+            <small>Не передавайте личные данные</small>
             {error && <p className="dv-assistant-error" role="alert">{error}</p>}
           </div>
-        </form>
-      )}
-      {error && quotaBlocked && !hasPremiumAccess && <p className="dv-assistant-error" role="alert">{error}</p>}
+      </form>
     </section>
   );
 }
