@@ -124,13 +124,18 @@ export default function DvAssistantPanel({
       typeof quotaSnapshot?.remaining === 'number' &&
       snapshotLimit === dailyLimit
     ) {
-      setQuotaRemaining(Math.max(0, quotaSnapshot.remaining));
+      const remaining = Math.max(0, quotaSnapshot.remaining);
+      setQuotaRemaining(remaining);
       setQuotaDailyLimit(snapshotLimit);
+      setQuotaBlocked(remaining === 0);
+      setQuotaResetAt(quotaSnapshot.resetsAt || null);
       return;
     }
     if (quotaSnapshot) {
       setQuotaRemaining(null);
       setQuotaDailyLimit(dailyLimit);
+      setQuotaBlocked(false);
+      setQuotaResetAt(null);
     }
   }, [quotaSnapshot, dailyLimit]);
 
