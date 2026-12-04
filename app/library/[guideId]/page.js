@@ -132,42 +132,49 @@ function GuideReaderPage() {
           return;
         }
 
-        const requestGuide = (token) => fetch('/api/premium/library', {
+        const requestWithToken = (url, token) => fetch(url, {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
           signal: controller.signal,
         });
 
-        let response = await requestGuide(session.access_token);
-        if (response.status === 401) {
+        let token = session.access_token;
+        let catalogResponse = await requestWithToken('/api/premium/library', token);
+        if (catalogResponse.status === 401) {
           const refreshed = await supabase.auth.refreshSession();
-          const newToken = refreshed?.data?.session?.access_token;
-          if (newToken) response = await requestGuide(newToken);
+          token = refreshed?.data?.session?.access_token || '';
+          if (token) catalogResponse = await requestWithToken('/api/premium/library', token);
         }
 
-        const payload = await response.json().catch(() => ({}));
+        const catalogPayload = await catalogResponse.json().catch(() => ({}));
         if (!active) return;
-        if (response.status === 403) {
-          setStatus('locked');
-          setError(payload?.error || 'Для чтения этого руководства необходим активный Premium или Winner Plus.');
-          return;
-        }
-        if (response.status === 401) {
+        if (catalogResponse.status === 401) {
           setStatus('auth');
-          setError(payload?.error || 'Не удалось подтвердить сессию. Откройте Mini App заново через Telegram.');
+          setError(catalogPayload?.error || 'Не удалось подтвердить сессию. Откройте Mini App заново через Telegram.');
           return;
         }
-        if (!response.ok || !payload?.ok || !Array.isArray(payload.guides)) {
-          throw new Error(payload?.error || 'Не удалось загрузить руководство. Попробуйте ещё раз.');
+        if (!catalogResponse.ok || !catalogPayload?.ok || !Array.isArray(catalogPayload.guides)) {
+          throw new Error(catalogPayload?.error || 'Не удалось загрузить каталог руководств. Попробуйте ещё раз.');
         }
-        const matchedGuide = payload.guides.find((item) => item.id === guideId);
-        if (!matchedGuide) {
+
+        const guideResponse = await requestWithToken('/api/library/guides/' + encodeURIComponent(guideId), token);
+        const guidePayload = await guideResponse.json().catch(() => ({}));
+        if (!active) return;
+        if (guideResponse.status === 401) {
+          setStatus('auth');
+          setError(guidePayload?.error || 'Сессия истекла. Откройте Mini App заново через Telegram.');
+          return;
+        }
+        if (guideResponse.status === 404) {
           setStatus('not-found');
           return;
         }
-        setGuide(matchedGuide);
-        setGuides(payload.guides);
+        if (!guideResponse.ok || !guidePayload?.ok || !guidePayload.guide) {
+          throw new Error(guidePayload?.error || 'Не удалось загрузить текст руководства.');
+        }
+        setGuide(guidePayload.guide);
+        setGuides(catalogPayload.guides);
         setStatus('ready');
       } catch (loadError) {
         if (loadError?.name === 'AbortError') return;
@@ -183,7 +190,7 @@ function GuideReaderPage() {
       active = false;
       controller.abort();
     };
-  }, [guideId, retry, hasPremiumAccess]);
+  }, [guideId, retry]);
 
   useEffect(() => {
     if (status !== 'ready' || !guideId) return undefined;
