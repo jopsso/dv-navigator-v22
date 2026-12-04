@@ -27,7 +27,7 @@ function SheetFrame({ labelledBy, onClose, children, busy }) {
 
 function TermsConsent({ accepted, onChange }) {
   return (
-    <label className="dv-paywall-terms">
+    <label className="dv-paywall-terms t-caption">
       <input type="checkbox" checked={accepted} onChange={(event) => { triggerHaptic(); onChange(event.target.checked); }} />
       <span>Принимаю <a href="/terms" target="_blank" rel="noreferrer">условия использования</a> и <a href="/privacy" target="_blank" rel="noreferrer">политику конфиденциальности</a></span>
     </label>
@@ -35,7 +35,7 @@ function TermsConsent({ accepted, onChange }) {
 }
 
 function Benefit({ children }) {
-  return <li><span aria-hidden="true">✓</span><span>{children}</span></li>;
+  return <li className="t-sub"><span aria-hidden="true">✓</span><span>{children}</span></li>;
 }
 
 function BenefitList({ children }) {
@@ -117,7 +117,7 @@ function MainPaywallSheet({
             </span>
           </span>
           <span className="dv-paywall-plan-caption t-caption">Весь сезон DV-2027 · до 8 человек</span>
-          <p className="dv-paywall-family-note">Муж и жена подают 2 отдельные анкеты и удваивают шанс на выигрыш</p>
+          <p className="dv-paywall-family-note t-callout">Муж и жена подают 2 отдельные анкеты и удваивают шанс на выигрыш</p>
           <BenefitList>
             <Benefit>Пакетный экспорт фото до <strong>8 членов семьи</strong> на весь сезон</Benefit>
             <Benefit><strong>20 вопросов</strong> к AI-помощнику каждые сутки</Benefit>
@@ -131,8 +131,8 @@ function MainPaywallSheet({
         <button type="button" className="dv-paywall-primary t-title-lg" disabled={disabled} onClick={() => onBuy(selectedPlanId)}>
           {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : ctaLabel}
         </button>
-        <p className="dv-paywall-trust">Разовый платёж в Telegram Stars · Без автопродления</p>
-        {feedback && <p className="dv-paywall-feedback" role="status">{feedback}</p>}
+        <p className="dv-paywall-trust t-caption">Разовый платёж в Telegram Stars · Без автопродления</p>
+        {feedback && <p className="dv-paywall-feedback t-caption" role="status">{feedback}</p>}
         {!paymentsEnabled && <p className="dv-paywall-feedback" role="status">Оплата через Telegram Stars временно недоступна.</p>}
         <div className="dv-paywall-divider" />
         <button type="button" className="dv-paywall-agency-link" onClick={onOpenAgency}>Оформляете заявки клиентам? Пакет «Агентство 25» ›</button>
@@ -156,7 +156,7 @@ function AgencyPaywallSheet({
       <div className="dv-paywall-agency-title-row">
         <div>
           <h2 id="dv-agency-paywall-title" className="t-h1">{isAgencyAddon ? 'Дополнительный пакет 25 мест' : 'Пакет «Агентство 25»'}</h2>
-          <p>{isAgencyAddon ? 'До окончания текущего доступа' + (agencyExpiryLabel ? ' · до ' + agencyExpiryLabel : '') : '30 дней доступа'}</p>
+          <p className="t-sub">{isAgencyAddon ? 'До окончания текущего доступа' + (agencyExpiryLabel ? ' · до ' + agencyExpiryLabel : '') : '30 дней доступа'}</p>
         </div>
         <strong className="t-h2 t-num">2 499 ⭐</strong>
       </div>
@@ -189,10 +189,10 @@ function WinnerPaywallSheet({
     <SheetFrame labelledBy="dv-winner-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
       <div className="dv-paywall-winner-eyebrow t-overline">ЭТАП ПОСЛЕ ОТБОРА · DS-260 И ИНТЕРВЬЮ</div>
       <div className="dv-paywall-winner-title-row">
-        <div><h2 id="dv-winner-paywall-title" className="t-h1">Winner Plus</h2><p>60 дней доступа</p></div>
+        <div><h2 id="dv-winner-paywall-title" className="t-h1">Winner Plus</h2><p className="t-sub">60 дней доступа</p></div>
         <strong className="t-h2 t-num">1 499 ⭐</strong>
       </div>
-      <p className="dv-paywall-winner-description">Пошаговое сопровождение всей семьи от уведомления о выигрыше до визового интервью.</p>
+      <p className="dv-paywall-winner-description t-sub">Пошаговое сопровождение всей семьи от уведомления о выигрыше до визового интервью.</p>
       <div className="dv-paywall-included-card">
         <BenefitList>
           <Benefit><strong>Трекер анкеты DS-260</strong> — пошаговый контроль заполнения на главного заявителя и всех членов семьи (до 8 человек)</Benefit>
