@@ -57,7 +57,7 @@ function MainPaywallSheet({
   return (
     <SheetFrame labelledBy="dv-main-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
       <header className="dv-paywall-heading">
-        <h2 id="dv-main-paywall-title">{copy.title}</h2>
+        <h2 id="dv-main-paywall-title" className="t-h1">{copy.title}</h2>
         <p>{copy.subtitle}</p>
       </header>
       <div className="dv-paywall-plan-stack" role="radiogroup" aria-label="Выберите тариф">
@@ -116,7 +116,7 @@ function MainPaywallSheet({
                 : <><s className="t-sub t-num">499 ⭐</s><strong className="dv-paywall-price dv-paywall-family-price t-h2 t-num">399 ⭐</strong></>}
             </span>
           </span>
-          <span className="dv-paywall-plan-caption">Весь сезон DV-2027 · до 8 человек</span>
+          <span className="dv-paywall-plan-caption t-caption">Весь сезон DV-2027 · до 8 человек</span>
           <p className="dv-paywall-family-note">Муж и жена подают 2 отдельные анкеты и удваивают шанс на выигрыш</p>
           <BenefitList>
             <Benefit>Пакетный экспорт фото до <strong>8 членов семьи</strong> на весь сезон</Benefit>
@@ -128,7 +128,7 @@ function MainPaywallSheet({
 
       <div className="dv-paywall-actions">
         <TermsConsent accepted={accepted} onChange={onTermsChange} />
-        <button type="button" className="dv-paywall-primary" disabled={disabled} onClick={() => onBuy(selectedPlanId)}>
+        <button type="button" className="dv-paywall-primary t-title-lg" disabled={disabled} onClick={() => onBuy(selectedPlanId)}>
           {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : ctaLabel}
         </button>
         <p className="dv-paywall-trust">Разовый платёж в Telegram Stars · Без автопродления</p>
@@ -152,7 +152,7 @@ function AgencyPaywallSheet({
   return (
     <SheetFrame labelledBy="dv-agency-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
       <button type="button" className="dv-paywall-back" onClick={onBack} disabled={Boolean(busyPlan)}>‹ Назад</button>
-      <div className="dv-paywall-agency-eyebrow">ДЛЯ ВИЗОВЫХ ЦЕНТРОВ И АГЕНТСТВ</div>
+      <div className="dv-paywall-agency-eyebrow t-overline">ДЛЯ ВИЗОВЫХ ЦЕНТРОВ И АГЕНТСТВ</div>
       <div className="dv-paywall-agency-title-row">
         <div>
           <h2 id="dv-agency-paywall-title">{isAgencyAddon ? 'Дополнительный пакет 25 мест' : 'Пакет «Агентство 25»'}</h2>
@@ -187,7 +187,7 @@ function WinnerPaywallSheet({
 }) {
   return (
     <SheetFrame labelledBy="dv-winner-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
-      <div className="dv-paywall-winner-eyebrow">ЭТАП ПОСЛЕ ОТБОРА · DS-260 И ИНТЕРВЬЮ</div>
+      <div className="dv-paywall-winner-eyebrow t-overline">ЭТАП ПОСЛЕ ОТБОРА · DS-260 И ИНТЕРВЬЮ</div>
       <div className="dv-paywall-winner-title-row">
         <div><h2 id="dv-winner-paywall-title">Winner Plus</h2><p>60 дней доступа</p></div>
         <strong>1 499 ⭐</strong>
