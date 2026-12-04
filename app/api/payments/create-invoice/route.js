@@ -104,6 +104,7 @@ export async function POST(request) {
     .from('dv_user_entitlements')
     .select('plan_id,tier,starts_at,expires_at,max_profiles,used_profiles_count')
     .eq('user_id', authUser.id)
+    .eq('status', 'active')
     .lte('starts_at', new Date(now).toISOString())
     .gt('expires_at', new Date(now).toISOString());
 
