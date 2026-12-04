@@ -1421,7 +1421,7 @@ assert.ok(photoDesignSystemSource.includes('photo-result-sticky-action-bar'));
 assert.match(photoPageSource, /photoMode === "single" && photoVisualReport && <div className=\{["']bottom-action-bar photo-result-sticky-action-bar/);
 assert.match(photoPageSource, /photoMeta && !\(photoMode === "single" && photoVisualReport\) && <div className="bottom-action-bar">/);
 
-assert.match(photoDesignSystemSource, /\.apple-photo-result-screen \.photo-result-preview-card\s*\{[^}]*order:\s*2;/);
+assert.match(photoDesignSystemSource, /\.apple-photo-result-screen \.photo-result-preview-card\s*\{[^}]*order:\s*1;/);
 assert.match(photoDesignSystemSource, /\.photo-result-primary-warning\s*\{[^}]*order:\s*2;/);
 assert.match(photoDesignSystemSource, /\.apple-photo-result-screen \.photo-result-purchase\s*\{[^}]*order:\s*4;/);
 
