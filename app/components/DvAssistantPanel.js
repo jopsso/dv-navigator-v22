@@ -79,7 +79,7 @@ export default function DvAssistantPanel({
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
-  const { hasPremiumAccess } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
   const selectedCycle = selectedCycleProp || cycle;
   const dailyLimit = hasPremiumAccess ? 20 : 2;
   const [quotaBlocked, setQuotaBlocked] = useState(false);
@@ -167,6 +167,12 @@ export default function DvAssistantPanel({
         if (response.status === 429) {
           const receivedLimit = Number(payload?.dailyLimit) || dailyLimit;
           const upgradeRequired = Boolean(payload?.upgradeRequired) && !hasPremiumAccess;
+          if (upgradeRequired && isTelegramMiniApp) {
+            openMainPaywall({
+              trigger: 'ai_limit',
+              onPaid: () => submitQuestion(undefined, text),
+            });
+          }
           setQuotaBlocked(upgradeRequired);
           setQuotaResetAt(payload?.resetsAt || null);
           setQuotaRemaining(0);
@@ -353,11 +359,24 @@ export default function DvAssistantPanel({
             <p>В бесплатном доступе доступны 2 вопроса в сутки. Premium открывает 20 вопросов каждый день.</p>
             {quotaResetAt && <small>Лимит обновится {new Date(quotaResetAt).toLocaleString('ru-RU')} (UTC).</small>}
           </div>
-          <QuickPurchasePanel
-            title="Продолжить с Premium"
-            description="20 вопросов AI-помощнику в сутки, семейная проверка фото и полная Библиотека руководств."
-            products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
-          />
+          {isTelegramMiniApp ? (
+            <button
+              type="button"
+              className="dv-assistant-paywall-trigger"
+              onClick={() => openMainPaywall({
+                trigger: 'ai_limit',
+                onPaid: () => submitQuestion(undefined, question),
+              })}
+            >
+              Открыть тарифы и продолжить диалог
+            </button>
+          ) : (
+            <QuickPurchasePanel
+              title="Продолжить с Premium"
+              description="20 вопросов AI-помощнику в сутки, семейная проверка фото и полная Библиотека руководств."
+              products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
+            />
+          )}
         </div>
       )}
 
