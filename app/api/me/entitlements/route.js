@@ -117,22 +117,22 @@ export async function GET(request) {
       : ['photo'];
   const currentProfileSlots = current?.profile_slots && Array.isArray(current.profile_slots) ? current.profile_slots : [];
   let agencyExtraPacks = 0;
-  if (!isAdmin && planId === 'agency_pack_25' && current?.expires_at) {
-    const agencyPacksResult = await admin.from('dv_agency_profile_packs')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .eq('status', 'active')
-      .eq('expires_at', current.expires_at)
-      .gt('expires_at', nowIso);
-    if (agencyPacksResult.error) {
-      console.error('DV Agency profile pack lookup failed:', agencyPacksResult.error.message);
+  let agencyCapacity = null;
+  if (!isAdmin && planId === 'agency_pack_25') {
+    const capacityResult = await admin.rpc('get_dv_agency_profile_capacity', { p_user_id: user.id });
+    if (capacityResult.error) {
+      console.error('DV Agency profile capacity lookup failed:', capacityResult.error.message);
       return NextResponse.json({ ok: false, error: 'Не удалось обновить места агентского пакета.' }, { status: 503, headers: noStore });
     }
-    agencyExtraPacks = Number(agencyPacksResult.count || 0);
+    agencyCapacity = Array.isArray(capacityResult.data) ? capacityResult.data[0] : capacityResult.data;
+    if (!agencyCapacity) {
+      return NextResponse.json({ ok: false, error: 'Активный пакет агентства не найден.' }, { status: 409, headers: noStore });
+    }
+    agencyExtraPacks = Number(agencyCapacity.extra_packs || 0);
   }
   const maxProfiles = isAdmin ? 25
     : planId === 'agency_pack_25'
-      ? Number(current?.max_profiles ?? plan.maxProfiles) + agencyExtraPacks * 25
+      ? Number(agencyCapacity?.max_profiles ?? plan.maxProfiles)
       : Number(current?.max_profiles ?? plan.maxProfiles) || 0;
 
   return NextResponse.json({
@@ -145,7 +145,7 @@ export async function GET(request) {
     can_export_photo: isAdmin || plan.photoMode !== 'diagnostic_only',
     max_profiles: maxProfiles,
     agency_extra_packs: agencyExtraPacks,
-    used_profiles_count: isAdmin ? 0 : Number(current?.used_profiles_count || 0),
+    used_profiles_count: isAdmin ? 0 : Number(agencyCapacity?.used_profiles_count ?? current?.used_profiles_count ?? 0),
     profile_slots: isAdmin ? [] : currentProfileSlots,
     ai_remaining: Math.max(0, Number(quotaSnapshot?.remaining ?? 0)),
     ai_package_remaining: quotaSnapshot?.package_remaining == null ? null : Math.max(0, Number(quotaSnapshot.package_remaining)),
