@@ -214,7 +214,7 @@ test('Profile no longer duplicates Library typography controls', async ({ page }
 
   await expect(page.locator('.profile-v2-header h1')).toHaveText('Профиль');
   await expect(page.locator('.profile-v2-user-card, .profile-v2-login-card').first()).toBeVisible();
-  await expect(page.locator('.profile-v2-group')).toBeVisible();
+  await expect(page.locator('.profile-v2-group').first()).toBeVisible();
   await expect(page.locator('.profile-v2-page')).not.toContainText('Размер текста в библиотеке');
   await expect(page.locator('.profile-v2-page')).not.toContainText('Сбросить');
 
