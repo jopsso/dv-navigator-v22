@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const DELIVERY_TABLE = 'dv_cycle_alert_deliveries';
-const MAX_SENDS_PER_RUN = 50;
+const MAX_SENDS_PER_RUN = 8;
 const MAX_ATTEMPTS = 5;
 
 function json(body, status = 200) {
@@ -156,7 +156,7 @@ export async function POST(request) {
             { text: 'Открыть DV Navigator', web_app: { url: 'https://dv-navigator-v22.vercel.app' } },
           ]],
         },
-      });
+      }, { timeoutMs: 2500 });
       await admin.from(DELIVERY_TABLE)
         .update({ status: 'sent', sent_at: new Date().toISOString(), claimed_at: null, last_error: null, updated_at: new Date().toISOString() })
         .eq('cycle', ACTIVE_PROGRAM_CYCLE)
