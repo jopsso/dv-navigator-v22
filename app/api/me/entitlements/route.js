@@ -116,6 +116,24 @@ export async function GET(request) {
       ? ['photo','eligibility','entry-rules','anti-scam']
       : ['photo'];
   const currentProfileSlots = current?.profile_slots && Array.isArray(current.profile_slots) ? current.profile_slots : [];
+  let agencyExtraPacks = 0;
+  if (!isAdmin && planId === 'agency_pack_25' && current?.expires_at) {
+    const agencyPacksResult = await admin.from('dv_agency_profile_packs')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .eq('expires_at', current.expires_at)
+      .gt('expires_at', nowIso);
+    if (agencyPacksResult.error) {
+      console.error('DV Agency profile pack lookup failed:', agencyPacksResult.error.message);
+      return NextResponse.json({ ok: false, error: 'Не удалось обновить места агентского пакета.' }, { status: 503, headers: noStore });
+    }
+    agencyExtraPacks = Number(agencyPacksResult.count || 0);
+  }
+  const maxProfiles = isAdmin ? 25
+    : planId === 'agency_pack_25'
+      ? Number(current?.max_profiles ?? plan.maxProfiles) + agencyExtraPacks * 25
+      : Number(current?.max_profiles ?? plan.maxProfiles) || 0;
 
   return NextResponse.json({
     ok: true,
@@ -125,7 +143,8 @@ export async function GET(request) {
     plan_name: plan.title,
     expires_at: current?.expires_at || null,
     can_export_photo: isAdmin || plan.photoMode !== 'diagnostic_only',
-    max_profiles: isAdmin ? 25 : Number(current?.max_profiles ?? plan.maxProfiles) || 0,
+    max_profiles: maxProfiles,
+    agency_extra_packs: agencyExtraPacks,
     used_profiles_count: isAdmin ? 0 : Number(current?.used_profiles_count || 0),
     profile_slots: isAdmin ? [] : currentProfileSlots,
     ai_remaining: Math.max(0, Number(quotaSnapshot?.remaining ?? 0)),
