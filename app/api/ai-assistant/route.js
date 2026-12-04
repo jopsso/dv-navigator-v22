@@ -12,6 +12,7 @@ import {
   isDv2027StatusQuestion,
   hasDv2027ScheduleAnnouncement,
 } from '../../../lib/dv-assistant-sources.mjs';
+import { ACTIVE_PROGRAM_CYCLE } from '../../../lib/dv-program-cycle.mjs';
 import { fetchDvAssistantLiveSources } from '../../../lib/dv-assistant-live-sources.mjs';
 
 export const runtime = 'nodejs';
@@ -20,7 +21,6 @@ export const maxDuration = 30;
 
 const noStore = { 'Cache-Control': 'no-store, max-age=0', Pragma: 'no-cache' };
 const MODEL = 'openai/gpt-6.2-sol-fast';
-const VALID_CYCLES = new Set(['DV-2026', 'DV-2027', 'DV-2028']);
 
 function jsonError(error, status) {
   return NextResponse.json({ ok: false, error }, { status, headers: noStore });
@@ -95,7 +95,7 @@ export async function POST(request) {
   }
 
   const question = typeof body?.question === 'string' ? body.question.trim() : '';
-  const cycle = VALID_CYCLES.has(body?.cycle) ? body.cycle : 'DV-2027';
+  const cycle = ACTIVE_PROGRAM_CYCLE;
   if (!question || question.length > 1800) {
     return jsonError('Введите вопрос длиной до 1 800 символов.', 400);
   }

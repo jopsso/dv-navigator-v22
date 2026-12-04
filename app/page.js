@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
 import { Icon } from './components/AppUi';
 import PersonalJourneyCard from './components/PersonalJourneyCard';
+import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
 
 const tasks = [
   { id: 'eligibility', title: 'Проверить право на участие', detail: 'Страна допуска, образование и условия цикла', tag: 'Старт' },
@@ -200,7 +201,7 @@ export default function HomePage() {
   const winnerTaskGroups = winnerContent?.groups || {};
 
   const preparationJourney = useMemo(
-    () => buildPreparationJourney(tasks, checkedTasks, eligibilityHistory[0], 'DV-2027'),
+    () => buildPreparationJourney(tasks, checkedTasks, eligibilityHistory[0], ACTIVE_PROGRAM_CYCLE),
     [checkedTasks, eligibilityHistory],
   );
 
@@ -238,6 +239,7 @@ export default function HomePage() {
         <div className="apple-home-heading">
           <h1 className="apple-home-title">{greetingTime}{userName ? ', ' + userName : ''}</h1>
           <p className="apple-home-subtitle">Подготовка к лотерее DV</p>
+          <p className="apple-home-cycle-status"><strong>{ACTIVE_PROGRAM_CYCLE}</strong><span>Ожидаем официальное окно подачи</span><small>Слушание по ходатайству назначено на 11 декабря 2026 · это не дата регистрации</small></p>
         </div>
         <button
           type="button"

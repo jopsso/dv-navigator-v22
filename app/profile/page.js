@@ -26,7 +26,7 @@ import {
 } from '../../lib/preparation-plan.mjs';
 import './profile.css';
 
-const VALID_CYCLES = ['DV-2026', 'DV-2027', 'DV-2028'];
+import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 const REMINDERS_STORAGE_KEY = 'dv-important-date-reminders-enabled';
 
 function ChevronIcon() {
@@ -84,8 +84,6 @@ export default function ProfilePage() {
     accessLoading,
     accessClock,
     aiQuotaSnapshot,
-    selectedCycle,
-    setSelectedCycle,
     openMainPaywall,
   } = useGlobal();
 
@@ -274,7 +272,7 @@ export default function ProfilePage() {
     };
   }, [documentProfile, eligibilityHistory, checkedIds, preparedPhotos]);
 
-  const cycleValue = VALID_CYCLES.includes(selectedCycle) ? selectedCycle : 'DV-2027';
+  const cycleValue = ACTIVE_PROGRAM_CYCLE;
   const familyAccessLabel = isTelegramMiniApp
     ? currentPlanId === 'free'
       ? 'Только диагностика'
@@ -539,20 +537,6 @@ export default function ProfilePage() {
       <section className="profile-v2-section" aria-labelledby="profile-v2-settings-title">
         <div className="profile-v2-section-heading"><h2 id="profile-v2-settings-title">НАСТРОЙКИ И ДАННЫЕ</h2></div>
         <div className="profile-v2-group">
-          <div className="profile-v2-row profile-v2-cycle-row">
-            <span className="profile-v2-row-icon"><Icon name="calendar" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Программный цикл по умолчанию</strong><small>Используется в «Допуске» и AI-помощнике</small></span>
-            <label className="profile-v2-cycle-select">
-              <span className="profile-v2-visually-hidden">Программный цикл по умолчанию</span>
-              <select value={cycleValue} onChange={event => {
-                triggerHaptic();
-                setSelectedCycle(event.target.value);
-              }}>
-                {VALID_CYCLES.map(cycle => <option value={cycle} key={cycle}>{cycle}</option>)}
-              </select>
-            </label>
-          </div>
-
           <div className="profile-v2-row profile-v2-reminder-row">
             <span className="profile-v2-row-icon"><Icon name="bell" size={19} /></span>
             <span className="profile-v2-row-copy"><strong>Напоминания о важных датах</strong><small>Регистрация DV и проверка результатов в мае</small></span>

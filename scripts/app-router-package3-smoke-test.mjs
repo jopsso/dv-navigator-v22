@@ -52,7 +52,8 @@ assert.match(profile, /href="\/terms"/);
 assert.match(profile, /https:\/\/t\.me\/dvn_support/);
 assert.match(profile, /aiQuotaSnapshot\?\.remaining/);
 assert.match(profile, /journeyProgress\.progress/);
-assert.match(profile, /dv-navigator-selected-cycle-v1|selectedCycle/);
+assert.match(profile, /ACTIVE_PROGRAM_CYCLE/);
+assert.match(read('lib/dv-program-cycle.mjs'), /ACTIVE_PROGRAM_CYCLE = 'DV-2027'/);
 
 assert.match(winner, /useChecklistProgress\(\)/);
 assert.match(winner, /getWinnerProgress\(/);

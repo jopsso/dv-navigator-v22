@@ -72,7 +72,8 @@ assert.match(preparation, /from '\.\.\/\.\.\/lib\/supabase'/);
 assert.match(preparation, /from '\.\.\/\.\.\/lib\/preparation-plan\.mjs'/);
 
 assert.match(news, /\.eq\('status', 'published'\)/);
-assert.match(news, /setNewsCycleFilter/);
+assert.match(news, /ACTIVE_PROGRAM_CYCLE/);
+assert.doesNotMatch(news, /newsCycleFilter|newsCycles|Фильтр по циклам/);
 assert.match(news, /renderNewsBody\(item\.body\)/);
 assert.match(news, /item\.last_verified_at/);
 assert.match(news, /item\.source_url/);

@@ -257,6 +257,15 @@ export default function LibraryPage() {
               </button>
             )}
 
+            <section className="native-info-box dv-cycle-faq" aria-labelledby="dv-cycle-faq-title">
+              <Icon name="info" size={22} />
+              <div>
+                <strong id="dv-cycle-faq-title">Почему сейчас DV-2027, а не DV-2028?</strong>
+                <p>DV Navigator сейчас сосредоточен на DV-2027: Госдепартамент объявил, что отдельно сообщит дату начала регистрации этого цикла, но пока не опубликовал окно подачи. Судебное разбирательство продолжается; слушание 11 декабря — не дата регистрации. Нельзя гарантировать, что DV-2027 откроется следующим, или называть даты без официального объявления.</p>
+                <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Уведомление Госдепартамента <Icon name="arrow" size={13} /></a>
+              </div>
+            </section>
+
             <div className="native-search-bar native-library-search library-search-field">
               <Icon name="search" size={20} />
               <input

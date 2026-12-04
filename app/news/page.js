@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 import { supabase } from '../../lib/supabase';
 import { Icon } from '../components/AppUi';
 
@@ -78,7 +79,6 @@ function renderNewsBody(body) {
 
 export default function NewsPage() {
   const [news, setNews] = useState([]);
-  const [newsCycleFilter, setNewsCycleFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -108,15 +108,7 @@ export default function NewsPage() {
     };
   }, []);
 
-  const newsCycles = useMemo(
-    () => [...new Set(news.map((item) => item.cycle).filter(Boolean))].sort().reverse(),
-    [news],
-  );
-
-  const filteredNews = useMemo(
-    () => newsCycleFilter === 'all' ? news : news.filter((item) => item.cycle === newsCycleFilter),
-    [news, newsCycleFilter],
-  );
+  const filteredNews = news.filter((item) => !item.cycle || item.cycle === 'current' || item.cycle === ACTIVE_PROGRAM_CYCLE);
 
   const openExternal = (url) => {
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -143,27 +135,12 @@ export default function NewsPage() {
           </a>
         </div>
 
-        <div className="native-field phase4-news-filter">
-          <span>Фильтр по циклам</span>
-          <select
-            className="native-select"
-            value={newsCycleFilter}
-            onChange={(event) => {
-              triggerHaptic();
-              setNewsCycleFilter(event.target.value);
-            }}
-          >
-            <option value="all">Все циклы ({news.length})</option>
-            {newsCycles.map((cycle) => <option key={cycle} value={cycle}>{cycle}</option>)}
-          </select>
-        </div>
-
         {filteredNews.length > 0 ? (
           <div className="native-news-list">
             {filteredNews.map((item) => (
               <article className="native-news-card" key={item.id}>
                 <div className="news-card-header">
-                  <span className="news-category-tag">{item.category} {item.cycle ? `· ${item.cycle}` : ''}</span>
+                  <span className="news-category-tag">{item.category} {item.cycle && item.cycle !== 'current' ? `· ${item.cycle}` : `· ${ACTIVE_PROGRAM_CYCLE}`}</span>
                   <span className="news-date">
                     {item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : ''}
                   </span>
