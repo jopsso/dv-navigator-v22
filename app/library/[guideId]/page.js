@@ -58,7 +58,7 @@ function renderHighlightedText(value) {
 }
 
 function GuideReaderPage() {
-  const { hasPremiumAccess, openMainPaywall } = useGlobal();
+  const { hasPremiumAccess, openMainPaywall, isTelegramMiniApp } = useGlobal();
   const params = useParams();
   const guideId = typeof params?.guideId === 'string' ? params.guideId : '';
   const [guide, setGuide] = useState(null);
@@ -132,12 +132,15 @@ function GuideReaderPage() {
           return;
         }
 
-        const requestGuide = (token) => fetch('/api/premium/library', {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${token}` },
-          cache: 'no-store',
-          signal: controller.signal,
-        });
+        const requestGuide = (token) => fetch(
+          isTelegramMiniApp ? '/api/library/guides/' + encodeURIComponent(guideId) : '/api/premium/library',
+          {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+            signal: controller.signal,
+          }
+        );
 
         let response = await requestGuide(session.access_token);
         if (response.status === 401) {
@@ -158,16 +161,17 @@ function GuideReaderPage() {
           setError(payload?.error || 'Не удалось подтвердить сессию. Откройте Mini App заново через Telegram.');
           return;
         }
-        if (!response.ok || !payload?.ok || !Array.isArray(payload.guides)) {
+        if (!response.ok || !payload?.ok || (isTelegramMiniApp ? !payload.guide : !Array.isArray(payload.guides))) {
           throw new Error(payload?.error || 'Не удалось загрузить руководство. Попробуйте ещё раз.');
         }
-        const matchedGuide = payload.guides.find((item) => item.id === guideId);
+        const guideList = Array.isArray(payload.guides) ? payload.guides : [payload.guide];
+        const matchedGuide = isTelegramMiniApp ? payload.guide : guideList.find((item) => item.id === guideId);
         if (!matchedGuide) {
           setStatus('not-found');
           return;
         }
         setGuide(matchedGuide);
-        setGuides(payload.guides);
+        setGuides(guideList);
         setStatus('ready');
       } catch (loadError) {
         if (loadError?.name === 'AbortError') return;
@@ -183,7 +187,7 @@ function GuideReaderPage() {
       active = false;
       controller.abort();
     };
-  }, [guideId, retry, hasPremiumAccess]);
+  }, [guideId, retry, hasPremiumAccess, isTelegramMiniApp]);
 
   useEffect(() => {
     if (status !== 'ready' || !guideId) return undefined;
@@ -343,6 +347,27 @@ function GuideReaderPage() {
           )}
         </section>)}
       </div>
+      {guide.locked && (
+        <>
+          <div className="guide-reader-preview-fade" aria-hidden="true" />
+          <section className="guide-reader-unlock-card" aria-labelledby="guide-reader-unlock-title">
+            <span className="guide-reader-unlock-icon"><Icon name="lock" size={18} /></span>
+            <div>
+              <strong id="guide-reader-unlock-title">Откройте полное руководство</strong>
+              <p>{guide.requiredPlan === 'family_season'
+                ? 'Полная версия доступна в тарифе «Семья + AI» и старше.'
+                : 'Полная версия доступна начиная с тарифа «1 Заявитель».'}</p>
+            </div>
+            <button type="button" onClick={() => {
+              if (!openMainPaywall({ trigger: 'library_lock', onPaid: () => setRetry((value) => value + 1) })) {
+                window.location.href = '/?section=premium';
+              }
+            }}>
+              Открыть доступ к руководству <span aria-hidden="true">›</span>
+            </button>
+          </section>
+        </>
+      )}
 
       <section className="guide-reader-sources-section">
         <span className="guide-reader-section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span>
