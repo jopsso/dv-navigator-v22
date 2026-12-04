@@ -266,9 +266,9 @@ export default function HomePage() {
         )}
         <div className="home-cycle-alert-row">
           <div className="home-cycle-alert-copy">
-            <strong>Уведомить в Telegram после подтверждения старта DV-2027</strong>
+            <strong>Уведомить в минуту старта DV-2027</strong>
             <small>{hasLinkedTelegramAccount
-              ? dvAlertsEnabled ? 'Подписка включена' : 'Сообщение придёт после проверки официального статуса'
+              ? dvAlertsEnabled ? 'Подписка включена' : 'После официальной сверки и публикации статуса'
               : 'Откройте @DVNavigatorAppBot, нажмите Start и затем кнопку «Открыть DV Navigator»'}</small>
           </div>
           {hasLinkedTelegramAccount ? (
