@@ -65,7 +65,7 @@ const refundsCss = read('app/admin/refunds/refunds.css');
 const paymentsCss = read('app/admin/payments/header-links.css');
 
 
-assert.ok(css.includes('background-color: #0A84FF !important'));
+assert.match(css, /\.home-offer-card > button\s*\{[^}]*background:\s*#0A84FF/);
 assert.ok(css.includes('.terms-page-card'));
 assert.ok(css.includes('native-preparation-reminder .list-icon'));
 assert.ok(css.includes('.native-library-locked-panel .bento-icon'));
