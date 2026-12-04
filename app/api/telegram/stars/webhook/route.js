@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { callTelegram, createSupabaseAdmin, safeEqual } from '../../../../../lib/telegram-stars-server';
-import { getPurchaseConflictTiers } from '../../../../../lib/access-control.mjs';
 import { canPurchaseDvPlan, getDvPlan } from '../../../../../lib/dv-plans.mjs';
 
 export const runtime = 'nodejs';
