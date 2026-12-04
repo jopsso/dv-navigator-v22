@@ -29,6 +29,13 @@ export async function GET(request) {
   const user = authData?.user;
   if (authError || !user?.id) return NextResponse.json({ ok: false, error: 'Сессия истекла. Откройте Mini App через Telegram заново.' }, { status: 401, headers: noStore });
 
+  // Fetch the user's small profile snapshot alongside the Telegram account check.
+  // It is returned only to this authenticated user, so the client does not need a second request.
+  const profilePromise = admin.from('user_profiles')
+    .select('display_name,dv_alerts_enabled')
+    .eq('id', user.id)
+    .maybeSingle();
+
   const { data: account, error: accountError } = await admin
     .from('telegram_accounts').select('telegram_id').eq('user_id', user.id).maybeSingle();
   if (accountError || !account) return NextResponse.json({ ok: false, error: 'Telegram-профиль не найден.' }, { status: 403, headers: noStore });
@@ -77,11 +84,12 @@ export async function GET(request) {
     return NextResponse.json({ ok: false, error: 'Не удалось обновить суточную квоту AI.' }, { status: 503, headers: noStore });
   }
 
-  const [adminResult, entitlementsResult] = await Promise.all([
+  const [adminResult, entitlementsResult, profileResult] = await Promise.all([
     userClient.rpc('is_dv_admin'),
     admin.from('dv_user_entitlements')
       .select('user_id,plan_id,tier,status,starts_at,expires_at,max_profiles,used_profiles_count,ai_quota_type,ai_quota_limit,ai_used_count,ai_reset_at,profile_slots')
       .eq('user_id', user.id),
+    profilePromise,
   ]);
   if (adminResult.error || entitlementsResult.error) {
     console.error('DV entitlement refresh failed:', adminResult.error?.message || entitlementsResult.error?.message);
@@ -184,6 +192,8 @@ export async function GET(request) {
     entitlements: clientEntitlements,
     current: current ? { ...current, max_profiles: maxProfiles, used_profiles_count: usedProfilesCount, profile_slots: Array.isArray(current.profile_slots) ? current.profile_slots : [] } : null,
     telegramId: account.telegram_id,
+    displayName: !profileResult.error ? profileResult.data?.display_name || '' : '',
+    dvAlertsEnabled: !profileResult.error && profileResult.data?.dv_alerts_enabled === true,
     seasonEndAt: SEASON_END_DATE,
   }, { headers: noStore });
 }
