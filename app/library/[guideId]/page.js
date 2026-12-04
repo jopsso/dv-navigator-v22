@@ -82,16 +82,16 @@ function GuideReaderPage() {
   useEffect(() => {
     try {
       const storedSize = Number(window.localStorage.getItem(FONT_KEY));
-      if (Number.isFinite(storedSize) && [16, 18, 20].includes(storedSize)) {
+      if (Number.isFinite(storedSize) && [15, 16, 18].includes(storedSize)) {
         setFontSize(storedSize);
-      } else if (storedSize === 15) {
-        setFontSize(16);
-        window.localStorage.setItem(FONT_KEY, '16');
+      } else if (storedSize === 20) {
+        setFontSize(18);
+        window.localStorage.setItem(FONT_KEY, '18');
       } else {
         const oldScale = Number(window.localStorage.getItem('dv-navigator-reader-scale'));
         if (Number.isFinite(oldScale) && oldScale >= 0.8 && oldScale <= 1.25) {
           const scaled = Math.round(16 * oldScale);
-          const normalized = [16, 18, 20].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
+          const normalized = [15, 16, 18].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
           setFontSize(normalized);
           window.localStorage.setItem(FONT_KEY, String(normalized));
         } else {
@@ -249,7 +249,7 @@ function GuideReaderPage() {
   }, [status, guideId]);
 
   const changeFontSize = useCallback((size) => {
-    const next = [16, 18, 20].includes(size) ? size : 16;
+    const next = [15, 16, 18].includes(size) ? size : 16;
     setFontSize(next);
     try {
       window.localStorage.setItem(FONT_KEY, String(next));
@@ -302,7 +302,7 @@ function GuideReaderPage() {
   const activeChapterTitle = sections[activeSection]?.heading || guide.title;
   const formattedChapterTitle = activeChapterTitle;
 
-  return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px` }}>
+  return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px`, '--guide-line-height': fontSize === 15 ? 1.52 : fontSize === 18 ? 1.58 : 1.55 }}>
     <header className="guide-reader-toolbar guide-reader-toolbar--compact">
       <a className="guide-reader-back" href="/?section=library"><span aria-hidden="true">‹</span><span>Библиотека</span></a>
       <div className="guide-reader-current-chapter" title={formattedChapterTitle}>{formattedChapterTitle}</div>
@@ -314,7 +314,7 @@ function GuideReaderPage() {
           <button type="button" className="guide-reader-icon-button guide-reader-aa-button" aria-label="Размер текста" aria-expanded={fontPopoverOpen} onClick={() => { setFontPopoverOpen((value) => !value); setTocOpen(false); }}>Аа</button>
           {fontPopoverOpen && (
             <div className="guide-reader-font-popover" role="group" aria-label="Размер текста">
-              {[16, 18, 20].map((size) => (
+              {[15, 16, 18].map((size) => (
                 <button type="button" key={size} className={fontSize === size ? 'is-active' : ''} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
               ))}
             </div>
@@ -325,18 +325,18 @@ function GuideReaderPage() {
     </header>
 
     <article className="guide-reader-article">
-      <div className="guide-reader-meta-line"><span className="guide-reader-category-pill">{guide.category || 'Руководство'}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Обновлено {guide.lastReviewed || '—'}</span></div>
-      <h1>{guide.title}</h1>
-      <p className="guide-reader-summary">{guide.summary}</p>
+      <div className="guide-reader-meta-line t-caption"><span className="guide-reader-category-pill t-badge">{guide.category || 'Руководство'}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Обновлено {guide.lastReviewed || '—'}</span></div>
+      <h1 className="t-h1">{guide.title}</h1>
+      <p className="guide-reader-summary t-body">{guide.summary}</p>
       <div className="guide-reader-intro-divider" />
 
       <div className="guide-reader-chapters">
         {sections.map((section, index) => <section className="guide-reader-chapter" id={`guide-chapter-${index}`} data-guide-section key={`${guide.id}-chapter-${index}`}>
           <div className="guide-chapter-number">Глава {index + 1}</div>
-          <h2>{section.heading}</h2>
-          {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${index}-p-${paragraphIndex}`}>{renderHighlightedText(paragraph)}</p>)}
-          {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
-          {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong><Icon name={section.note.tone === 'warning' ? 'alert-triangle' : 'lightbulb'} size={16} />{section.note.tone === 'warning' ? 'Важно · ' : 'Совет · '}{section.note.title}</strong><p>{section.note.text}</p></aside>}
+          <h2 className="t-h2">{section.heading}</h2>
+          {section.paragraphs?.map((paragraph, paragraphIndex) => <p className="t-body" key={`${index}-p-${paragraphIndex}`}>{renderHighlightedText(paragraph)}</p>)}
+          {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li className="t-body" key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
+          {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong><Icon name={section.note.tone === 'warning' ? 'alert-triangle' : 'lightbulb'} size={16} />{section.note.tone === 'warning' ? 'Важно · ' : 'Совет · '}{section.note.title}</strong><p className="t-callout">{section.note.text}</p></aside>}
           {section.action && (
             <a
               className="guide-chapter-action"
