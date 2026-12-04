@@ -1,5 +1,7 @@
 'use client';
 
+import '../library.css';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
