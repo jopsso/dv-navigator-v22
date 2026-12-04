@@ -256,6 +256,12 @@ export default function PreparationPage() {
     if (eligibilityIsReady && passportReady) setCheatSheetOpen(true);
   }, [eligibilityIsReady, passportReady]);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#pp-cheat-sheet') {
+      setCheatSheetOpen(true);
+    }
+  }, []);
+
   async function setChecklistItem(taskKey, shouldBeChecked, useHaptic = true) {
     if (useHaptic) triggerHaptic();
     const currentlyChecked = checkedIds.includes(taskKey);
@@ -515,6 +521,7 @@ export default function PreparationPage() {
 
           <section className="pp-cheat-section">
             <button
+              id="pp-cheat-sheet"
               type="button"
               className="pp-cheat-trigger"
               aria-expanded={cheatSheetOpen}
