@@ -533,3 +533,24 @@ html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .el
 html[data-dv-theme="dark"] .native-app-shell .service-workspace--eligibility .eligibility-save-option input:not(:checked) {
   border-color: #98989D;
 }
+
+
+.eligibility-spouse-conversion {
+  display:flex; align-items:flex-start; gap:12px; margin:14px 0;
+  padding:15px; border:1px solid rgba(10,132,255,.20); border-radius:17px;
+  background:linear-gradient(135deg,rgba(10,132,255,.10),rgba(10,132,255,.035));
+}
+.eligibility-spouse-icon {
+  width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center;
+  border-radius:12px; background:rgba(10,132,255,.14); color:#0a84ff;
+}
+.eligibility-spouse-conversion > div { display:grid; gap:7px; min-width:0; }
+.eligibility-spouse-conversion strong { font-size:14px; line-height:1.3; color:inherit; }
+.eligibility-spouse-conversion p { margin:0; color:var(--muted,#8e8e93); font-size:12px; line-height:1.5; }
+.eligibility-spouse-conversion button {
+  justify-self:start; min-height:38px; border:0; border-radius:11px;
+  padding:0 13px; background:#0a84ff; color:#fff; font-size:12px; font-weight:750;
+}
+html[data-dv-theme="dark"] .eligibility-spouse-conversion {
+  border-color:rgba(10,132,255,.32); background:rgba(10,132,255,.11);
+}

@@ -23,6 +23,7 @@ export function GlobalProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
   const [currentPlanId, setCurrentPlanId] = useState('free');
+  const [entitlementSummary, setEntitlementSummary] = useState(null);
   const [paywallRequest, setPaywallRequest] = useState(null);
   const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(false);
   const [accessClock, setAccessClock] = useState(Date.now());
@@ -241,6 +242,8 @@ export function GlobalProvider({ children }) {
     if (!supabase || !userId) {
       setIsAdmin(false);
       setCurrentPlanId('free');
+      setEntitlementSummary(null);
+      setAiQuotaSnapshot(null);
       setPremiumEntitlements([]);
       setDisplayName('');
       setAccessLoading(false);
@@ -268,6 +271,8 @@ export function GlobalProvider({ children }) {
       if (!accessResponse.ok || !accessResponse.payload?.ok) {
         setIsAdmin(false);
         setCurrentPlanId('free');
+        setEntitlementSummary(null);
+        setAiQuotaSnapshot(null);
         setPremiumEntitlements([]);
         setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
         return { ok: false };
@@ -275,13 +280,36 @@ export function GlobalProvider({ children }) {
 
       setIsAdmin(accessResponse.payload.isAdmin === true);
       setCurrentPlanId(accessResponse.payload.planId || 'free');
+      setEntitlementSummary(accessResponse.payload);
+      if (Number.isFinite(Number(accessResponse.payload.ai_remaining))) {
+        setAiQuotaSnapshot({
+          remaining: Math.max(0, Number(accessResponse.payload.ai_remaining)),
+          dailyLimit: accessResponse.payload.ai_quota_type === 'lifetime_bonus' ? 7 : Number(accessResponse.payload.ai_quota_limit) || 2,
+          packageRemaining: accessResponse.payload.ai_package_remaining == null ? null : Number(accessResponse.payload.ai_package_remaining),
+          freeRemaining: accessResponse.payload.ai_quota_type === 'lifetime_bonus'
+            ? Math.max(0, Number(accessResponse.payload.ai_remaining) - Number(accessResponse.payload.ai_package_remaining || 0))
+            : accessResponse.payload.ai_quota_type === 'lifetime' ? Math.max(0, Number(accessResponse.payload.ai_remaining)) : 0,
+          quotaType: accessResponse.payload.ai_quota_type || 'lifetime',
+          planId: accessResponse.payload.planId || 'free',
+          resetsAt: accessResponse.payload.ai_reset_at || null,
+          checkedAt: new Date().toISOString(),
+        });
+      }
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
-      return { ok: true, planId: accessResponse.payload.planId || 'free' };
+      return {
+        ok: true,
+        planId: accessResponse.payload.planId || 'free',
+        maxProfiles: Number(accessResponse.payload.max_profiles || 0),
+        usedProfilesCount: Number(accessResponse.payload.used_profiles_count || 0),
+        summary: accessResponse.payload,
+      };
     } catch {
       if (requestId === accessRequestRef.current) {
         setIsAdmin(false);
         setCurrentPlanId('free');
+        setEntitlementSummary(null);
+        setAiQuotaSnapshot(null);
         setPremiumEntitlements([]);
       }
       return { ok: false };
@@ -293,6 +321,8 @@ export function GlobalProvider({ children }) {
   useEffect(() => {
     setIsAdmin(false);
     setCurrentPlanId('free');
+    setEntitlementSummary(null);
+    setAiQuotaSnapshot(null);
     setPremiumEntitlements([]);
     setDisplayName('');
 
@@ -339,6 +369,15 @@ export function GlobalProvider({ children }) {
     return true;
   }, []);
 
+  const openAgencyPaywall = useCallback(() => {
+    const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
+    if (!initData) return false;
+    triggerHaptic();
+    setPremiumTermsAccepted(false);
+    setPaywallRequest({ kind: 'agency', trigger: 'agency', onPaid: null });
+    return true;
+  }, []);
+
   const closePaywall = useCallback(() => setPaywallRequest(null), []);
 
   return (
@@ -350,10 +389,12 @@ export function GlobalProvider({ children }) {
       isAdmin,
       premiumEntitlements,
       currentPlanId,
+      entitlementSummary,
       paywallRequest,
       isTelegramMiniApp,
       openMainPaywall,
       openWinnerPaywall,
+      openAgencyPaywall,
       closePaywall,
       accessClock,
       accessLoading,

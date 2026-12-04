@@ -39,8 +39,8 @@ const SUBMISSION_CHECKS = [
   },
   {
     id: 'submission_files_ready',
-    title: 'Подготовить актуальные фото и скан паспорта',
-    detail: 'Фото каждого участника: JPEG 600 × 600 px, 54–240 КБ, сделано не ранее чем за 6 месяцев до подачи и не использовано в прошлых циклах. Скан биографической и подписной страниц паспорта основного заявителя: JPEG/JFIF до 5 МБ; PDF не принимается, кроме официальных исключений.',
+    title: 'Подготовить актуальные фото и сверить паспортные данные',
+    detail: 'Фото каждого участника: JPEG 600 × 600 px, 54–240 КБ, сделано не ранее чем за 6 месяцев до подачи и не использовано в прошлых циклах. Сверьте латинское написание ФИО с действующим паспортом и проверьте срок его действия. DV Navigator не запрашивает номер или скан паспорта.',
   },
   {
     id: 'submission_confirmation_saved',
@@ -102,7 +102,7 @@ async function copyText(value) {
 
 export default function PreparationPage() {
   const router = useRouter();
-  const { session, hasWinnerPlusAccess, openWinnerPaywall } = useGlobal();
+  const { session, hasWinnerPlusAccess, isTelegramMiniApp, openWinnerPaywall } = useGlobal();
   const checklist = useChecklistProgress();
   const checkedIds = checklist.checkedIds;
   const replaceCheckedIds = checklist.replace;
@@ -519,12 +519,20 @@ export default function PreparationPage() {
                     <Icon name="chevron-right" size={17} />
                   </button>
                   <div className="pp-step-followup pp-step-payment-actions">
-                    <button type="button" disabled aria-describedby="pp-payment-guide-status">
-                      Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
-                    </button>
+                    {isTelegramMiniApp ? (
+                      <button type="button" onClick={() => openTool('/library/entry-rules')} aria-describedby="pp-payment-guide-status">
+                        Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
+                      </button>
+                    ) : (
+                      <button type="button" disabled aria-describedby="pp-payment-guide-status">
+                        Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
+                      </button>
+                    )}
                     <a href={E_DV_URL} target="_blank" rel="noreferrer noopener">Официальный сайт E-DV ↗</a>
                   </div>
-                  <p className="pp-payment-guide-status" id="pp-payment-guide-status">Памятка готовится. Ссылка появится после публикации гайда.</p>
+                  <p className="pp-payment-guide-status" id="pp-payment-guide-status">{isTelegramMiniApp
+                    ? 'Откройте Гайд №3 в Библиотеке. Для полного текста нужен тариф «1 Заявитель» или выше.'
+                    : 'Памятка готовится. Ссылка появится после публикации гайда.'}</p>
                 </div>
               </div>
             </div>

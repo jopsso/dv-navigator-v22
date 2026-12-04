@@ -22,7 +22,7 @@ export async function POST(request) {
   if (reason.length < 5 || reason.length > 500) return NextResponse.json({ ok: false, error: 'Причина возврата должна содержать от 5 до 500 символов.' }, { status: 400, headers: noStore });
 
   const { data: order, error: orderError } = await admin.from('dv_payment_orders')
-    .select('id,user_id,telegram_id,tier,status,telegram_payment_charge_id')
+    .select('id,user_id,telegram_id,tier,plan_id,status,telegram_payment_charge_id')
     .eq('id', orderId)
     .maybeSingle();
   if (orderError || !order) return NextResponse.json({ ok: false, error: 'Заказ не найден.' }, { status: 404, headers: noStore });
@@ -32,6 +32,24 @@ export async function POST(request) {
   }
   if (!canRefundStarsOrder(order)) {
     return NextResponse.json({ ok: false, error: 'Невозможно проверить Telegram ID или идентификатор платежа для возврата.' }, { status: 409, headers: noStore });
+  }
+
+  // Agency add-on packs can only be refunded before the first client slot is used.
+  // Check before asking Telegram to refund the Stars so a used pack is never
+  // partially refunded and left active in the application.
+  if (order.plan_id === 'agency_pack_25') {
+    const { data: addOnPack, error: addOnLookupError } = await admin
+      .from('dv_agency_profile_packs')
+      .select('profiles_used_count,status')
+      .eq('order_id', order.id)
+      .maybeSingle();
+    if (addOnLookupError) {
+      console.error('Agency add-on refund preflight failed:', addOnLookupError.message);
+      return NextResponse.json({ ok: false, error: 'Не удалось проверить использование мест пакета. Возврат не отправлен.' }, { status: 503, headers: noStore });
+    }
+    if (addOnPack && (addOnPack.status !== 'active' || Number(addOnPack.profiles_used_count || 0) > 0)) {
+      return NextResponse.json({ ok: false, error: 'Дополнительный пакет нельзя вернуть после использования хотя бы одного места.' }, { status: 409, headers: noStore });
+    }
   }
 
   const telegramUserId = Number(order.telegram_id);
@@ -57,9 +75,15 @@ export async function POST(request) {
       .eq('id', order.id)
       .eq('status', 'paid');
     const { error: entitlementUpdateError } = await admin.from('dv_user_entitlements')
-      .update({ expires_at: now, updated_at: now })
+      .update({ expires_at: now, status: 'expired', updated_at: now })
       .eq('last_order_id', order.id);
-    if (orderUpdateError || entitlementUpdateError) {
+    const { error: agencyPackUpdateError } = order.plan_id === 'agency_pack_25'
+      ? await admin.from('dv_agency_profile_packs')
+        .update({ status: 'refunded', updated_at: now })
+        .eq('order_id', order.id)
+        .eq('status', 'active')
+      : { error: null };
+    if (orderUpdateError || entitlementUpdateError || agencyPackUpdateError) {
       console.error('Direct refund reconciliation failed:', orderUpdateError?.message || entitlementUpdateError?.message);
       return NextResponse.json({ ok: false, refundedAtTelegram: true, error: 'Возврат в Telegram прошёл, но локальная синхронизация требует ручной проверки.' }, { status: 500, headers: noStore });
     }

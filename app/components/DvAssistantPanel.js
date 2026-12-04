@@ -79,9 +79,15 @@ export default function DvAssistantPanel({
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
-  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId } = useGlobal();
   const selectedCycle = selectedCycleProp || cycle;
-  const dailyLimit = hasPremiumAccess ? 20 : 2;
+  const planDefaultLimit = currentPlanId === 'solo_season' ? 7
+    : currentPlanId === 'winner_60d' ? 30
+      : currentPlanId === 'agency_pack_25' ? 50
+        : hasPremiumAccess ? 20 : 2;
+  const snapshotMatchesPlan = quotaSnapshot?.planId === currentPlanId
+    && Number.isFinite(Number(quotaSnapshot?.dailyLimit));
+  const dailyLimit = snapshotMatchesPlan ? Number(quotaSnapshot.dailyLimit) : planDefaultLimit;
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [quotaResetAt, setQuotaResetAt] = useState(null);
   const [quotaRemaining, setQuotaRemaining] = useState(
@@ -97,9 +103,19 @@ export default function DvAssistantPanel({
   const threadRef = useRef(null);
   const composerInputRef = useRef(null);
 
-  const remainingLabel = quotaRemaining !== null
-    ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов'
-    : 'До ' + dailyLimit + ' вопросов в сутки';
+  const freeQuestionsLeft = quotaRemaining === null ? 2 : quotaRemaining;
+  const soloFreeLeft = Math.max(0, Number(quotaSnapshot?.freeRemaining || 0));
+  const remainingLabel = currentPlanId === 'free'
+    ? freeQuestionsLeft === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + freeQuestionsLeft + ' бесплатных вопросов'
+    : currentPlanId === 'solo_season' && quotaSnapshot?.quotaType === 'daily'
+      ? 'Осталось ' + (quotaRemaining ?? dailyLimit) + ' из ' + dailyLimit + ' вопросов сегодня'
+      : currentPlanId === 'solo_season'
+        ? soloFreeLeft > 0
+          ? soloFreeLeft === 1 ? 'Остался 1 бесплатный вопрос · затем пакет из 5' : 'Осталось ' + soloFreeLeft + ' бесплатных вопроса · затем пакет из 5'
+          : 'Осталось ' + Math.max(0, Number(quotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
+        : quotaRemaining !== null
+        ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов сегодня'
+        : 'До ' + dailyLimit + ' вопросов сегодня';
 
   useEffect(() => {
     const preparedPrompt = new URLSearchParams(window.location.search).get('prompt');
@@ -110,17 +126,23 @@ export default function DvAssistantPanel({
     const snapshotLimit = Number(quotaSnapshot?.dailyLimit);
     if (
       typeof quotaSnapshot?.remaining === 'number' &&
-      snapshotLimit === dailyLimit
+      quotaSnapshot?.planId === currentPlanId &&
+      Number.isFinite(snapshotLimit)
     ) {
-      setQuotaRemaining(Math.max(0, quotaSnapshot.remaining));
+      const remaining = Math.max(0, quotaSnapshot.remaining);
+      setQuotaRemaining(remaining);
       setQuotaDailyLimit(snapshotLimit);
+      setQuotaBlocked(remaining === 0);
+      setQuotaResetAt(quotaSnapshot.resetsAt || null);
       return;
     }
     if (quotaSnapshot) {
       setQuotaRemaining(null);
       setQuotaDailyLimit(dailyLimit);
+      setQuotaBlocked(false);
+      setQuotaResetAt(null);
     }
-  }, [quotaSnapshot, dailyLimit]);
+  }, [quotaSnapshot, dailyLimit, currentPlanId]);
 
   useEffect(() => {
     resizeComposer(composerInputRef.current);
@@ -164,7 +186,7 @@ export default function DvAssistantPanel({
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok || !payload?.ok) {
-        if (response.status === 429) {
+        if (response.status === 402 && payload?.code === 'AI_QUOTA_EXCEEDED') {
           const receivedLimit = Number(payload?.dailyLimit) || dailyLimit;
           const upgradeRequired = Boolean(payload?.upgradeRequired) && !hasPremiumAccess;
           if (upgradeRequired && isTelegramMiniApp) {
@@ -173,13 +195,17 @@ export default function DvAssistantPanel({
               onPaid: () => submitQuestion(undefined, text),
             });
           }
-          setQuotaBlocked(upgradeRequired);
+          setQuotaBlocked(true);
           setQuotaResetAt(payload?.resetsAt || null);
           setQuotaRemaining(0);
           setQuotaDailyLimit(receivedLimit);
           onQuotaUpdate?.({
             remaining: 0,
             dailyLimit: receivedLimit,
+            packageRemaining: 0,
+            freeRemaining: 0,
+            planId: payload?.planId || currentPlanId,
+            quotaType: payload?.quotaType || quotaSnapshot?.quotaType || 'lifetime',
             accessTier: payload?.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
             upgradeRequired,
             resetsAt: payload?.resetsAt || null,
@@ -201,8 +227,16 @@ export default function DvAssistantPanel({
         onQuotaUpdate?.({
           remaining: payload.remaining,
           dailyLimit: receivedLimit,
+          packageRemaining: typeof payload.packageRemaining === 'number' ? payload.packageRemaining : null,
+          freeRemaining: typeof payload.freeRemaining === 'number' ? payload.freeRemaining : 0,
+          planId: payload.planId || currentPlanId,
+          quotaType: payload.quotaType || quotaSnapshot?.quotaType || 'lifetime',
           accessTier: payload.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
           upgradeRequired: false,
+          packageRemaining: typeof payload.packageRemaining === 'number' ? payload.packageRemaining : null,
+          freeRemaining: typeof payload.freeRemaining === 'number' ? payload.freeRemaining : 0,
+          planId: payload.planId || currentPlanId,
+          quotaType: payload.quotaType || quotaSnapshot?.quotaType || 'lifetime',
           resetsAt: payload.resetsAt || null,
           checkedAt: new Date().toISOString(),
         });
@@ -312,7 +346,7 @@ export default function DvAssistantPanel({
                 <button
                   type="button"
                   key={item}
-                  disabled={!session?.access_token || busy}
+                  disabled={!session?.access_token || busy || (quotaBlocked && quotaRemaining === 0)}
                   onClick={() => handleStarterQuestion(item)}
                 >
                   <span>{item}</span>
@@ -357,36 +391,44 @@ export default function DvAssistantPanel({
         ))}
       </div>
 
-      {quotaBlocked && !hasPremiumAccess && (
+      {quotaBlocked && (isTelegramMiniApp || !hasPremiumAccess) && (
         <div className="dv-assistant-quota-wall">
           <div className="dv-assistant-quota-wall-copy">
-            <strong>Бесплатные вопросы на сегодня закончились</strong>
-            <p>В бесплатном доступе доступны 2 вопроса в сутки. Premium открывает 20 вопросов каждый день.</p>
-            {quotaResetAt && <small>Лимит обновится {new Date(quotaResetAt).toLocaleString('ru-RU')} (UTC).</small>}
+            <strong>{currentPlanId === 'solo_season'
+              ? 'Пакет из 5 вопросов исчерпан'
+              : currentPlanId === 'free'
+                ? 'Бесплатные вопросы закончились'
+                : 'Суточная квота AI-помощника исчерпана'}</strong>
+            <p>{currentPlanId === 'free' || currentPlanId === 'solo_season'
+              ? 'Откройте вопросы к AI-помощнику, пакетную подготовку фото для семьи и полную библиотеку правил DV-2027.'
+              : 'Квота восстановится автоматически после окончания текущего 24-часового окна.'}</p>
+            {quotaResetAt && <small>Следующее обновление: {new Date(quotaResetAt).toLocaleString('ru-RU')}.</small>}
           </div>
-          {isTelegramMiniApp ? (
-            <button
-              type="button"
-              className="dv-assistant-paywall-trigger"
-              onClick={() => openMainPaywall({
-                trigger: 'ai_limit',
-                onPaid: () => submitQuestion(undefined, question),
-              })}
-            >
-              Открыть тарифы и продолжить диалог
-            </button>
-          ) : (
-            <QuickPurchasePanel
-              title="Продолжить с Premium"
-              description="20 вопросов AI-помощнику в сутки, семейная проверка фото и полная Библиотека руководств."
-              products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
-            />
+          {(currentPlanId === 'free' || currentPlanId === 'solo_season') && (
+            isTelegramMiniApp ? (
+              <button
+                type="button"
+                className="dv-assistant-paywall-trigger"
+                onClick={() => openMainPaywall({
+                  trigger: 'ai_limit',
+                  onPaid: () => submitQuestion(undefined, question),
+                })}
+              >
+                Выбрать тариф ›
+              </button>
+            ) : (
+              <QuickPurchasePanel
+                title="Продолжить с Premium"
+                description="20 вопросов AI-помощнику в сутки, семейная подготовка фото и полная Библиотека."
+                products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
+              />
+            )
           )}
         </div>
       )}
 
-      {(!quotaBlocked || hasPremiumAccess) && (
-        <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
+      {isTelegramMiniApp && <div className="dv-assistant-quota-indicator" aria-live="polite">{remainingLabel}</div>}
+      <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
           <div className="dv-assistant-composer-main">
             <textarea
               ref={composerInputRef}
@@ -402,13 +444,13 @@ export default function DvAssistantPanel({
               rows={1}
               aria-label="Ваш вопрос AI-помощнику"
               placeholder="Задайте вопрос по DV..."
-              disabled={!session?.access_token || busy}
+              disabled={!session?.access_token || busy || (quotaBlocked && quotaRemaining === 0)}
             />
             <button
               className={question.trim() ? 'is-ready' : ''}
               type="submit"
               aria-label="Отправить вопрос"
-              disabled={!session?.access_token || busy || !question.trim()}
+              disabled={!session?.access_token || busy || !question.trim() || (quotaBlocked && quotaRemaining === 0)}
             >
               {busy ? <Icon name="clock" size={18} /> : <SendArrowIcon />}
             </button>
@@ -419,12 +461,10 @@ export default function DvAssistantPanel({
               Не вводите паспортные данные
             </span>
             <span className="dv-assistant-composer-separator" aria-hidden="true">·</span>
-            <small aria-live="polite">{remainingLabel}</small>
+            <small>{isTelegramMiniApp ? 'Не передавайте личные данные' : remainingLabel}</small>
             {error && <p className="dv-assistant-error" role="alert">{error}</p>}
           </div>
-        </form>
-      )}
-      {error && quotaBlocked && !hasPremiumAccess && <p className="dv-assistant-error" role="alert">{error}</p>}
+      </form>
     </section>
   );
 }

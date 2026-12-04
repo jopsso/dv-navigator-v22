@@ -65,6 +65,7 @@ export default function ProfilePage() {
     displayName,
     setDisplayName,
     isAdmin,
+    isTelegramMiniApp,
     hasPhotoPassAccess,
     hasPremiumAccess,
     hasWinnerPlusAccess,
@@ -75,6 +76,10 @@ export default function ProfilePage() {
     selectedCycle,
     setSelectedCycle,
     openMainPaywall,
+    openWinnerPaywall,
+    openAgencyPaywall,
+    currentPlanId,
+    entitlementSummary,
   } = useGlobal();
 
   const checklist = useChecklistProgress();
@@ -88,7 +93,6 @@ export default function ProfilePage() {
   const [documentProfile, setDocumentProfile] = useState(null);
   const [preparedPhotos, setPreparedPhotos] = useState([]);
   const [remindersEnabled, setRemindersEnabled] = useState(false);
-  const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(null);
   const [activeSheet, setActiveSheet] = useState(null);
 
   const greeting = displayName?.trim()
@@ -101,7 +105,6 @@ export default function ProfilePage() {
     : 'Аккаунт Telegram';
 
   useEffect(() => {
-    setIsTelegramMiniApp(Boolean(window.Telegram?.WebApp?.initData));
     try {
       setRemindersEnabled(window.localStorage.getItem(REMINDERS_STORAGE_KEY) === 'true');
     } catch {
@@ -178,17 +181,50 @@ export default function ProfilePage() {
       .sort((a, b) => (priority[b.tier] || 0) - (priority[a.tier] || 0))[0] || null;
   }, [premiumEntitlements, accessClock]);
 
-  const planTitle = getPlanTitle(activeEntitlement, isAdmin);
-  const dailyLimit = hasPremiumAccess ? 20 : 2;
+  const planNames = {
+    free: 'Базовый (Бесплатный)',
+    solo_season: '1 Заявитель',
+    family_season: 'Семья + AI',
+    winner_60d: 'Winner Plus',
+    agency_pack_25: 'Агентство 25',
+    admin: 'Полный доступ',
+  };
+  const isLegacyPhotoPass = isTelegramMiniApp
+    && currentPlanId === 'solo_season'
+    && entitlementSummary?.current?.tier === 'photo_pass'
+    && !entitlementSummary?.current?.plan_id;
+  const planTitle = isTelegramMiniApp
+    ? (isAdmin ? 'Полный доступ' : isLegacyPhotoPass ? 'Фото-пропуск' : planNames[currentPlanId] || 'Базовый (Бесплатный)')
+    : getPlanTitle(activeEntitlement, isAdmin);
+  const planQuotaLimit = isTelegramMiniApp
+    ? currentPlanId === 'solo_season' ? 5
+      : currentPlanId === 'family_season' ? 20
+        : currentPlanId === 'winner_60d' ? 30
+          : currentPlanId === 'agency_pack_25' ? 50
+            : currentPlanId === 'admin' ? 20 : 2
+    : hasPremiumAccess ? 20 : 2;
   const quotaCheckedAt = Date.parse(aiQuotaSnapshot?.checkedAt || '');
-  const isQuotaSnapshotToday = Number.isFinite(quotaCheckedAt)
-    && new Date(quotaCheckedAt).toISOString().slice(0, 10) === new Date(Number(accessClock) || Date.now()).toISOString().slice(0, 10);
-  const hasFreshQuota = isQuotaSnapshotToday
-    && Number(aiQuotaSnapshot?.dailyLimit) === dailyLimit
-    && Number.isFinite(aiQuotaSnapshot?.remaining);
-  const quotaLabel = hasFreshQuota
-    ? 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из ' + dailyLimit + ' сегодня'
-    : 'До ' + dailyLimit + ' вопросов в сутки';
+  const hasFreshQuota = Number.isFinite(quotaCheckedAt)
+    && Number.isFinite(aiQuotaSnapshot?.remaining)
+    && (isTelegramMiniApp ? aiQuotaSnapshot?.planId === currentPlanId : Number(aiQuotaSnapshot?.dailyLimit) === planQuotaLimit);
+  const quotaRemaining = hasFreshQuota ? Math.max(0, Number(aiQuotaSnapshot.remaining)) : null;
+  const quotaDisplayLimit = hasFreshQuota
+    ? Math.max(1, Number(aiQuotaSnapshot.dailyLimit) || planQuotaLimit)
+    : planQuotaLimit;
+  const quotaLabel = !isTelegramMiniApp
+    ? hasFreshQuota ? 'Осталось ' + quotaRemaining + ' из ' + quotaDisplayLimit + ' сегодня' : 'До ' + quotaDisplayLimit + ' вопросов в сутки'
+    : currentPlanId === 'free'
+      ? quotaRemaining === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + (quotaRemaining ?? 2) + ' бесплатных вопросов'
+      : currentPlanId === 'solo_season' && aiQuotaSnapshot?.quotaType === 'daily'
+        ? 'Осталось ' + (quotaRemaining ?? quotaDisplayLimit) + ' из ' + quotaDisplayLimit + ' вопросов сегодня'
+        : currentPlanId === 'solo_season'
+          ? Number(aiQuotaSnapshot?.freeRemaining) > 0
+            ? Number(aiQuotaSnapshot.freeRemaining) === 1
+              ? 'Остался 1 бесплатный вопрос · пакет из 5'
+              : 'Осталось ' + Number(aiQuotaSnapshot.freeRemaining) + ' бесплатных вопроса · пакет из 5'
+            : 'Осталось ' + (Number(aiQuotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
+          : 'Осталось ' + (quotaRemaining ?? quotaDisplayLimit) + ' из ' + quotaDisplayLimit + ' вопросов сегодня';
+
 
   const journeyProgress = useMemo(() => {
     const applicant = documentProfile?.applicant || {};
@@ -247,9 +283,17 @@ export default function ProfilePage() {
   }, [documentProfile, eligibilityHistory, checkedIds, preparedPhotos]);
 
   const cycleValue = VALID_CYCLES.includes(selectedCycle) ? selectedCycle : 'DV-2027';
-  const familyAccessLabel = hasPhotoPassAccess
-    ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)'
-    : 'Одиночный режим';
+  const profileMax = Number(entitlementSummary?.max_profiles ?? (currentPlanId === 'solo_season' ? 1 : 0));
+  const profileUsed = Number(entitlementSummary?.used_profiles_count || 0);
+  const familyAccessLabel = !isTelegramMiniApp
+    ? hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим'
+    : currentPlanId === 'free'
+      ? 'Только диагностика · экспорт закрыт'
+      : currentPlanId === 'solo_season'
+        ? isLegacyPhotoPass ? 'Экспорт фото для 1 человека' : 'Безлимит для 1 человека'
+        : currentPlanId === 'agency_pack_25'
+          ? 'Использовано ' + profileUsed + ' из ' + Math.max(25, profileMax || 25) + ' мест'
+          : 'Безлимитный экспорт · до ' + Math.max(1, profileMax || 8) + ' человек · использовано ' + profileUsed;
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
     telegramUser?.username ? 'Мой Telegram: @' + telegramUser.username + '.' : 'Я обращаюсь со своего аккаунта Telegram.'
@@ -432,11 +476,17 @@ export default function ProfilePage() {
               <span className="profile-v2-overline">ТЕКУЩИЙ ПЛАН</span>
               <h3 id="profile-v2-plan-title">{accessLoading ? 'Проверяем доступ…' : planTitle}</h3>
             </div>
-            <span className={'profile-v2-badge ' + (isAdmin || activeEntitlement ? 'is-active' : 'is-free')}>
-              {isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}
+            <span className={'profile-v2-badge ' + (isAdmin || currentPlanId !== 'free' ? 'is-active' : 'is-free')}>
+              {isAdmin || currentPlanId !== 'free' ? 'Активен' : 'Базовый'}
             </span>
           </div>
-          {activeEntitlement && <p className="profile-v2-expiry">Сезон DV-2027 · Активен</p>}
+          {isTelegramMiniApp
+            ? isLegacyPhotoPass
+              ? <p className="profile-v2-expiry">Фото-пропуск · действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
+              : currentPlanId === 'solo_season' || currentPlanId === 'family_season'
+                ? <p className="profile-v2-expiry">Сезон DV-2027 · действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
+                : ['winner_60d','agency_pack_25'].includes(currentPlanId) && <p className="profile-v2-expiry">Действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
+            : activeEntitlement && <p className="profile-v2-expiry">Сезон DV-2027 · Активен</p>}
 
           <div className="profile-v2-plan-metrics">
             <div className="profile-v2-metric">
@@ -462,9 +512,23 @@ export default function ProfilePage() {
           </div>
 
           <button type="button" className="profile-v2-plan-action" onClick={() => {
+            if (isTelegramMiniApp && currentPlanId === 'winner_60d') {
+              openWinnerPaywall();
+              return;
+            }
+            if (isTelegramMiniApp && currentPlanId === 'agency_pack_25') {
+              openAgencyPaywall();
+              return;
+            }
             if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
           }}>
-            {isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
+            {isTelegramMiniApp
+              ? currentPlanId === 'free'
+                ? 'Открыть семейный доступ и Pro ›'
+                : currentPlanId === 'solo_season'
+                  ? 'Расширить до Семья + AI ›'
+                  : 'Условия тарифа ›'
+              : isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
             <ChevronIcon />
           </button>
         </article>

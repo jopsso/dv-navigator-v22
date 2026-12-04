@@ -7,7 +7,7 @@ import {
   readBearerToken,
 } from '../../../../lib/telegram-stars-server';
 import { validateTelegramWebAppInitData } from '../../../../lib/telegram-webapp-auth.mjs';
-import { canPurchaseDvPlan, getDvPlan, SEASON_END_DATE } from '../../../../lib/dv-plans.mjs';
+import { canPurchaseDvPlan, getActiveEntitlements, resolveEntitlementPlanId, getDvPlan, SEASON_END_DATE } from '../../../../lib/dv-plans.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -102,14 +102,29 @@ export async function POST(request) {
 
   const { data: currentEntitlements, error: entitlementError } = await admin
     .from('dv_user_entitlements')
-    .select('plan_id,tier,starts_at,expires_at')
+    .select('plan_id,tier,starts_at,expires_at,max_profiles,used_profiles_count')
     .eq('user_id', authUser.id)
+    .eq('status', 'active')
     .lte('starts_at', new Date(now).toISOString())
     .gt('expires_at', new Date(now).toISOString());
 
   if (entitlementError) return fail('Не удалось проверить действующий доступ. Попробуйте позже.', 500);
-  if (!canPurchaseDvPlan(planId, currentEntitlements || [], now)) {
-    return fail('Этот тариф нельзя приобрести поверх текущего доступа. Проверьте активный план или дождитесь его окончания.', 409);
+  const activeEntitlements = getActiveEntitlements(currentEntitlements || [], now);
+  const currentHighest = activeEntitlements
+    .map(item => ({ ...item, resolvedPlanId: resolveEntitlementPlanId(item) }))
+    .sort((a,b) => (getDvPlan(b.resolvedPlanId)?.purchaseRank || 0) - (getDvPlan(a.resolvedPlanId)?.purchaseRank || 0))[0] || null;
+
+  let agencyTopUpAllowed = false;
+  if (planId === 'agency_pack_25' && currentHighest?.resolvedPlanId === 'agency_pack_25') {
+    const capacityResult = await admin.rpc('get_dv_agency_profile_capacity', { p_user_id: authUser.id });
+    if (capacityResult.error) return fail('Не удалось проверить остаток агентских мест. Попробуйте позже.', 500);
+    const capacity = Array.isArray(capacityResult.data) ? capacityResult.data[0] : capacityResult.data;
+    agencyTopUpAllowed = Boolean(capacity)
+      && Number(capacity.used_profiles_count || 0) >= Number(capacity.max_profiles || 25);
+  }
+
+  if (!canPurchaseDvPlan(planId, currentEntitlements || [], now) && !agencyTopUpAllowed) {
+    return fail('Этот тариф нельзя приобрести поверх текущего доступа. Для следующего пакета Агентство 25 сначала используйте все активные места.', 409);
   }
 
   const pendingSince = new Date(now - 15 * 60 * 1000).toISOString();

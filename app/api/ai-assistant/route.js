@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdmin, createSupabaseUserClient, readBearerToken } from '../../../lib/telegram-stars-server';
 import { deriveDvAccess } from '../../../lib/access-control.mjs';
-import { getAiQuotaConfig } from '../../../lib/dv-plans.mjs';
+import { getAiQuotaConfig, resolveEntitlementPlanId } from '../../../lib/dv-plans.mjs';
 import {
   buildDvAssistantSystemPrompt,
   rankDvAssistantSources,
@@ -126,6 +126,7 @@ export async function POST(request) {
     admin.from('dv_user_entitlements')
       .select('plan_id,tier,starts_at,expires_at')
       .eq('user_id', userId)
+      .eq('status', 'active')
       .lte('starts_at', new Date().toISOString())
       .gt('expires_at', new Date().toISOString()),
     userClient.rpc('is_dv_admin'),
@@ -137,35 +138,88 @@ export async function POST(request) {
 
   const access = deriveDvAccess(entitlementsResult.data || [], adminResult.data === true);
   const quotaConfig = adminResult.data === true
-    ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20 }
+    ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20, entitlement: null }
     : getAiQuotaConfig(entitlementsResult.data || []);
+  // RPC quota buckets can be legacy_*; the client-facing plan stays normalized
+  // to the current plan ID so the real 20/day historical allowance is displayed.
+  const entitlementUiPlanId = adminResult.data === true
+    ? 'admin'
+    : quotaConfig.entitlement
+      ? resolveEntitlementPlanId(quotaConfig.entitlement)
+      : quotaConfig.planId;
   const quotaLimit = quotaConfig.quotaLimit;
   const dailyLimit = quotaConfig.quotaType === 'lifetime_bonus' ? quotaLimit + 2 : quotaLimit;
   const accessTier = access.winnerPlus ? 'winner_plus'
     : access.premium ? 'premium'
       : access.photoPass ? 'photo_pass' : 'free';
 
-  // Admin accounts retain their existing private 20/day allowance. Every regular
-  // account uses the plan-aware quota ledger (2 lifetime, 5 bonus or tiered daily).
-  const quota = adminResult.data === true
-    ? await admin.rpc('consume_dv_ai_assistant_quota', {
-      p_user_id: userId,
-      p_daily_limit: dailyLimit,
-    })
-    : await admin.rpc('consume_dv_plan_ai_quota', {
+  // Reserve atomically before calling the model. The usage counter is committed
+  // only after a complete answer has been generated and validated.
+  const quota = await admin.rpc('reserve_dv_plan_ai_quota', {
+    p_user_id: userId,
+    p_plan_id: quotaConfig.planId,
+    p_quota_type: quotaConfig.quotaType,
+    p_quota_limit: quotaConfig.quotaLimit,
+    p_is_admin: adminResult.data === true,
+  });
+  if (quota.error) {
+    console.error('DV assistant quota reservation failed:', quota.error.message);
+    return jsonError('Не удалось проверить лимит AI-помощника. Попробуйте позже.', 503);
+  }
+  const quotaRow = Array.isArray(quota.data) ? quota.data[0] : quota.data;
+  const reservationId = quotaRow?.reservation_id || null;
+  const remaining = Number.isFinite(Number(quotaRow?.remaining))
+    ? Math.max(0, Number(quotaRow.remaining))
+    : Math.max(0, dailyLimit - Number(quotaRow?.used || 0));
+
+  async function releaseReservation() {
+    if (!reservationId) return;
+    try {
+      await admin.rpc('release_dv_plan_ai_quota', { p_user_id: userId, p_reservation_id: reservationId });
+    } catch {}
+  }
+
+  async function commitReservation() {
+    if (!reservationId) return false;
+    const result = await admin.rpc('commit_dv_plan_ai_quota', { p_user_id: userId, p_reservation_id: reservationId });
+    if (result.error) {
+      console.error('DV assistant quota commit failed:', result.error.message);
+      return false;
+    }
+    const row = Array.isArray(result.data) ? result.data[0] : result.data;
+    return row?.ok === true;
+  }
+
+  async function getCommittedQuotaSnapshot() {
+    const result = await admin.rpc('get_dv_plan_ai_quota_snapshot', {
       p_user_id: userId,
       p_plan_id: quotaConfig.planId,
       p_quota_type: quotaConfig.quotaType,
       p_quota_limit: quotaConfig.quotaLimit,
+      p_is_admin: adminResult.data === true,
     });
-  if (quota.error) {
-    console.error('DV assistant quota check failed:', quota.error.message);
-    return jsonError('Не удалось проверить лимит AI-помощника. Попробуйте позже.', 503);
+    if (result.error) {
+      console.error('DV assistant quota snapshot refresh failed:', result.error.message);
+      return {
+        remaining,
+        dailyLimit,
+        packageRemaining: null,
+        freeRemaining: 0,
+        resetsAt: quotaRow?.resets_at || null,
+      };
+    }
+    const row = Array.isArray(result.data) ? result.data[0] : result.data;
+    const packageRemaining = row?.package_remaining == null ? null : Math.max(0, Number(row.package_remaining));
+    return {
+      remaining: Math.max(0, Number(row?.remaining ?? remaining)),
+      dailyLimit,
+      packageRemaining,
+      freeRemaining: quotaType === 'lifetime_bonus'
+        ? Math.max(0, Number(row?.remaining ?? 0) - Number(packageRemaining || 0))
+        : quotaType === 'lifetime' ? Math.max(0, Number(row?.remaining ?? 0)) : 0,
+      resetsAt: row?.resets_at || quotaRow?.resets_at || null,
+    };
   }
-  const quotaRow = Array.isArray(quota.data) ? quota.data[0] : quota.data;
-  const remaining = Number.isFinite(Number(quotaRow?.remaining))
-    ? Math.max(0, Number(quotaRow.remaining))
-    : Math.max(0, dailyLimit - Number(quotaRow?.used || 0));
   const quotaType = quotaConfig.quotaType;
   const quotaLabel = quotaType === 'daily'
     ? dailyLimit + ' вопросов в сутки'
@@ -175,22 +229,25 @@ export async function POST(request) {
 
   if (!quotaRow?.allowed) {
     const quotaMessage = quotaType === 'daily'
-      ? 'Лимит AI-помощника на сегодня исчерпан. Он обновится по UTC.'
+      ? 'Лимит AI-помощника на сегодня исчерпан. Он обновится через 24 часа после последнего сброса.'
       : quotaType === 'lifetime_bonus'
         ? 'Вы использовали все 7 вопросов: 2 бесплатных и 5 дополнительных по тарифу «1 Заявитель».'
         : 'Вы использовали 2 бесплатных вопроса на весь аккаунт. Выберите платный тариф, чтобы продолжить.';
     return NextResponse.json({
       ok: false,
+      code: 'AI_QUOTA_EXCEEDED',
       error: quotaMessage,
       dailyLimit,
       remaining: 0,
       quotaType,
       quotaLabel,
-      planId: quotaConfig.planId,
+      planId: entitlementUiPlanId,
       accessTier,
       upgradeRequired: quotaConfig.planId === 'free' || quotaConfig.planId === 'solo_season',
+      packageRemaining: 0,
+      freeRemaining: 0,
       resetsAt: quotaRow?.resets_at || null,
-    }, { status: 429, headers: noStore });
+    }, { status: 402, headers: noStore });
   }
 
   const currentDate = new Date().toISOString().slice(0, 10);
@@ -199,17 +256,25 @@ export async function POST(request) {
   const newerScheduleFound = statusQuestion && hasDv2027ScheduleAnnouncement(liveSources);
   if (statusQuestion && !newerScheduleFound) {
     const status = buildDv2027StatusAnswer(currentDate);
+    const committed = await commitReservation();
+    if (!committed) {
+      await releaseReservation();
+      return jsonError('Не удалось подтвердить списание вопроса. Попробуйте ещё раз.', 503);
+    }
+    const snapshot = await getCommittedQuotaSnapshot();
     return NextResponse.json({
       ok: true,
       answer: status.answer,
       sources: buildStatusSourceList(liveSources),
-      remaining,
-      dailyLimit,
+      remaining: snapshot.remaining,
+      dailyLimit: snapshot.dailyLimit,
+      packageRemaining: snapshot.packageRemaining,
+      freeRemaining: snapshot.freeRemaining,
       quotaType,
       quotaLabel,
-      planId: quotaConfig.planId,
+      planId: entitlementUiPlanId,
       accessTier,
-      resetsAt: quotaRow?.resets_at || null,
+      resetsAt: snapshot.resetsAt,
     }, { headers: noStore });
   }
 
@@ -246,6 +311,7 @@ export async function POST(request) {
     || request.headers.get('x-vercel-oidc-token')
     || process.env.VERCEL_OIDC_TOKEN;
   if (!gatewayToken) {
+    await releaseReservation();
     console.error('DV assistant Gateway authentication is unavailable for this deployment.');
     return jsonError('AI-помощник временно не подключён к AI Gateway. Попробуйте позже.', 503);
   }
@@ -270,19 +336,31 @@ export async function POST(request) {
       signal: AbortSignal.timeout(24000),
     });
   } catch (error) {
+    await releaseReservation();
     console.error('DV assistant Gateway request failed:', error?.name || 'NetworkError');
     return jsonError('AI-помощник временно не отвечает. Повторите попытку чуть позже.', 502);
   }
 
   if (!gatewayResponse.ok) {
+    await releaseReservation();
     console.error('DV assistant Gateway returned HTTP', gatewayResponse.status);
-    return jsonError('AI Gateway временно отклонил запрос. Попробуйте позже.', gatewayResponse.status === 429 ? 429 : 502);
+    return jsonError('AI Gateway временно отклонил запрос. Попробуйте позже.', 502);
   }
 
   const gatewayPayload = await gatewayResponse.json().catch(() => null);
   const answer = extractAssistantText(gatewayPayload);
-  if (!answer) return jsonError('Помощник не смог сформировать ответ по доступным источникам. Попробуйте задать вопрос иначе.', 502);
+  if (!answer) {
+    await releaseReservation();
+    return jsonError('Помощник не смог сформировать ответ по доступным источникам. Попробуйте задать вопрос иначе.', 502);
+  }
 
+  const committed = await commitReservation();
+  if (!committed) {
+    await releaseReservation();
+    return jsonError('Не удалось подтвердить использование вопроса. Попробуйте ещё раз.', 503);
+  }
+
+  const snapshot = await getCommittedQuotaSnapshot();
   const safeSources = sources.map(source => ({
     citation: source.citation,
     title: source.title,
@@ -296,11 +374,14 @@ export async function POST(request) {
     ok: true,
     answer,
     sources: safeSources,
-    remaining,
-    dailyLimit,
+    remaining: snapshot.remaining,
+    dailyLimit: snapshot.dailyLimit,
+    packageRemaining: snapshot.packageRemaining,
+    freeRemaining: snapshot.freeRemaining,
     quotaType,
     quotaLabel,
-    planId: quotaConfig.planId,
+    planId: entitlementUiPlanId,
     accessTier,
+    resetsAt: snapshot.resetsAt,
   }, { headers: noStore });
 }
