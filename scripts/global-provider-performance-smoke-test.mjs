@@ -39,6 +39,13 @@ const checks = [
     provider.includes('setHasLinkedTelegramAccount(Boolean(accessResponse.payload.telegramId));') &&
     !provider.includes("supabase.from('telegram_accounts')") &&
     entitlementsApi.includes('telegramId: account.telegram_id,')],
+  ['Profile name and alert preference are included in the entitlement response',
+    provider.includes("setDisplayName(accessResponse.payload.displayName || '');") &&
+    provider.includes('setDvAlertsEnabled(accessResponse.payload.dvAlertsEnabled === true);') &&
+    provider.includes("const profileFallback = await supabase.from('user_profiles')") &&
+    entitlementsApi.includes("const profilePromise = admin.from('user_profiles')") &&
+    entitlementsApi.includes("displayName: !profileResult.error ? profileResult.data?.display_name || '' : ''") &&
+    entitlementsApi.includes('dvAlertsEnabled: !profileResult.error && profileResult.data?.dv_alerts_enabled === true,')],
   ['Profile and quota state are isolated from the shared global context',
     provider.includes('const ProfileContext = createContext({});') &&
     provider.includes('const QuotaContext = createContext({});') &&
