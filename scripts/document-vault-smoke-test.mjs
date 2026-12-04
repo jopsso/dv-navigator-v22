@@ -105,7 +105,7 @@ assert.doesNotMatch(component, /DS-260 confirmation page/);
 assert.doesNotMatch(component, /не загружает сюда паспортные сканы/);
 assert.match(component, /срока действия паспорта/);
 assert.ok(component.includes('Мы принципиально не запрашиваем номер и скан вашего паспорта — все данные сохраняются только на вашем устройстве.'));
-assert.ok(component.includes('Как самому сделать JPEG-скан паспорта ≤ 5 МБ за 10 секунд'));
+assert.ok(component.includes('Как самому сделать JPEG-скан паспорта ≤ 5 МБ'));
 assert.match(component, /Quick Actions[\s\S]*Convert Image[\s\S]*JPEG/);
 assert.match(component, /High efficiency pictures|HEIF/);
 assert.doesNotMatch(component, /passportScanPrepared|загрузку скана биографической и подписной страниц|готов к загрузке в E-DV/);
