@@ -12162,15 +12162,17 @@ html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-t
 
 
 /* DV-2027 command-center home */
-.native-app-shell > .main-area > .content-wrap:has(.home-command) {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+@media (max-width: 700px) {
+  .native-app-shell > .main-area > .content-wrap:has(.home-command) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
 }
 .home-command {
   display: grid;
   gap: 16px;
   width: min(100%, 920px);
   margin: 0 auto;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  padding-bottom: 0;
   color: var(--ink, #1c1c1e);
 }
 .home-command-header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:3px 0 2px; }
