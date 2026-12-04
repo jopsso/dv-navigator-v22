@@ -20,10 +20,16 @@ as $function$
   left join lateral (
     select count(*)::integer as extra_packs
       from private.dv_agency_profile_packs ap
-     where ap.user_id=e.user_id and ap.status='active'
-       and ap.expires_at>now() and ap.expires_at=e.expires_at
+     where ap.user_id=e.user_id
+       and ap.status='active'
+       and ap.expires_at>now()
+       and ap.expires_at=e.expires_at
   ) p on true
-  where e.user_id=p_user_id and e.plan_id='agency_pack_25'
-    and e.status='active' and e.starts_at<=now() and e.expires_at>now()
-  order by e.expires_at desc limit 1;
+  where e.user_id=p_user_id
+    and e.plan_id='agency_pack_25'
+    and e.status='active'
+    and e.starts_at<=now()
+    and e.expires_at>now()
+  order by e.expires_at desc
+  limit 1;
 $function$;
