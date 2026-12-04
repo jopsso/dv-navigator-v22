@@ -149,7 +149,7 @@ export default function LibraryPage() {
     if (libraryReadIds.includes(guide.id)) return 'Прочитано ✓';
     const readingProgress = libraryPositions[guide.id]?.progress;
     if (Number.isFinite(readingProgress) && readingProgress > 1) {
-      return 'Продолжить ' + Math.round(readingProgress) + '% ›';
+      return Math.round(readingProgress) + '% ›';
     }
     return (guide.readingMinutes || 8) + ' мин. ›';
   }
