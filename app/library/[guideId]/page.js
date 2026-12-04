@@ -6,7 +6,6 @@ import { supabase } from '../../../lib/supabase';
 import { Icon } from '../../components/AppUi';
 
 const POSITION_PREFIX = 'dv-navigator-library-position-';
-const BOOKMARKS_KEY = 'dv-navigator-library-bookmarks';
 const READ_KEY = 'dv-navigator-library-read';
 const FONT_KEY = 'dv-navigator-library-font-size';
 
@@ -56,12 +55,11 @@ function GuideReaderPage() {
   const [guides, setGuides] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
-  const [fontSize, setFontSize] = useState(18);
+  const [fontSize, setFontSize] = useState(16);
   const [progress, setProgress] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
   const [tocOpen, setTocOpen] = useState(false);
   const [fontPopoverOpen, setFontPopoverOpen] = useState(false);
-  const [isBookmarked, setIsBookmarked] = useState(false);
   const [isRead, setIsRead] = useState(false);
   const [retry, setRetry] = useState(0);
 
@@ -72,21 +70,21 @@ function GuideReaderPage() {
   useEffect(() => {
     try {
       const storedSize = Number(window.localStorage.getItem(FONT_KEY));
-      if (Number.isFinite(storedSize) && storedSize >= 16 && storedSize <= 24) {
-        const normalizedSize = [16, 18, 20].reduce((closest, size) => Math.abs(size - storedSize) < Math.abs(closest - storedSize) ? size : closest, 18);
-        setFontSize(normalizedSize);
-        if (normalizedSize !== storedSize) window.localStorage.setItem(FONT_KEY, String(normalizedSize));
+      if (Number.isFinite(storedSize) && [15, 16, 18].includes(storedSize)) {
+        setFontSize(storedSize);
       } else {
         const oldScale = Number(window.localStorage.getItem('dv-navigator-reader-scale'));
-        if (Number.isFinite(oldScale) && oldScale >= 0.9 && oldScale <= 1.25) {
-          const scaled = Math.round(18 * oldScale);
-        setFontSize([16, 18, 20].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 18));
+        if (Number.isFinite(oldScale) && oldScale >= 0.8 && oldScale <= 1.25) {
+          const scaled = Math.round(16 * oldScale);
+          const normalized = [15, 16, 18].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
+          setFontSize(normalized);
+          window.localStorage.setItem(FONT_KEY, String(normalized));
+        } else {
+          setFontSize(16);
         }
       }
       const readIds = safeReadJson(READ_KEY, []);
       setIsRead(Array.isArray(readIds) && readIds.includes(guideId));
-      const bookmarks = safeReadJson(BOOKMARKS_KEY, {});
-      setIsBookmarked(Boolean(bookmarks && bookmarks[guideId]));
     } catch {
       // The reader remains usable when browser storage is unavailable.
     }
@@ -232,32 +230,14 @@ function GuideReaderPage() {
   }, [status, guideId]);
 
   const changeFontSize = useCallback((size) => {
-    const next = [16, 18, 20].includes(size) ? size : 18;
+    const next = [15, 16, 18].includes(size) ? size : 16;
     setFontSize(next);
     try {
       window.localStorage.setItem(FONT_KEY, String(next));
-      window.localStorage.setItem('dv-navigator-reader-scale', String(Number((next / 18).toFixed(2))));
+      window.localStorage.setItem('dv-navigator-reader-scale', String(Number((next / 16).toFixed(2))));
     } catch { /* Keep setting for this page. */ }
     setFontPopoverOpen(false);
   }, []);
-
-  const toggleBookmark = useCallback(() => {
-    const bookmarks = safeReadJson(BOOKMARKS_KEY, {});
-    const next = { ...(bookmarks && typeof bookmarks === 'object' ? bookmarks : {}) };
-    if (next[guideId]) {
-      delete next[guideId];
-      setIsBookmarked(false);
-    } else {
-      next[guideId] = {
-        sectionIndex: activeSection,
-        scrollY: getReaderScrollMetrics().scrollTop,
-        title: guide?.title || '',
-        savedAt: new Date().toISOString(),
-      };
-      setIsBookmarked(true);
-    }
-    try { window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next)); } catch { /* Bookmark remains active in this session. */ }
-  }, [activeSection, guide?.title, guideId]);
 
   const markAsRead = useCallback(() => {
     const current = safeReadJson(READ_KEY, []);
@@ -274,14 +254,6 @@ function GuideReaderPage() {
       setActiveSection(index);
       setTocOpen(false);
     }
-  };
-
-  const restoreBookmark = () => {
-    const bookmarks = safeReadJson(BOOKMARKS_KEY, {});
-    const saved = bookmarks?.[guideId];
-    if (!saved) return;
-    if (Number.isInteger(saved.sectionIndex)) navigateToSection(saved.sectionIndex);
-    else if (Number.isFinite(saved.scrollY)) scrollReaderTo(saved.scrollY, 'smooth');
   };
 
   if (status !== 'ready') {
@@ -315,7 +287,7 @@ function GuideReaderPage() {
           <button type="button" className="guide-reader-icon-button guide-reader-aa-button" aria-label="Размер текста" aria-expanded={fontPopoverOpen} onClick={() => { setFontPopoverOpen((value) => !value); setTocOpen(false); }}>Аа</button>
           {fontPopoverOpen && (
             <div className="guide-reader-font-popover" role="group" aria-label="Размер текста">
-              {[16, 18, 20].map((size) => (
+              {[15, 16, 18].map((size) => (
                 <button type="button" key={size} className={fontSize === size ? 'is-active' : ''} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
               ))}
             </div>
@@ -326,19 +298,18 @@ function GuideReaderPage() {
     </header>
 
     <article className="guide-reader-article">
-      <div className="guide-reader-kicker">DV NAVIGATOR LIBRARY · {guide.number} · {guide.category}</div>
+      <div className="guide-reader-meta-line"><span className="guide-reader-category-pill">{guide.category || 'Руководство'}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Обновлено {guide.lastReviewed || '—'}</span></div>
       <h1>{guide.title}</h1>
       <p className="guide-reader-summary">{guide.summary}</p>
-      <div className="guide-reader-meta"><span><Icon name="clock" size={14} /> {guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span><span>Руководство {Math.max(1, guideIndex + 1)} из {guides.length || 8}</span></div>
-      {isBookmarked && <button type="button" className="guide-reader-bookmark-resume" onClick={restoreBookmark}>Вернуться к закладке <span>›</span></button>}
+      <div className="guide-reader-intro-divider" />
 
       <div className="guide-reader-chapters">
         {sections.map((section, index) => <section className="guide-reader-chapter" id={`guide-chapter-${index}`} data-guide-section key={`${guide.id}-chapter-${index}`}>
-          <div className="guide-chapter-number">ГЛАВА {String(index + 1).padStart(2, '0')}</div>
+          <div className="guide-chapter-number">Глава {index + 1}</div>
           <h2>{section.heading}</h2>
           {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${index}-p-${paragraphIndex}`}>{paragraph}</p>)}
           {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
-          {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong>{section.note.title}</strong><p>{section.note.text}</p></aside>}
+          {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong><Icon name={section.note.tone === 'warning' ? 'alert-triangle' : 'lightbulb'} size={16} />{section.note.tone === 'warning' ? 'Важно · ' : 'Совет · '}{section.note.title}</strong><p>{section.note.text}</p></aside>}
           {section.action && (
             <a
               className="guide-chapter-action"
@@ -352,25 +323,22 @@ function GuideReaderPage() {
         </section>)}
       </div>
 
-      <section className="guide-reader-sources-panel">
-        <span className="guide-reader-kicker">ПЕРВОИСТОЧНИКИ</span>
-        <h2>Официальные материалы</h2>
-        <p>Перед принятием решения сверяйте требования с актуальными инструкциями Госдепартамента и консульского поста.</p>
-        {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener">{source.label} <span>↗</span></a>)}
+      <section className="guide-reader-sources-section">
+        <span className="guide-reader-section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span>
+        <div className="guide-reader-sources-panel">
+          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong>{source.label}</strong><small>{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
+        </div>
       </section>
 
-      <aside className="guide-reader-disclaimer">Это информационный материал, а не юридическая консультация и не гарантия соответствия требованиям или выдачи визы. Требования могут отличаться по программному году, стране и консульскому посту. Перед расходами проверяйте официальные источники.</aside>
-
       <div className="guide-reader-finish">
-        <span className="guide-reader-kicker">ВАШ ПРОГРЕСС</span>
         <h2>{isRead ? 'Руководство отмечено как прочитанное' : 'Закончили чтение?'}</h2>
-        <p>Отметка сохраняется на этом устройстве. Закладка и последнее место чтения помогут вернуться позже.</p>
+        <p>Прогресс чтения сохраняется автоматически.</p>
         <div className="guide-reader-finish-actions">
-          <button className={"guide-bookmark-button" + (isBookmarked ? " is-saved" : "")} type="button" onClick={toggleBookmark} aria-pressed={isBookmarked}>{isBookmarked ? "Закладка сохранена" : "Сохранить место"}</button>
+          <button type="button" className={`guide-reader-primary ${isRead ? 'is-complete' : ''}`} onClick={markAsRead}>{isRead ? '✓ Прочитано' : 'Отметить как прочитанное'}</button>
           <button className="guide-print-button" type="button" onClick={() => window.print()}>Сохранить PDF</button>
         </div>
-        <button type="button" className={`guide-reader-primary ${isRead ? 'is-complete' : ''}`} onClick={markAsRead}>{isRead ? '✓ Прочитано' : 'Отметить как прочитанное'}</button>
       </div>
+      <aside className="guide-reader-disclaimer">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
 
       <section className="guide-reader-next-guide-card" aria-label="Следующее руководство">
         {nextGuide ? (
