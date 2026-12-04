@@ -630,13 +630,16 @@ export default function PhotoPage() {
 
   const photoProfileLimit = Number(entitlementSummary?.max_profiles || (currentPlanId === 'agency_pack_25' ? 25 : currentPlanId === 'solo_season' ? 1 : 8));
   const photoProfileUsed = Number(entitlementSummary?.used_profiles_count || 0);
+  const photoClaimedQueueCount = photoBatchResults.filter((item, index) => {
+    const slotId = familySlotIds[index];
+    return Boolean(slotId && familyClaimedSlots[slotId]);
+  }).length;
+  const photoPendingQueueCount = Math.max(0, photoBatchResults.length - photoClaimedQueueCount);
+  const photoSlotsReserved = photoProfileUsed + photoPendingQueueCount;
   const supportsFamilyPhotoSlots = isAdmin || ['family_season','winner_60d','agency_pack_25'].includes(currentPlanId);
 
   function getAgencyClientNumber(index) {
-    const claimedInCurrentQueue = photoBatchResults.filter((item, itemIndex) => {
-      const slotId = familySlotIds[itemIndex];
-      return Boolean(slotId && familyClaimedSlots[slotId]);
-    }).length;
+    const claimedInCurrentQueue = photoClaimedQueueCount;
     return Math.max(0, photoProfileUsed - claimedInCurrentQueue) + index + 1;
   }
 
@@ -771,7 +774,11 @@ export default function PhotoPage() {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
-    const maxSlots = Math.max(1, Math.min(250, Number(photoProfileLimit) || 8));
+    const maxSlots = Math.max(0, Math.min(250, (Number(photoProfileLimit) || 8) - photoProfileUsed));
+    if (maxSlots <= 0) {
+      setPhotoBatchMessage('Использованы все ' + photoProfileLimit + ' мест текущего тарифа.');
+      return;
+    }
     const limitedFiles = selectedFiles.slice(0, maxSlots);
     photoBatchResults.forEach(item => { if (item.thumbnailUrl) URL.revokeObjectURL(item.thumbnailUrl); if (item.finalUrl) URL.revokeObjectURL(item.finalUrl); });
     photoBatchRunRef.current = true;
@@ -859,7 +866,12 @@ export default function PhotoPage() {
     const existingResults = [...photoBatchResults];
     const existingFiles = photoBatchFilesRef.current.slice(0, existingResults.length);
     const maxSlots = Math.max(1, Math.min(250, Number(photoProfileLimit) || 8));
-    const availableSlots = Math.max(0, maxSlots - existingResults.length);
+    const claimedInCurrentQueue = existingResults.filter((item, index) => {
+      const slotId = familySlotIds[index];
+      return Boolean(slotId && familyClaimedSlots[slotId]);
+    }).length;
+    const pendingInQueue = Math.max(0, existingResults.length - claimedInCurrentQueue);
+    const availableSlots = Math.max(0, maxSlots - photoProfileUsed - pendingInQueue);
     if (!availableSlots) {
       setPhotoBatchMessage('Уже использованы все ' + maxSlots + ' мест текущего тарифа.');
       return;
@@ -1089,7 +1101,7 @@ export default function PhotoPage() {
         throw new Error('Готовый JPEG не прошёл техническую проверку. Попробуйте другое фото.');
       }
       const participant = getDocumentVaultPhotoParticipants()[index] || {};
-      const displayName = familyNames[index] || participant.displayName || (currentPlanId === 'agency_pack_25' ? 'Клиент ' + (index + 1) : '');
+      const displayName = familyNames[index] || participant.displayName || (currentPlanId === 'agency_pack_25' ? 'Клиент ' + getAgencyClientNumber(index) : '');
       const role = currentPlanId === 'agency_pack_25'
         ? 'client'
         : index === 0 ? 'applicant'
@@ -1593,10 +1605,10 @@ export default function PhotoPage() {
                               </button>
                             );
                           })}
-                          <label className="dv-photo-family-slot dv-photo-family-slot--add" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit}>
+                          <label className="dv-photo-family-slot dv-photo-family-slot--add" aria-disabled={photoBatchBusy || familyExportBusy || photoSlotsReserved >= photoProfileLimit}>
                             <strong>＋ Добавить</strong>
-                            <small>{photoBatchResults.length >= photoProfileLimit ? 'Места использованы' : 'Новое фото'}</small>
-                            <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                            <small>{photoSlotsReserved >= photoProfileLimit ? 'Места использованы' : 'Новое фото'}</small>
+                            <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoSlotsReserved >= photoProfileLimit} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
                           </label>
                         </nav>
                       ) : (
