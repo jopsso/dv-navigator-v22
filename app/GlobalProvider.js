@@ -242,6 +242,7 @@ export function GlobalProvider({ children }) {
       setIsAdmin(false);
       setCurrentPlanId('free');
       setPremiumEntitlements([]);
+      setAiQuotaSnapshot(null);
       setDisplayName('');
       setAccessLoading(false);
       return { ok: false };
@@ -269,12 +270,14 @@ export function GlobalProvider({ children }) {
         setIsAdmin(false);
         setCurrentPlanId('free');
         setPremiumEntitlements([]);
+        setAiQuotaSnapshot(null);
         setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
         return { ok: false };
       }
 
       setIsAdmin(accessResponse.payload.isAdmin === true);
       setCurrentPlanId(accessResponse.payload.planId || 'free');
+      setAiQuotaSnapshot(accessResponse.payload.aiQuotaSnapshot || null);
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
       return { ok: true, planId: accessResponse.payload.planId || 'free' };
