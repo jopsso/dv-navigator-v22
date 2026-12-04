@@ -1590,8 +1590,8 @@ export default function PhotoPage() {
                         </div>
                         <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize}>
                           <Icon name="plus" size={16}/>
-                          <span>{photoBatchResults.length >= 8 ? 'Лимит достигнут' : 'Добавить фото'}</span>
-                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                          <span>{photoBatchResults.length >= maxPhotoBatchSize ? 'Лимит достигнут' : 'Добавить фото'}</span>
+                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
                         </label>
                       </div>
                     )}
