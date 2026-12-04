@@ -30,7 +30,7 @@ const checks = [
     page.includes('normalizedLibrarySearch') &&
     page.includes('Поиск по правилам, DS-260, справкам...')],
   ['Stage segmented control filters the two guide groups',
-    page.includes('libraryStageFilter') &&
+    page.includes('libraryStage') && page.includes('library-stage-filter') &&
     page.includes("id: 'entry'") &&
     page.includes("id: 'selected'") &&
     page.includes('До подачи заявки') &&
