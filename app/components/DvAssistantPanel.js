@@ -79,7 +79,7 @@ export default function DvAssistantPanel({
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
-  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId, aiQuotaSnapshot: sharedQuotaSnapshot } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId, aiQuotaSnapshot: sharedQuotaSnapshot, updateAiQuotaSnapshot } = useGlobal();
   const selectedCycle = selectedCycleProp || cycle;
   const activeQuotaSnapshot = quotaSnapshot || sharedQuotaSnapshot;
   const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
@@ -202,6 +202,16 @@ export default function DvAssistantPanel({
           setQuotaRemaining(0);
           setQuotaPackageRemaining(0);
           setQuotaDailyLimit(receivedLimit);
+          updateAiQuotaSnapshot?.({
+            ...(activeQuotaSnapshot || {}),
+            remaining: 0,
+            dailyLimit: receivedLimit,
+            quotaType: payload?.quotaType || quotaType,
+            packageRemaining: 0,
+            resetsAt: payload?.resetsAt || null,
+            checkedAt: new Date().toISOString(),
+            planId: currentPlanId,
+          });
           onQuotaUpdate?.({
             remaining: 0,
             dailyLimit: receivedLimit,
@@ -228,6 +238,16 @@ export default function DvAssistantPanel({
         setQuotaBlocked(payload.remaining === 0);
         setQuotaUpgradeRequired(payload.remaining === 0 && ['free', 'solo_season'].includes(payload.planId || currentPlanId));
         setQuotaDailyLimit(receivedLimit);
+        updateAiQuotaSnapshot?.({
+          ...(activeQuotaSnapshot || {}),
+          remaining: payload.remaining,
+          dailyLimit: receivedLimit,
+          quotaType: payload.quotaType || quotaType,
+          packageRemaining: typeof payload.packageRemaining === 'number' ? payload.packageRemaining : null,
+          resetsAt: payload.resetsAt || null,
+          checkedAt: new Date().toISOString(),
+          planId: payload.planId || currentPlanId,
+        });
         onQuotaUpdate?.({
           remaining: payload.remaining,
           dailyLimit: receivedLimit,
