@@ -671,11 +671,12 @@ export default function PhotoPage() {
     if (!response.ok || payload?.ok !== true) {
       const code = payload?.code || '';
       if (code === 'SLOTS_LIMIT_REACHED') {
-        if (currentPlanId === 'family_season') openAgencyPaywall();
-        else if (currentPlanId === 'agency_pack_25') openAgencyPaywall();
-        else if (currentPlanId !== 'winner_60d') openMainPaywall({ trigger: 'photo_export' });
+        if (currentPlanId === 'agency_pack_25') openAgencyPaywall();
+        else if (currentPlanId === 'solo_season' || currentPlanId === 'free') {
+          openMainPaywall({ trigger: 'photo_export' });
+        }
         setFamilyExportMessage(currentPlanId === 'agency_pack_25'
-          ? 'Использованы все 25 мест. Повторное пополнение внутри текущего 30-дневного пакета пока недоступно.'
+          ? 'Использованы все ' + photoProfileLimit + ' мест. Откройте дополнительный пакет агентства.'
           : 'Лимит участников текущего тарифа исчерпан.');
       }
       throw new Error(payload?.error || 'Не удалось подтвердить доступ к экспорту фото.');
