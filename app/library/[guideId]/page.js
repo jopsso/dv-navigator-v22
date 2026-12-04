@@ -315,7 +315,7 @@ function GuideReaderPage() {
           {fontPopoverOpen && (
             <div className="guide-reader-font-popover" role="group" aria-label="Размер текста">
               {[15, 16, 18].map((size) => (
-                <button type="button" key={size} className={fontSize === size ? 'is-active' : ''} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
+                <button type="button" key={size} className={(fontSize === size ? 'is-active ' : '') + 't-caption t-num'} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
               ))}
             </div>
           )}
@@ -374,7 +374,7 @@ function GuideReaderPage() {
       <section className="guide-reader-sources-section">
         <span className="guide-reader-section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span>
         <div className="guide-reader-sources-panel">
-          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong className="t-title-sm">{source.label}</strong><small>{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
+          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong className="t-title-sm">{source.label}</strong><small className="t-caption">{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
         </div>
       </section>
 
@@ -390,7 +390,7 @@ function GuideReaderPage() {
       <section className="guide-reader-next-guide-card" aria-label="Следующее руководство">
         {nextGuide ? (
           <>
-            <span className="guide-reader-kicker">СЛЕДУЮЩЕЕ РУКОВОДСТВО</span>
+            <span className="guide-reader-kicker t-overline">СЛЕДУЮЩЕЕ РУКОВОДСТВО</span>
             <a href={`/library/${nextGuide.id}`}>
               <span><strong>{nextGuide.title}</strong><small>{nextGuide.readingMinutes || 8} мин. чтения</small></span>
               <span aria-hidden="true">›</span>
@@ -398,14 +398,14 @@ function GuideReaderPage() {
           </>
         ) : (
           <>
-            <span className="guide-reader-kicker">ВЫ ПРОШЛИ ВСЕ РУКОВОДСТВА</span>
+            <span className="guide-reader-kicker t-overline">ВЫ ПРОШЛИ ВСЕ РУКОВОДСТВА</span>
             <a href="/?section=library"><span><strong>Вернуться в библиотеку</strong><small>Выбрать другую тему</small></span><span aria-hidden="true">›</span></a>
           </>
         )}
         <button type="button" className="guide-reader-back-to-top" onClick={() => scrollReaderTo(0, 'smooth')}>Наверх ↑</button>
       </section>
 
-      <aside className="guide-reader-disclaimer">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
+      <aside className="guide-reader-disclaimer t-callout">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
     </article>
 
     {tocOpen && (
@@ -413,7 +413,7 @@ function GuideReaderPage() {
         <section className="guide-reader-toc-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-reader-toc-title" onClick={(event) => event.stopPropagation()}>
           <div className="guide-reader-sheet-grabber" />
           <div className="guide-reader-toc-sheet-heading">
-            <div><span className="guide-reader-kicker">РУКОВОДСТВО</span><h2 id="guide-reader-toc-title" className="t-h1">Оглавление</h2></div>
+            <div><span className="guide-reader-kicker t-overline">РУКОВОДСТВО</span><h2 id="guide-reader-toc-title" className="t-h1">Оглавление</h2></div>
             <button type="button" aria-label="Закрыть оглавление" onClick={() => setTocOpen(false)}>×</button>
           </div>
           <nav className="guide-reader-toc" aria-label="Быстрый переход к главе">
