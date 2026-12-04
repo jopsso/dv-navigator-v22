@@ -23,7 +23,7 @@ const checks = [
     performanceSpec.includes('fontTransferBytes: fontResources.reduce')],
   ['Performance baseline fails when a Google Fonts request returns',
     performanceSpec.includes('externalFontRequestCount') &&
-    performanceSpec.includes('expect(result.externalFontRequestCount').],
+    performanceSpec.includes('expect(result.externalFontRequestCount')],
   ['Native font regression guard is registered in package scripts and CI',
     packageJson.scripts['test:native-fonts'] === 'node scripts/native-fonts-smoke-test.mjs' &&
     workflow.includes('npm run test:native-fonts')],
