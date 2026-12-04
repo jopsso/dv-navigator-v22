@@ -106,7 +106,15 @@ export async function POST(request) {
       .eq('id', delivery.user_id)
       .maybeSingle();
 
-    if (subscriptionError || stillSubscribed?.dv_alerts_enabled !== true) {
+    if (subscriptionError) {
+      skipped += 1;
+      continue;
+    }
+    if (stillSubscribed?.dv_alerts_enabled !== true) {
+      await admin.from(DELIVERY_TABLE)
+        .update({ status: 'failed', attempts: MAX_ATTEMPTS, claimed_at: null, last_error: 'Subscription disabled by user', updated_at: new Date().toISOString() })
+        .eq('cycle', ACTIVE_PROGRAM_CYCLE)
+        .eq('user_id', delivery.user_id);
       skipped += 1;
       continue;
     }
