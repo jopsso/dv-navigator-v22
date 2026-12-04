@@ -392,7 +392,7 @@ export default function ProfilePage() {
   return (
     <main className="profile-v2-page">
       <header className="profile-v2-header">
-        <h1>Профиль</h1>
+        <h1 className="t-display">Профиль</h1>
       </header>
 
       <section className="profile-v2-section" aria-label="Пользователь">
@@ -456,14 +456,14 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-v2-section" aria-labelledby="profile-v2-plan-title">
-        <div className="profile-v2-section-heading"><h2>ТАРИФ И ЛИМИТЫ</h2></div>
+        <div className="profile-v2-section-heading"><h2 className="t-overline">ТАРИФ И ЛИМИТЫ</h2></div>
         <article className="profile-v2-plan-card">
           <div className="profile-v2-plan-top">
             <div>
-              <span className="profile-v2-overline">ТЕКУЩИЙ ПЛАН</span>
-              <h3 id="profile-v2-plan-title">{accessLoading ? 'Проверяем доступ…' : planTitle}</h3>
+              <span className="profile-v2-overline t-overline">ТЕКУЩИЙ ПЛАН</span>
+              <h3 id="profile-v2-plan-title" className="t-h2">{accessLoading ? 'Проверяем доступ…' : planTitle}</h3>
             </div>
-            <span className={'profile-v2-badge ' + (isAdmin || activeEntitlement ? 'is-active' : 'is-free')}>
+            <span className={'profile-v2-badge t-badge ' + (isAdmin || activeEntitlement ? 'is-active' : 'is-free')}>
               {isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}
             </span>
           </div>
@@ -484,8 +484,8 @@ export default function ProfilePage() {
             <div className="profile-v2-metric">
               <span className="profile-v2-metric-icon profile-v2-metric-icon--ai"><Icon name="spark" size={18} /></span>
               <span className="profile-v2-metric-copy">
-                <strong>AI-помощник</strong>
-                <small>{quotaLabel}</small>
+                <strong className="t-title-sm">AI-помощник</strong>
+                <small className="t-sub t-num">{quotaLabel}</small>
               </span>
               <button type="button" className="profile-v2-metric-action" aria-label="Открыть AI-помощник" onClick={() => handleNav('/assistant')}>
                 <ChevronIcon />
@@ -494,8 +494,8 @@ export default function ProfilePage() {
             <div className="profile-v2-metric">
               <span className="profile-v2-metric-icon profile-v2-metric-icon--photo"><Icon name="camera" size={18} /></span>
               <span className="profile-v2-metric-copy">
-                <strong>Проверка фото</strong>
-                <small>{familyAccessLabel}</small>
+                <strong className="t-title-sm">Проверка фото</strong>
+                <small className="t-sub t-num">{familyAccessLabel}</small>
               </span>
               <button type="button" className="profile-v2-metric-action" aria-label="Открыть проверку фото" onClick={() => handleNav('/photo')}>
                 <ChevronIcon />
@@ -519,12 +519,12 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-v2-section" aria-labelledby="profile-v2-journey-title">
-        <div className="profile-v2-section-heading"><h2>ПРОГРЕСС ПОДГОТОВКИ</h2></div>
+        <div className="profile-v2-section-heading"><h2 className="t-overline">ПРОГРЕСС ПОДГОТОВКИ</h2></div>
         <button type="button" className="profile-v2-journey-card" onClick={() => handleNav('/preparation')}>
           <span className={'profile-v2-journey-icon' + (journeyProgress.completed === journeyProgress.total ? ' is-complete' : '')}><Icon name="clipboard" size={20} /></span>
           <span className="profile-v2-journey-copy">
-            <strong id="profile-v2-journey-title">Сборка заявки · {cycleValue}</strong>
-            <small>{journeyProgress.nextStep} · {journeyProgress.completed} из {journeyProgress.total} шагов</small>
+            <strong id="profile-v2-journey-title" className="t-title-sm">Сборка заявки · {cycleValue}</strong>
+            <small className="t-sub t-num">{journeyProgress.nextStep} · {journeyProgress.completed} из {journeyProgress.total} шагов</small>
             <span className="profile-v2-progress-track" role="progressbar" aria-label="Прогресс сборки заявки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress.progress}>
               <span style={{ width: journeyProgress.progress + '%' }} />
             </span>
@@ -534,11 +534,11 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-v2-section" aria-labelledby="profile-v2-settings-title">
-        <div className="profile-v2-section-heading"><h2 id="profile-v2-settings-title">НАСТРОЙКИ И ДАННЫЕ</h2></div>
+        <div className="profile-v2-section-heading"><h2 id="profile-v2-settings-title" className="t-overline">НАСТРОЙКИ И ДАННЫЕ</h2></div>
         <div className="profile-v2-group">
           <div className="profile-v2-row profile-v2-reminder-row">
             <span className="profile-v2-row-icon"><Icon name="bell" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Напоминания о важных датах</strong><small>Регистрация DV и проверка результатов в мае</small></span>
+            <span className="profile-v2-row-copy"><strong className="t-title-sm">Напоминания о важных датах</strong><small className="t-sub">Регистрация DV и проверка результатов в мае</small></span>
             <label className="profile-v2-switch">
               <input type="checkbox" checked={remindersEnabled} onChange={event => saveReminderPreference(event.target.checked)} />
               <span aria-hidden="true" />
@@ -550,7 +550,7 @@ export default function ProfilePage() {
             setActiveSheet('vault');
           }}>
             <span className="profile-v2-row-icon"><Icon name="lock" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Сейф и кэш</strong><small>Паспортные данные, фото и Confirmation Number</small></span>
+            <span className="profile-v2-row-copy"><strong className="t-title-sm">Сейф и кэш</strong><small className="t-sub">Паспортные данные, фото и Confirmation Number</small></span>
             <ChevronIcon />
           </button>
         </div>
@@ -558,7 +558,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-v2-section" aria-label="Поддержка">
-        <div className="profile-v2-section-heading"><h2>ПОДДЕРЖКА</h2></div>
+        <div className="profile-v2-section-heading"><h2 className="t-overline">ПОДДЕРЖКА</h2></div>
         <div className="profile-v2-group">
           <a className="profile-v2-row profile-v2-support-link" href="https://t.me/dvn_support" target="_blank" rel="noreferrer noopener">
             <span className="profile-v2-row-icon"><Icon name="message-circle" size={19} /></span>
@@ -570,7 +570,7 @@ export default function ProfilePage() {
 
       {!accessLoading && isAdmin && (
         <section className="profile-v2-section" aria-label="Администрирование">
-          <div className="profile-v2-section-heading"><h2>АДМИНИСТРИРОВАНИЕ</h2></div>
+          <div className="profile-v2-section-heading"><h2 className="t-overline">АДМИНИСТРИРОВАНИЕ</h2></div>
           <div className="profile-v2-group">
             <a className="profile-v2-row" href="/admin">
               <span className="profile-v2-row-icon"><Icon name="settings" size={19} /></span>
@@ -587,7 +587,7 @@ export default function ProfilePage() {
       )}
 
       <section className="profile-v2-section" aria-label="Правовая информация и аккаунт">
-        <div className="profile-v2-section-heading"><h2>ПРАВОВАЯ ИНФОРМАЦИЯ</h2></div>
+        <div className="profile-v2-section-heading"><h2 className="t-overline">ПРАВОВАЯ ИНФОРМАЦИЯ</h2></div>
         <div className="profile-v2-group">
           <a className="profile-v2-row" href="/privacy" target="_blank" rel="noreferrer noopener">
             <span className="profile-v2-row-icon"><Icon name="shield" size={19} /></span>
