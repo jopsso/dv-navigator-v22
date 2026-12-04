@@ -4,101 +4,103 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from './GlobalProvider';
 import { supabase } from '../lib/supabase';
-import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
-import { Icon } from './components/AppUi';
-import PersonalJourneyCard from './components/PersonalJourneyCard';
 import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
+import { derivePreparationProgress } from '../lib/preparation-progress.mjs';
+import {
+  readDocumentVaultProfile,
+  subscribeDocumentVault,
+} from '../lib/document-vault.mjs';
+import {
+  readPreparedPhotoEntries,
+  subscribePreparationStorage,
+} from '../lib/preparation-plan.mjs';
+import { Icon } from './components/AppUi';
 
-const tasks = [
-  { id: 'eligibility', title: 'Проверить право на участие', detail: 'Страна допуска, образование и условия цикла', tag: 'Старт' },
-  { id: 'passport', title: 'Сверить паспортные требования', detail: 'Проверить правила и исключения для нужного цикла DV', tag: 'Документы' },
-  { id: 'documents', title: 'Собрать и сверить supporting documents', detail: 'Документы заявителя и семьи, условные справки, переводы и требования страны', tag: 'Документы' },
-  { id: 'photo', title: 'Подготовить фотографию', detail: 'Формат, разрешение, фон и кадрирование', tag: 'Фото' },
-  { id: 'family', title: 'Подготовить сведения о семье', detail: 'Супруг или супруга и дети, если применимо', tag: 'Данные' },
-  { id: 'official', title: 'Сверить официальные инструкции', detail: 'Проверить актуальные условия перед отправкой заявки', tag: 'Финальный шаг' },
+const NEWS_ITEMS = [
+  {
+    id: 'ivannikov-hearing',
+    title: 'Слушание по Ivannikov v. Rubio назначено на 11 декабря',
+    meta: 'Суд и сроки · 4 дек',
+    summary: 'Рассмотрение ходатайства о предварительном запрете назначено на 11 декабря 2026 года, 10:00. Это дата судебного слушания, а не открытия регистрации DV-2027.',
+    href: 'https://www.drdocket.com/case/ivan-ivannikov-v-marco-rubio-cacd-2026',
+    external: true,
+  },
+  {
+    id: 'passport-fee-rules',
+    title: 'Новые требования: паспортные данные, скан страниц и сбор $1',
+    meta: 'Правила DV-2027 · Важно',
+    summary: 'Для официальной анкеты требуется действующий паспорт и скан биографической и подписной страниц, если не применяется исключение. Сбор за регистрацию — $1. В DV Navigator сканы не загружаются.',
+    href: 'https://www.govinfo.gov/content/pkg/FR-2026-03-11/html/2026-04737.htm',
+    external: true,
+    secondaryHref: 'https://www.govinfo.gov/content/pkg/FR-2025-09-16/html/2025-17851.htm',
+  },
+  {
+    id: 'why-cycle',
+    title: 'Почему приложение сейчас сосредоточено на DV-2027',
+    meta: 'Разбор · 2 мин',
+    summary: 'Госдепартамент отдельно объявит дату старта регистрации DV-2027. Официального окна пока нет; мы не обещаем даты и не выдаём судебное слушание за старт лотереи.',
+    href: '/library',
+    external: false,
+  },
 ];
+
+function getPlanLabel(isAdmin, planId) {
+  if (isAdmin) return 'Admin';
+  if (planId === 'family_season') return 'Семья + AI';
+  if (planId === 'solo_season') return '1 Заявитель';
+  if (planId === 'winner_60d') return 'Winner Plus';
+  if (planId === 'agency_pack_25') return 'Агентство';
+  return 'Базовый';
+}
+
+function getAiQuotaLabel(snapshot, planId) {
+  const remaining = Number(snapshot?.remaining);
+  const dailyLimit = Number(snapshot?.dailyLimit);
+  if (snapshot && Number.isFinite(remaining)) {
+    if (remaining <= 0) return 'Лимит вопросов исчерпан';
+    if (Number.isFinite(dailyLimit) && dailyLimit > 0) return 'Осталось ' + remaining + ' · ' + dailyLimit + '/день';
+    return 'Осталось ' + remaining + ' вопросов';
+  }
+  if (planId === 'family_season') return '20 вопросов/день';
+  if (planId === 'winner_60d') return '30 вопросов/день';
+  if (planId === 'agency_pack_25') return '50 вопросов/день';
+  if (planId === 'solo_season') return 'До 7 вопросов на сезон';
+  return 'Осталось 2 вопроса';
+}
 
 export default function HomePage() {
   const router = useRouter();
-  const { session, displayName, telegramUser, hasWinnerPlusAccess, hasPhotoPassAccess, hasPremiumAccess, isAdmin } = useGlobal();
+  const {
+    session,
+    currentPlanId,
+    isAdmin,
+    isTelegramMiniApp,
+    aiQuotaSnapshot,
+    openMainPaywall,
+    dvAlertsEnabled,
+    setDvAlertsEnabled,
+    hasLinkedTelegramAccount,
+  } = useGlobal();
 
-  const [news, setNews] = useState([]);
-  const [programs, setPrograms] = useState([]);
+  const [documentProfile, setDocumentProfile] = useState(null);
+  const [preparedPhotos, setPreparedPhotos] = useState([]);
   const [checkedTasks, setCheckedTasks] = useState([]);
   const [eligibilityHistory, setEligibilityHistory] = useState([]);
-  const [winnerProfile, setWinnerProfile] = useState({ cycle: 'DV-2027', case_stage: 'selected' });
-  const [winnerChecklist, setWinnerChecklist] = useState([]);
-  const [winnerContent, setWinnerContent] = useState(null);
-  const [greetingTime, setGreetingTime] = useState('Доброе утро');
-
-  const currentProgram = programs[0] || null;
+  const [loadingProgress, setLoadingProgress] = useState(false);
+  const [alertBusy, setAlertBusy] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
 
   useEffect(() => {
-    const updateGreeting = () => {
-      const hour = new Date().getHours();
-      setGreetingTime(hour >= 5 && hour < 12 ? 'Доброе утро'
-        : hour >= 12 && hour < 17 ? 'Добрый день'
-          : hour >= 17 && hour < 23 ? 'Добрый вечер' : 'Доброй ночи');
+    const syncLocalData = () => {
+      setDocumentProfile(readDocumentVaultProfile());
+      setPreparedPhotos(readPreparedPhotoEntries());
     };
-    updateGreeting();
-    const timer = window.setInterval(updateGreeting, 60000);
-    window.addEventListener('focus', updateGreeting);
-    document.addEventListener('visibilitychange', updateGreeting);
+    syncLocalData();
+    const unsubscribeDocuments = subscribeDocumentVault(syncLocalData);
+    const unsubscribePreparation = subscribePreparationStorage(syncLocalData);
     return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', updateGreeting);
-      document.removeEventListener('visibilitychange', updateGreeting);
-    };
-  }, []);
-
-  const userName = displayName?.trim()
-    || session?.user?.user_metadata?.name
-    || telegramUser?.first_name
-    || '';
-  const statusTone = currentProgram?.status === 'visa_issuance_paused'
-    ? 'warning'
-    : currentProgram?.status === 'registration_open'
-      ? 'positive'
-      : 'neutral';
-  const accessLabel = isAdmin || hasPremiumAccess
-    ? 'Полный доступ ★'
-    : hasPhotoPassAccess
-      ? 'Доступ · Фото'
-      : 'Тариф · Базовый';
-
-  const handleNav = (id) => {
-    triggerHaptic();
-    router.push(`/${id}`);
-  };
-
-  useEffect(() => {
-    if (!supabase) return undefined;
-
-    let active = true;
-
-    async function loadPublicData() {
-      const [newsResult, programResult] = await Promise.all([
-        supabase
-          .from('news_articles')
-          .select('id,title,category,cycle')
-          .eq('status', 'published')
-          .order('published_at', { ascending: false })
-          .limit(2),
-        supabase
-          .from('dv_programs')
-          .select('id,cycle,status,status_label,official_url')
-          .eq('is_published', true)
-          .order('cycle', { ascending: false }),
-      ]);
-
-      if (!active) return;
-      if (!newsResult.error) setNews(newsResult.data || []);
-      if (!programResult.error) setPrograms(programResult.data || []);
-    }
-
-    loadPublicData().catch(() => {});
-    return () => {
-      active = false;
+      unsubscribeDocuments();
+      unsubscribePreparation();
     };
   }, []);
 
@@ -106,201 +108,255 @@ export default function HomePage() {
     if (!supabase || !session?.user?.id) {
       setCheckedTasks([]);
       setEligibilityHistory([]);
+      setLoadingProgress(false);
       return undefined;
     }
 
     let active = true;
-
-    supabase
-      .from('user_checklist_items')
-      .select('task_key')
-      .eq('user_id', session.user.id)
-      .eq('cycle', 'current')
-      .then(({ data }) => {
-        if (active) setCheckedTasks((data || []).map((item) => item.task_key));
-      })
-      .catch(() => {});
-
-    supabase
-      .from('user_eligibility_checks')
-      .select('cycle,overall_status,result,created_at')
-      .eq('user_id', session.user.id)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .then(({ data }) => {
-        if (active) setEligibilityHistory(data || []);
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
+    setLoadingProgress(true);
+    Promise.all([
+      supabase.from('user_checklist_items')
+        .select('task_key')
+        .eq('user_id', session.user.id)
+        .eq('cycle', 'current')
+        .eq('is_done', true),
+      supabase.from('user_eligibility_checks')
+        .select('cycle,answers,overall_status,result,created_at')
+        .eq('user_id', session.user.id)
+        .eq('cycle', ACTIVE_PROGRAM_CYCLE)
+        .order('created_at', { ascending: false })
+        .limit(1),
+    ]).then(([checklistResult, eligibilityResult]) => {
+      if (!active) return;
+      if (!checklistResult.error) setCheckedTasks((checklistResult.data || []).map(item => item.task_key));
+      if (!eligibilityResult.error) setEligibilityHistory(eligibilityResult.data || []);
+    }).catch(() => {
+      if (active) setAlertMessage('Не удалось обновить облачный прогресс. Проверьте подключение.');
+    }).finally(() => {
+      if (active) setLoadingProgress(false);
+    });
+    return () => { active = false; };
   }, [session?.user?.id]);
 
-  useEffect(() => {
-    if (!supabase || !session?.user?.id || !hasWinnerPlusAccess) return undefined;
+  const latestEligibility = eligibilityHistory[0] || null;
+  const progress = useMemo(() => derivePreparationProgress({
+    documentProfile,
+    checkedIds: checkedTasks,
+    preparedPhotos,
+    latestEligibility,
+  }), [documentProfile, checkedTasks, preparedPhotos, latestEligibility]);
 
-    let active = true;
+  const planLabel = getPlanLabel(isAdmin, currentPlanId);
+  const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId);
+  const isFree = !isAdmin && (!currentPlanId || currentPlanId === 'free');
+  const married = latestEligibility?.answers?.marriedAtEntry === 'yes';
+  const preparationReady = progress.completedCount === progress.total;
+  const nextStepLabel = preparationReady
+    ? 'Пакет готов · Открыть шпаргалку для подачи'
+    : 'Следующий шаг: ' + (progress.nextStep?.label || 'Продолжить подготовку') + ' ›';
+  const nextStepRoute = preparationReady
+    ? '/preparation#pp-cheat-sheet'
+    : progress.nextStep?.route || '/preparation';
+  const photoStatus = progress.preparedPhotoCount === 0
+    ? 'Не проверено'
+    : 'Готово ' + progress.preparedPhotoCount + ' из ' + progress.participantCount + ' фото';
+  const eligibilityStatusLabel = progress.eligibilityIsReady ? 'Проверка пройдена ✓' : 'Пройти за 1 мин ›';
 
-    supabase
-      .from('dv_winner_profiles')
-      .select('cycle,case_stage')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (active && !error && data) setWinnerProfile(data);
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, [session?.user?.id, hasWinnerPlusAccess]);
-
-  useEffect(() => {
-    if (!supabase || !session?.user?.id || !hasWinnerPlusAccess) return undefined;
-
-    let active = true;
-
-    supabase
-      .from('dv_winner_checklist_items')
-      .select('task_key')
-      .eq('user_id', session.user.id)
-      .eq('cycle', winnerProfile.cycle)
-      .then(({ data, error }) => {
-        if (active && !error) setWinnerChecklist((data || []).map((item) => item.task_key));
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, [session?.user?.id, winnerProfile.cycle, hasWinnerPlusAccess]);
-
-  useEffect(() => {
-    if (!hasWinnerPlusAccess || !session?.access_token) return undefined;
-
-    let active = true;
-
-    fetch('/api/winner-center/content', {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      cache: 'no-store',
-    })
-      .then((response) => response.json())
-      .then((payload) => {
-        if (active && payload?.ok) setWinnerContent(payload);
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, [session?.access_token, hasWinnerPlusAccess]);
-
-  const winnerStageOptions = winnerContent?.stageOptions || [];
-  const winnerTaskGroups = winnerContent?.groups || {};
-
-  const preparationJourney = useMemo(
-    () => buildPreparationJourney(tasks, checkedTasks, eligibilityHistory[0], ACTIVE_PROGRAM_CYCLE),
-    [checkedTasks, eligibilityHistory],
-  );
-
-  const winnerJourney = useMemo(
-    () => hasWinnerPlusAccess && winnerContent
-      ? buildWinnerJourney({
-          stage: winnerProfile.case_stage,
-          stageOptions: winnerStageOptions,
-          groups: winnerTaskGroups,
-          completedTaskIds: winnerChecklist,
-        })
-      : null,
-    [
-      hasWinnerPlusAccess,
-      winnerContent,
-      winnerProfile.case_stage,
-      winnerStageOptions,
-      winnerTaskGroups,
-      winnerChecklist,
-    ],
-  );
-
-  const personalJourney = winnerJourney || preparationJourney;
-  const isEligibilityStart = personalJourney?.type === 'preparation'
-    && personalJourney.title === 'Проверить право на участие';
-
-  function openPersonalJourney() {
+  function navigate(path) {
     triggerHaptic();
-    router.push(`/${personalJourney.targetSection}`);
+    router.push(path);
+  }
+
+  async function handleAlertToggle(nextValue) {
+    triggerHaptic();
+    if (!session?.user?.id || !supabase) {
+      setAlertMessage('Войдите через Telegram, чтобы сохранить подписку на уведомление.');
+      return;
+    }
+    if (!hasLinkedTelegramAccount) {
+      setAlertMessage('Сначала откройте @DVNavigatorAppBot и нажмите Start — затем включите уведомление здесь.');
+      return;
+    }
+    setAlertBusy(true);
+    setAlertMessage('');
+    const { error } = await supabase.from('user_profiles').upsert({
+      id: session.user.id,
+      dv_alerts_enabled: Boolean(nextValue),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'id' });
+    if (error) {
+      setAlertMessage('Не удалось сохранить подписку. Повторите попытку.');
+    } else {
+      setDvAlertsEnabled(Boolean(nextValue));
+      setAlertMessage(nextValue
+        ? 'Подписка включена. Напишем в Telegram после официального подтверждения старта.'
+        : 'Уведомление отключено.');
+    }
+    setAlertBusy(false);
+  }
+
+  function openOffer() {
+    triggerHaptic();
+    if (isTelegramMiniApp && openMainPaywall({ trigger: 'photo_export' })) return;
+    navigate('/premium');
   }
 
   return (
-    <div className="apple-home home-dashboard">
-      <header className="apple-home-header fade-slide-up">
-        <div className="apple-home-heading">
-          <h1 className="apple-home-title">{greetingTime}{userName ? ', ' + userName : ''}</h1>
-          <p className="apple-home-subtitle">Подготовка к лотерее DV</p>
-          <p className="apple-home-cycle-status"><strong>{ACTIVE_PROGRAM_CYCLE}</strong><span>Ожидаем официальное окно подачи</span><small>Слушание по ходатайству назначено на 11 декабря 2026 · это не дата регистрации</small></p>
+    <div className="home-command" data-cycle={ACTIVE_PROGRAM_CYCLE}>
+      <header className="home-command-header">
+        <div className="home-command-brand">
+          <h1>DV Navigator</h1>
+          <p>Ваш командный центр подготовки</p>
         </div>
         <button
           type="button"
-          className="apple-home-access-pill"
-          aria-label="Посмотреть тариф и доступные возможности"
-          onClick={() => handleNav('premium')}
+          className="home-command-plan-pill"
+          aria-label={'Текущий тариф: ' + planLabel + '. Открыть профиль'}
+          onClick={() => navigate('/profile')}
         >
-          {accessLabel}
+          {planLabel}
+          <Icon name="chevron-right" size={16} />
         </button>
       </header>
 
-      <PersonalJourneyCard
-        journey={personalJourney}
-        onOpen={openPersonalJourney}
-        showIcon={false}
-        compact
-        showFootnote={false}
-        titleOverride={isEligibilityStart ? 'Проверить право на участие' : undefined}
-        descriptionOverride={isEligibilityStart ? 'Страна допуска, образование и условия цикла' : undefined}
-        buttonLabelOverride={isEligibilityStart ? 'Начать проверку' : undefined}
-        className="hero-card fade-slide-up"
-      />
+      <section className="home-cycle-card" aria-labelledby="home-cycle-title">
+        <div className="home-cycle-card-top">
+          <span className="home-cycle-live-label"><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · Ожидаем окно подачи</span>
+          <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
+        </div>
+        <h2 id="home-cycle-title" className="home-visually-hidden">Статус регистрации DV-2027</h2>
+        <p className="home-cycle-summary">
+          Регистрация DV-2027 пока не открыта. Апелляционный суд приостановил действие предыдущего предписания об открытии регистрации; отдельное ходатайство о предварительном запрете в деле <em>Ivannikov v. Rubio</em> назначено к слушанию на 11 декабря 2026 года. Это не дата старта лотереи.
+        </p>
+        <div className="home-cycle-alert-row">
+          <div className="home-cycle-alert-copy">
+            <strong>Уведомить в Telegram после подтверждения старта DV-2027</strong>
+            <small>{hasLinkedTelegramAccount
+              ? dvAlertsEnabled ? 'Подписка включена' : 'Сообщение придёт после проверки официального статуса'
+              : 'Нужно открыть @DVNavigatorAppBot и нажать Start'}</small>
+          </div>
+          {hasLinkedTelegramAccount ? (
+            <button
+              type="button"
+              className="home-ios-switch"
+              role="switch"
+              aria-checked={dvAlertsEnabled === true}
+              aria-label="Уведомить в Telegram после подтверждения старта DV-2027"
+              disabled={alertBusy || !session?.user?.id}
+              onClick={() => handleAlertToggle(!dvAlertsEnabled)}
+            >
+              <span />
+            </button>
+          ) : (
+            <a className="home-alert-connect" href="https://t.me/DVNavigatorAppBot?start=dv_alerts" target="_blank" rel="noreferrer noopener">Подключить ↗</a>
+          )}
+        </div>
+        {alertMessage && <p className="home-inline-feedback" role="status">{alertMessage}</p>}
+      </section>
 
-      <section className="apple-app-section" aria-labelledby="apple-apps-title">
-        <div className="apple-section-heading"><h2 id="apple-apps-title">Инструменты</h2></div>
-        <div className="ios-app-grid">
-          <button type="button" className="ios-app-item" onClick={() => handleNav('eligibility')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #34C759, #249A45)' }}><Icon name="check" size={30} /></span><span className="ios-app-label">Допуск</span></button>
-          <button type="button" className="ios-app-item" onClick={() => handleNav('photo')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #BF5AF2, #6655D9)' }}><Icon name="camera" size={29} /></span><span className="ios-app-label">Фото</span></button>
-          <button type="button" className="ios-app-item" onClick={() => handleNav('assistant')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #0A84FF, #0058DD)' }}><Icon name="spark" size={30} /></span><span className="ios-app-label">AI-помощник</span></button>
-          <button type="button" className="ios-app-item" onClick={() => handleNav('documents')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #FF9F0A, #E66A18)' }}><Icon name="folder" size={29} /></span><span className="ios-app-label">Документы</span></button>
-          <button type="button" className="ios-app-item" onClick={() => handleNav('library')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #32ADE6, #087FA8)' }}><Icon name="book" size={29} /></span><span className="ios-app-label">Библиотека</span></button>
-          <button type="button" className="ios-app-item" onClick={() => handleNav('news')}><span className="ios-app-icon" style={{ background: 'linear-gradient(145deg, #FF375F, #D71945)' }}><Icon name="news" size={29} /></span><span className="ios-app-label">Новости</span></button>
+      <section className="home-progress-card" aria-labelledby="home-progress-title">
+        <div className="home-section-heading">
+          <h2 id="home-progress-title">Сборка заявки {ACTIVE_PROGRAM_CYCLE}</h2>
+          <strong>{progress.completedCount} из {progress.total} · {progress.progressPercent}%</strong>
+        </div>
+        <div className="home-progress-track" role="progressbar" aria-label="Готовность заявки" aria-valuenow={progress.progressPercent} aria-valuemin="0" aria-valuemax="100">
+          <span style={{ width: progress.progressPercent + '%' }} />
+        </div>
+        <button type="button" className="home-next-step" onClick={() => navigate(nextStepRoute)}>
+          <span>{nextStepLabel}</span>
+          <Icon name="chevron-right" size={20} />
+        </button>
+        {loadingProgress && <small className="home-sync-note">Синхронизируем прогресс…</small>}
+      </section>
+
+      <section className="home-tools-section" aria-labelledby="home-tools-title">
+        <div className="home-section-heading"><h2 id="home-tools-title">Основные инструменты</h2></div>
+        <div className="home-tool-grid">
+          <button type="button" className="home-tool-card home-tool-photo" onClick={() => navigate('/photo')}>
+            <span className="home-tool-accent"><Icon name="camera" size={23} /></span>
+            <span className="home-tool-copy">
+              <strong>Проверка фото 600×600</strong>
+              <small>Локальный аудит по правилам Госдепа и экспорт JPEG ≤ 240 КБ</small>
+            </span>
+            <span className="home-tool-status">{photoStatus}</span>
+            <Icon name="chevron-right" size={19} />
+          </button>
+
+          <button type="button" className="home-tool-card home-tool-half home-tool-eligibility" onClick={() => navigate('/eligibility')}>
+            <span className="home-tool-accent"><Icon name="check" size={23} /></span>
+            <strong>Допуск к DV-2027</strong>
+            <small>Страна рождения, образование и стаж</small>
+            <span className="home-tool-status">{eligibilityStatusLabel}</span>
+            <Icon name="chevron-right" size={18} />
+          </button>
+
+          <button type="button" className="home-tool-card home-tool-half home-tool-ai" onClick={() => navigate('/assistant')}>
+            <span className="home-tool-accent"><Icon name="spark" size={23} /></span>
+            <strong>AI-помощник</strong>
+            <small>Ответы со ссылками на официальные правила США</small>
+            <span className="home-tool-status">{quotaLabel}</span>
+            <Icon name="chevron-right" size={18} />
+          </button>
+
+          <button type="button" className="home-tool-card home-tool-data" onClick={() => navigate('/documents')}>
+            <span className="home-tool-accent"><Icon name="file" size={20} /></span>
+            <span className="home-tool-copy">
+              <strong>Данные паспорта и ФИО</strong>
+              <small>Латиница без отчества и срок действия · Сканы в DV Navigator не загружаются</small>
+            </span>
+            <Icon name="chevron-right" size={19} />
+          </button>
         </div>
       </section>
 
-      <section className="apple-home-info" aria-label="Актуальная информация программы DV">
-        <button type="button" className="apple-info-row" onClick={() => handleNav('news')}>
-          <span className={'apple-info-leading-icon apple-info-program ' + statusTone}>
-            <Icon name="calendar" size={18} />
-          </span>
-          <span className="apple-info-copy">
-            <strong>Статус программы DV</strong>
-            <small>{currentProgram?.status_label || 'Статус программы пока не опубликован'}</small>
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </button>
-        <button type="button" className="apple-info-row apple-news-row" onClick={() => handleNav('news')}>
-          <span className="apple-info-leading-icon apple-info-latest">
-            <Icon name="bell" size={18} />
-          </span>
-          <span className="apple-info-copy">
-            <strong>Последнее обновление</strong>
-            <small>{news[0]?.title || 'Новые публикации и объявления появятся здесь'}</small>
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </button>
+      <section className="home-offer-card" aria-label="Рекомендованный тариф">
+        {isFree ? (
+          <>
+            <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
+            <h2>{married ? 'Подготовьте две отдельные анкеты супругов' : 'Подготовьте заявку всей семьи'}</h2>
+            <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
+            <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
+            <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
+          </>
+        ) : (
+          <>
+            <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
+            <h2>Новые правила DV-2027: паспорт и сбор $1</h2>
+            <p>Для официальной анкеты нужны данные действующего паспорта и скан биографической и подписной страниц, если нет применимого исключения. Этот скан не загружается в DV Navigator.</p>
+            <button type="button" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
+          </>
+        )}
       </section>
 
-      <p className="apple-home-disclaimer">
-        Личный прогресс в приложении помогает организовать подготовку, но не является юридической консультацией и не заменяет официальные правила Госдепартамента США.
-      </p>
+      <section className="home-news-section" aria-labelledby="home-news-title">
+        <div className="home-section-heading">
+          <h2 id="home-news-title">Актуальное по {ACTIVE_PROGRAM_CYCLE}</h2>
+          <button type="button" className="home-news-all" onClick={() => navigate('/news')}>Все <Icon name="chevron-right" size={16} /></button>
+        </div>
+        <div className="home-news-group">
+          {NEWS_ITEMS.map(item => (
+            <article className="home-news-item" key={item.id}>
+              <div className="home-news-item-copy">
+                <small>{item.meta}</small>
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+                {item.secondaryHref && <a href={item.secondaryHref} target="_blank" rel="noreferrer noopener">Правило о сборе $1 ↗</a>}
+              </div>
+              {item.external ? (
+                <a className="home-news-open" href={item.href} target="_blank" rel="noreferrer noopener" aria-label={'Открыть источник: ' + item.title}>
+                  <Icon name="chevron-right" size={19} />
+                </a>
+              ) : (
+                <button className="home-news-open" type="button" aria-label={'Открыть: ' + item.title} onClick={() => navigate(item.href)}>
+                  <Icon name="chevron-right" size={19} />
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <p className="home-command-disclaimer">DV Navigator — независимый сервис подготовки к лотерее и не связан с Госдепартаментом США.</p>
     </div>
   );
 }
