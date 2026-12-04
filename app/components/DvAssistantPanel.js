@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './AppUi';
-import { useGlobal } from '../GlobalProvider';
+import { useGlobal, useQuota } from '../GlobalProvider';
 import QuickPurchasePanel from './QuickPurchasePanel';
 import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 
@@ -79,7 +79,8 @@ export default function DvAssistantPanel({
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
-  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId, aiQuotaSnapshot: sharedQuotaSnapshot, updateAiQuotaSnapshot, aiQuotaSnapshot } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId } = useGlobal();
+  const { aiQuotaSnapshot: sharedQuotaSnapshot, updateAiQuotaSnapshot, aiQuotaSnapshot } = useQuota();
   const selectedCycle = ACTIVE_PROGRAM_CYCLE;
   const activeQuotaSnapshot = quotaSnapshot || sharedQuotaSnapshot;
   const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
