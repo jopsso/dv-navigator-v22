@@ -82,16 +82,16 @@ function GuideReaderPage() {
   useEffect(() => {
     try {
       const storedSize = Number(window.localStorage.getItem(FONT_KEY));
-      if (Number.isFinite(storedSize) && [16, 18, 20].includes(storedSize)) {
+      if (Number.isFinite(storedSize) && [15, 16, 18].includes(storedSize)) {
         setFontSize(storedSize);
-      } else if (storedSize === 15) {
-        setFontSize(16);
-        window.localStorage.setItem(FONT_KEY, '16');
+      } else if (storedSize === 20) {
+        setFontSize(18);
+        window.localStorage.setItem(FONT_KEY, '18');
       } else {
         const oldScale = Number(window.localStorage.getItem('dv-navigator-reader-scale'));
         if (Number.isFinite(oldScale) && oldScale >= 0.8 && oldScale <= 1.25) {
           const scaled = Math.round(16 * oldScale);
-          const normalized = [16, 18, 20].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
+          const normalized = [15, 16, 18].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
           setFontSize(normalized);
           window.localStorage.setItem(FONT_KEY, String(normalized));
         } else {
@@ -249,7 +249,7 @@ function GuideReaderPage() {
   }, [status, guideId]);
 
   const changeFontSize = useCallback((size) => {
-    const next = [16, 18, 20].includes(size) ? size : 16;
+    const next = [15, 16, 18].includes(size) ? size : 16;
     setFontSize(next);
     try {
       window.localStorage.setItem(FONT_KEY, String(next));
@@ -302,10 +302,10 @@ function GuideReaderPage() {
   const activeChapterTitle = sections[activeSection]?.heading || guide.title;
   const formattedChapterTitle = activeChapterTitle;
 
-  return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px` }}>
+  return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px`, '--guide-line-height': fontSize === 15 ? 1.52 : fontSize === 18 ? 1.58 : 1.55 }}>
     <header className="guide-reader-toolbar guide-reader-toolbar--compact">
       <a className="guide-reader-back" href="/?section=library"><span aria-hidden="true">‹</span><span>Библиотека</span></a>
-      <div className="guide-reader-current-chapter" title={formattedChapterTitle}>{formattedChapterTitle}</div>
+      <div className="guide-reader-current-chapter t-caption t-num" title={formattedChapterTitle}>{formattedChapterTitle}</div>
       <div className="guide-reader-toolbar-actions">
         <button type="button" className="guide-reader-icon-button" aria-label="Оглавление" aria-expanded={tocOpen} onClick={() => { setTocOpen(true); setFontPopoverOpen(false); }}>
           <Icon name="clipboard" size={19} />
@@ -314,8 +314,8 @@ function GuideReaderPage() {
           <button type="button" className="guide-reader-icon-button guide-reader-aa-button" aria-label="Размер текста" aria-expanded={fontPopoverOpen} onClick={() => { setFontPopoverOpen((value) => !value); setTocOpen(false); }}>Аа</button>
           {fontPopoverOpen && (
             <div className="guide-reader-font-popover" role="group" aria-label="Размер текста">
-              {[16, 18, 20].map((size) => (
-                <button type="button" key={size} className={fontSize === size ? 'is-active' : ''} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
+              {[15, 16, 18].map((size) => (
+                <button type="button" key={size} className={(fontSize === size ? 'is-active ' : '') + 't-caption t-num'} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
               ))}
             </div>
           )}
@@ -325,18 +325,18 @@ function GuideReaderPage() {
     </header>
 
     <article className="guide-reader-article">
-      <div className="guide-reader-meta-line"><span className="guide-reader-category-pill">{guide.category || 'Руководство'}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Обновлено {guide.lastReviewed || '—'}</span></div>
-      <h1>{guide.title}</h1>
-      <p className="guide-reader-summary">{guide.summary}</p>
+      <div className="guide-reader-meta-line t-caption"><span className="guide-reader-category-pill t-badge">{guide.category || 'Руководство'}</span><span>{guide.readingMinutes || 8} мин. чтения</span><span>Обновлено {guide.lastReviewed || '—'}</span></div>
+      <h1 className="t-h1">{guide.title}</h1>
+      <p className="guide-reader-summary t-body">{guide.summary}</p>
       <div className="guide-reader-intro-divider" />
 
       <div className="guide-reader-chapters">
         {sections.map((section, index) => <section className="guide-reader-chapter" id={`guide-chapter-${index}`} data-guide-section key={`${guide.id}-chapter-${index}`}>
           <div className="guide-chapter-number">Глава {index + 1}</div>
-          <h2>{section.heading}</h2>
-          {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${index}-p-${paragraphIndex}`}>{renderHighlightedText(paragraph)}</p>)}
-          {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
-          {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong><Icon name={section.note.tone === 'warning' ? 'alert-triangle' : 'lightbulb'} size={16} />{section.note.tone === 'warning' ? 'Важно · ' : 'Совет · '}{section.note.title}</strong><p>{section.note.text}</p></aside>}
+          <h2 className="t-h2">{section.heading}</h2>
+          {section.paragraphs?.map((paragraph, paragraphIndex) => <p className="t-body" key={`${index}-p-${paragraphIndex}`}>{renderHighlightedText(paragraph)}</p>)}
+          {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li className="t-body" key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
+          {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong><Icon name={section.note.tone === 'warning' ? 'alert-triangle' : 'lightbulb'} size={16} />{section.note.tone === 'warning' ? 'Важно · ' : 'Совет · '}{section.note.title}</strong><p className="t-callout">{section.note.text}</p></aside>}
           {section.action && (
             <a
               className="guide-chapter-action"
@@ -355,7 +355,7 @@ function GuideReaderPage() {
           <section className="guide-reader-unlock-card" aria-labelledby="guide-reader-unlock-title">
             <span className="guide-reader-unlock-icon"><Icon name="lock" size={18} /></span>
             <div>
-              <strong id="guide-reader-unlock-title">Откройте полное руководство</strong>
+              <strong id="guide-reader-unlock-title" className="t-title-sm">Откройте полное руководство</strong>
               <p>{guide.requiredPlan === 'family_season'
                 ? 'Полная версия доступна в тарифе «Семья + AI» и старше.'
                 : 'Полная версия доступна начиная с тарифа «1 Заявитель».'}</p>
@@ -374,7 +374,7 @@ function GuideReaderPage() {
       <section className="guide-reader-sources-section">
         <span className="guide-reader-section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span>
         <div className="guide-reader-sources-panel">
-          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong>{source.label}</strong><small>{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
+          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong className="t-title-sm">{source.label}</strong><small className="t-caption">{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
         </div>
       </section>
 
@@ -390,7 +390,7 @@ function GuideReaderPage() {
       <section className="guide-reader-next-guide-card" aria-label="Следующее руководство">
         {nextGuide ? (
           <>
-            <span className="guide-reader-kicker">СЛЕДУЮЩЕЕ РУКОВОДСТВО</span>
+            <span className="guide-reader-kicker t-overline">СЛЕДУЮЩЕЕ РУКОВОДСТВО</span>
             <a href={`/library/${nextGuide.id}`}>
               <span><strong>{nextGuide.title}</strong><small>{nextGuide.readingMinutes || 8} мин. чтения</small></span>
               <span aria-hidden="true">›</span>
@@ -398,14 +398,14 @@ function GuideReaderPage() {
           </>
         ) : (
           <>
-            <span className="guide-reader-kicker">ВЫ ПРОШЛИ ВСЕ РУКОВОДСТВА</span>
+            <span className="guide-reader-kicker t-overline">ВЫ ПРОШЛИ ВСЕ РУКОВОДСТВА</span>
             <a href="/?section=library"><span><strong>Вернуться в библиотеку</strong><small>Выбрать другую тему</small></span><span aria-hidden="true">›</span></a>
           </>
         )}
         <button type="button" className="guide-reader-back-to-top" onClick={() => scrollReaderTo(0, 'smooth')}>Наверх ↑</button>
       </section>
 
-      <aside className="guide-reader-disclaimer">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
+      <aside className="guide-reader-disclaimer t-callout">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
     </article>
 
     {tocOpen && (
@@ -413,7 +413,7 @@ function GuideReaderPage() {
         <section className="guide-reader-toc-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-reader-toc-title" onClick={(event) => event.stopPropagation()}>
           <div className="guide-reader-sheet-grabber" />
           <div className="guide-reader-toc-sheet-heading">
-            <div><span className="guide-reader-kicker">РУКОВОДСТВО</span><h2 id="guide-reader-toc-title">Оглавление</h2></div>
+            <div><span className="guide-reader-kicker t-overline">РУКОВОДСТВО</span><h2 id="guide-reader-toc-title" className="t-h1">Оглавление</h2></div>
             <button type="button" aria-label="Закрыть оглавление" onClick={() => setTocOpen(false)}>×</button>
           </div>
           <nav className="guide-reader-toc" aria-label="Быстрый переход к главе">

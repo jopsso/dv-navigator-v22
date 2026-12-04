@@ -168,10 +168,10 @@ export default function LibraryPage() {
           <Icon name={guide.icon || 'book'} size={22} />
         </span>
         <span className="library-guide-copy">
-          <strong>{guide.title}</strong>
-          <span className="library-guide-summary">{guide.summary}</span>
+          <strong className="t-title-sm">{guide.title}</strong>
+          <span className="library-guide-summary t-sub">{guide.summary}</span>
         </span>
-        <span className={'library-guide-status' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
+        <span className={'library-guide-status t-badge t-num ' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
           {guide.locked ? <Icon name="lock" size={13} /> : guideProgressLabel(guide)}
         </span>
       </Link>
@@ -184,10 +184,10 @@ export default function LibraryPage() {
       <section className="library-guide-section" aria-label={title}>
         <div className="library-guide-section-heading">
           <div>
-            <h3>{title}</h3>
-            <span>{guides.length} {guides.length === 1 ? 'руководство' : 'руководства'}</span>
+            <h3 className="t-title-sm">{title}</h3>
+            <span className="t-caption t-num">{guides.length} {guides.length === 1 ? 'руководство' : 'руководства'}</span>
           </div>
-          {stageLabel && <span className="library-guide-stage-label">{stageLabel}</span>}
+          {stageLabel && <span className="library-guide-stage-label t-overline">{stageLabel}</span>}
         </div>
         <div className="library-guide-group">
           {guides.map(renderGuideCard)}
@@ -211,8 +211,8 @@ export default function LibraryPage() {
             <Icon name={matchedGuide.icon || 'book-open'} size={22} />
           </span>
           <span className="library-guide-copy">
-            <span className="library-guide-meta">{matchedGuide.category || 'Руководство'} · {result.chapterTitle}</span>
-            <strong>{result.guideTitle}</strong>
+            <span className="library-guide-meta t-caption">{matchedGuide.category || 'Руководство'} · {result.chapterTitle}</span>
+            <strong className="t-title-sm">{result.guideTitle}</strong>
             <span className="library-guide-summary">{result.excerpt}</span>
           </span>
           <span className={'library-guide-status' + (matchedGuide.locked ? ' is-locked' : isRead ? ' is-read' : '')}>
@@ -226,8 +226,8 @@ export default function LibraryPage() {
   return (
     <div className="native-library-page library-hub">
       <div className="wizard-header-native fade-slide-up">
-        <h2>Библиотека</h2>
-        <p>Проверенные руководства и правила DV</p>
+        <h2 className="t-display">Библиотека</h2>
+        <p className="t-sub">Проверенные руководства и правила DV</p>
       </div>
 
       <div className="wizard-step-container native-library-content fade-slide-up" style={{ animationDelay: '0.05s' }}>
@@ -236,9 +236,9 @@ export default function LibraryPage() {
         ) : (!hasPremiumAccess && !isTelegramMiniApp) ? (
           <div className="native-list-group native-library-locked-panel">
             <div className="bento-icon"><Icon name="lock" size={28} /></div>
-            <h3>Библиотека Premium</h3>
+            <h3 className="t-h2">Библиотека Premium</h3>
             <p>Полная база знаний по подаче заявки, документам и этапам получения DV-визы. Доступно по подписке Premium или Winner Plus.</p>
-            <button type="button" className="btn-primary" onClick={() => {
+            <button type="button" className="btn-primary t-title-lg" onClick={() => {
               if (!openMainPaywall({ trigger: 'library_lock' })) handleNav('premium');
             }}>
               Посмотреть тарифы
@@ -262,8 +262,8 @@ export default function LibraryPage() {
             <section className="native-info-box dv-cycle-faq" aria-labelledby="dv-cycle-faq-title">
               <Icon name="info" size={22} />
               <div>
-                <strong id="dv-cycle-faq-title">Почему сейчас DV-2027, а не DV-2028?</strong>
-                <p>DV Navigator сейчас сосредоточен на DV-2027: Госдепартамент объявил, что отдельно сообщит дату начала регистрации этого цикла, но пока не опубликовал окно подачи. Судебное разбирательство продолжается; слушание 11 декабря — не дата регистрации. Нельзя гарантировать, что DV-2027 откроется следующим, или называть даты без официального объявления.</p>
+                <strong id="dv-cycle-faq-title" className="t-title-sm">Почему сейчас DV-2027, а не DV-2028?</strong>
+                <p className="t-callout">DV Navigator сейчас сосредоточен на DV-2027: Госдепартамент объявил, что отдельно сообщит дату начала регистрации этого цикла, но пока не опубликовал окно подачи. Судебное разбирательство продолжается; слушание 11 декабря — не дата регистрации. Нельзя гарантировать, что DV-2027 откроется следующим, или называть даты без официального объявления.</p>
                 <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Уведомление Госдепартамента <Icon name="arrow" size={13} /></a>
               </div>
             </section>
@@ -321,14 +321,14 @@ export default function LibraryPage() {
                 searchResults.length > 0 ? (
                   <div className="library-search-results">
                     <div className="library-guide-section-heading">
-                      <div><h3>Результаты поиска</h3><span>{searchResults.length} совпадений</span></div>
+                      <div><h3 className="t-title-sm">Результаты поиска</h3><span className="t-caption t-num">{searchResults.length} совпадений</span></div>
                     </div>
                     <div className="library-guide-group">{renderSearchRows()}</div>
                   </div>
                 ) : (
                   <div className="native-guide-empty" role="status">
                     <Icon name="search" size={30} />
-                    <strong>Ничего не найдено</strong>
+                    <strong className="t-title-sm">Ничего не найдено</strong>
                     <p>Попробуйте другое слово или формулировку. Поиск учитывает тематические синонимы.</p>
                   </div>
                 )
@@ -343,7 +343,7 @@ export default function LibraryPage() {
             {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length === 0 && (
               <div className="native-guide-empty" role="status">
                 <Icon name="book-open" size={30} />
-                <strong>Материалы пока недоступны</strong>
+                <strong className="t-title-sm">Материалы пока недоступны</strong>
                 <p>Попробуйте обновить раздел немного позже.</p>
               </div>
             )}
@@ -359,15 +359,15 @@ export default function LibraryPage() {
               <span className="library-notice-sheet-icon"><Icon name="info" size={21} /></span>
               <button type="button" aria-label="Закрыть" onClick={() => setNoticeOpen(false)}>×</button>
             </div>
-            <h3 id="library-notice-title">{premiumLibraryNotice.title || 'Важное обновление по выдаче DV-виз'}</h3>
-            <p>{premiumLibraryNotice.text}</p>
-            <span className="library-notice-sheet-date">{premiumLibraryNotice.date}</span>
+            <h3 id="library-notice-title" className="t-h1">{premiumLibraryNotice.title || 'Важное обновление по выдаче DV-виз'}</h3>
+            <p className="t-callout">{premiumLibraryNotice.text}</p>
+            <span className="library-notice-sheet-date t-caption t-num">{premiumLibraryNotice.date}</span>
             {premiumLibraryNotice.sourceUrl && (
               <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer noopener">
                 {premiumLibraryNotice.sourceLabel || 'Официальное уведомление Госдепартамента'} ↗
               </a>
             )}
-            <button type="button" className="library-notice-sheet-close" onClick={() => setNoticeOpen(false)}>Понятно</button>
+            <button type="button" className="library-notice-sheet-close t-title-lg" onClick={() => setNoticeOpen(false)}>Понятно</button>
           </section>
         </div>
       )}

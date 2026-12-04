@@ -38,6 +38,51 @@ test('Home bento tools, single contextual offer, three current news cards and sa
   expect(styles.width).toBeLessThanOrEqual(styles.viewportWidth);
 });
 
+
+test('Typography scale keeps Home title, eligibility label and AI quota visible at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+
+  const display = await page.locator('.home-command-brand h1').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { size: style.fontSize, lineHeight: Math.round(parseFloat(style.lineHeight)), weight: style.fontWeight };
+  });
+  expect(display).toEqual({ size: '28px', lineHeight: 33, weight: '700' });
+
+  const eligibilityTitle = page.locator('.home-tool-eligibility > strong');
+  await expect(eligibilityTitle).toBeVisible();
+  const tile = await eligibilityTitle.evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      size: style.fontSize,
+      lineHeight: Math.round(parseFloat(style.lineHeight)),
+      weight: style.fontWeight,
+      whiteSpace: style.whiteSpace,
+      width: element.clientWidth,
+      textWidth: element.scrollWidth,
+    };
+  });
+  expect(tile.size).toBe('15px');
+  expect(tile.weight).toBe('600');
+  expect(tile.whiteSpace).toBe('nowrap');
+  expect(tile.textWidth).toBeLessThanOrEqual(tile.width);
+
+  const aiStatus = page.locator('.home-tool-ai .home-tool-status');
+  await expect(aiStatus).toBeVisible();
+  const aiStatusLayout = await aiStatus.evaluate(element => ({
+    height: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(aiStatusLayout.scrollHeight).toBeLessThanOrEqual(aiStatusLayout.height + 1);
+
+  const pageWidth = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(pageWidth.content).toBeLessThanOrEqual(pageWidth.viewport);
+});
+
 test('Home next action opens Eligibility when the checklist is initially empty', async ({ page }) => {
   await page.goto('/');
   await page.locator('.home-next-step').click();
