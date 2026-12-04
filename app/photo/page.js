@@ -570,6 +570,8 @@ export default function PhotoPage() {
   const [activeFamilySheetIndex, setActiveFamilySheetIndex] = useState(null);
   const [familyNames, setFamilyNames] = useState({});
   const [familyRoles, setFamilyRoles] = useState({});
+  const [familySlotIds, setFamilySlotIds] = useState({});
+  const [familyClaimedSlots, setFamilyClaimedSlots] = useState({});
   const [familyManualChecks, setFamilyManualChecks] = useState({});
   const [familyPreviewModes, setFamilyPreviewModes] = useState({});
   const [familyCropAdjustments, setFamilyCropAdjustments] = useState({});
@@ -782,6 +784,10 @@ export default function PhotoPage() {
         index,
         currentPlanId === 'agency_pack_25' ? 'Клиент' : vaultParticipants[index]?.role || getFamilyDefaultRole(index),
       ])));
+      setFamilySlotIds(currentPlanId === 'agency_pack_25'
+        ? Object.fromEntries(limitedFiles.map((file, index) => [index, 'agency-client-' + crypto.randomUUID()]))
+        : {});
+      setFamilyClaimedSlots({});
       setFamilyCropAdjustments({});
     }
     setFamilyManualChecks({}); setFamilyPreviewModes({}); setFamilyExportMessage('');
@@ -871,6 +877,15 @@ export default function PhotoPage() {
           : vaultParticipants[baseIndex + offset]?.displayName || ''])
         .filter(([, name]) => Boolean(name))),
     }));
+    if (currentPlanId === 'agency_pack_25') {
+      setFamilySlotIds(current => ({
+        ...current,
+        ...Object.fromEntries(limitedFiles.map((file, offset) => [
+          baseIndex + offset,
+          'agency-client-' + crypto.randomUUID(),
+        ])),
+      }));
+    }
     const nextFiles = [...existingFiles, ...limitedFiles];
     const skippedCount = selectedFiles.length - limitedFiles.length;
 
@@ -1000,6 +1015,7 @@ export default function PhotoPage() {
       return entries;
     }, []));
     setFamilyNames(current => remap(current));
+    setFamilySlotIds(current => remap(current));
     setFamilyRoles(current => {
       const next = remap(current);
       const hasApplicant = Object.values(next).includes('Заявитель');
@@ -1071,9 +1087,10 @@ export default function PhotoPage() {
         : index === 0 ? 'applicant'
           : /супруг|супруга/i.test(familyRoles[index] || participant.role || '') ? 'spouse' : 'child';
       const profileSlotId = currentPlanId === 'agency_pack_25'
-        ? 'agency-client-' + (index + 1)
+        ? familySlotIds[index] || 'agency-client-' + crypto.randomUUID()
         : index === 0 ? 'applicant' : participant.id || 'family-' + index;
       await claimPhotoProfileSlot(profileSlotId, displayName, role);
+      setFamilyClaimedSlots(current => ({ ...current, [profileSlotId]: true }));
       markPreparedPhoto({
         participantId: profileSlotId,
         displayName,
