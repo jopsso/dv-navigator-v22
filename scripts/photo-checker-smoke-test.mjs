@@ -1135,13 +1135,13 @@ assert.match(photoPageSource, /photo-family-preview-heading/,
   'family photo comparisons have a readable title and explanation');
 assert.match(photoPageSource, /photo-family-prepare-action/,
   'the JPEG preparation action remains available even when a participant already has a prepared file');
-assert.match(photoDesignSystemSource, /\.photo-result-action-copy strong \{[\s\S]{0,180}font-size:15px/,
+assert.match(photoDesignSystemSource, /\.photo-result-action-copy strong\s*\{[\s\S]{0,180}font-size:\s*15px/,
   'single-photo corrective action titles use comfortably readable text');
-assert.match(photoDesignSystemSource, /\.photo-result-overview-copy p \{[\s\S]{0,180}font-size:15px/,
+assert.match(photoDesignSystemSource, /\.photo-result-overview-copy p\s*\{[\s\S]{0,180}font-size:\s*15px/,
   'single-photo result summaries use a readable body size');
 assert.match(photoDesignSystemSource, /\.photo-family-name-input[\s\S]{0,180}font-size:16px/,
   'family member name inputs are comfortably readable on mobile');
-assert.match(photoDesignSystemSource, /\.photo-family-action-copy small \{[\s\S]{0,180}font-size:13px/,
+assert.match(photoDesignSystemSource, /\.photo-family-action-copy small\s*\{[\s\S]{0,180}font-size:\s*13px/,
   'family corrective descriptions use a readable text size');
 assert.match(photoDesignSystemSource, /@media\(max-width:380px\)[\s\S]*photo-family-result-card/,
   'family cards have a dedicated narrow-phone layout');
