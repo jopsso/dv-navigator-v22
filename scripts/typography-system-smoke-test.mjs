@@ -41,7 +41,7 @@ assert.ok(layout.includes("import './typography.css';"), 'typography stylesheet 
 assert.ok(tokens.includes('-webkit-text-size-adjust: 100%') && tokens.includes('text-size-adjust: 100%'), 'WebView text autosizing must be fixed');
 assert.ok(tokens.includes('-webkit-font-smoothing: antialiased') && tokens.includes('-moz-osx-font-smoothing: grayscale'), 'font smoothing must remain enabled');
 assert.ok(tokens.includes('font-variant-numeric: tabular-nums'), 'tabular numerals must be available');
-assert.ok(!/font:\\s*var\\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
+assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
 
 assert.ok(home.includes('<h1 className="t-display">DV Navigator</h1>'));
 assert.ok(home.includes('<strong className="t-title-sm">Допуск к DV-2027</strong>'));
@@ -61,6 +61,12 @@ assert.ok(shell.includes('<small className="t-tab">'));
 assert.ok(assistant.includes('<p className="t-body">{message.text}</p>'));
 assert.ok(paywall.includes('dv-paywall-price t-h2 t-num') && paywall.includes('t-sub t-num'), 'Paywall current and former prices must use the numeric scale');
 assert.ok(paywall.includes('className="dv-paywall-heading"') && paywall.includes('className="dv-paywall-primary t-title-lg"'));
+assert.equal((paywall.match(/className="dv-paywall-primary t-title-lg"/g) || []).length, 3, 'main, Agency and Winner CTAs must use title-lg');
+assert.ok(paywall.includes('<h2 id="dv-agency-paywall-title" className="t-h1">'));
+assert.ok(paywall.includes('<h2 id="dv-winner-paywall-title" className="t-h1">'));
+assert.ok(paywall.includes('className="t-h2 t-num">2 499 ⭐</strong>'));
+assert.ok(paywall.includes('className="t-h2 t-num">1 499 ⭐</strong>'));
+assert.ok(!paywallCss.includes('font-size:30px; font-weight:800;'), 'Agency and Winner special prices must not override the 20px scale');
 assert.ok(!paywallCss.includes('font-size:18px; font-weight:750;'), 'hard-coded Paywall current price must not override the shared 20px token');
 assert.equal(packageJson.scripts['test:typography'], 'node scripts/typography-system-smoke-test.mjs');
 assert.ok(workflow.includes('npm run test:typography'), 'typography regression must run in CI');
