@@ -130,14 +130,14 @@ export default function ToolsPage() {
   return (
     <div className="fullscreen-wizard tools-page">
       <header className="wizard-header-native fade-slide-up tools-service-header">
-        <h2>Сервисы</h2>
+        <h2 className="t-display">Сервисы</h2>
         <p>Инструменты и проверки для подготовки к DV</p>
       </header>
 
       <div className="wizard-step-container tools-service-content fade-slide-up">
         {serviceGroups.map((group) => (
           <section className="tools-service-section" aria-labelledby={'tools-group-' + group.id} key={group.id}>
-            <h3 className="tools-service-group-title" id={'tools-group-' + group.id}>{group.title}</h3>
+            <h3 className="tools-service-group-title t-overline" id={'tools-group-' + group.id}>{group.title}</h3>
             <div className="native-list-group tools-service-list">
               {group.items.map((item) => {
                 const status = item.statusKey ? statusByKey[item.statusKey] : null;
@@ -156,14 +156,14 @@ export default function ToolsPage() {
                     </span>
                     <span className="list-body tools-service-copy">
                       <span className="tools-service-heading-row">
-                        <strong>{item.title}</strong>
+                        <strong className="t-title-sm">{item.title}</strong>
                         {status && (
-                          <span className={'tools-service-status tools-service-status--' + status.tone}>
+                          <span className={'tools-service-status t-badge tools-service-status--' + status.tone}>
                             {status.label}
                           </span>
                         )}
                       </span>
-                      <span className="tools-service-description">{item.description}</span>
+                      <span className="tools-service-description t-sub">{item.description}</span>
                     </span>
                     <span className="tools-service-chevron" aria-hidden="true">
                       <Icon name="chevron-right" size={14} />
