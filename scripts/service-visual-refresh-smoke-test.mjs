@@ -30,7 +30,13 @@ assert.match(library, /guide-reading-progress-top/);
 assert.match(library, /guide-chapter-action/);
 assert.match(library, /guide-reader-next-guide-card/);
 assert.match(library, /guide-reader-finish-actions/);
-assert.match(profile, /native-profile-icon-blue[\s\S]*?<Icon name="shield" size=\{19\} \/>[\s\S]*?<strong>Уровень доступа<\/strong>/);
+assert.match(profile, /profile-v2-user-card/);
+assert.match(profile, /profile-v2-edit-button/);
+assert.match(profile, /profile-v2-plan-card/);
+assert.match(profile, /ТАРИФ И ЛИМИТЫ/);
+assert.match(profile, /Сборка заявки ·/);
+assert.doesNotMatch(profile, /Уровень доступа|До 15 вопросов в сутки/,
+  'Profile must not reintroduce the old technical access row or stale AI quota');
 assert.match(eligibility, /service-workspace--eligibility/);
 assert.match(eligibility, /service-step-panel/);
 assert.doesNotMatch(eligibility, /triggerNativeSelectionHaptic/);

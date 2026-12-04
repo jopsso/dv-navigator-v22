@@ -28,7 +28,7 @@ const publicRoutes = [
   { path: '/assistant', surface: '.dv-assistant-composer', surfaceColor: 'rgba(28, 28, 30, 0.92)', heading: '.dv-assistant-page-heading h2' },
   { path: '/library', surface: '.native-library-locked-panel', heading: '.wizard-header-native h2' },
   { path: '/news', surface: '.service-workspace--news .service-step-panel', heading: '.wizard-header-native h2' },
-  { path: '/profile', surface: '.native-profile-identity-group', heading: '.wizard-header-native h2' },
+  { path: '/profile', surface: '.profile-v2-user-card, .profile-v2-login-card', heading: '.profile-v2-header h1' },
   { path: '/premium', surface: '.native-transactions-section', heading: '.wizard-header-native h2' },
   { path: '/winner', surface: '.native-library-locked-panel', heading: '.wizard-header-native h2' },
   { path: '/privacy', surface: '.terms-page-card', heading: '.terms-page-card h1' },

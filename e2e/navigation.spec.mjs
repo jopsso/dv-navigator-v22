@@ -208,33 +208,23 @@ test('Phase 12 fixed wizard bars stay viewport-fixed outside transform animation
   expect(layout.transformedAncestors).toEqual([]);
 });
 
-test('Phase 13 Profile reset control stays in its four-column grid on narrow phones', async ({ page }) => {
+test('Profile no longer duplicates Library typography controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/profile');
 
-  const controls = page.locator('.native-profile-reader-row .reader-setting-controls.compact');
-  const reset = controls.getByRole('button', { name: 'Сбросить' });
-  await expect(reset).toBeVisible();
-  const layout = await controls.evaluate(element => {
-    const box = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    const resetBox = element.querySelector('.reader-reset').getBoundingClientRect();
-    const buttons = [...element.querySelectorAll('button')].map(button => button.getBoundingClientRect());
-    return {
-      left: box.left,
-      right: box.right,
-      resetLeft: resetBox.left,
-      resetRight: resetBox.right,
-      resetWidth: resetBox.width,
-      columns: style.gridTemplateColumns.split(' ').length,
-      oneRow: Math.max(...buttons.map(button => button.top)) - Math.min(...buttons.map(button => button.top)) < 1,
-    };
-  });
-  expect(layout.columns).toBe(4);
-  expect(layout.oneRow).toBe(true);
-  expect(layout.resetWidth).toBeGreaterThan(60);
-  expect(layout.resetLeft).toBeGreaterThanOrEqual(layout.left - 1);
-  expect(layout.resetRight).toBeLessThanOrEqual(layout.right + 1);
+  await expect(page.locator('.profile-v2-header h1')).toHaveText('Профиль');
+  await expect(page.locator('.profile-v2-user-card, .profile-v2-login-card').first()).toBeVisible();
+  await expect(page.locator('.profile-v2-group').first()).toBeVisible();
+  await expect(page.locator('.profile-v2-page')).not.toContainText('Размер текста в библиотеке');
+  await expect(page.locator('.profile-v2-page')).not.toContainText('Сбросить');
+
+  const layout = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    scroll: document.documentElement.scrollWidth,
+    header: getComputedStyle(document.querySelector('.profile-v2-header h1')).fontSize,
+  }));
+  expect(layout.scroll).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.header).toBe('28px');
 });
 
 test('My plan starts with the compact three-stage header and readiness tracker', async ({ page }) => {

@@ -45,14 +45,14 @@ assert.match(profile, /signInWithTelegram\(supabase\)/);
 assert.match(profile, /user_profiles/);
 assert.match(profile, /onSubmit=\{saveProfile\}/);
 assert.match(profile, /signOut/);
-assert.match(profile, /native-profile-page/);
+assert.match(profile, /profile-v2-page/);
 assert.match(profile, /adminAccessChecked|accessLoading/);
 assert.match(profile, /href="\/privacy"/);
 assert.match(profile, /href="\/terms"/);
 assert.match(profile, /https:\/\/t\.me\/dvn_support/);
 assert.match(profile, /aiQuotaSnapshot\?\.remaining/);
-assert.match(profile, /personalJourney\.progress/);
-assert.match(profile, /dv-navigator-reader-scale/);
+assert.match(profile, /journeyProgress\.progress/);
+assert.match(profile, /dv-navigator-selected-cycle-v1|selectedCycle/);
 
 assert.match(winner, /useChecklistProgress\(\)/);
 assert.match(winner, /getWinnerProgress\(/);

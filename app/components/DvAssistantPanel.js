@@ -74,10 +74,13 @@ function resizeComposer(element) {
 export default function DvAssistantPanel({
   session,
   cycle = 'DV-2027',
+  selectedCycle: selectedCycleProp,
+  onCycleChange,
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
   const { hasPremiumAccess } = useGlobal();
+  const selectedCycle = selectedCycleProp || cycle;
   const dailyLimit = hasPremiumAccess ? 20 : 2;
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [quotaResetAt, setQuotaResetAt] = useState(null);
@@ -88,7 +91,6 @@ export default function DvAssistantPanel({
     Number(quotaSnapshot?.dailyLimit) || dailyLimit
   );
   const [question, setQuestion] = useState('');
-  const [selectedCycle, setSelectedCycle] = useState(cycle);
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -240,7 +242,7 @@ export default function DvAssistantPanel({
             <select
               aria-label="Цикл программы"
               value={selectedCycle}
-              onChange={event => setSelectedCycle(event.target.value)}
+              onChange={event => onCycleChange?.(event.target.value)}
               disabled={busy}
             >
               <option value="DV-2026">DV-2026</option>

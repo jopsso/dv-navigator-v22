@@ -228,33 +228,72 @@ test('AI assistant keeps Telegram auth and API-backed chat inside the native wra
   await expect(page.locator('.dv-assistant-composer textarea')).toHaveAttribute('maxlength', '1800');
 });
 
-test('profile uses native settings groups and preserves account, privacy and quota controls', async ({ page }) => {
+test('Profile uses the new tariff hub, shared cycle settings and account controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/profile');
-  await expect(page.getByRole('heading', { name: 'Мой профиль', exact: true })).toBeVisible();
-  await expect(page.locator('.native-profile-page .wizard-header-native')).toHaveCount(1);
-  await expect(page.locator('.native-profile-page .native-profile-section-label').filter({ hasText: 'ПОДПИСКИ И ЛИМИТЫ' })).toHaveCount(1);
-  const settingsSurface = await page.locator('.native-profile-page .native-list-group').first().evaluate(element => ({
-    radius: getComputedStyle(element).borderRadius,
-    shadow: getComputedStyle(element).boxShadow,
-    titleSize: getComputedStyle(document.querySelector('.native-profile-page .wizard-header-native h2')).fontSize,
+
+  await expect(page.getByRole('heading', { name: 'Профиль', exact: true })).toBeVisible();
+  await expect(page.locator('.profile-v2-login-card')).toBeVisible();
+  await expect(page.locator('.profile-v2-login-card')).toContainText('Войти через Telegram');
+  await expect(page.locator('.profile-v2-user-card')).toHaveCount(0);
+
+  const plan = page.locator('.profile-v2-plan-card');
+  await expect(plan).toBeVisible();
+  await expect(plan).toContainText('Базовый');
+  await expect(plan).toContainText('AI-помощник');
+  await expect(plan).toContainText('До 2 вопросов в сутки');
+  await expect(plan).toContainText('Проверка фото');
+  await expect(plan.getByRole('button', { name: 'Открыть семейный доступ и Pro' })).toBeVisible();
+
+  await expect(page.locator('.profile-v2-journey-card')).toBeVisible();
+  await expect(page.locator('.profile-v2-journey-card')).toContainText('Сборка заявки · DV-2027');
+  await expect(page.locator('.profile-v2-journey-card [role="progressbar"]')).toBeVisible();
+
+  const settings = page.locator('.profile-v2-group').nth(0);
+  await expect(settings).toContainText('Программный цикл по умолчанию');
+  await expect(settings.locator('select')).toHaveValue('DV-2027');
+  await expect(settings).toContainText('Напоминания о важных датах');
+  await expect(settings.locator('input[type="checkbox"]')).toBeVisible();
+  await expect(settings).toContainText('Сейф и кэш');
+
+  await expect(page.locator('.profile-v2-row[href="https://t.me/dvn_support"]')).toContainText('Написать в поддержку');
+  await expect(page.locator('.profile-v2-row[href="/privacy"]')).toBeVisible();
+  await expect(page.locator('.profile-v2-row[href="/terms"]')).toBeVisible();
+  await expect(page.locator('.profile-v2-signout')).toHaveCount(0);
+  await expect(page.locator('.profile-v2-admin')).toHaveCount(0);
+  await expect(page.locator('.profile-v2-footer')).toContainText('Версия 1.0');
+
+  await settings.getByRole('button', { name: 'Сейф и кэш' }).click();
+  const vaultDialog = page.getByRole('dialog', { name: 'Очистить локальный сейф?' });
+  await expect(vaultDialog).toBeVisible();
+  await expect(vaultDialog).toContainText('Облачный прогресс плана сохранится');
+  await expect(vaultDialog.getByRole('button', { name: 'Отмена' })).toBeVisible();
+  await expect(vaultDialog.getByRole('button', { name: 'Очистить данные' })).toBeVisible();
+
+  const widths = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
   }));
-  expect(settingsSurface.radius).toBe('20px');
-  expect(settingsSurface.shadow).toBe('none');
-  expect(Number.parseFloat(settingsSurface.titleSize)).toBeGreaterThanOrEqual(34);
-  await expect(page.locator('.native-profile-page .native-profile-signout')).toHaveCount(0);
-  await expect(page.locator('.native-profile-page .native-profile-admin')).toHaveCount(0);
-  const groupCount = await page.locator('.native-profile-page .native-list-group').count();
-  expect(groupCount).toBeGreaterThan(2);
-  await expect(page.getByRole('button', { name: /Войти через Telegram/ })).toBeVisible();
-  await expect(page.locator('.native-profile-page')).toContainText('Уровень доступа');
-  await expect(page.locator('.native-profile-page')).toContainText('Квота AI-помощника');
-  await expect(page.locator('.native-profile-page')).toContainText('15 вопросов в сутки');
-  await expect(page.locator('.reader-setting-controls')).toBeVisible();
-  await expect(page.locator('.native-profile-page a[href="/privacy"]')).toBeVisible();
-  await expect(page.locator('.native-profile-page a[href="/terms"]')).toBeVisible();
-  await expect(page.locator('.native-profile-page a[href="https://t.me/dvn_support"]')).toContainText('Запрос на удаление аккаунта');
-  await expect(page.locator('.native-profile-admin')).toHaveCount(0);
-  await expect(page.locator('a[href="/admin/payments"]')).toHaveCount(0);
+  expect(widths.scrollWidth).toBeLessThanOrEqual(widths.viewportWidth);
+});
+
+
+test('Profile default DV cycle stays synchronized with Eligibility and AI assistant', async ({ page }) => {
+  await page.goto('/profile');
+  const cycleSelect = page.locator('.profile-v2-cycle-select select');
+  await expect(cycleSelect).toHaveValue('DV-2027');
+  await cycleSelect.selectOption('DV-2028');
+
+  await page.goto('/eligibility');
+  const eligibilityCycle = page.locator('.eligibility-select-wrap select.native-select').first();
+  await expect(eligibilityCycle).toHaveValue('DV-2028');
+
+  await page.goto('/assistant');
+  await expect(page.locator('.dv-assistant-cycle-control select')).toHaveValue('DV-2028');
+
+  await page.locator('.dv-assistant-cycle-control select').selectOption('DV-2026');
+  await page.goto('/profile');
+  await expect(page.locator('.profile-v2-cycle-select select')).toHaveValue('DV-2026');
 });
 
 test('DV News uses native cards, cycle filter and official State Department links', async ({ page }) => {

@@ -26,7 +26,27 @@ export function GlobalProvider({ children }) {
   const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
   const [aiQuotaSnapshot, setAiQuotaSnapshot] = useState(null);
+  const [selectedCycle, setSelectedCycleState] = useState('DV-2027');
   const accessRequestRef = useRef(0);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem('dv-navigator-selected-cycle-v1');
+      if (['DV-2026', 'DV-2027', 'DV-2028'].includes(stored)) setSelectedCycleState(stored);
+    } catch {
+      // The current cycle remains the default when local storage is unavailable.
+    }
+  }, []);
+
+  const setSelectedCycle = useCallback((value) => {
+    if (!['DV-2026', 'DV-2027', 'DV-2028'].includes(value)) return;
+    setSelectedCycleState(value);
+    try {
+      window.localStorage.setItem('dv-navigator-selected-cycle-v1', value);
+    } catch {
+      // Keep the selection for the current session even when storage is blocked.
+    }
+  }, []);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -290,6 +310,8 @@ export function GlobalProvider({ children }) {
       hasWinnerPlusAccess: derivedAccess.winnerPlus,
       aiQuotaSnapshot,
       setAiQuotaSnapshot,
+      selectedCycle,
+      setSelectedCycle,
       supabaseConfigured,
     }}>
       {children}
