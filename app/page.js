@@ -170,6 +170,7 @@ export default function HomePage() {
     ? Date.now() - cycleVerifiedAt.getTime()
     : Number.POSITIVE_INFINITY;
   const cyclePublished = cycleProgram?.is_published === true && Boolean(cycleVerifiedAt);
+  const registrationOpen = cycleVerificationFresh && cycleProgram?.status === 'registration_open';
   const cycleVerificationFresh = cyclePublished
     && cycleVerificationAge >= 0
     && cycleVerificationAge <= 7 * 24 * 60 * 60 * 1000;
@@ -264,7 +265,7 @@ export default function HomePage() {
 
       <section className="home-cycle-card" aria-labelledby="home-cycle-title">
         <div className="home-cycle-card-top">
-          <span className="home-cycle-live-label"><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · {cycleStatusLabel}</span>
+          <span className={'home-cycle-live-label' + (registrationOpen ? ' is-open' : '')}><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · {cycleStatusLabel}</span>
           <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
         </div>
         <h2 id="home-cycle-title" className="home-visually-hidden">Статус регистрации DV-2027</h2>
@@ -273,26 +274,36 @@ export default function HomePage() {
           <small className="home-cycle-verified">Проверено {cycleVerifiedAt.toLocaleDateString('ru-RU')}</small>
         )}
         <div className="home-cycle-alert-row">
-          <div className="home-cycle-alert-copy">
-            <strong>Уведомить в минуту старта DV-2027</strong>
-            <small>{hasLinkedTelegramAccount
-              ? dvAlertsEnabled ? 'Подписка включена' : 'После официальной сверки и публикации статуса'
-              : 'Откройте @DVNavigatorAppBot, нажмите Start и затем кнопку «Открыть DV Navigator»'}</small>
-          </div>
-          {hasLinkedTelegramAccount ? (
-            <button
-              type="button"
-              className="home-ios-switch"
-              role="switch"
-              aria-checked={dvAlertsEnabled === true}
-              aria-label="Уведомить в Telegram после подтверждения старта DV-2027"
-              disabled={alertBusy || !session?.user?.id}
-              onClick={() => handleAlertToggle(!dvAlertsEnabled)}
-            >
-              <span />
-            </button>
+          {registrationOpen ? (
+            <div className="home-cycle-alert-open">
+              <strong>Регистрация открыта</strong>
+              <small>Подавайте анкету только на официальном сайте Госдепартамента.</small>
+              <a href="https://dvprogram.state.gov/" target="_blank" rel="noreferrer noopener">Перейти к регистрации <Icon name="arrow" size={14} /></a>
+            </div>
           ) : (
-            <a className="home-alert-connect" href="https://t.me/DVNavigatorAppBot?start=dv_alerts" target="_blank" rel="noreferrer noopener">Подключить ↗</a>
+            <>
+              <div className="home-cycle-alert-copy">
+                <strong>Уведомить в минуту старта DV-2027</strong>
+                <small>{hasLinkedTelegramAccount
+                  ? dvAlertsEnabled ? 'Подписка включена' : 'После официальной сверки и публикации статуса'
+                  : 'Откройте @DVNavigatorAppBot, нажмите Start и затем кнопку «Открыть DV Navigator»'}</small>
+              </div>
+              {hasLinkedTelegramAccount ? (
+                <button
+                  type="button"
+                  className="home-ios-switch"
+                  role="switch"
+                  aria-checked={dvAlertsEnabled === true}
+                  aria-label="Уведомить в Telegram после подтверждения старта DV-2027"
+                  disabled={alertBusy || !session?.user?.id}
+                  onClick={() => handleAlertToggle(!dvAlertsEnabled)}
+                >
+                  <span />
+                </button>
+              ) : (
+                <a className="home-alert-connect" href="https://t.me/DVNavigatorAppBot?start=dv_alerts" target="_blank" rel="noreferrer noopener">Подключить ↗</a>
+              )}
+            </>
           )}
         </div>
         {alertMessage && <p className="home-inline-feedback" role="status">{alertMessage}</p>}
