@@ -9,6 +9,7 @@ const assistantPage = read('app/assistant/page.js');
 const assistant = read('app/components/DvAssistantPanel.js');
 const eligibility = read('app/eligibility/page.js');
 const packageJson = JSON.parse(read('package.json'));
+const supportSection = page.slice(page.indexOf('aria-label="Поддержка"'), page.indexOf('aria-label="Администрирование"'));
 
 const checks = [
   ['Profile uses a single large title and its own responsive stylesheet',
@@ -22,7 +23,7 @@ const checks = [
   ['Tariff card reflects actual entitlement tiers and active expiration',
     page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('latestEntitlementExpiry') && page.includes('Управлять тарифом')],
   ['Admin role is shown beside the user name only; the tariff card shows an active status',
-    page.includes("profile-v2-badge is-admin">Admin") && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
+    page.includes('profile-v2-badge is-admin\">Admin') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
   ['Active Pro and Admin accounts see the tariffs-and-terms action; only free accounts see the upgrade CTA',
     page.includes("isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'")],
   ['Both tariff service rows have matching navigation chevrons',
@@ -32,7 +33,7 @@ const checks = [
   ['Preparation icon is blue from zero to four steps and green only at five of five',
     page.includes("journeyProgress.completed === journeyProgress.total ? ' is-complete' : ''") && css.includes('.profile-v2-journey-icon.is-complete') && css.includes('color: #30d158;')],
   ['Support row uses a message icon and a neutral white title in dark mode',
-    page.includes('profile-v2-support-link') && page.includes('Icon name="message-circle"') && css.includes('color: #ffffff;') && !page.includes('Icon name="spark" size={18} /></span>\\n            <span className="profile-v2-row-copy"><strong>Написать в поддержку')],
+    page.includes('profile-v2-support-link') && supportSection.includes('Icon name="message-circle"') && !supportSection.includes('Icon name="spark"') && css.includes('color: #ffffff;')],
   ['AI assistant quota uses the current daily limit and a same-day returned snapshot',
     page.includes('const dailyLimit = hasPremiumAccess ? 20 : 2') && page.includes('aiQuotaSnapshot?.remaining') && page.includes('Осталось ') && page.includes("'До ' + dailyLimit")],
   ['Photo access clearly distinguishes single-user and family access',
