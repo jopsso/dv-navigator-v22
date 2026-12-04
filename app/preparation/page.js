@@ -23,6 +23,7 @@ import {
   writePreparationTimer,
 } from '../../lib/preparation-plan.mjs';
 import { COUNTRIES } from '../../lib/countries.mjs';
+import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 import './preparation.css';
 
 const STAGES = [
@@ -406,7 +407,7 @@ export default function PreparationPage() {
   return (
     <div className={'fullscreen-wizard preparation-plan' + (familySheetOpen ? ' has-family-sheet-open' : '')}>
       <header className="pp-header">
-        <h1>Мой план</h1>
+        <div className="pp-header-title"><h1>Мой план</h1><p className="pp-cycle-status"><strong>{ACTIVE_PROGRAM_CYCLE}</strong> · Ожидаем официальное окно подачи</p><small className="pp-cycle-hearing">Слушание по ходатайству — 11 декабря 2026, не дата регистрации</small></div>
         <span
           className="pp-cloud-status"
           title="Отметки плана синхронизируются через облачный профиль. Данные документов, фото и Confirmation Number остаются на устройстве."
