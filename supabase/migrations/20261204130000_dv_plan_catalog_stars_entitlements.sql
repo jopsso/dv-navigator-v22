@@ -73,7 +73,8 @@ on conflict (plan_id) do update set
 
 alter table public.dv_payment_orders
   add column if not exists plan_id text references public.dv_plan_catalog(plan_id),
-  add column if not exists reminder_sent_at timestamptz;
+  add column if not exists reminder_sent_at timestamptz,
+  add column if not exists pre_checkout_at timestamptz;
 
 alter table public.dv_user_entitlements
   add column if not exists plan_id text references public.dv_plan_catalog(plan_id),
@@ -443,6 +444,103 @@ $function$;
 revoke all on function public.consume_dv_plan_ai_quota(uuid,text,text,integer) from public, anon, authenticated;
 grant execute on function public.consume_dv_plan_ai_quota(uuid,text,text,integer) to service_role;
 
+create or replace function public.validate_dv_stars_precheckout(
+  p_invoice_payload text,
+  p_telegram_id text,
+  p_currency text,
+  p_total_amount integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $function$
+declare
+  v_order public.dv_payment_orders%rowtype;
+  v_plan public.dv_plan_catalog%rowtype;
+  v_current_plan_id text;
+  v_current_rank integer := 0;
+begin
+  select * into v_order
+  from public.dv_payment_orders
+  where invoice_payload = p_invoice_payload
+  for update;
+
+  if not found then return jsonb_build_object('ok',false,'reason','order_not_found'); end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_order.user_id::text, 0));
+
+  if v_order.status <> 'pending' then return jsonb_build_object('ok',false,'reason','order_not_pending'); end if;
+  if v_order.telegram_id <> p_telegram_id then return jsonb_build_object('ok',false,'reason','telegram_user_mismatch'); end if;
+  if p_currency <> 'XTR' or v_order.currency <> 'XTR' then return jsonb_build_object('ok',false,'reason','currency_mismatch'); end if;
+  if p_total_amount <> v_order.amount_stars then return jsonb_build_object('ok',false,'reason','amount_mismatch'); end if;
+
+  if exists (
+    select 1
+    from public.dv_payment_orders other
+    where other.user_id = v_order.user_id
+      and other.id <> v_order.id
+      and other.status = 'pending'
+      and other.pre_checkout_at > now() - interval '10 minutes'
+  ) then
+    return jsonb_build_object('ok',false,'reason','another_invoice_in_checkout');
+  end if;
+
+  if v_order.plan_id is not null then
+    select * into v_plan from public.dv_plan_catalog
+    where plan_id = v_order.plan_id and active = true;
+    if not found or v_plan.plan_id = 'free'
+       or v_plan.price_stars <> v_order.amount_stars
+       or v_plan.access_tier <> v_order.tier then
+      return jsonb_build_object('ok',false,'reason','plan_catalog_mismatch');
+    end if;
+
+    select coalesce(e.plan_id,
+             case e.tier when 'photo_pass' then 'solo_season'
+                         when 'premium' then 'family_season'
+                         when 'winner_plus' then 'winner_60d' end),
+           coalesce(p.purchase_rank,
+             case e.tier when 'photo_pass' then 10 when 'premium' then 20 when 'winner_plus' then 30 else 0 end)
+      into v_current_plan_id, v_current_rank
+    from public.dv_user_entitlements e
+    left join public.dv_plan_catalog p on p.plan_id = e.plan_id
+    where e.user_id = v_order.user_id
+      and e.starts_at <= now()
+      and e.expires_at > now()
+    order by coalesce(p.purchase_rank,
+      case e.tier when 'photo_pass' then 10 when 'premium' then 20 when 'winner_plus' then 30 else 0 end) desc
+    limit 1;
+
+    if (v_order.plan_id = 'agency_pack_25' and v_current_plan_id = 'winner_60d')
+       or (v_order.plan_id = 'winner_60d' and v_current_plan_id = 'agency_pack_25')
+       or v_current_rank >= v_plan.purchase_rank then
+      return jsonb_build_object('ok',false,'reason','plan_conflict');
+    end if;
+  else
+    if exists (
+      select 1 from public.dv_user_entitlements e
+      where e.user_id = v_order.user_id
+        and e.starts_at <= now()
+        and e.expires_at > now()
+        and (
+          (v_order.tier = 'photo_pass' and e.tier in ('photo_pass','premium','winner_plus'))
+          or (v_order.tier = 'premium' and e.tier in ('premium','winner_plus'))
+          or (v_order.tier = 'winner_plus' and e.tier = 'winner_plus')
+        )
+    ) then
+      return jsonb_build_object('ok',false,'reason','legacy_tier_conflict');
+    end if;
+  end if;
+
+  update public.dv_payment_orders
+     set pre_checkout_at = now()
+   where id = v_order.id;
+
+  return jsonb_build_object('ok',true,'order_id',v_order.id);
+end;
+$function$;
+revoke all on function public.validate_dv_stars_precheckout(text,text,text,integer) from public, anon, authenticated;
+grant execute on function public.validate_dv_stars_precheckout(text,text,text,integer) to service_role;
+
 create or replace function public.complete_dv_stars_order(
   p_invoice_payload text,
   p_telegram_payment_charge_id text,
@@ -485,6 +583,9 @@ begin
     raise exception 'Payment order was already completed with a different Telegram charge id';
   end if;
   if v_order.status <> 'pending' then raise exception 'Payment order is not pending'; end if;
+  if v_order.plan_id is not null and v_order.pre_checkout_at is null then
+    raise exception 'Telegram pre-checkout validation was not recorded';
+  end if;
   if v_order.telegram_id <> p_telegram_id then raise exception 'Telegram user does not match order'; end if;
   if p_currency <> 'XTR' or v_order.currency <> 'XTR' then raise exception 'Unexpected payment currency'; end if;
   if p_total_amount <> v_order.amount_stars then raise exception 'Payment amount does not match order'; end if;
