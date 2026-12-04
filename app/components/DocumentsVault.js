@@ -182,7 +182,7 @@ function NameField({ label, value, placeholder, onChange, copyLabel, onCopied })
 
 export default function DocumentsVault() {
   const router = useRouter();
-  const { hasWinnerPlusAccess, openWinnerPaywall } = useGlobal();
+  const { hasWinnerPlusAccess, openWinnerPaywall, isTelegramMiniApp } = useGlobal();
   const [profile, setProfile] = useState(createEmptyDocumentVaultProfile);
   const [loaded, setLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState('entry');
@@ -477,6 +477,7 @@ export default function DocumentsVault() {
           <a href={DOS_INTERVIEW_URL} target="_blank" rel="noreferrer noopener">Инструкции перед интервью ↗</a>
           <a href={DOS_COUNTRY_DOCS_URL} target="_blank" rel="noreferrer noopener">Справочник документов по странам ↗</a>
         </div>
+        {isTelegramMiniApp && (
         <section className="dv-vault__section dv-vault__winner-locked" aria-label="Расширенное сопровождение после отбора">
           <div className="dv-vault__section-title">
             <h3>Расширенное сопровождение после отбора</h3>
@@ -493,6 +494,7 @@ export default function DocumentsVault() {
             </button>
           </div>
         </section>
+        )}
         <p className="dv-vault__footnote">Не отправляйте оригиналы в KCC без прямого указания. Перечень зависит от страны выдачи и консульского поста; отметки — личный трекер, а не подтверждение готовности дела.</p>
       </>
     );
