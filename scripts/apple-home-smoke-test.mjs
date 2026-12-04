@@ -14,7 +14,8 @@ const vercel = JSON.parse(read('vercel.json'));
 assert.match(page, /<div className="home-command" data-cycle=\{ACTIVE_PROGRAM_CYCLE\}>/);
 assert.match(page, /<h1>DV Navigator<\/h1>/);
 assert.match(page, /home-command-plan-pill/);
-assert.match(page, /DV-2027 · Ожидаем окно подачи/);
+assert.match(page, /cycleStatusLabel/);
+assert.match(page, /Ожидаем окно подачи/);
 assert.match(page, /Ivannikov v\\. Rubio/);
 assert.match(page, /11 декабря 2026 года/);
 assert.match(page, /home-cycle-live-label/);
@@ -35,7 +36,7 @@ assert.equal((page.match(/id: '(?:ivannikov-hearing|passport-fee-rules|why-cycle
 assert.match(page, /DV Navigator — независимый сервис подготовки к лотерее/);
 assert.doesNotMatch(page, /PersonalJourneyCard|personalJourney|greetingTime|apple-home-header|ios-app-grid|DV-2026|DV-2028/);
 assert.match(page, /Сканы в DV Navigator не загружаются/);
-assert.match(page, /scan|скан биографической и подписной страниц/);
+assert.doesNotMatch(page, /скан биографической и подписной страниц|скан страниц|загрузка сканов/i);
 
 assert.match(helper, /TASK_IDS = Object\.freeze\(\['eligibility', 'passport', 'family', 'photo', 'fee'\]\)/);
 assert.match(helper, /progressPercent: Math\.round\(completedCount \/ TASK_IDS\.length \* 100\)/);
