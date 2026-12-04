@@ -107,6 +107,8 @@ const libraryPage = read('app/library/page.js');
 const guideReaderPage = read('app/library/[guideId]/page.js');
 const profilePage = read('app/profile/page.js');
 const winnerPage = read('app/winner/page.js');
+const preparationPage = read('app/preparation/page.js');
+const documentsVault = read('app/components/DocumentsVault.js');
 
 assert.match(invoiceRoute,/validateTelegramWebAppInitData/);
 assert.match(invoiceRoute,/auth\.getUser\(accessToken\)/);
@@ -158,6 +160,8 @@ assert.match(paywallHost,/family_season/);
 assert.match(paywallHost,/solo_season/);
 assert.match(paywallHost,/agency_pack_25/);
 assert.match(paywallHost,/winner_60d/);
+assert.doesNotMatch(paywallHost,/приоритетной обработкой/);
+assert.match(paywallHost,/setPremiumTermsAccepted/);
 assert.match(nativeShell,/PaywallSheetHost/);
 assert.match(nativeShell,/is-paywall-open/);
 assert.match(photoPage,/openMainPaywall/);
@@ -168,6 +172,10 @@ assert.match(libraryPage,/trigger: 'library_lock'/);
 assert.match(guideReaderPage,/trigger: 'library_lock'/);
 assert.match(profilePage,/trigger: 'profile'/);
 assert.match(winnerPage,/openWinnerPaywall/);
+assert.match(preparationPage,/onPaid: \(\) => openTool\('\/winner\?tab=ds260'\)/);
+assert.match(preparationPage,/onPaid: \(\) => openTool\('\/winner\?tab=interview'\)/);
+assert.match(documentsVault,/isTelegramMiniApp &&/);
+assert.match(documentsVault,/onPaid: \(\) => router\.push\('\/winner\?tab=ds260'\)/);
 
 assert.match(migration,/create table if not exists public\.dv_plan_catalog/);
 assert.match(migration,/plan_id text references public\.dv_plan_catalog/);
