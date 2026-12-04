@@ -102,7 +102,7 @@ async function copyText(value) {
 
 export default function PreparationPage() {
   const router = useRouter();
-  const { session, hasWinnerPlusAccess, openWinnerPaywall } = useGlobal();
+  const { session, hasWinnerPlusAccess, isTelegramMiniApp, openWinnerPaywall } = useGlobal();
   const checklist = useChecklistProgress();
   const checkedIds = checklist.checkedIds;
   const replaceCheckedIds = checklist.replace;
@@ -519,12 +519,20 @@ export default function PreparationPage() {
                     <Icon name="chevron-right" size={17} />
                   </button>
                   <div className="pp-step-followup pp-step-payment-actions">
-                    <button type="button" onClick={() => openTool('/library/entry-rules')} aria-describedby="pp-payment-guide-status">
-                      Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
-                    </button>
+                    {isTelegramMiniApp ? (
+                      <button type="button" onClick={() => openTool('/library/entry-rules')} aria-describedby="pp-payment-guide-status">
+                        Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
+                      </button>
+                    ) : (
+                      <button type="button" disabled aria-describedby="pp-payment-guide-status">
+                        Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
+                      </button>
+                    )}
                     <a href={E_DV_URL} target="_blank" rel="noreferrer noopener">Официальный сайт E-DV ↗</a>
                   </div>
-                  <p className="pp-payment-guide-status" id="pp-payment-guide-status">Откройте Гайд №3 в Библиотеке. Для полного текста нужен тариф «1 Заявитель» или выше.</p>
+                  <p className="pp-payment-guide-status" id="pp-payment-guide-status">{isTelegramMiniApp
+                    ? 'Откройте Гайд №3 в Библиотеке. Для полного текста нужен тариф «1 Заявитель» или выше.'
+                    : 'Памятка готовится. Ссылка появится после публикации гайда.'}</p>
                 </div>
               </div>
             </div>
