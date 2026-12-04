@@ -4,6 +4,7 @@ import NativeShell from './components/NativeShell';
 import './globals.css';
 import './design-system.css';
 import './monetization-native.css';
+import './typography.css';
 
 export const metadata = {
   title: 'DV Navigator — ваш помощник по Diversity Visa',
