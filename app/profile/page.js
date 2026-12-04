@@ -281,7 +281,7 @@ export default function ProfilePage() {
       : currentPlanId === 'solo_season'
         ? 'Безлимит для 1 человека'
         : currentPlanId === 'agency_pack_25'
-          ? 'До 25 клиентских мест'
+          ? 'До ' + (Number(premiumEntitlements.find((item) => item?.plan_id === currentPlanId && item?.status === 'active')?.max_profiles) || 25) + ' клиентских мест'
           : 'До 8 членов семьи'
     : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
 
