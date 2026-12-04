@@ -133,7 +133,7 @@ export async function GET(request) {
     ? { ...item, max_profiles: maxProfiles, used_profiles_count: usedProfilesCount }
     : item);
   const unlockedGuides = getUnlockedGuideIds(planId, isAdmin);
-  const canExportPhoto = isAdmin || plan.photoMode !== 'diagnostic_only';
+  const canExportPhoto = isAdmin || planId !== 'free';
 
   const aiQuotaSnapshot = {
     remaining: aiRemaining,
