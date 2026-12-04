@@ -75,14 +75,14 @@ async function collectRoute(browser, viewport, telegramMode, route) {
   await expect(page.locator('.native-app-shell')).toBeVisible();
   await page.waitForTimeout(1100);
 
-  const heading = page.locator('.service-page-heading h2, .wizard-header-native h2, h1').first();
-  if (await heading.count()) {
-    const bounds = await heading.boundingBox();
-    if (bounds && bounds.width > 0 && bounds.height > 0) {
-      for (let i = 0; i < 3; i += 1) {
-        await page.mouse.click(bounds.x + Math.min(bounds.width / 2, 120), bounds.y + Math.min(bounds.height / 2, 18));
-        await page.waitForTimeout(80);
-      }
+  const main = page.locator('.native-app-shell main').first();
+  const bounds = await main.boundingBox();
+  if (bounds && bounds.width > 40 && bounds.height > 40) {
+    // Click an inert padding point in the main surface to sample event timing
+    // without activating navigation, a purchase, or a user-data control.
+    for (let i = 0; i < 3; i += 1) {
+      await page.mouse.click(bounds.x + 8, bounds.y + 8);
+      await page.waitForTimeout(100);
     }
   }
   await page.waitForTimeout(250);
