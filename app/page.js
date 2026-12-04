@@ -223,20 +223,25 @@ export default function HomePage() {
     }
     setAlertBusy(true);
     setAlertMessage('');
-    const { error } = await supabase.from('user_profiles').upsert({
-      id: session.user.id,
-      dv_alerts_enabled: Boolean(nextValue),
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'id' });
-    if (error) {
-      setAlertMessage('Не удалось сохранить подписку. Повторите попытку.');
-    } else {
-      setDvAlertsEnabled(Boolean(nextValue));
-      setAlertMessage(nextValue
-        ? 'Подписка включена. Напишем в Telegram после официального подтверждения старта.'
-        : 'Уведомление отключено.');
+    try {
+      const { error } = await supabase.from('user_profiles').upsert({
+        id: session.user.id,
+        dv_alerts_enabled: Boolean(nextValue),
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+      if (error) {
+        setAlertMessage('Не удалось сохранить подписку. Повторите попытку.');
+      } else {
+        setDvAlertsEnabled(Boolean(nextValue));
+        setAlertMessage(nextValue
+          ? 'Подписка включена. Напишем в Telegram после официального подтверждения старта.'
+          : 'Уведомление отключено.');
+      }
+    } catch {
+      setAlertMessage('Не удалось связаться с сервером. Повторите попытку.');
+    } finally {
+      setAlertBusy(false);
     }
-    setAlertBusy(false);
   }
 
   function openOffer() {
