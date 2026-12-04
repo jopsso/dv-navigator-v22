@@ -49,6 +49,22 @@ export async function POST(request) {
     return NextResponse.json({ ok: false, code: 'TELEGRAM_ACCOUNT_REQUIRED', error: 'Операция доступна в Telegram Mini App.' }, { status: 403, headers: noStore });
   }
 
+  const { data: isAdmin, error: adminError } = await userClient.rpc('is_dv_admin');
+  if (adminError) {
+    console.error('DV profile admin verification failed:', adminError.message);
+    return NextResponse.json({ ok: false, code: 'ADMIN_VERIFICATION_FAILED', error: 'Не удалось подтвердить права аккаунта.' }, { status: 503, headers: noStore });
+  }
+  if (isAdmin === true) {
+    return NextResponse.json({
+      ok: true,
+      admin_bypass: true,
+      plan_id: 'admin',
+      max_profiles: 25,
+      used_profiles_count: 0,
+      profile_slot_id: profileSlotId,
+    }, { headers: noStore });
+  }
+
   const result = await admin.rpc('claim_dv_profile_slot', {
     p_user_id: userId,
     p_profile_slot_id: profileSlotId,
