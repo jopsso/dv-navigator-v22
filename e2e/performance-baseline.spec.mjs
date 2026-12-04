@@ -78,6 +78,7 @@ async function collectRoute(browser, viewport, telegramMode, route) {
   const metrics = await page.evaluate(() => {
     const resources = performance.getEntriesByType('resource');
     const scripts = resources.filter((entry) => /\.js(?:\?|$)/i.test(entry.name));
+    const stylesheets = resources.filter((entry) => /\.css(?:\?|$)/i.test(entry.name));
     const navigation = performance.getEntriesByType('navigation')[0];
     const observed = window.__dvPerformanceMetrics || {};
     const interactionValues = observed.interactions || [];
@@ -90,6 +91,9 @@ async function collectRoute(browser, viewport, telegramMode, route) {
       jsTransferBytes: scripts.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
       jsDecodedBytes: scripts.reduce((sum, entry) => sum + (entry.decodedBodySize || 0), 0),
       jsResourceCount: scripts.length,
+      cssTransferBytes: stylesheets.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
+      cssDecodedBytes: stylesheets.reduce((sum, entry) => sum + (entry.decodedBodySize || 0), 0),
+      cssResourceCount: stylesheets.length,
       resourceCount: resources.length,
       ttfbMs: navigation ? Math.round(navigation.responseStart) : null,
       domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
