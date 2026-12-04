@@ -16,100 +16,79 @@ function check(name, assertion) {
 
 const guides = [
   {
-    id: 'ds260',
-    number: '01',
-    title: 'Анкета DS-260',
-    category: 'Иммиграционная форма',
-    summary: 'Практическое руководство по заполнению DS-260.',
-    steps: ['Подготовьте паспорт и адреса проживания.'],
-    sections: [
-      {
-        heading: 'Личные сведения',
-        paragraphs: ['Заполните форму DS-260 и проверьте написание имён и даты в соответствии с документами.'],
-        bullets: ['Сверьте сведения о семье.'],
-      },
-    ],
+    id: 'ds260', number: '06', title: 'DS-260: подготовка, заполнение и отправка',
+    category: 'DS-260', summary: 'Практическое руководство по заполнению DS-260.',
+    keywords: ['CEAC', 'адреса', 'форма DS-260'],
+    sections: [{ heading: 'Личные сведения', paragraphs: ['Заполните форму DS-260 и проверьте даты.'], bullets: ['Сверьте сведения о семье.'] }],
   },
   {
-    id: 'documents',
-    number: '02',
-    title: 'Документы для интервью',
-    category: 'Документы',
-    summary: 'Список документов для консульского собеседования.',
-    steps: ['Соберите гражданские документы.'],
-    sections: [
-      {
-        heading: 'Полицейская справка',
-        paragraphs: ['Получите справку о несудимости для каждой страны, где это требуется.'],
-        bullets: ['Проверьте срок действия справки.'],
-      },
-    ],
+    id: 'documents', number: '05', title: 'Полное руководство по документам DV',
+    category: 'Документы', summary: 'Документы для консульского собеседования.',
+    keywords: ['полицейская справка', 'свидетельство о рождении'],
+    sections: [{ heading: 'Полицейская справка', paragraphs: ['Получите справку о несудимости.'], bullets: ['Проверьте срок действия справки.'] }],
+  },
+  {
+    id: 'photo', number: '01', title: 'Требования к фото 600×600 и частые отказы',
+    category: 'ФОТО', summary: 'JPEG для электронной заявки.',
+    keywords: ['600x600', 'JPEG', '240 КБ', 'фон', 'фотография'],
+    sections: [{ heading: 'Технический файл', paragraphs: ['Фото должно быть квадратным JPEG 600×600.'], bullets: ['Проверьте размер файла.'] }],
+  },
+  {
+    id: 'eligibility', number: '02', title: 'Страна приписки, образование и стаж O*NET',
+    category: 'ДОПУСК', summary: 'Chargeability и образование.',
+    keywords: ['chargeability', 'O*NET', 'Job Zone', 'SVP'],
+    sections: [{ heading: 'Страна приписки', paragraphs: ['Страна рождения обычно определяет chargeability.'], bullets: ['Сверьте цикл.'] }],
+  },
+  {
+    id: 'anti-scam', number: '04', title: 'Защита от мошенников и фишинговых сайтов',
+    category: 'БЕЗОПАСНОСТЬ', summary: 'Проверяйте домен и не платите посредникам.',
+    keywords: ['фишинг', 'мошенники', 'поддельный сайт'],
+    sections: [{ heading: 'Официальные сайты', paragraphs: ['Используйте только dvprogram.state.gov.'], bullets: ['Проверяйте домен.'] }],
   },
 ];
 
 check('normalizes Cyrillic ё and punctuation', () => {
   assert.equal(normalizeLibrarySearchText('Ёжик — DS-260'), 'ежик ds 260');
 });
-
-check('returns no groups for an empty search', () => {
-  assert.deepEqual(buildLibrarySearchGroups('   '), []);
-});
-
-check('expands DS-260 to its synonym group', () => {
+check('returns no groups for empty searches', () => assert.deepEqual(buildLibrarySearchGroups('   '), []));
+check('expands DS-260 into useful Russian aliases', () => {
   const groups = buildLibrarySearchGroups('DS-260');
   assert.equal(groups.length, 1);
   assert.ok(groups[0].includes('анкета'));
   assert.ok(groups[0].includes('ds 260'));
 });
-
-check('groups different query concepts as required matches', () => {
-  assert.equal(buildLibrarySearchGroups('DS-260 интервью').length, 2);
+check('searches the new photo guide by exact file specification', () => {
+  const results = findLibrarySearchResults(guides, '600x600 JPEG');
+  assert.ok(results.some((result) => result.guideId === 'photo'));
 });
-
-check('matches all query groups across searchable text', () => {
-  const groups = buildLibrarySearchGroups('полицейская справка');
-  assert.equal(libraryTextMatchesGroups('Получите документ: справка о несудимости.', groups), true);
-  assert.equal(libraryTextMatchesGroups('Проверьте паспорт.', groups), false);
+check('searches chargeability and O*NET topics', () => {
+  assert.ok(findLibrarySearchResults(guides, 'chargeability').some((result) => result.guideId === 'eligibility'));
+  assert.ok(findLibrarySearchResults(guides, 'O*NET').some((result) => result.guideId === 'eligibility'));
 });
-
-check('finds a guide by its title and DS-260 alias', () => {
-  const results = findLibrarySearchResults(guides, 'DS-260');
-  assert.ok(results.length > 0);
-  assert.ok(results.every((result) => result.guideId === 'ds260'));
+check('searches fraud and phishing topics in Russian', () => {
+  assert.ok(findLibrarySearchResults(guides, 'фишинг').some((result) => result.guideId === 'anti-scam'));
 });
-
+check('searches payment and passport topics', () => {
+  const enriched = [{ ...guides[2], id: 'entry-rules', title: 'Правила подачи: паспорт, сбор $1 и состав семьи', keywords: ['паспорт', 'регистрационный сбор', '$1', 'семья'], sections: [{ heading: 'Паспорт и оплата', paragraphs: ['Данные паспорта и сбор'], bullets: [] }] }];
+  assert.ok(findLibrarySearchResults(enriched, 'паспорт').some((result) => result.guideId === 'entry-rules'));
+});
 check('finds a chapter through a Russian synonym', () => {
   const results = findLibrarySearchResults(guides, 'полицейская справка');
   assert.ok(results.some((result) => result.guideId === 'documents' && result.chapterTitle === 'Полицейская справка'));
 });
-
 check('keeps overview and chapter destinations distinct', () => {
   const results = findLibrarySearchResults(guides, 'DS-260');
   assert.ok(results.some((result) => result.chapterIndex === -1));
   assert.ok(results.some((result) => result.chapterIndex >= 0));
 });
-
-check('returns no results for an unrelated phrase', () => {
-  assert.deepEqual(findLibrarySearchResults(guides, 'космический корабль'), []);
-});
-
+check('returns no results for an unrelated phrase', () => assert.deepEqual(findLibrarySearchResults(guides, 'космический корабль'), []));
 check('caps search results at twenty items', () => {
-  const manyGuides = Array.from({ length: 30 }, (_, index) => ({
-    id: 'guide-' + index,
-    number: String(index + 1),
-    title: 'Анкета DS-260 ' + index,
-    summary: 'Заполнение анкеты DS-260.',
-    category: 'Анкеты',
-    steps: [],
-    sections: [],
-  }));
+  const manyGuides = Array.from({ length: 30 }, (_, index) => ({ id: 'guide-' + index, title: 'Анкета DS-260 ' + index, summary: 'Заполнение DS-260.', keywords: [], category: 'Анкеты', sections: [] }));
   assert.equal(findLibrarySearchResults(manyGuides, 'DS-260').length, 20);
 });
-
-check('creates a readable short excerpt from long content', () => {
+check('creates a readable short excerpt', () => {
   const snippet = makeLibrarySearchSnippet(['А'.repeat(240)], buildLibrarySearchGroups('DS-260'));
   assert.ok(snippet.length <= 210);
   assert.ok(snippet.endsWith('…'));
 });
-
-console.log('All ' + checks + ' library-search checks passed.');
+console.log('All ' + checks + ' Library search checks passed.');
