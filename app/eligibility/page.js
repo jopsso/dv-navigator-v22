@@ -87,7 +87,7 @@ function formatDate(value) {
 
 export default function EligibilityPage() {
   const router = useRouter();
-  const { session, selectedCycle, setSelectedCycle } = useGlobal();
+  const { session, selectedCycle, setSelectedCycle, openMainPaywall, isTelegramMiniApp } = useGlobal();
 
   const [eligibilityForm, setEligibilityForm] = useState({ ...EMPTY_ELIGIBILITY_FORM, cycle: selectedCycle || EMPTY_ELIGIBILITY_FORM.cycle });
   const [eligibilityStep, setEligibilityStep] = useState(0);
@@ -635,6 +635,17 @@ export default function EligibilityPage() {
                 </div>
               </div>
             </div>
+
+            {isTelegramMiniApp && eligibilityForm.marriedAtEntry === 'yes' && (
+              <section className="eligibility-spouse-conversion" aria-label="Совместная подача супругов">
+                <span className="eligibility-spouse-icon"><Icon name="users" size={20} /></span>
+                <div>
+                  <strong>Удвойте шанс на выигрыш в DV-2027</strong>
+                  <p>При соблюдении требований каждый супруг может подать отдельную заявку. В каждой анкете нужно указать второго супруга и всех требуемых детей.</p>
+                  <button type="button" onClick={() => openMainPaywall({ trigger: 'photo_export' })}>Подготовить фото для двоих ›</button>
+                </div>
+              </section>
+            )}
 
             {eligibilityHistoryMessage && <p className="native-inline-message" role="status">{eligibilityHistoryMessage}</p>}
             {eligibilityHistory.length > 0 && (
