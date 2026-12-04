@@ -43,7 +43,7 @@ assert.match(ai,/release_dv_plan_ai_quota/);
 assert.match(ai,/code: 'AI_QUOTA_EXCEEDED'/);
 assert.match(ai,/status: 402/);
 assert.match(ai,/AI Gateway временно отклонил запрос\. Попробуйте позже\.', 502\)/);
-assert.match(ai,/gatewayResponse\.status === 429 \? 429 : 502/);
+assert.doesNotMatch(ai,/gatewayResponse\.status === 429 \? 429 : 502/);
 assert.match(assistant,/response\.status === 402 && payload\?\.code === 'AI_QUOTA_EXCEEDED'/);
 assert.ok(ai.indexOf('const committed = await commitReservation();') > ai.indexOf('const answer = extractAssistantText(gatewayPayload);'));
 assert.match(ai,/getCommittedQuotaSnapshot/);
