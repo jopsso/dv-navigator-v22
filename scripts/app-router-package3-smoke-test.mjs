@@ -78,6 +78,9 @@ assert.match(library, /cache: 'no-store'/);
 assert.match(library, /hasPremiumAccess/);
 assert.match(library, /<Link className="library-guide-search-row"/);
 assert.match(library, /<Link className="library-guide-row"/);
+assert.match(library, /library-stage-filter/);
+assert.match(library, /library-notice-sheet/);
+assert.match(library, /function renderGuideGroup/);
 
 assert.match(premium, /NEXT_PUBLIC_TELEGRAM_STARS_ENABLED/);
 assert.match(premium, /if \(!paymentsUiEnabled\)/);
