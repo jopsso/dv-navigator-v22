@@ -91,7 +91,7 @@ const webhook = read('app/api/telegram/stars/webhook/route.js');
 const webhookAlias = read('app/api/telegram/webhook/route.js');
 const globalProvider = read('app/GlobalProvider.js');
 const assistantRoute = read('app/api/ai-assistant/route.js');
-const migration = read('supabase/migrations/20261204130000_dv_plan_catalog_stars_entitlements.sql');
+const migration = read('supabase/migrations/20261204033638_dv_plan_catalog_stars_entitlements.sql');
 const telegramAuthRoute = read('app/api/auth/telegram/route.js');
 
 assert.match(invoiceRoute,/validateTelegramWebAppInitData/);
