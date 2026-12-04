@@ -81,14 +81,11 @@ async function collectRoute(browser, viewport, telegramMode, route) {
     const navigation = performance.getEntriesByType('navigation')[0];
     const observed = window.__dvPerformanceMetrics || {};
     const interactionValues = observed.interactions || [];
-    const p75Index = interactionValues.length
-      ? Math.min(interactionValues.length - 1, Math.ceil(interactionValues.length * 0.75) - 1)
-      : -1;
 
     return {
       lcpMs: observed.lcp === null ? null : Math.round(observed.lcp),
       cls: Number((observed.cls || 0).toFixed(4)),
-      interactionP75SampleMs: p75Index >= 0 ? Math.round(interactionValues[p75Index]) : null,
+      interactionLatencySampleMs: interactionValues.length ? Math.round(Math.max(...interactionValues)) : null,
       interactionSamples: interactionValues.length,
       jsTransferBytes: scripts.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
       jsDecodedBytes: scripts.reduce((sum, entry) => sum + (entry.decodedBodySize || 0), 0),
@@ -101,7 +98,7 @@ async function collectRoute(browser, viewport, telegramMode, route) {
   });
 
   const initialRequestCount = requests.length;
-  const initialSupabaseRequestCount = requests.filter((url) => /supabase\\.(co|in)\\//i.test(url) || /\\/rest\\/v1\\//i.test(url)).length;
+  const initialSupabaseRequestCount = requests.filter((url) => url.includes('.supabase.co/') || url.includes('.supabase.in/') || url.includes('/rest/v1/')).length;
 
   // Sample a real, safe navigation interaction after collecting load metrics.
   // The active destination only changes the current view; it never edits data.
