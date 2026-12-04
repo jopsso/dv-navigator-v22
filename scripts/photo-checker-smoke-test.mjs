@@ -940,7 +940,7 @@ assert.match(sharedDesignSystemSource, /mobile-nav button small,[\s\S]{0,600}opa
   'all five mobile navigation captions remain visible');
 assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\)[\s\S]{0,180}padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom\)\)/,
   'photo upload content clears the floating tab bar and safe area');
-assert.match(photoDesignSource, /body::after\s*\{[\s\S]{0,500}z-index: 40[\s\S]{0,120}pointer-events: none[\s\S]{0,240}linear-gradient/,
+assert.match(sharedDesignSystemSource, /body::after\s*\{[\s\S]{0,500}z-index: 40[\s\S]{0,120}pointer-events: none[\s\S]{0,240}linear-gradient/,
   'a non-interactive fixed canvas fade protects the floating dock from content bleed');
 assert.match(photoDesignSource, /quick-purchase-button:disabled,[\s\S]{0,500}opacity: 1 !important[\s\S]{0,260}-webkit-text-fill-color: #007AFF !important/,
   'disabled family checkout buttons retain fully opaque readable text');
