@@ -4,11 +4,11 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/photo/**'
       - 'app/components/PassportReadinessChecker.js'
       - 'e2e/photo-*.spec.mjs'
       - 'lib/dv-smart-photo-validator.mjs'
       - 'lib/photo-*.mjs'
+      - 'lib/dv-smart-photo-validator.mjs'
       - 'public/model-notices/**'
       - 'public/photo-accessory-inference-worker.js'
       - 'scripts/photo-*.mjs'
