@@ -77,14 +77,14 @@ function MainPaywallSheet({
           }}
         >
           <span className="dv-paywall-plan-top">
-            <span className="dv-paywall-plan-title">1 Заявитель</span>
+            <span className="dv-paywall-plan-title t-title-sm">1 Заявитель</span>
             {currentPlanId === 'solo_season'
-              ? <span className="dv-paywall-current">Текущий план</span>
+              ? <span className="dv-paywall-current t-badge">Текущий план</span>
               : hasPremiumAccess || isAdmin
-                ? <span className="dv-paywall-current">Включено</span>
-                : <strong className="dv-paywall-price">249 ⭐</strong>}
+                ? <span className="dv-paywall-current t-badge">Включено</span>
+                : <strong className="dv-paywall-price t-h2 t-num">249 ⭐</strong>}
           </span>
-          <span className="dv-paywall-plan-caption">Весь сезон DV-2027 · 1 человек</span>
+          <span className="dv-paywall-plan-caption t-caption">Весь сезон DV-2027 · 1 человек</span>
           <BenefitList>
             <Benefit>Безлимитный экспорт JPEG-фото 600×600 px для 1 человека</Benefit>
             <Benefit><strong>5 дополнительных вопросов</strong> к AI-помощнику</Benefit>
@@ -107,13 +107,13 @@ function MainPaywallSheet({
             }
           }}
         >
-          <span className="dv-paywall-hit">Ранний старт · Хит</span>
+          <span className="dv-paywall-hit t-badge">Ранний старт · Хит</span>
           <span className="dv-paywall-plan-top">
-            <span className="dv-paywall-plan-title">Семья + AI</span>
+            <span className="dv-paywall-plan-title t-title-sm">Семья + AI</span>
             <span className="dv-paywall-price-group">
               {familyIncluded
-                ? <span className="dv-paywall-current">{isAdmin ? 'Полный доступ' : 'Доступ активен'}</span>
-                : <><s>499 ⭐</s><strong className="dv-paywall-price dv-paywall-family-price">399 ⭐</strong></>}
+                ? <span className="dv-paywall-current t-badge">{isAdmin ? 'Полный доступ' : 'Доступ активен'}</span>
+                : <><s className="t-sub t-num">499 ⭐</s><strong className="dv-paywall-price dv-paywall-family-price t-h2 t-num">399 ⭐</strong></>}
             </span>
           </span>
           <span className="dv-paywall-plan-caption">Весь сезон DV-2027 · до 8 человек</span>
