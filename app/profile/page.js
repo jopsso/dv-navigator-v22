@@ -344,12 +344,13 @@ export default function ProfilePage() {
   function clearLocalVault() {
     triggerHaptic();
     try {
+      window.localStorage.removeItem(DOCUMENT_VAULT_STORAGE_KEY);
       window.localStorage.removeItem(ELIGIBILITY_BIRTH_COUNTRY_STORAGE_KEY);
       window.localStorage.removeItem(PREPARATION_TIMER_KEY);
       window.localStorage.removeItem(PREPARATION_CONFIRMATION_KEY);
       window.localStorage.removeItem(PREPARED_PHOTOS_KEY);
-      writeDocumentVaultProfile(createEmptyDocumentVaultProfile());
-      clearPreparedPhotos();
+      if (!writeDocumentVaultProfile(createEmptyDocumentVaultProfile())) throw new Error('document vault storage unavailable');
+      if (!clearPreparedPhotos()) throw new Error('prepared photo storage unavailable');
       window.dispatchEvent(new Event(PREPARATION_STORAGE_EVENT));
       setDocumentProfile(createEmptyDocumentVaultProfile());
       setPreparedPhotos([]);
