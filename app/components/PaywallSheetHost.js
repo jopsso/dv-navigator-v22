@@ -253,7 +253,7 @@ export default function PaywallSheetHost() {
   const agencyCapacity = Number(entitlementSummary?.max_profiles || 25);
   const agencyUsed = Number(entitlementSummary?.used_profiles_count || 0);
   const isAgencyTopUp = currentPlanId === 'agency_pack_25' && agencyUsed >= agencyCapacity;
-  const canBuyAgency = !isAdmin && !hasWinnerPlusAccess && (currentPlanId !== 'agency_pack_25' || isAgencyTopUp)
+  const canBuyAgency = !isAdmin && !hasWinnerPlusAccess
     && (currentPlanId !== 'agency_pack_25' || isAgencyTopUp);
   const canBuyWinner = !isAdmin && !hasWinnerPlusAccess && currentPlanId !== 'agency_pack_25';
 
