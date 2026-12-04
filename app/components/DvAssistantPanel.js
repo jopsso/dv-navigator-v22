@@ -101,13 +101,13 @@ export default function DvAssistantPanel({
   const threadRef = useRef(null);
   const composerInputRef = useRef(null);
 
+  const freeQuestionsLeft = quotaRemaining === null ? 2 : quotaRemaining;
+  const soloFreeLeft = Math.max(0, Number(quotaSnapshot?.freeRemaining || 0));
   const remainingLabel = currentPlanId === 'free'
-    ? (quotaRemaining !== null
-        ? 'Осталось ' + quotaRemaining + ' бесплатных вопросов'
-        : 'Осталось 2 бесплатных вопроса')
+    ? freeQuestionsLeft === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + freeQuestionsLeft + ' бесплатных вопросов'
     : currentPlanId === 'solo_season'
-      ? Number(quotaSnapshot?.freeRemaining) > 0
-        ? 'Осталось ' + Number(quotaSnapshot.freeRemaining) + ' бесплатных вопроса'
+      ? soloFreeLeft > 0
+        ? soloFreeLeft === 1 ? 'Остался 1 бесплатный вопрос · затем пакет из 5' : 'Осталось ' + soloFreeLeft + ' бесплатных вопроса · затем пакет из 5'
         : 'Осталось ' + Math.max(0, Number(quotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
       : quotaRemaining !== null
         ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов сегодня'
