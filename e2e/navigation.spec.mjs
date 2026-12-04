@@ -251,7 +251,7 @@ test('Phase 14 Tools use native grouped rows and wizard actions yield to the mob
   await expect(serviceGroups.nth(1).locator('.tools-service-group-title')).toHaveText('ПОМОЩЬ И ОБНОВЛЕНИЯ');
   const serviceRows = page.locator('.tools-service-list > button.tools-service-item');
   await expect(serviceRows).toHaveCount(5);
-  for (const title of ['Допуск к лотерее', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
+  for (const title of ['Проверка допуска', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
     await expect(serviceRows.filter({ hasText: title })).toHaveCount(1);
   }
   const note = page.locator('.tools-service-note');
