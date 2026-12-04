@@ -5398,12 +5398,31 @@ html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
   background: rgba(10, 132, 255, 0.14);
 }
 
+
+
+
+
+
+
+
+
+html[data-dv-theme="dark"] .native-app-shell :is(.cycle-card, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .news-card, .journey-card, .bento-item, .native-list-group, .native-guide-card, .native-news-card, .native-assistant-wrapper .dv-assistant-panel, .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group, .native-app-shell .native-tools-list-item, .service-step-panel, .service-workspace .native-info-box, .service-workspace .native-source-links, .passport-official-links, .dv-assistant-panel--modern, .profile-subscription-card, .reader-settings-card, .telegram-connection-card, .profile-side-note, .library-access-banner, .updates-official-panel, .tools-hub-card, .quick-purchase, .quick-purchase-products, .native-premium-center .native-product-card, .winner-profile-card, .winner-task-list, .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources, .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card){
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
 html[data-dv-theme="dark"] .native-app-shell :is(.cycle-main h2, .section-title-row h2, .page-heading h1, .page-heading h2, .panel-head h2, .tool-card > strong, .journey-card strong, .native-list-group strong, .native-guide-card strong, .native-tools-list-item strong, .native-news-card strong, .profile-subscription-main strong, .quick-purchase-heading h3, .quick-purchase-product-copy strong, .native-product-card strong, .guide-reader-article h1, .guide-reader-article h2, .guide-reader-article h3, .guide-reader-article strong, .native-app-shell .service-workspace h1, .native-app-shell .service-workspace h2, .native-app-shell .service-workspace h3, .native-app-shell .service-workspace strong, .native-app-shell .service-workspace label){
   color: var(--ink);
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(.cycle-main p, .tool-card > p, .page-heading p, .section-title-row p, .panel-description, .news-row-meta, .news-row small, .news-empty, .passport-file-limit, .passport-local-note, .passport-security-note, .dv-assistant-panel--modern .dv-assistant-welcome > p, .native-app-shell .service-workspace p, .native-app-shell .service-workspace small, .native-app-shell .service-workspace .field-hint, .native-app-shell .service-workspace .helper-text){
   color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.cycle-card, .tool-card, .panel-card, .form-card, .profile-card, .news-card, .native-list-group, .native-guide-card, .service-step-panel, .native-info-box, .passport-expiry-result, .passport-file-result, .passport-security-note, .passport-official-links, .dv-assistant-welcome, .dv-assistant-message, .dv-assistant-composer, .dv-assistant-starters button, .native-source-item, .news-details-native, .native-tools-list-item, .native-checklist-group, .native-check-row, .native-preparation-page .native-checklist-group, .native-app-shell .service-workspace .native-input, .native-app-shell .service-workspace .native-select){
+  border-color: var(--line);
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(.status-badge, .profile-account-status, .profile-connection-pill, .native-task-tag, .passport-local-badge, .dv-assistant-source-badge, .dv-assistant-remaining, .profile-progress-card){
@@ -5418,16 +5437,24 @@ html[data-dv-theme="dark"] .native-app-shell :is(.status-badge.positive, .profil
   color: var(--success);
 }
 
+html[data-dv-theme="dark"] .native-app-shell :is(.native-checklist-group, .native-check-row, .guide-checklist--modern .guide-checklist-item, .winner-task-list, .winner-profile-form, .quick-purchase-product, .native-app-shell .service-workspace .native-list-item){
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
 html[data-dv-theme="dark"] .native-app-shell :is(.progress-track, .progress-bar, .native-checklist-progress, .guide-checklist--modern .guide-checklist-track, .profile-progress-track, .journey-progress-ring > div){
   background-color: #2C2C2E;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-input, .native-select, .native-search-bar, .native-search-bar input,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
-  select, textarea, .dv-assistant-form select, .dv-assistant-form textarea,
-  .native-field .native-input, .native-field .native-select
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.native-list-group, .native-checklist-group, .tools-service-list, .tools-service-item, .native-list-group > .native-list-item, .native-tools-list-item, .native-guide-card, .native-check-row, .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group, .native-news-card, .news-card, .apple-home-info, .native-info-box, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .passport-official-links, .service-step-panel, .updates-official-panel, .profile-subscription-card, .reader-settings-card, .telegram-connection-card, .profile-side-note, .library-access-banner, .tools-hub-card, .quick-purchase-panel, .quick-purchase-products, .quick-purchase-product, .native-premium-center .native-product-card, .winner-profile-card, .winner-task-list, .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources, .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card){
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.native-input, .native-select, .native-search-bar, .native-search-bar input, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea, .dv-assistant-form select, .dv-assistant-form textarea, .native-field .native-input, .native-field .native-select){
   background: #2C2C2E !important;
   border-color: rgba(84, 84, 88, 0.72) !important;
   color: #FFFFFF !important;
@@ -5445,29 +5472,17 @@ html[data-dv-theme="dark"] .native-app-shell select option {
   color: #FFFFFF;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .button-secondary, .btn-secondary, .service-workspace .button-secondary,
-  .service-workspace .btn-secondary, .bottom-action-bar .btn-secondary,
-  .guide-bookmark-button, .guide-print-button, .guide-toc-trigger,
-  .guide-font-controls button, .guide-reader-back, .guide-continue-button
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.button-secondary, .btn-secondary, .service-workspace .button-secondary, .service-workspace .btn-secondary, .bottom-action-bar .btn-secondary, .guide-bookmark-button, .guide-print-button, .guide-toc-trigger, .guide-font-controls button, .guide-reader-back, .guide-continue-button){
   background: #2C2C2E;
   border-color: var(--line);
   color: var(--brand-blue);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  a, .text-link, .panel-action, .tool-card-link, .native-source-links a
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(a, .text-link, .panel-action, .tool-card-link, .native-source-links a){
   color: var(--brand-blue);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .disclaimer-strip, .sidebar-note, .native-info-box, .document-security-note,
-  .passport-security-note, .dv-assistant-trust, .dv-assistant-privacy,
-  .tools-hub-note, .updates-official-panel, .native-library-notice,
-  .library-reader-note, .privacy-contact-card, .profile-inline-message
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.disclaimer-strip, .sidebar-note, .native-info-box, .document-security-note, .passport-security-note, .dv-assistant-trust, .dv-assistant-privacy, .tools-hub-note, .updates-official-panel, .native-library-notice, .library-reader-note, .privacy-contact-card, .profile-inline-message){
   background: #1C1C1E;
   border-color: var(--line);
   color: var(--muted);
@@ -5477,18 +5492,13 @@ html[data-dv-theme="dark"] .native-app-shell :is(
 
 
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .status-badge.warning, .profile-connection-pill.is-guest,
-  .native-task-tag.is-warning
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.status-badge.warning, .profile-connection-pill.is-guest, .native-task-tag.is-warning){
   background: rgba(255, 159, 10, 0.12);
   border-color: rgba(255, 159, 10, 0.28);
   color: var(--warning);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .status-badge.danger, .native-task-tag.is-danger
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.status-badge.danger, .native-task-tag.is-danger){
   background: rgba(255, 69, 58, 0.12);
   border-color: rgba(255, 69, 58, 0.28);
   color: var(--danger);
@@ -5496,19 +5506,13 @@ html[data-dv-theme="dark"] .native-app-shell :is(
 
 
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .dv-assistant-panel--modern .dv-assistant-source-badge,
-  .dv-assistant-panel--modern .dv-assistant-trust,
-  .dv-assistant-panel--modern .dv-assistant-login,
-  .dv-assistant-panel--modern .dv-assistant-welcome,
-  .dv-assistant-panel--modern .dv-assistant-starters button,
-  .dv-assistant-panel--modern .dv-assistant-message.is-assistant,
-  .dv-assistant-panel--modern .dv-assistant-composer,
-  .service-workspace--assistant .dv-assistant-trust,
-  .service-workspace--assistant .dv-assistant-starters button,
-  .service-workspace--assistant .dv-assistant-message:not(.is-user),
-  .service-workspace--assistant .dv-assistant-composer
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.native-check-row:active, .native-list-item:active, .native-tools-list-item:active, .native-guide-card:active, .quick-purchase-product:hover){
+  background: #242426;
+}
+
+
+
+html[data-dv-theme="dark"] .native-app-shell :is(.dv-assistant-panel--modern .dv-assistant-source-badge, .dv-assistant-panel--modern .dv-assistant-trust, .dv-assistant-panel--modern .dv-assistant-login, .dv-assistant-panel--modern .dv-assistant-welcome, .dv-assistant-panel--modern .dv-assistant-starters button, .dv-assistant-panel--modern .dv-assistant-message.is-assistant, .dv-assistant-panel--modern .dv-assistant-composer, .service-workspace--assistant .dv-assistant-trust, .service-workspace--assistant .dv-assistant-starters button, .service-workspace--assistant .dv-assistant-message:not(.is-user), .service-workspace--assistant .dv-assistant-composer){
   background: #1C1C1E;
   border-color: var(--line);
   color: var(--ink);
@@ -5538,26 +5542,18 @@ html[data-dv-theme="dark"] .native-app-shell .service-workspace--assistant .dv-a
   background: linear-gradient(135deg, #0A84FF, #0058DD);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-premium-center .native-product-card.featured,
-  .quick-purchase-product.is-featured, .eligibility-spouse-tip
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.native-premium-center .native-product-card.featured, .quick-purchase-product.is-featured, .eligibility-spouse-tip){
   background: rgba(10, 132, 255, 0.12);
   border-color: rgba(10, 132, 255, 0.36);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-product-action, .quick-purchase-button, .button-primary,
-  .primary-button, .primary-link, .eligibility-spouse-tip button
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.native-product-action, .quick-purchase-button, .button-primary, .primary-button, .primary-link, .eligibility-spouse-tip button){
   background: var(--brand-blue);
   border-color: var(--brand-blue);
   color: #FFFFFF;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-product-action:hover, .quick-purchase-button:hover
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.native-product-action:hover, .quick-purchase-button:hover){
   background: #006FE6;
   color: #FFFFFF;
 }
@@ -5591,11 +5587,7 @@ html[data-dv-theme="dark"] .native-app-shell .hero-panel {
 }
 
 /* Reader content can be long-form; preserve contrast inside article callouts and tables. */
-html[data-dv-theme="dark"] .guide-reader-page :is(
-  .guide-reader-article, .guide-reader-callout, .guide-reader-notice,
-  .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card,
-  .guide-checklist--modern .guide-checklist-item
-) {
+html[data-dv-theme="dark"] .guide-reader-page :is(.guide-reader-article, .guide-reader-callout, .guide-reader-notice, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card, .guide-checklist--modern .guide-checklist-item){
   background: #1C1C1E;
   border-color: var(--line);
   color: var(--ink);
@@ -5621,11 +5613,12 @@ html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
 }
 
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .news-row strong, .home-next-step-card strong, .home-next-step-button,
-  .service-workspace .field-label, .service-workspace .native-label
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.news-row strong, .home-next-step-card strong, .home-next-step-button, .service-workspace .field-label, .service-workspace .native-label){
   color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.news-row-meta, .news-row small, .news-empty p, .home-next-step-card p, .native-library-page .native-guide-card p, .service-workspace .field-hint){
+  color: var(--muted);
 }
 
 
@@ -5691,13 +5684,18 @@ html[data-dv-theme="dark"] .native-app-shell .tools-service-item:active {
   background: #242426 !important;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  h1, h2, h3, h4, .wizard-header-native h2, .apple-home-title,
-  .native-preparation-checklist-heading, .tools-service-item .list-body strong,
-  .native-check-copy strong, .native-list-item .list-body strong,
-  .native-tools-list-item .list-body strong, .apple-info-copy strong
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(h1, h2, h3, h4, .wizard-header-native h2, .apple-home-title, .native-preparation-checklist-heading, .tools-service-item .list-body strong, .native-check-copy strong, .native-list-item .list-body strong, .native-tools-list-item .list-body strong, .apple-info-copy strong){
   color: var(--ink);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.wizard-header-native p, .apple-home-subtitle, .tools-service-note, .tools-service-item .list-body span, .native-check-copy small, .native-info-box p, .apple-info-copy small, .native-preparation-reminder .list-body span, .native-task-tag){
+  color: var(--muted);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.native-task-tag, .native-preparation-reminder .list-icon, .native-list-item .list-icon){
+  background-color: #2C2C2E;
+  border-color: var(--line);
+  color: var(--ink-soft);
 }
 
 /* The actionable journey card stays a compact dark surface, not a white card
@@ -5798,6 +5796,22 @@ html[data-dv-theme="dark"] .native-app-shell .native-library-locked-panel .bento
   color: var(--warning) !important;
 }
 
+
+
+html[data-dv-theme="dark"] .native-app-shell :is(.native-library-locked-panel, .native-guide-empty, .native-transactions-empty, .native-transactions-section, .native-premium-center .native-product-card, .native-premium-center .native-product-list, .winner-profile-form, .winner-task-list, .winner-message){
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.native-transactions-heading h3, .native-premium-center .native-product-title, .native-premium-center .native-product-price strong, .winner-profile-form label, .winner-section-heading h2){
+  color: var(--ink) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.native-transactions-empty, .native-premium-center .native-product-desc, .native-premium-center .native-product-duration, .winner-profile-form small, .winner-section-heading p){
+  color: var(--muted) !important;
+}
+
 html[data-dv-theme="dark"] .native-app-shell :is(.native-inline-message, .native-preparation-feedback, .winner-message){
   background: #2C2C2E !important;
   border-color: var(--line) !important;
@@ -5837,30 +5851,19 @@ html[data-dv-theme="dark"] .native-app-shell .admin-top {
   border-color: var(--line) !important;
   color: #FFFFFF !important;
 }
-html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
-  .admin-login, .admin-form, .admin-list, .admin-userbar,
-  .admin-item, .admin-editing-banner
-) {
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(.admin-login, .admin-form, .admin-list, .admin-userbar, .admin-item, .admin-editing-banner){
   background: #1C1C1E !important;
   border-color: var(--line) !important;
   color: var(--ink) !important;
   box-shadow: var(--shadow-sm) !important;
 }
-html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
-  .admin-title, .admin-brand, .admin-brand b, .admin-login h2,
-  .admin-form h2, .admin-list h2, .admin-item strong
-) {
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(.admin-title, .admin-brand, .admin-brand b, .admin-login h2, .admin-form h2, .admin-list h2, .admin-item strong){
   color: #FFFFFF !important;
 }
-html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
-  .admin-intro, .admin-brand small, .admin-login p,
-  .admin-item small, .admin-field-note, .muted
-) {
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(.admin-intro, .admin-brand small, .admin-login p, .admin-item small, .admin-field-note, .muted){
   color: var(--muted) !important;
 }
-html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(
-  .admin-tabs button, .secondary-button, .admin-item button
-) {
+html[data-dv-theme="dark"] .native-app-shell .admin-shell :is(.admin-tabs button, .secondary-button, .admin-item button){
   background: #2C2C2E !important;
   border-color: var(--line) !important;
   color: var(--ink-soft) !important;
@@ -5899,11 +5902,7 @@ html[data-dv-theme="dark"] .native-app-shell .guide-reading-progress-top {
 html[data-dv-theme="dark"] .native-app-shell .guide-reading-progress-top span {
   background: linear-gradient(90deg, #0A84FF, #5AA9FF) !important;
 }
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .guide-toc-trigger, .guide-continue-button, .guide-chapter-top,
-  .guide-reader-finish-actions .guide-bookmark-button,
-  .guide-reader-finish-actions .guide-print-button
-) {
+html[data-dv-theme="dark"] .native-app-shell :is(.guide-toc-trigger, .guide-continue-button, .guide-chapter-top, .guide-reader-finish-actions .guide-bookmark-button, .guide-reader-finish-actions .guide-print-button){
   background: #2C2C2E !important;
   border-color: var(--line) !important;
   color: #0A84FF !important;
@@ -5957,9 +5956,7 @@ html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout.warning stron
 html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout.warning p {
   color: rgba(255, 232, 196, 0.92) !important;
 }
-html[data-dv-theme="dark"] .native-app-shell .guide-reader-finish-actions :is(
-  .guide-bookmark-button, .guide-print-button
-) {
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-finish-actions :is(.guide-bookmark-button, .guide-print-button){
   background: #2C2C2E !important;
   border-color: var(--line) !important;
   color: #0A84FF !important;
