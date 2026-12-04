@@ -3374,3 +3374,14 @@ html[data-dv-theme="dark"] .guide-reader-preview-card {
 }
 html[data-dv-theme="dark"] .dv-photo-slot-summary,
 html[data-dv-theme="dark"] .dv-photo-spouse-share { background:rgba(10,132,255,.1); border-color:rgba(10,132,255,.25); color:#fff; }
+
+
+.dv-photo-agency-topup {
+  justify-self:start; min-height:36px; margin-top:6px;
+  border:1px solid rgba(10,132,255,.24); border-radius:10px;
+  padding:0 12px; background:rgba(10,132,255,.1); color:#0a84ff;
+  font-size:11px; font-weight:800;
+}
+html[data-dv-theme="dark"] .dv-photo-agency-topup {
+  border-color:rgba(10,132,255,.36); background:rgba(10,132,255,.17); color:#64afff;
+}
