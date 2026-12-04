@@ -30,7 +30,7 @@ export async function GET(request) {
     admin.from('dv_user_entitlements')
       .select('plan_id,tier,status,starts_at,expires_at')
       .eq('user_id', userId)
-      .eq('status', 'active'),
+      .or('status.eq.active,status.is.null'),
   ]);
   if (adminResult.error || entitlementsResult.error) {
     console.error('DV Library catalog access lookup failed:', adminResult.error?.message || entitlementsResult.error?.message);
