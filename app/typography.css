@@ -70,7 +70,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
+  font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1, "tnum" 1;
 }
 
 /* Utility classes deliberately use longhand properties so they never reset
@@ -153,14 +153,14 @@ body {
 }
 .t-num {
   font-variant-numeric: tabular-nums !important;
-  font-feature-settings: "tnum" 1;
+  font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1, "tnum" 1;
 }
 
 /* The eligibility and AI bento cards use a full-width title row. This keeps
    the 15px labels legible and prevents the DV-2027 title wrapping at 375px. */
 .native-app-shell .home-tool-half {
   grid-template-columns: 38px minmax(0, 1fr) 16px !important;
-  grid-template-rows: 40px auto auto 18px !important;
+  grid-template-rows: 40px auto auto minmax(18px, auto) !important;
   column-gap: 9px !important;
   row-gap: 6px !important;
 }

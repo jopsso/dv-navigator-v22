@@ -41,7 +41,8 @@ assert.ok(layout.includes("import './typography.css';"), 'typography stylesheet 
 assert.ok(tokens.includes('-webkit-text-size-adjust: 100%') && tokens.includes('text-size-adjust: 100%'), 'WebView text autosizing must be fixed');
 assert.ok(tokens.includes('-webkit-font-smoothing: antialiased') && tokens.includes('-moz-osx-font-smoothing: grayscale'), 'font smoothing must remain enabled');
 assert.ok(tokens.includes('font-variant-numeric: tabular-nums'), 'tabular numerals must be available');
-assert.ok(tokens.includes('font-feature-settings: "tnum" 1;'), 'tabular numeral OpenType feature must be enabled globally');
+assert.ok(tokens.includes('font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1, "tnum" 1;'), 'tabular numerals must preserve the existing Manrope alternates');
+assert.ok(tokens.includes('grid-template-rows: 40px auto auto minmax(18px, auto) !important;'), 'Home half-width status row must expand for wrapped quota labels');
 assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
 
 assert.ok(home.includes('<h1 className="t-display">DV Navigator</h1>'));

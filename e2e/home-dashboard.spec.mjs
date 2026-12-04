@@ -39,7 +39,7 @@ test('Home bento tools, single contextual offer, three current news cards and sa
 });
 
 
-test('Typography scale keeps Home display title and eligibility tile on one line at 375px', async ({ page }) => {
+test('Typography scale keeps Home title, eligibility label and AI quota visible at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -67,6 +67,14 @@ test('Typography scale keeps Home display title and eligibility tile on one line
   expect(tile.weight).toBe('600');
   expect(tile.whiteSpace).toBe('nowrap');
   expect(tile.textWidth).toBeLessThanOrEqual(tile.width);
+
+  const aiStatus = page.locator('.home-tool-ai .home-tool-status');
+  await expect(aiStatus).toBeVisible();
+  const aiStatusLayout = await aiStatus.evaluate(element => ({
+    height: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(aiStatusLayout.scrollHeight).toBeLessThanOrEqual(aiStatusLayout.height + 1);
 
   const pageWidth = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
