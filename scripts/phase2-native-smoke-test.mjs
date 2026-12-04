@@ -17,6 +17,9 @@ const rootLayout = read('app/layout.js');
 const assistantPage = read('app/assistant/page.js');
 const provider = read('app/GlobalProvider.js');
 const css = read('app/design-system.css');
+const globalCss = read('app/globals.css');
+const photoCss = read('app/photo/photo-workbench.css');
+
 const packageJson = JSON.parse(read('package.json'));
 
 exists('app/eligibility/page.js');
@@ -45,6 +48,16 @@ assert.match(eligibility, /eligibility-result-footer/);
 assert.match(eligibility, /Окончательное решение принимает Госдепартамент США/);
 
 assert.match(photo, /^'use client';/);
+
+assert.match(photo, /import '\.\/photo-workbench\.css';\\nimport '\.\/family-photo\.css'/);
+assert.match(photoCss, /\\.photo-result-screen/);
+assert.match(photoCss, /\\.apple-photo-result-screen/);
+assert.match(photoCss, /\\.photo-family-results/);
+assert.doesNotMatch(globalCss, /\\.photo-checker-layout\\s*\\{/);
+assert.doesNotMatch(css, /\\.apple-photo-result-screen\\s*\\{/);
+assert.match(css, /\\.native-app-shell \\.mobile-nav/);
+assert.doesNotMatch(photoCss, /\\.native-app-shell \\.mobile-nav/);
+assert.equal((photoCss.match(/\\{/g) || []).length, (photoCss.match(/\\}/g) || []).length);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-checker\.mjs'/);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs'/);
 assert.doesNotMatch(photo, /from '\.\.\/\.\.\/lib\/photo-vision\.mjs'/);
