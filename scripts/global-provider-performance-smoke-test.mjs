@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const provider = read('app/GlobalProvider.js');
+const entitlementsApi = read('app/api/me/entitlements/route.js');
 const shell = read('app/components/NativeShell.js');
 const paywallHost = read('app/components/PaywallSheetHost.js');
 const home = read('app/page.js');
@@ -34,6 +35,10 @@ const checks = [
     !shell.includes('useGlobal') &&
     paywallHost.includes('usePaywall') &&
     paywallHost.includes('const { paywallRequest } = usePaywall();')],
+  ['Telegram link state reuses the existing entitlement response without a second client query',
+    provider.includes('setHasLinkedTelegramAccount(Boolean(accessResponse.payload.telegramId));') &&
+    !provider.includes("supabase.from('telegram_accounts')") &&
+    entitlementsApi.includes('telegramId: account.telegram_id,')],
   ['Profile and quota state are isolated from the shared global context',
     provider.includes('const ProfileContext = createContext({});') &&
     provider.includes('const QuotaContext = createContext({});') &&
