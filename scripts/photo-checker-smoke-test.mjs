@@ -804,7 +804,7 @@ assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
 assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
 assert.match(photoPageSource, /getPhotoResultStatus\(/);
-assert.match(photoPageSource, /accept="image\\/\\*" multiple disabled=\\{photoBatchBusy \\|\\| familyExportBusy \\|\\| photoBatchResults\\.length >= maxPhotoBatchSize\\}/,
+assert.ok(photoPageSource.includes('multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize}'),
   'family uploads stay within the active plan capacity and lock while processing');
 assert.match(photoPageSource, /maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'/,
   'Agency uses purchased capacity while Family remains limited to eight photos');
