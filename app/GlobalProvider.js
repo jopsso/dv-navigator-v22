@@ -284,8 +284,11 @@ export function GlobalProvider({ children }) {
       if (Number.isFinite(Number(accessResponse.payload.ai_remaining))) {
         setAiQuotaSnapshot({
           remaining: Math.max(0, Number(accessResponse.payload.ai_remaining)),
-          dailyLimit: Number(accessResponse.payload.ai_quota_limit) || 2,
+          dailyLimit: accessResponse.payload.ai_quota_type === 'lifetime_bonus' ? 7 : Number(accessResponse.payload.ai_quota_limit) || 2,
           packageRemaining: accessResponse.payload.ai_package_remaining == null ? null : Number(accessResponse.payload.ai_package_remaining),
+          freeRemaining: accessResponse.payload.ai_quota_type === 'lifetime_bonus'
+            ? Math.max(0, Number(accessResponse.payload.ai_remaining) - Number(accessResponse.payload.ai_package_remaining || 0))
+            : accessResponse.payload.ai_quota_type === 'lifetime' ? Math.max(0, Number(accessResponse.payload.ai_remaining)) : 0,
           quotaType: accessResponse.payload.ai_quota_type || 'lifetime',
           planId: accessResponse.payload.planId || 'free',
           resetsAt: accessResponse.payload.ai_reset_at || null,
