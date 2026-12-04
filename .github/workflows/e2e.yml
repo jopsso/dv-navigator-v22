@@ -49,7 +49,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-next-16.4.6-browser-e2e-${{ hashFiles('package-lock.json') }}-
 
-      - name: Run unit and production-build checks
+      - name: Run focused auth regression check
+        run: npm run test:admin-auth
+
+      - name: Run production build
         run: npm run build
 
       - name: Save Next.js build cache
