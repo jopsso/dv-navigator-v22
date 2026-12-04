@@ -307,7 +307,7 @@ function GuideReaderPage() {
       <div className="guide-reader-current-chapter" title={formattedChapterTitle}>{formattedChapterTitle}</div>
       <div className="guide-reader-toolbar-actions">
         <button type="button" className="guide-reader-icon-button" aria-label="Оглавление" aria-expanded={tocOpen} onClick={() => { setTocOpen(true); setFontPopoverOpen(false); }}>
-          <Icon name="list" size={19} />
+          <Icon name="clipboard" size={19} />
         </button>
         <div className="guide-reader-font-anchor">
           <button type="button" className="guide-reader-icon-button guide-reader-aa-button" aria-label="Размер текста" aria-expanded={fontPopoverOpen} onClick={() => { setFontPopoverOpen((value) => !value); setTocOpen(false); }}>Аа</button>
@@ -327,7 +327,7 @@ function GuideReaderPage() {
       <div className="guide-reader-kicker">DV NAVIGATOR LIBRARY · {guide.number} · {guide.category}</div>
       <h1>{guide.title}</h1>
       <p className="guide-reader-summary">{guide.summary}</p>
-      <div className="guide-reader-meta"><span><Icon name="clock-3" size={14} /> {guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span><span>Руководство {Math.max(1, guideIndex + 1)} из {guides.length || 8}</span></div>
+      <div className="guide-reader-meta"><span><Icon name="clock" size={14} /> {guide.readingMinutes || 8} мин. чтения</span><span>Проверено {guide.lastReviewed || '—'}</span><span>Руководство {Math.max(1, guideIndex + 1)} из {guides.length || 8}</span></div>
       {isBookmarked && <button type="button" className="guide-reader-bookmark-resume" onClick={restoreBookmark}>Вернуться к закладке <span>›</span></button>}
 
       <div className="guide-reader-chapters">
