@@ -87,9 +87,9 @@ function formatDate(value) {
 
 export default function EligibilityPage() {
   const router = useRouter();
-  const { session } = useGlobal();
+  const { session, selectedCycle, setSelectedCycle } = useGlobal();
 
-  const [eligibilityForm, setEligibilityForm] = useState({ ...EMPTY_ELIGIBILITY_FORM });
+  const [eligibilityForm, setEligibilityForm] = useState({ ...EMPTY_ELIGIBILITY_FORM, cycle: selectedCycle || EMPTY_ELIGIBILITY_FORM.cycle });
   const [eligibilityStep, setEligibilityStep] = useState(0);
   const [eligibilityResult, setEligibilityResult] = useState(null);
   const [eligibilityError, setEligibilityError] = useState('');
@@ -101,6 +101,14 @@ export default function EligibilityPage() {
   const [cycleConfigCycle, setCycleConfigCycle] = useState('');
   const [cycleConfigError, setCycleConfigError] = useState('');
   const [cycleConfigLoading, setCycleConfigLoading] = useState(true);
+
+  useEffect(() => {
+    const nextCycle = ['DV-2026', 'DV-2027', 'DV-2028'].includes(selectedCycle) ? selectedCycle : 'DV-2027';
+    setEligibilityForm(current => current.cycle === nextCycle ? current : { ...current, cycle: nextCycle });
+    setEligibilityStep(0);
+    setEligibilityResult(null);
+    setEligibilityError('');
+  }, [selectedCycle]);
 
   useEffect(() => {
     let active = true;
@@ -188,6 +196,7 @@ export default function EligibilityPage() {
   const progress = Math.round((visibleStep / totalSteps) * 100);
 
   function updateEligibilityField(field, value) {
+    if (field === 'cycle') setSelectedCycle(value);
     setEligibilityForm(current => ({ ...current, [field]: value }));
     if (field === 'birthCountry' && typeof window !== 'undefined') {
       const country = COUNTRIES.find(item => item.code === value);
@@ -369,6 +378,7 @@ export default function EligibilityPage() {
               <span>Программный цикл DV</span>
               <div className="eligibility-select-wrap">
                 <select className="native-select" value={eligibilityForm.cycle} onChange={event => updateEligibilityField('cycle', event.target.value)}>
+                  <option value="DV-2026">DV-2026</option>
                   <option value="DV-2027">DV-2027</option>
                   <option value="DV-2028">DV-2028</option>
                 </select>
