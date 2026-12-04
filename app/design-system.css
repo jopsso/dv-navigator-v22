@@ -12152,3 +12152,10 @@ html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-t
   font-size: var(--guide-font-size,16px);
   line-height: 1.55;
 }
+
+
+/* Active program cycle status */
+.apple-home-cycle-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 7px 0 0; color: var(--ink-soft, #8e8e93); font-size: 12px; line-height: 1.4; }
+.apple-home-cycle-status strong { color: var(--brand-blue, #0a84ff); font-weight: 750; }
+.apple-home-cycle-status span { color: var(--ink, #1c1c1e); font-weight: 600; }
+.apple-home-cycle-status small { flex-basis: 100%; color: var(--muted, #8e8e93); font-size: 10px; line-height: 1.35; }
