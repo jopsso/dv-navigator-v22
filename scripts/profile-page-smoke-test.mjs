@@ -48,7 +48,7 @@ const checks = [
   ['Legal footer contains the independent-service disclaimer and version',
     page.includes('не связанный с Госдепартаментом США. Версия 1.0') && page.includes('href="/privacy"') && page.includes('href="/terms"')],
   ['Grouped-list separators, iOS toggle and dark theme are styled consistently',
-    css.includes('left: 60px;') && css.includes('.profile-v2-switch') && css.includes('html[data-dv-theme="dark"]') && css.includes('@media (max-width: 700px)')],
+    css.includes('left: 60px;') && css.includes('.profile-v2-switch') && css.includes('font-size: 12px; font-weight: 400;') && css.includes('rgba(235, 235, 245, .35)') && css.includes('html[data-dv-theme="dark"]') && css.includes('@media (max-width: 700px)')],
   ['The Profile regression suite runs before the production build',
     packageJson.scripts.build.includes('npm run test:profile-ui') && packageJson.scripts['test:profile-ui'] === 'node scripts/profile-page-smoke-test.mjs'],
 ];
