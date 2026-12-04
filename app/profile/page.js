@@ -76,7 +76,6 @@ export default function ProfilePage() {
     displayName,
     setDisplayName,
     isAdmin,
-    isTelegramMiniApp,
     currentPlanId,
     hasPhotoPassAccess,
     hasPremiumAccess,
