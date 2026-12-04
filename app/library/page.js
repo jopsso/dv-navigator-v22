@@ -35,7 +35,7 @@ function NativeSpinner({ text }) {
 
 export default function LibraryPage() {
   const router = useRouter();
-  const { session, hasPremiumAccess, accessLoading, openMainPaywall } = useGlobal();
+  const { session, hasPremiumAccess, isTelegramMiniApp, accessLoading, openMainPaywall } = useGlobal();
 
   const [premiumLibraryGuides, setPremiumLibraryGuides] = useState([]);
   const [premiumLibraryNotice, setPremiumLibraryNotice] = useState(null);
@@ -69,6 +69,13 @@ export default function LibraryPage() {
 
   useEffect(() => {
     if (accessLoading) return undefined;
+    if (!isTelegramMiniApp && !hasPremiumAccess) {
+      setPremiumLibraryGuides([]);
+      setPremiumLibraryNotice(null);
+      setPremiumLibraryError('');
+      setPremiumLibraryLoading(false);
+      return undefined;
+    }
     if (!session?.access_token) {
       setPremiumLibraryGuides([]);
       setPremiumLibraryNotice(null);
@@ -85,7 +92,10 @@ export default function LibraryPage() {
       setPremiumLibraryError('');
       try {
         const response = await fetch('/api/premium/library', {
-          headers: { Authorization: 'Bearer ' + session.access_token },
+          headers: {
+            Authorization: 'Bearer ' + session.access_token,
+            ...(isTelegramMiniApp ? { 'x-dv-client': 'telegram-mini-app' } : {}),
+          },
           cache: 'no-store',
           signal: controller.signal,
         });
@@ -113,7 +123,7 @@ export default function LibraryPage() {
       active = false;
       controller.abort();
     };
-  }, [session?.access_token, accessLoading, libraryRetry]);
+  }, [session?.access_token, accessLoading, libraryRetry, isTelegramMiniApp, hasPremiumAccess]);
 
   const normalizedLibrarySearch = librarySearch.trim();
   const librarySearchResults = useMemo(
@@ -231,6 +241,15 @@ export default function LibraryPage() {
       <div className="wizard-step-container native-library-content fade-slide-up" style={{ animationDelay: '0.05s' }}>
         {accessLoading ? (
           <NativeSpinner text="Проверяем доступ к библиотеке..." />
+        ) : !isTelegramMiniApp && !hasPremiumAccess ? (
+          <div className="native-list-group native-library-locked-panel">
+            <div className="bento-icon"><Icon name="lock" size={28} /></div>
+            <h3>Библиотека Premium</h3>
+            <p>Полная база знаний по подаче заявки, документам и этапам получения DV-визы. Доступно по подписке Premium или Winner Plus.</p>
+            <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>
+              Посмотреть тарифы
+            </button>
+          </div>
         ) : (
           <>
             {premiumLibraryNotice && (
