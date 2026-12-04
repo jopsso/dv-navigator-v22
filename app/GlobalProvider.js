@@ -5,6 +5,7 @@ import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
 import { deriveDvAccess } from '../lib/access-control.mjs';
 import { getThemeChromeColors, resolveThemeMode } from '../lib/theme-mode.mjs';
+import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
 
 const GlobalContext = createContext({});
 export const useGlobal = () => useContext(GlobalContext);
@@ -29,27 +30,9 @@ export function GlobalProvider({ children }) {
   const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
   const [aiQuotaSnapshot, setAiQuotaSnapshot] = useState(null);
-  const [selectedCycle, setSelectedCycleState] = useState('DV-2027');
+  const selectedCycle = ACTIVE_PROGRAM_CYCLE;
+  const setSelectedCycle = useCallback(() => {}, []);
   const accessRequestRef = useRef(0);
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem('dv-navigator-selected-cycle-v1');
-      if (['DV-2026', 'DV-2027', 'DV-2028'].includes(stored)) setSelectedCycleState(stored);
-    } catch {
-      // The current cycle remains the default when local storage is unavailable.
-    }
-  }, []);
-
-  const setSelectedCycle = useCallback((value) => {
-    if (!['DV-2026', 'DV-2027', 'DV-2028'].includes(value)) return;
-    setSelectedCycleState(value);
-    try {
-      window.localStorage.setItem('dv-navigator-selected-cycle-v1', value);
-    } catch {
-      // Keep the selection for the current session even when storage is blocked.
-    }
-  }, []);
 
   useEffect(() => {
     const html = document.documentElement;
