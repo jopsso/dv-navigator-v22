@@ -111,6 +111,7 @@ assert.equal(missingPhoto.nextStep.route, '/photo?participant=applicant');
 assert.match(shell, /className=\{['"]mobile-nav['"] \+/);
 assert.match(shell, /aria-current=\{activeNavId === item\.id \? 'page' : undefined\}/);
 assert.equal(vercel.git.deploymentEnabled['feature/home-dashboard-first-screen'], false);
+assert.equal(vercel.git.deploymentEnabled['maintenance/runtime-performance-cleanup-2026-12-04'], false);
 assert.equal(pkg.scripts['test:apple-home'], 'node scripts/apple-home-smoke-test.mjs');
 
 console.log('DV-2027 command-center Home smoke tests passed.');
