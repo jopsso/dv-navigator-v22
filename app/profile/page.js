@@ -207,10 +207,12 @@ export default function ProfilePage() {
   const quotaLabel = !isTelegramMiniApp
     ? hasFreshQuota ? 'Осталось ' + quotaRemaining + ' из ' + planQuotaLimit + ' сегодня' : 'До ' + planQuotaLimit + ' вопросов в сутки'
     : currentPlanId === 'free'
-      ? 'Осталось ' + (quotaRemaining ?? 2) + ' из 2 вопросов'
+      ? quotaRemaining === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + (quotaRemaining ?? 2) + ' бесплатных вопросов'
       : currentPlanId === 'solo_season'
         ? Number(aiQuotaSnapshot?.freeRemaining) > 0
-          ? 'Бесплатные: ' + Number(aiQuotaSnapshot.freeRemaining) + ' · пакет: ' + Math.max(0, Number(aiQuotaSnapshot?.packageRemaining ?? 5)) + ' из 5'
+          ? Number(aiQuotaSnapshot.freeRemaining) === 1
+            ? 'Остался 1 бесплатный вопрос · пакет из 5'
+            : 'Осталось ' + Number(aiQuotaSnapshot.freeRemaining) + ' бесплатных вопроса · пакет из 5'
           : 'Осталось ' + (Number(aiQuotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
         : 'Осталось ' + (quotaRemaining ?? planQuotaLimit) + ' из ' + planQuotaLimit + ' вопросов сегодня';
 
