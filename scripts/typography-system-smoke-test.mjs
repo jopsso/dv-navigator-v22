@@ -41,6 +41,7 @@ assert.ok(layout.includes("import './typography.css';"), 'typography stylesheet 
 assert.ok(tokens.includes('-webkit-text-size-adjust: 100%') && tokens.includes('text-size-adjust: 100%'), 'WebView text autosizing must be fixed');
 assert.ok(tokens.includes('-webkit-font-smoothing: antialiased') && tokens.includes('-moz-osx-font-smoothing: grayscale'), 'font smoothing must remain enabled');
 assert.ok(tokens.includes('font-variant-numeric: tabular-nums'), 'tabular numerals must be available');
+assert.ok(tokens.includes('font-feature-settings: "tnum" 1;'), 'tabular numeral OpenType feature must be enabled globally');
 assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
 
 assert.ok(home.includes('<h1 className="t-display">DV Navigator</h1>'));
