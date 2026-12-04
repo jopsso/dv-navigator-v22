@@ -1471,13 +1471,13 @@ export default function PhotoPage() {
         <Icon name="user" size={17}/><span>Один человек</span>
       </button>
       <button type="button" className={photoMode === 'family' ? 'is-active' : ''} aria-pressed={photoMode === 'family'} onClick={() => {
-        if (!hasPremiumAccess) {
+        if (isTelegramMiniApp && !hasPremiumAccess) {
           openMainPaywall({ trigger: 'photo_export' });
           return;
         }
         setPhotoMode('family');
       }}>
-        <Icon name="users" size={17}/><span>{currentPlanId === 'agency_pack_25' ? 'Клиенты до 25' : 'Семья до 8'}</span>
+        <Icon name="users" size={17}/><span>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Клиенты до 25' : 'Семья до 8'}</span>
       </button>
     </div>
   )}
