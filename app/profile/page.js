@@ -59,7 +59,13 @@ function getPlanTitle(entitlement, isAdmin, planId = 'free') {
     agency_pack_25: 'Агентство · 25 клиентов',
   };
   if (isAdmin) return 'Администратор · полный доступ';
-  return planTitles[planId] || (entitlement?.tier === 'winner_plus' ? 'Winner Plus' : entitlement?.tier === 'premium' ? 'Семейный Pro' : entitlement?.tier === 'photo_pass' ? '1 Заявитель' : 'Базовый (Бесплатный)');
+  if (!planId || planId === 'free') {
+    if (entitlement?.tier === 'winner_plus') return 'Winner Plus';
+    if (entitlement?.tier === 'premium') return 'Семейный Pro';
+    if (entitlement?.tier === 'photo_pass') return 'Photo Pass';
+    return 'Базовый (Бесплатный)';
+  }
+  return planTitles[planId] || 'Базовый (Бесплатный)';
 }
 
 export default function ProfilePage() {
@@ -70,6 +76,7 @@ export default function ProfilePage() {
     displayName,
     setDisplayName,
     isAdmin,
+    isTelegramMiniApp,
     currentPlanId,
     hasPhotoPassAccess,
     hasPremiumAccess,
@@ -179,7 +186,7 @@ export default function ProfilePage() {
       .filter(item => {
         const expiry = Date.parse(item?.expires_at || '');
         const start = item?.starts_at ? Date.parse(item.starts_at) : Number.NEGATIVE_INFINITY;
-        return item?.status === 'active' && Number.isFinite(expiry) && expiry > now && (!Number.isFinite(start) || start <= now);
+        return (item?.status === 'active' || (!isTelegramMiniApp && !item?.status)) && Number.isFinite(expiry) && expiry > now && (!Number.isFinite(start) || start <= now);
       })
       .sort((a, b) => {
         const aRank = priority[a.plan_id] || ({ photo_pass: 10, premium: 20, winner_plus: 30 }[a.tier] || 0);
@@ -188,15 +195,19 @@ export default function ProfilePage() {
       })[0] || null;
   }, [premiumEntitlements, accessClock]);
 
-  const planTitle = getPlanTitle(activeEntitlement, isAdmin, currentPlanId);
+  const planTitle = getPlanTitle(activeEntitlement, isAdmin, isTelegramMiniApp ? currentPlanId : 'free');
   const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
-  const quotaType = aiQuotaSnapshot?.quotaType || (currentPlanId === 'solo_season' ? 'lifetime_bonus' : hasPremiumAccess ? 'daily' : 'lifetime');
-  const quotaLimit = Number(aiQuotaSnapshot?.dailyLimit) || planQuotaDefaults[currentPlanId] || 2;
+  const quotaType = isTelegramMiniApp
+    ? aiQuotaSnapshot?.quotaType || (currentPlanId === 'solo_season' ? 'lifetime_bonus' : hasPremiumAccess ? 'daily' : 'lifetime')
+    : hasPremiumAccess ? 'daily' : 'lifetime';
+  const quotaLimit = Number(aiQuotaSnapshot?.dailyLimit) || (isTelegramMiniApp ? planQuotaDefaults[currentPlanId] : (hasPremiumAccess ? 20 : 2)) || 2;
   const quotaCheckedAt = Date.parse(aiQuotaSnapshot?.checkedAt || '');
   const hasFreshQuota = Number.isFinite(quotaCheckedAt)
     && Number.isFinite(aiQuotaSnapshot?.remaining)
     && Date.now() - quotaCheckedAt < 24 * 60 * 60 * 1000;
-  const quotaLabel = hasFreshQuota
+  const quotaLabel = !isTelegramMiniApp
+    ? (hasFreshQuota ? 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из ' + (hasPremiumAccess ? 20 : 2) + ' сегодня' : 'До ' + (hasPremiumAccess ? 20 : 2) + ' вопросов в сутки')
+    : hasFreshQuota
     ? quotaType === 'daily'
       ? 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из ' + quotaLimit + ' сегодня'
       : quotaType === 'lifetime_bonus'
@@ -265,13 +276,15 @@ export default function ProfilePage() {
   }, [documentProfile, eligibilityHistory, checkedIds, preparedPhotos]);
 
   const cycleValue = VALID_CYCLES.includes(selectedCycle) ? selectedCycle : 'DV-2027';
-  const familyAccessLabel = currentPlanId === 'free'
-    ? 'Только диагностика'
-    : currentPlanId === 'solo_season'
-      ? 'Безлимит для 1 человека'
-      : currentPlanId === 'agency_pack_25'
-        ? 'До 25 клиентских мест'
-        : 'До 8 членов семьи';
+  const familyAccessLabel = isTelegramMiniApp
+    ? currentPlanId === 'free'
+      ? 'Только диагностика'
+      : currentPlanId === 'solo_season'
+        ? 'Безлимит для 1 человека'
+        : currentPlanId === 'agency_pack_25'
+          ? 'До 25 клиентских мест'
+          : 'До 8 членов семьи'
+    : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
     telegramUser?.username ? 'Мой Telegram: @' + telegramUser.username + '.' : 'Я обращаюсь со своего аккаунта Telegram.'
@@ -459,11 +472,11 @@ export default function ProfilePage() {
             </span>
           </div>
           {activeEntitlement && <p className="profile-v2-expiry">
-            {currentPlanId === 'winner_60d' || currentPlanId === 'agency_pack_25'
+            {isTelegramMiniApp && (currentPlanId === 'winner_60d' || currentPlanId === 'agency_pack_25')
               ? 'Доступ до ' + new Date(activeEntitlement.expires_at).toLocaleDateString('ru-RU')
               : 'Сезон DV-2027 · Активен'}
           </p>}
-          {['family_season', 'winner_60d', 'agency_pack_25'].includes(currentPlanId) && activeEntitlement && (
+          {isTelegramMiniApp && ['family_season', 'winner_60d', 'agency_pack_25'].includes(currentPlanId) && activeEntitlement && (
             <p className="profile-v2-expiry">
               {currentPlanId === 'agency_pack_25' ? 'Использовано ' : 'Профили: '}
               {Number(activeEntitlement.used_profiles_count) || 0} из {Number(activeEntitlement.max_profiles) || (currentPlanId === 'agency_pack_25' ? 25 : 8)}
@@ -497,11 +510,13 @@ export default function ProfilePage() {
           <button type="button" className="profile-v2-plan-action" onClick={() => {
             if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
           }}>
-            {currentPlanId === 'free'
-              ? 'Открыть семейный доступ и Pro'
-              : currentPlanId === 'solo_season'
-                ? 'Расширить до Семья + AI'
-                : 'Условия тарифа'}
+            {isTelegramMiniApp
+              ? currentPlanId === 'free'
+                ? 'Открыть семейный доступ и Pro'
+                : currentPlanId === 'solo_season'
+                  ? 'Расширить до Семья + AI'
+                  : 'Условия тарифа'
+              : isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
             <ChevronIcon />
           </button>
         </article>
