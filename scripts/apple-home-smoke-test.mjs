@@ -24,6 +24,8 @@ assert.ok(page.includes('Ivannikov v. Rubio'));
 assert.match(page, /11 декабря 2026 года/);
 assert.match(page, /home-cycle-live-label/);
 assert.match(page, /role="switch"/);
+assert.match(page, /registrationOpen \? \(/);
+assert.match(page, /home-cycle-alert-open/);
 assert.match(page, /dv_alerts_enabled/);
 assert.match(page, /openMainPaywall\(\{ trigger: 'photo_export' \}\)/);
 assert.match(page, /home-progress-card/);
@@ -42,7 +44,6 @@ assert.match(page, /Осталось ' \+ remaining \+ ' бесплатных в
 assert.match(page, /Осталось ' \+ remaining \+ ' из 7 на сезон/);
 assert.match(helper, /family-audit/);
 assert.match(preparation, /params\.get\('open'\) === 'family-audit'/);
-assert.match(page, /showSeasonOffer && \['solo_season', 'family_season'\]/);
 assert.match(page, /getAiQuotaLabel\(aiQuotaSnapshot, currentPlanId, isAdmin\)/);
 assert.match(helper, /family-audit/);
 assert.match(preparation, /params.get\('open'\) === 'family-audit'/);
@@ -79,6 +80,9 @@ assert.match(alertRoute, /safeEqual\(authorization, 'Bearer ' \+ expected\)/);
 assert.match(alertRoute, /\.eq\('cycle', ACTIVE_PROGRAM_CYCLE\)/);
 assert.match(alertRoute, /\.eq\('status', 'registration_open'\)/);
 assert.match(alertRoute, /\.eq\('is_published', true\)/);
+assert.match(alertRoute, /hostname\.toLowerCase\(\)\.endsWith\('\.gov'\)/);
+assert.match(alertRoute, /Promise\.all\(claimedDeliveries\.map/);
+assert.match(alertRoute, /dv_alerts_enabled: false/);
 assert.match(alertRoute, /\.eq\('dv_alerts_enabled', true\)/);
 assert.match(alertRoute, /\.upsert\(rows, \{ onConflict: 'cycle,user_id', ignoreDuplicates: true \}\)/);
 assert.match(alertRoute, /MAX_SENDS_PER_RUN = 8/);
@@ -86,6 +90,7 @@ assert.match(alertMigration, /CREATE TABLE IF NOT EXISTS public\.dv_cycle_alert_
 assert.match(alertMigration, /ENABLE ROW LEVEL SECURITY/);
 assert.match(alertSchedule, /cron\.schedule\(/);
 assert.match(alertSchedule, /\* \* \* \* \*/);
+assert.match(alertSchedule, /timeout_milliseconds := 25000/);
 
 const completeDoc = { applicant: { firstName: 'IVAN', lastName: 'IVANOV', passportExpiry: '2030-12-31' }, originalChecks: [true], family: [] };
 const complete = derivePreparationProgress({ documentProfile: completeDoc, checkedIds: ['family_mode_single', 'application_fee_ready'], preparedPhotos: [{ participantId: 'applicant', width: 600, height: 600, sizeBytes: 120000 }], latestEligibility: { overall_status: 'pass', cycle: 'DV-2027' }, now: new Date('2026-12-04T12:00:00Z').getTime() });
