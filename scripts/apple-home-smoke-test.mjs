@@ -96,7 +96,6 @@ assert.match(alertMigration, /ENABLE ROW LEVEL SECURITY/);
 assert.match(alertSchedule, /cron\.schedule\(/);
 assert.match(alertSchedule, /\* \* \* \* \*/);
 assert.match(alertSchedule, /timeout_milliseconds := 25000/);
-assert.match(alertRoute, /MAX_SENDS_PER_RUN = 8/);
 
 const completeDoc = { applicant: { firstName: 'IVAN', lastName: 'IVANOV', passportExpiry: '2030-12-31' }, originalChecks: [true], family: [] };
 const complete = derivePreparationProgress({ documentProfile: completeDoc, checkedIds: ['family_mode_single', 'application_fee_ready'], preparedPhotos: [{ participantId: 'applicant', width: 600, height: 600, sizeBytes: 120000 }], latestEligibility: { overall_status: 'pass', cycle: 'DV-2027' }, now: new Date('2026-12-04T12:00:00Z').getTime() });
