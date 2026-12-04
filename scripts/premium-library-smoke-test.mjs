@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CURRENT_DV_NOTICE, PREMIUM_GUIDES } from '../lib/premium-library-content.mjs';
 
-const expectedIds = ['photo', 'eligibility', 'entry-rules', 'anti-scam'];
-assert.equal(PREMIUM_GUIDES.length, 4, 'The current Library must publish four active guides');
+const expectedIds = ['photo', 'eligibility', 'entry-rules', 'anti-scam', 'documents', 'ds260', 'interview', 'medical'];
+assert.equal(PREMIUM_GUIDES.length, 8, 'The current Library must publish all eight active guides');
 assert.deepEqual(PREMIUM_GUIDES.map((guide) => guide.id), expectedIds, 'Guide ids and order must match the current catalogue');
 
 assert.ok(CURRENT_DV_NOTICE.sourceUrl.startsWith('https://travel.state.gov/'), 'The notice must link to the State Department');
@@ -49,4 +49,4 @@ assert.match(routeSource, /CURRENT_DV_NOTICE/, 'The API route must return the cu
 assert.match(cssSource, /\.guide-reader-article/, 'Reader article styles must exist');
 assert.match(cssSource, /\.guide-reader-chapter p/, 'Reader paragraph typography styles must exist');
 
-console.log('Premium Library smoke tests passed: current guide catalogue, official notice, source links, reader route and entitlement gate.');
+console.log('Premium Library smoke tests passed: all eight current guides, official notice, source links, reader route and entitlement gate.');
