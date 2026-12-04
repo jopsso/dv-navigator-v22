@@ -202,6 +202,9 @@ export async function POST(request) {
         ? Math.max(0, Number(quotaRow?.remaining) || 0)
         : Math.max(0, Number(snapshotRow?.remaining) || 0),
       resetsAt: snapshot.error ? quotaRow?.resets_at || null : snapshotRow?.resets_at || null,
+      packageRemaining: snapshot.error || snapshotRow?.package_remaining == null
+        ? null
+        : Math.max(0, Number(snapshotRow.package_remaining) || 0),
     };
   }
 
@@ -247,6 +250,7 @@ export async function POST(request) {
         planId: quotaConfig.planId,
         accessTier,
         resetsAt: committedQuota.resetsAt,
+        packageRemaining: committedQuota.packageRemaining,
       }, { headers: noStore });
     } catch {
       await releaseQuotaReservation();
@@ -352,6 +356,7 @@ export async function POST(request) {
       planId: quotaConfig.planId,
       accessTier,
       resetsAt: committedQuota.resetsAt,
+      packageRemaining: committedQuota.packageRemaining,
     }, { headers: noStore });
   } catch {
     await releaseQuotaReservation();
