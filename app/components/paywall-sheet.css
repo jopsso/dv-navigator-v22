@@ -28,7 +28,7 @@
 }
 .dv-paywall-close:disabled { opacity:.35; cursor:default; }
 .dv-paywall-heading { padding:2px 38px 13px 0; }
-.dv-paywall-heading h2 { margin:0 0 5px; color:#1c1c1e; font-size:22px; font-weight:750; line-height:1.16; letter-spacing:-.55px; }
+.dv-paywall-heading h2 { margin:0 0 5px; color:#1c1c1e; }
 .dv-paywall-heading p { margin:0; color:#8e8e93; font-size:13px; line-height:1.4; }
 .dv-paywall-plan-stack { display:grid; gap:9px; }
 .dv-paywall-plan-card {
@@ -44,12 +44,11 @@
 }
 .dv-paywall-plan-card.is-unavailable:not(.is-selected) { opacity:.64; }
 .dv-paywall-plan-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.dv-paywall-plan-title { color:#1c1c1e; font-size:17px; font-weight:700; letter-spacing:-.2px; }
-.dv-paywall-price { flex:0 0 auto; color:#1c1c1e; font-size:18px; font-weight:750; white-space:nowrap; }
-.dv-paywall-family-price { font-size:19px; }
+.dv-paywall-plan-title { color:#1c1c1e; }
+.dv-paywall-price { flex:0 0 auto; color:#1c1c1e; white-space:nowrap; }
 .dv-paywall-price-group { display:flex; align-items:center; gap:8px; white-space:nowrap; }
 .dv-paywall-price-group s { color:#8e8e93; font-size:13px; font-weight:500; }
-.dv-paywall-plan-caption { display:block; margin-top:2px; color:#8e8e93; font-size:11px; line-height:1.3; }
+.dv-paywall-plan-caption { display:block; margin-top:2px; color:#8e8e93; }
 .dv-paywall-current {
   display:inline-flex; align-items:center; border-radius:20px; padding:5px 9px;
   background:rgba(120,120,128,.12); color:#77777d; font-size:10px; font-weight:700;
@@ -76,7 +75,7 @@
 .dv-paywall-primary {
   display:flex; align-items:center; justify-content:center; gap:9px;
   width:100%; height:50px; border:0; border-radius:14px;
-  background:#0a84ff; color:#fff; font-size:16px; font-weight:700;
+  background:#0a84ff; color:#fff;
   cursor:pointer; transition:filter .15s ease, transform .15s ease;
 }
 .dv-paywall-primary:active:not(:disabled) { transform:scale(.99); }
