@@ -417,7 +417,7 @@ export default function DvAssistantPanel({
         </div>
       )}
 
-      {(!quotaBlocked || hasPremiumAccess) && (
+      {(!quotaBlocked || (hasPremiumAccess && Number(quotaRemaining) > 0)) && (
         <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
           <div className="dv-assistant-composer-main">
             <textarea
