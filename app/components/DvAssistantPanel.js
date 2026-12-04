@@ -434,7 +434,7 @@ export default function DvAssistantPanel({
               rows={1}
               aria-label="Ваш вопрос AI-помощнику"
               placeholder="Задайте вопрос по DV..."
-              disabled={!session?.access_token || busy}
+              disabled={!session?.access_token || busy || (quotaBlocked && quotaRemaining === 0)}
             />
             <button
               className={question.trim() ? 'is-ready' : ''}
