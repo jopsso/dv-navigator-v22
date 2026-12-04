@@ -19,7 +19,7 @@ async function setDarkThemeAfterBootstrap(page) {
 }
 
 const publicRoutes = [
-  { path: '/', surface: '.home-focus-card.personal-journey-card', heading: '.home-focus-card h2', action: '.home-focus-button' },
+  { path: '/', surface: '.home-cycle-card', heading: '.home-command-brand h1', action: '.home-offer-card > button' },
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
   { path: '/preparation', surface: '.pp-progress-card', heading: '.pp-header h1' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
