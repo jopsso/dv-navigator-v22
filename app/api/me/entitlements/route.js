@@ -111,7 +111,7 @@ export async function GET(request) {
   }
   const quotaSnapshot = Array.isArray(quotaSnapshotResult.data) ? quotaSnapshotResult.data[0] : quotaSnapshotResult.data;
   const unlockedGuides = isAdmin || ['family_season','winner_60d','agency_pack_25'].includes(planId)
-    ? ['photo','eligibility','entry-rules','anti-scam','winner-process','ds260','interview','medical']
+    ? ['photo','eligibility','entry-rules','anti-scam','documents','ds260','interview','medical']
     : planId === 'solo_season'
       ? ['photo','eligibility','entry-rules','anti-scam']
       : ['photo'];
