@@ -59,13 +59,21 @@ function MainPaywallSheet({
         <h2 id="dv-main-paywall-title">{copy.title}</h2>
         <p>{copy.subtitle}</p>
       </header>
-      <div className="dv-paywall-plan-stack">
-        <button
-          type="button"
+      <div className="dv-paywall-plan-stack" role="radiogroup" aria-label="Выберите тариф">
+        <div
+          role="radio"
+          tabIndex={canBuySolo && !busyPlan ? 0 : -1}
+          aria-checked={selectedPlanId === 'solo_season' && canBuySolo}
+          aria-disabled={!canBuySolo || Boolean(busyPlan)}
           className={'dv-paywall-plan-card dv-paywall-solo' + (selectedPlanId === 'solo_season' && canBuySolo ? ' is-selected' : '') + (!canBuySolo ? ' is-unavailable' : '')}
-          aria-pressed={selectedPlanId === 'solo_season' && canBuySolo}
-          disabled={!canBuySolo || Boolean(busyPlan)}
-          onClick={() => { triggerHaptic(); setSelectedPlanId('solo_season'); }}
+          onClick={() => { if (!canBuySolo || busyPlan) return; triggerHaptic(); setSelectedPlanId('solo_season'); }}
+          onKeyDown={(event) => {
+            if ((event.key === 'Enter' || event.key === ' ') && canBuySolo && !busyPlan) {
+              event.preventDefault();
+              triggerHaptic();
+              setSelectedPlanId('solo_season');
+            }
+          }}
         >
           <span className="dv-paywall-plan-top">
             <span className="dv-paywall-plan-title">1 Заявитель</span>
@@ -81,14 +89,22 @@ function MainPaywallSheet({
             <Benefit><strong>5 дополнительных вопросов</strong> к AI-помощнику</Benefit>
             <Benefit>Все 4 гайда по подаче, включая оплату сбора $1</Benefit>
           </BenefitList>
-        </button>
+        </div>
 
-        <button
-          type="button"
+        <div
+          role="radio"
+          tabIndex={canBuyFamily && !busyPlan ? 0 : -1}
+          aria-checked={selectedPlanId === 'family_season' || familyIncluded}
+          aria-disabled={!canBuyFamily || Boolean(busyPlan)}
           className={'dv-paywall-plan-card dv-paywall-family' + (selectedPlanId === 'family_season' || familyIncluded ? ' is-selected' : '') + (!canBuyFamily ? ' is-unavailable' : '')}
-          aria-pressed={selectedPlanId === 'family_season' || familyIncluded}
-          disabled={!canBuyFamily || Boolean(busyPlan)}
-          onClick={() => { triggerHaptic(); setSelectedPlanId('family_season'); }}
+          onClick={() => { if (!canBuyFamily || busyPlan) return; triggerHaptic(); setSelectedPlanId('family_season'); }}
+          onKeyDown={(event) => {
+            if ((event.key === 'Enter' || event.key === ' ') && canBuyFamily && !busyPlan) {
+              event.preventDefault();
+              triggerHaptic();
+              setSelectedPlanId('family_season');
+            }
+          }}
         >
           <span className="dv-paywall-hit">Ранний старт · Хит</span>
           <span className="dv-paywall-plan-top">
@@ -106,7 +122,7 @@ function MainPaywallSheet({
             <Benefit><strong>20 вопросов</strong> к AI-помощнику каждые сутки</Benefit>
             <Benefit><strong>Полная Библиотека</strong> — все 8 руководств, включая этап после отбора</Benefit>
           </BenefitList>
-        </button>
+        </div>
       </div>
 
       <div className="dv-paywall-actions">
