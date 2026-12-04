@@ -21,7 +21,7 @@ const checks = [
   ['The old technical access row and oversized reader settings are gone',
     !page.includes('Уровень доступа') && !page.includes('До 15 вопросов') && !page.includes('Размер текста в библиотеке') && !page.includes('readerScale')],
   ['Tariff card reflects actual entitlement tiers and active expiration',
-    page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('Сезон DV-2027 · Активен') && !page.includes('latestEntitlementExpiry') && page.includes('Тарифы и условия')],
+    page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('Фото-пропуск') && page.includes('Сезон DV-2027 · Активен') && !page.includes('latestEntitlementExpiry') && page.includes('Тарифы и условия')],
   ['Admin role is shown beside the user name only; the tariff card shows an active status',
     page.includes('profile-v2-badge is-admin\">Admin') && page.includes("isAdmin || currentPlanId !== 'free' ? 'is-active' : 'is-free'") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
   ['Active Pro and Admin accounts see the tariffs-and-terms action; only free accounts see the upgrade CTA',
