@@ -16,6 +16,7 @@ const shell = read('app/components/NativeShell.js');
 const rootLayout = read('app/layout.js');
 const assistantPage = read('app/assistant/page.js');
 const provider = read('app/GlobalProvider.js');
+const photoModelWorkflow = read('.github/workflows/photo-model-validation.yml');
 const css = read('app/design-system.css');
 const globalCss = read('app/globals.css');
 const photoCss = read('app/photo/photo-workbench.css');
@@ -57,6 +58,13 @@ assert.doesNotMatch(globalCss, /\.photo-checker-layout\s*\{/);
 assert.doesNotMatch(css, /\.apple-photo-result-screen\s*\{/);
 assert.match(css, /\.native-app-shell \.mobile-nav/);
 assert.doesNotMatch(photoCss, /\.native-app-shell \.mobile-nav/);
+
+assert.doesNotMatch(photoModelWorkflow, /app\/photo\/\*\*/);
+assert.doesNotMatch(photoModelWorkflow, /scripts\/photo-\*\.mjs/);
+assert.match(photoModelWorkflow, /lib\/dv-smart-photo-validator\.mjs/);
+assert.match(photoModelWorkflow, /lib\/photo-\*\.mjs/);
+assert.match(photoModelWorkflow, /public\/photo-accessory-inference-worker\.js/);
+
 assert.equal((photoCss.match(/\{/g) || []).length, (photoCss.match(/\}/g) || []).length);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-checker\.mjs'/);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs'/);
