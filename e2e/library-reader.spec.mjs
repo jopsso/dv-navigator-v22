@@ -70,9 +70,11 @@ test('Premium reader uses a compact one-row toolbar and OLED article surfaces', 
   expect(layout.contentCanScroll).toBe(true);
 });
 
-test('article keeps the original readable light theme', async ({ page }) => {
+test('article uses a clean transparent editorial canvas in the light theme', async ({ page }) => {
   await loadReaderFixture(page, 'light');
-  await expect(page.locator('.guide-reader-article')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.guide-reader-article')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('.guide-reader-article')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.guide-reader-article')).toHaveCSS('box-shadow', 'none');
   await expect(page.locator('.guide-reader-article h1')).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(page.locator('.guide-reader-next-guide-card')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });

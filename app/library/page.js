@@ -149,7 +149,7 @@ export default function LibraryPage() {
     if (libraryReadIds.includes(guide.id)) return 'Прочитано ✓';
     const readingProgress = libraryPositions[guide.id]?.progress;
     if (Number.isFinite(readingProgress) && readingProgress > 1) {
-      return 'Продолжить ' + Math.round(readingProgress) + '% ›';
+      return Math.round(readingProgress) + '% ›';
     }
     return (guide.readingMinutes || 8) + ' мин. ›';
   }
@@ -166,7 +166,6 @@ export default function LibraryPage() {
           <Icon name={guide.icon || 'book'} size={22} />
         </span>
         <span className="library-guide-copy">
-          <span className="library-guide-meta">{guide.readingMinutes || 8} мин. чтения</span>
           <strong>{guide.title}</strong>
           <span className="library-guide-summary">{guide.summary}</span>
         </span>
@@ -263,7 +262,7 @@ export default function LibraryPage() {
                 aria-label="Поиск по библиотеке"
                 value={librarySearch}
                 onChange={(event) => setLibrarySearch(event.target.value)}
-                placeholder="Поиск по правилам, DS-260, справкам..."
+                placeholder="Поиск по правилам и гайдам..."
               />
               {normalizedLibrarySearch && (
                 <button
@@ -323,7 +322,7 @@ export default function LibraryPage() {
               ) : (
                 <div className="library-guide-groups">
                   {renderGuideGroup('До подачи заявки', entryGuides, 'ПОДГОТОВКА')}
-                  {renderGuideGroup('После отбора (DS-260 и виза)', selectedGuides, 'ПРОЦЕСС ВИЗЫ')}
+                  {renderGuideGroup('После отбора (DS-260 и виза)', selectedGuides, 'ПОСЛЕ ОТБОРА')}
                 </div>
               )
             )}

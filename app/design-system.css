@@ -12034,3 +12034,64 @@ html[data-dv-theme="dark"] .guide-reader-toc button.active { background: rgba(10
 }
 
 html[data-dv-theme="dark"] .guide-chapter-action { color: #5AA9FF; }
+
+
+/* PREMIUM LIBRARY — native editorial reader and compact catalogue fixes. */
+.native-app-shell .native-library-page .library-guide-meta { display:none !important; }
+.native-app-shell .native-library-page .library-guide-status { max-width:none; white-space:nowrap; overflow:visible; text-overflow:clip; font-size:11px; line-height:1.2; font-weight:650; justify-self:end; }
+.native-app-shell .native-library-page .library-guide-row { grid-template-columns:42px minmax(0,1fr) auto; }
+.native-app-shell .native-library-page .library-guide-copy { min-width:0; }
+.native-app-shell .native-library-page .library-search-field input { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.native-app-shell .native-library-page .library-guide-stage-label { white-space:nowrap; }
+.native-app-shell .guide-reader-page { padding:0 20px 36px !important; }
+.native-app-shell .guide-reader-article { width:min(100%,820px); margin:0 auto; padding:22px 0 28px; border:0 !important; border-radius:0; background:transparent !important; box-shadow:none !important; }
+.native-app-shell .guide-reader-meta-line { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:2px 0 14px; color:#8E8E93; font-size:13px; font-weight:450; line-height:1.35; }
+.native-app-shell .guide-reader-meta-line > span:not(:first-child)::before { content:"·"; margin-right:7px; color:#8E8E93; }
+.native-app-shell .guide-reader-category-pill { display:inline-flex; align-items:center; min-height:22px; padding:2px 8px; border-radius:999px; background:rgba(142,142,147,.13); color:#8E8E93; font-size:11px; font-weight:650; }
+.native-app-shell .guide-reader-article > h1 { margin:0 0 12px; color:var(--ink) !important; font-size:26px; font-weight:750; line-height:1.22; letter-spacing:-.02em; }
+.native-app-shell .guide-reader-summary { margin:0; color:var(--ink-soft) !important; font-size:16px; font-weight:400; line-height:1.55; }
+.native-app-shell .guide-reader-intro-divider { height:1px; margin:20px 0 28px; background:var(--line); }
+.native-app-shell .guide-reader-chapter { padding:0 0 26px; margin:0 0 30px; border-bottom:1px solid var(--line); }
+.native-app-shell .guide-reader-chapter:last-child { border-bottom:0; }
+.native-app-shell .guide-chapter-number { margin:0 0 8px; color:#0A84FF !important; font-size:13px; font-weight:650; letter-spacing:0; text-transform:none; }
+.native-app-shell .guide-reader-chapter h2 { margin:0 0 12px; color:var(--ink) !important; font-size:21px; font-weight:740; line-height:1.28; letter-spacing:-.015em; }
+.native-app-shell .guide-reader-chapter p, .native-app-shell .guide-reader-chapter li { color:var(--ink-soft) !important; font-size:var(--guide-font-size,16px); line-height:1.58; }
+.native-app-shell .guide-reader-chapter p { margin:0 0 14px; }
+.native-app-shell .guide-reader-chapter p strong, .native-app-shell .guide-reader-chapter li strong { color:var(--ink) !important; font-weight:650; }
+.native-app-shell .guide-reader-chapter ul { display:grid; gap:10px; margin:12px 0 18px; padding:0; list-style:none; }
+.native-app-shell .guide-reader-chapter li { position:relative; padding-left:17px; }
+.native-app-shell .guide-reader-chapter li::before { content:""; position:absolute; top:.66em; left:1px; width:5px; height:5px; border-radius:50%; background:#0A84FF; }
+.native-app-shell .guide-reader-callout, .native-app-shell .guide-reader-callout.warning { display:grid; gap:7px; margin:18px 0; padding:14px 16px !important; border:0 !important; border-radius:16px; background:rgba(10,132,255,.10) !important; }
+.native-app-shell .guide-reader-callout.warning { background:rgba(255,159,10,.10) !important; }
+.native-app-shell .guide-reader-callout > strong, .native-app-shell .guide-reader-callout.warning > strong { display:flex; align-items:center; gap:7px; color:#0A84FF !important; font-size:14px; font-weight:650; line-height:1.35; }
+.native-app-shell .guide-reader-callout.warning > strong { color:#FF9F0A !important; }
+.native-app-shell .guide-reader-callout > strong svg { flex:0 0 auto; }
+.native-app-shell .guide-reader-callout p { margin:0; color:var(--ink-soft) !important; font-size:14px; line-height:1.5; }
+.native-app-shell .guide-reader-sources-section { margin:26px 0 18px; }
+.native-app-shell .guide-reader-section-label { display:block; margin:0 0 9px 2px; color:#8E8E93; font-size:12px; font-weight:650; letter-spacing:.04em; }
+.native-app-shell .guide-reader-sources-panel { display:grid; overflow:hidden; padding:0; border:0 !important; border-radius:16px; background:var(--surface) !important; }
+.native-app-shell .guide-reader-sources-panel a { display:flex; min-height:62px; align-items:center; justify-content:space-between; gap:14px; padding:10px 15px; border:0 !important; color:var(--ink) !important; text-decoration:none; }
+.native-app-shell .guide-reader-sources-panel a + a { border-top:1px solid var(--line) !important; }
+.native-app-shell .guide-reader-source-copy { display:grid; min-width:0; gap:3px; }
+.native-app-shell .guide-reader-source-copy strong { color:var(--ink) !important; font-size:14px; font-weight:600; line-height:1.35; }
+.native-app-shell .guide-reader-source-copy small { color:#8E8E93; font-size:12px; }
+.native-app-shell .guide-reader-source-arrow { flex:0 0 auto; color:#8E8E93; font-size:15px; }
+.native-app-shell .guide-reader-finish { display:grid; gap:12px; margin:24px 0 18px; padding:16px; border:1px solid var(--line) !important; border-radius:16px; background:var(--surface) !important; }
+.native-app-shell .guide-reader-finish h2 { margin:0; color:var(--ink) !important; font-size:18px; }
+.native-app-shell .guide-reader-finish p { margin:0; color:#8E8E93 !important; font-size:13px; }
+.native-app-shell .guide-reader-finish-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; }
+.native-app-shell .guide-reader-finish-actions .guide-reader-primary, .native-app-shell .guide-reader-finish-actions .guide-print-button { display:flex; min-height:44px; align-items:center; justify-content:center; padding:0 10px; border-radius:12px; font-size:13px; font-weight:650; }
+.native-app-shell .guide-reader-finish-actions .guide-print-button { border:1px solid var(--line) !important; background:var(--bg) !important; color:var(--ink) !important; }
+.native-app-shell .guide-reader-disclaimer { margin:16px 2px 0; color:#8E8E93 !important; font-size:12px; line-height:1.5; }
+.native-app-shell .guide-reader-next-guide-card { margin-top:18px; border:1px solid var(--line) !important; border-radius:16px; background:var(--surface) !important; }
+.native-app-shell .guide-reader-next-guide-card .guide-reader-kicker { display:block; padding:14px 15px 0; color:#8E8E93 !important; font-size:12px; }
+.native-app-shell .guide-reader-next-guide-card > a { min-height:64px; padding:10px 15px; }
+.native-app-shell .guide-reader-back-to-top { margin:0 15px 12px; color:#0A84FF !important; }
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-article { background:transparent !important; }
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-callout p { color:rgba(255,255,255,.85) !important; }
+html[data-dv-theme="light"] .native-app-shell .guide-reader-callout p { color:rgba(28,28,30,.85) !important; }
+@media (max-width:700px) {
+ .native-app-shell .guide-reader-page { padding-right:20px !important; padding-left:20px !important; }
+ .native-app-shell .guide-reader-article { padding-top:18px; }
+ .native-app-shell .native-library-page .library-guide-status { font-size:10px; }
+}

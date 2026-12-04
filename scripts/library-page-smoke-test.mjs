@@ -28,7 +28,7 @@ const checks = [
     page.includes('value={librarySearch}') &&
     page.includes("setLibrarySearch('')") &&
     page.includes('normalizedLibrarySearch') &&
-    page.includes('Поиск по правилам, DS-260, справкам...')],
+    page.includes('Поиск по правилам и гайдам...')],
   ['Stage segmented control filters the two guide groups',
     page.includes('libraryStage') && page.includes('library-stage-filter') &&
     page.includes("id: 'entry'") &&
@@ -39,7 +39,8 @@ const checks = [
     page.includes('guide-icon-wrap--') &&
     page.includes('guideProgressLabel') &&
     page.includes('Прочитано ✓') &&
-    page.includes('Продолжить ')],
+    page.includes("Math.round(readingProgress) + '% ›'") &&
+    page.includes("(guide.readingMinutes || 8) + ' мин. ›'")],
   ['Search keeps chapter deep links and clear empty-state feedback',
     page.includes('result.chapterIndex >= 0') &&
     page.includes('?chapter=') &&
