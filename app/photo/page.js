@@ -1073,7 +1073,6 @@ export default function PhotoPage() {
       },
       body: JSON.stringify({
         profile_slot_id: String(participant.id || ('profile-' + index)),
-        display_name: familyNames[index] || participant.displayName || '',
         role,
       }),
       cache: 'no-store',
