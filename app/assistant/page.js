@@ -1,12 +1,13 @@
 'use client';
 
 import './assistant.css';
-import { useGlobal } from '../GlobalProvider';
+import { useGlobal, useQuota } from '../GlobalProvider';
 import DvAssistantPanel from '../components/DvAssistantPanel';
 import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 
 export default function AssistantPage() {
-  const { session, aiQuotaSnapshot, setAiQuotaSnapshot } = useGlobal();
+  const { session } = useGlobal();
+  const { aiQuotaSnapshot, setAiQuotaSnapshot } = useQuota();
 
   return (
     <div className="fullscreen-wizard service-workspace service-workspace--assistant">
