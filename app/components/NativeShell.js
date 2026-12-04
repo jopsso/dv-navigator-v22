@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
-import { triggerHaptic, useGlobal } from '../GlobalProvider';
+import { triggerHaptic, usePaywall } from '../GlobalProvider';
 import { Icon } from './AppUi';
 const PaywallSheetHost = dynamic(() => import('./PaywallSheetHost'), {
   ssr: false,
@@ -31,7 +31,7 @@ function PremiumNavIcon({ name, active }) {
 export default function NativeShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { paywallRequest } = useGlobal();
+  const { paywallRequest } = usePaywall();
   const currentRoute = pathname.split('/')[1] || '';
 
   useEffect(() => {
