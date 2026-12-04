@@ -78,6 +78,7 @@ assert.match(reader,/guide-reader-preview-unlock/);
 
 assert.match(assistant,/response\.status === 402/);
 assert.match(assistant,/quotaBlocked && quotaRemaining === 0/);
+assert.match(assistant,/setQuotaBlocked\(remaining === 0\)/);
 assert.match(assistant,/packageRemaining/);
 assert.match(assistant,/dv-assistant-quota-indicator/);
 assert.match(assistantCss,/dv-assistant-quota-indicator/);
