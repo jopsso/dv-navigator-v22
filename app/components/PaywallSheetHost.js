@@ -203,7 +203,7 @@ function WinnerPaywallSheet({
       </div>
       <div className="dv-paywall-actions">
         <TermsConsent accepted={accepted} onChange={onTermsChange} />
-        <button type="button" className="dv-paywall-primary" disabled={!paymentsEnabled || !accepted || !sessionReady || accessLoading || !canBuyWinner || Boolean(busyPlan)} onClick={() => onBuy('winner_60d')}>
+        <button type="button" className="dv-paywall-primary t-title-lg" disabled={!paymentsEnabled || !accepted || !sessionReady || accessLoading || !canBuyWinner || Boolean(busyPlan)} onClick={() => onBuy('winner_60d')}>
           {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : canBuyWinner ? 'Оплатить 1 499 ⭐' : 'Доступ уже активен'}
         </button>
         <p className="dv-paywall-trust">Разовый платёж в Telegram Stars · Без автопродления</p>
