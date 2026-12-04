@@ -24,7 +24,9 @@ const checks = [
     provider.includes('derivedAccess.winnerPlus') &&
     provider.includes('}), [\n    session,') &&
     provider.includes('    premiumTermsAccepted,') &&
-    !provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).includes('    paywallRequest,')],
+    !['displayName', 'dvAlertsEnabled', 'hasLinkedTelegramAccount', 'aiQuotaSnapshot', 'updateAiQuotaSnapshot'].some((field) =>
+      provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).includes(field)
+    )],
   ['Paywall context identity changes only when the paywall request changes',
     provider.includes('const paywallContextValue = useMemo(() => ({ paywallRequest }), [paywallRequest]);') &&
     provider.includes('<PaywallContext.Provider value={paywallContextValue}>')],
