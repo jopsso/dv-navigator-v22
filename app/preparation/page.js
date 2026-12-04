@@ -451,8 +451,10 @@ export default function PreparationPage() {
             <div className="pp-section-heading"><h2 id="pp-pipeline-title">Сборочный конвейер</h2><span>5 шагов</span></div>
             <div className="pp-step-group">
               <div className="pp-step-row">
-                <span className={'pp-step-indicator' + (eligibilityIsReady ? ' is-complete' : '')} aria-label={eligibilityIsReady ? 'Выполнено автоматически' : 'Ожидает проверки'}>
-                  {eligibilityIsReady ? <Icon name="check" size={14} /> : '1'}
+                <span className="pp-step-marker">
+                  <span className={'pp-step-indicator' + (eligibilityIsReady ? ' is-complete' : '')} aria-label={eligibilityIsReady ? 'Выполнено автоматически' : 'Ожидает проверки'}>
+                    {eligibilityIsReady ? <Icon name="check" size={14} /> : '1'}
+                  </span>
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/eligibility')}>
                   <span className="pp-step-copy"><strong>Право на участие и страна приписки</strong><small>{eligibilityLoading ? 'Загружаем результат проверки…' : eligibilityIsReady
@@ -465,8 +467,10 @@ export default function PreparationPage() {
               </div>
 
               <div className="pp-step-row">
-                <span className={'pp-step-indicator' + (passportReady ? ' is-complete' : '')} aria-label={passportReady ? 'Выполнено автоматически' : 'Ожидает подготовки'}>
-                  {passportReady ? <Icon name="check" size={14} /> : '2'}
+                <span className="pp-step-marker">
+                  <span className={'pp-step-indicator' + (passportReady ? ' is-complete' : '')} aria-label={passportReady ? 'Выполнено автоматически' : 'Ожидает подготовки'}>
+                    {passportReady ? <Icon name="check" size={14} /> : '2'}
+                  </span>
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/documents?from=preparation')}>
                   <span className="pp-step-copy"><strong>Паспорт, латиница ФИО и скан разворота</strong><small>{passportNamesReady
@@ -496,8 +500,10 @@ export default function PreparationPage() {
               </div>
 
               <div className="pp-step-row">
-                <span className={'pp-step-indicator' + (allPhotosReady ? ' is-complete' : '')} aria-label={allPhotosReady ? 'Все JPEG подготовлены' : 'Не все JPEG подготовлены'}>
-                  {allPhotosReady ? <Icon name="check" size={14} /> : '4'}
+                <span className="pp-step-marker">
+                  <span className={'pp-step-indicator' + (allPhotosReady ? ' is-complete' : '')} aria-label={allPhotosReady ? 'Все JPEG подготовлены' : 'Не все JPEG подготовлены'}>
+                    {allPhotosReady ? <Icon name="check" size={14} /> : '4'}
+                  </span>
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/photo?participant=' + encodeURIComponent(missingPhotoParticipant?.id || 'applicant'))}>
                   <span className="pp-step-copy"><strong>Пакет фотографий 600 × 600 JPEG</strong><small>Готово {preparedPhotoCount} из {participants.length} фото · {participants.map(person => (person.displayName || person.role) + (preparedPhotoIds.has(person.id) ? ' ✓' : ' — нужно фото')).join(' · ')}</small><small className="pp-step-rule">Официальный формат: 54–240 КБ, фото сделано в течение 6 месяцев до подачи и не использовалось в прошлых циклах.</small></span>
@@ -509,18 +515,20 @@ export default function PreparationPage() {
                 <button type="button" className="pp-step-toggle" aria-label={feeReady ? 'Снять отметку о подготовке карты' : 'Отметить подготовку карты'} onClick={() => setChecklistItem('application_fee_ready', !feeReady)}>
                   <span className={'pp-step-indicator' + (feeReady ? ' is-complete' : '')}>{feeReady ? <Icon name="check" size={14} /> : '5'}</span>
                 </button>
-                <button type="button" className="pp-step-open" onClick={() => window.open(E_DV_URL, '_blank', 'noopener,noreferrer')}>
-                  <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается после отбора.</small></span>
-                  <Icon name="chevron-right" size={17} />
-                </button>
-              </div>
-              <div className="pp-step-followup">
-                <button
-                  type="button"
-                  onClick={() => openTool('/assistant?prompt=' + encodeURIComponent('Какие способы оплаты доступны для официального регистрационного сбора $1 за участие в DV и как безопасно оплатить его на официальном сайте?'))}
-                >
-                  Спросить AI об оплате <span aria-hidden="true">›</span>
-                </button>
+                <div className="pp-step-open pp-step-open--payment">
+                  <button type="button" className="pp-step-payment-main" onClick={() => window.open(E_DV_URL, '_blank', 'noopener,noreferrer')}>
+                    <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается после отбора.</small></span>
+                    <Icon name="chevron-right" size={17} />
+                  </button>
+                  <div className="pp-step-followup">
+                    <button
+                      type="button"
+                      onClick={() => openTool('/assistant?prompt=' + encodeURIComponent('Какие способы оплаты доступны для официального регистрационного сбора $1 за участие в DV и как безопасно оплатить его на официальном сайте?'))}
+                    >
+                      Спросить AI об оплате <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
             {actionMessage && <p className="pp-feedback" role="status">{actionMessage}</p>}
@@ -582,7 +590,7 @@ export default function PreparationPage() {
           </section>
 
           <section className="pp-section">
-            <div className="pp-section-heading"><h2>Сейф Confirmation Number</h2><span className="pp-local-tag">Только на устройстве</span></div>
+            <div className="pp-section-heading pp-confirmation-heading"><div><h2>Сейф Confirmation Number</h2><span className="pp-local-tag">Только на устройстве</span></div></div>
             <form className="pp-confirmation-form" onSubmit={saveConfirmation}>
               <label><span>Confirmation Number · 16 символов</span><input value={confirmationDraft.code} onChange={event => setConfirmationDraft(current => ({ ...current, code: event.target.value.toUpperCase().replace(/\s+/g, '').slice(0, 16) }))} placeholder="YYYYXXXXXXXXXXXX" maxLength={16} autoCapitalize="characters" spellCheck={false} /></label>
               <label><span>Last / Family Name</span><input value={confirmationDraft.lastName} onChange={event => setConfirmationDraft(current => ({ ...current, lastName: event.target.value.slice(0, 80) }))} placeholder="Фамилия точно как в заявке" autoComplete="family-name" /></label>
