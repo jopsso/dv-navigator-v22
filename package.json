@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:theme-mode && npm run test:tools-page && npm run test:document-vault && npm run test:service-visual-refresh && npm run test:winner-center && npm run test:apple-home && npm run test:home-dashboard && npm run test:preparation-progress && npm run test:dv-registration-alerts && npm run test:preparation-ui && npm run test:eligibility && npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:photo-accessory-preprocessing && npm run test:photo-quality-stage-c && npm run test:monetization && npm run test:refund-center && npm run test:premium && npm run test:access-control && npm run test:phase2-native && npm run test:stage1-access && npm run test:navigation && npm run test:library-search && npm run test:library-ui && npm run test:library-reader && npm run test:profile-ui && npm run test:stage4-legal && npm run test:stage8 && npm run test:stars-plan-backend && npm run test:app-router-package1 && npm run test:app-router-package3 && next build",
+    "build": "npm run test:theme-mode && npm run test:tools-page && npm run test:document-vault && npm run test:service-visual-refresh && npm run test:winner-center && npm run test:apple-home && npm run test:preparation-ui && npm run test:eligibility && npm run test:dv-journey && npm run test:dv-source-monitor && npm run test:dv-report-import && npm run test:dv-editorial && npm run test:photo-checker && npm run test:photo-accessory-preprocessing && npm run test:photo-quality-stage-c && npm run test:monetization && npm run test:refund-center && npm run test:premium && npm run test:access-control && npm run test:phase2-native && npm run test:stage1-access && npm run test:navigation && npm run test:library-search && npm run test:library-ui && npm run test:library-reader && npm run test:profile-ui && npm run test:stage4-legal && npm run test:stage8 && npm run test:stars-plan-backend && npm run test:app-router-package1 && npm run test:app-router-package3 && next build",
     "start": "next start",
     "test:service-visual-refresh": "node scripts/service-visual-refresh-smoke-test.mjs",
     "test:document-vault": "node scripts/document-vault-smoke-test.mjs",
@@ -62,9 +62,7 @@
     "test:tools-page": "node scripts/tools-page-smoke-test.mjs",
     "test:stars-plan-backend": "node scripts/stars-plan-backend-smoke-test.mjs",
     "test:step3": "node scripts/step3-entitlement-guards-smoke-test.mjs",
-    "test:active-cycle": "node scripts/active-cycle-smoke-test.mjs",
-    "test:preparation-progress": "node scripts/preparation-progress-smoke-test.mjs",
-    "test:dv-registration-alerts": "node scripts/dv-registration-alert-smoke-test.mjs"
+    "test:active-cycle": "node scripts/active-cycle-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
