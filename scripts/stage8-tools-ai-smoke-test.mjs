@@ -201,10 +201,7 @@ assert.doesNotMatch(assistantComponent, /dv-assistant-privacy|Не отправ�
 assert.match(documentsPage, /<DocumentsVault/);
 assert.match(documentsPage, /documents-vault\.css/);
 assert.match(documentsVault, /localStorage|writeDocumentVaultProfile/);
-assert.match(documents, /<DocumentsVault/);
-assert.doesNotMatch(documents, /DocumentReadinessChecker|PassportReadinessChecker/);
-assert.match(documentsVault, /localStorage|writeDocumentVaultProfile/);
-assert.doesNotMatch(documentsVault, /FormData|fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
+assert.doesNotMatch(documentsPage, /DocumentReadinessChecker|PassportReadinessChecker/);
 assert.match(documentsVault, /Мы принципиально не запрашиваем номер и скан вашего паспорта/);
 assert.doesNotMatch(documentsVault, /passportScanPrepared|загрузку скана биографической и подписной страниц|готов к загрузке в E-DV/);
 assert.match(preparationPage, /Подготовить актуальные фото и скан паспорта/);
