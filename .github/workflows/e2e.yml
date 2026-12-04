@@ -55,6 +55,9 @@ jobs:
       - name: Run GlobalProvider render-isolation regression check
         run: npm run test:global-provider-performance
 
+      - name: Run News route stylesheet regression check
+        run: npm run test:news-route-css
+
       - name: Run Home dashboard regression check
         run: npm run test:home-dashboard
 
