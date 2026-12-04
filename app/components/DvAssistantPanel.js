@@ -85,7 +85,9 @@ export default function DvAssistantPanel({
     : currentPlanId === 'winner_60d' ? 30
       : currentPlanId === 'agency_pack_25' ? 50
         : hasPremiumAccess ? 20 : 2;
-  const dailyLimit = planDefaultLimit;
+  const snapshotMatchesPlan = quotaSnapshot?.planId === currentPlanId
+    && Number.isFinite(Number(quotaSnapshot?.dailyLimit));
+  const dailyLimit = snapshotMatchesPlan ? Number(quotaSnapshot.dailyLimit) : planDefaultLimit;
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [quotaResetAt, setQuotaResetAt] = useState(null);
   const [quotaRemaining, setQuotaRemaining] = useState(
@@ -122,7 +124,8 @@ export default function DvAssistantPanel({
     const snapshotLimit = Number(quotaSnapshot?.dailyLimit);
     if (
       typeof quotaSnapshot?.remaining === 'number' &&
-      snapshotLimit === dailyLimit
+      quotaSnapshot?.planId === currentPlanId &&
+      Number.isFinite(snapshotLimit)
     ) {
       const remaining = Math.max(0, quotaSnapshot.remaining);
       setQuotaRemaining(remaining);
@@ -137,7 +140,7 @@ export default function DvAssistantPanel({
       setQuotaBlocked(false);
       setQuotaResetAt(null);
     }
-  }, [quotaSnapshot, dailyLimit]);
+  }, [quotaSnapshot, dailyLimit, currentPlanId]);
 
   useEffect(() => {
     resizeComposer(composerInputRef.current);
