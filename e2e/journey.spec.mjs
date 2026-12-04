@@ -241,7 +241,7 @@ test('AI assistant keeps Telegram auth and API-backed chat inside the native wra
   await expect(page.locator('.dv-assistant-composer textarea')).toHaveAttribute('maxlength', '1800');
 });
 
-test('Profile uses the new tariff hub, shared cycle settings and account controls', async ({ page }) => {
+test('Profile uses the new tariff hub, single-cycle context and account controls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/profile');
 
@@ -269,8 +269,8 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   await expect(page.locator('.profile-v2-journey-icon')).toHaveCSS('color', 'rgb(10, 132, 255)');
 
   const settings = page.locator('.profile-v2-group').nth(0);
-  await expect(settings).toContainText('Программный цикл по умолчанию');
-  await expect(settings.locator('select')).toHaveValue('DV-2027');
+  await expect(settings).not.toContainText('Программный цикл по умолчанию');
+  await expect(settings.locator('select')).toHaveCount(0);
   await expect(settings).toContainText('Напоминания о важных датах');
   await expect(settings.locator('input[type="checkbox"]')).toBeVisible();
   await expect(settings).toContainText('Сейф и кэш');
@@ -298,28 +298,26 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
 });
 
 
-test('Profile default DV cycle stays synchronized with Eligibility and AI assistant', async ({ page }) => {
-  await page.goto('/profile');
-  const cycleSelect = page.locator('.profile-v2-cycle-select select');
-  await expect(cycleSelect).toHaveValue('DV-2027');
-  await cycleSelect.selectOption('DV-2028');
-
+test('DV-2027 is the only active cycle across Eligibility, AI assistant and News', async ({ page }) => {
   await page.goto('/eligibility');
-  const eligibilityCycle = page.locator('.eligibility-select-wrap select.native-select').first();
-  await expect(eligibilityCycle).toHaveValue('DV-2028');
+  await expect(page.getByRole('heading', { name: 'Допуск к лотерее' })).toBeVisible();
+  await expect(page.getByText('Программный цикл DV')).toHaveCount(0);
+  await expect(page.locator('.eligibility-select-wrap select.native-select').first()).toHaveValue('');
 
   await page.goto('/assistant');
-  await expect(page.locator('.dv-assistant-cycle-control select')).toHaveValue('DV-2028');
+  await expect(page.locator('.dv-assistant-cycle-control')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Почему сейчас DV-2027, а не DV-2028/ })).toBeVisible();
 
-  await page.locator('.dv-assistant-cycle-control select').selectOption('DV-2026');
-  await page.goto('/profile');
-  await expect(page.locator('.profile-v2-cycle-select select')).toHaveValue('DV-2026');
+  await page.goto('/news');
+  await expect(page.locator('.phase4-news-filter')).toHaveCount(0);
+  await expect(page.locator('select.native-select')).toHaveCount(0);
 });
 
-test('DV News uses native cards, cycle filter and official State Department links', async ({ page }) => {
+test('DV News uses native cards for the active cycle and official State Department links', async ({ page }) => {
   await page.goto('/news');
   await expect(page.getByRole('heading', { name: 'Новости DV', exact: true })).toBeVisible();
-  await expect(page.locator('select.native-select')).toBeVisible();
+  await expect(page.locator('.phase4-news-filter')).toHaveCount(0);
+  await expect(page.locator('select.native-select')).toHaveCount(0);
   await expect(page.locator('.phase4-official-links .native-source-item')).toHaveCount(2);
   await expect(page.getByRole('link', { name: /Entrant Status Check/ })).toHaveAttribute('href', 'https://dvprogram.state.gov/');
   await expect(page.getByRole('link', { name: /Visa Bulletin/ })).toHaveAttribute('href', 'https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html');
