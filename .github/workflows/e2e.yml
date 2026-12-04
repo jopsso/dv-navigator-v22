@@ -55,6 +55,12 @@ jobs:
       - name: Run Home dashboard regression check
         run: npm run test:home-dashboard
 
+      - name: Run Library catalog regression check
+        run: npm run test:library-ui
+
+      - name: Run Library reader regression check
+        run: npm run test:library-reader
+
       - name: Run obsolete Profile CSS cleanup check
         run: node scripts/profile-css-cleanup-smoke-test.mjs
 

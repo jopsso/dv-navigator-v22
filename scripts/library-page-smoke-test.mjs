@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const page = read('app/library/page.js');
-const css = read('app/design-system.css');
+const globalCss = read('app/design-system.css');
+const libraryCss = read('app/library/library.css');
+const css = globalCss + '\n' + libraryCss;
+const workflow = read('.github/workflows/e2e.yml');
 const shell = read('app/components/NativeShell.js');
 const e2e = read('e2e/journey.spec.mjs');
 const packageJson = JSON.parse(read('package.json'));
@@ -64,8 +67,12 @@ const checks = [
     e2e.includes('.native-library-page .wizard-header-native') &&
     e2e.includes('На главную') &&
     e2e.includes('has-mobile-nav-only')],
-  ['Library regression suite remains part of the production build',
-    packageJson.scripts.build.includes('npm run test:library-ui') &&
+  ['Library route styles are loaded only with Library pages and checked in CI',
+    page.includes("import './library.css'") &&
+    !globalCss.includes('DV NAVIGATOR LIBRARY HUB') &&
+    !globalCss.includes('.native-app-shell .native-library-page.library-hub .wizard-header-native h2') &&
+    libraryCss.includes('DV NAVIGATOR LIBRARY HUB') &&
+    workflow.includes('npm run test:library-ui') &&
     packageJson.scripts['test:library-ui'] === 'node scripts/library-page-smoke-test.mjs'],
 ];
 
