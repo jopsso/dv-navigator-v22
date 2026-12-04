@@ -36,7 +36,7 @@ assert.equal((page.match(/id: '(?:ivannikov-hearing|passport-fee-rules|why-cycle
 assert.match(page, /DV Navigator — независимый сервис подготовки к лотерее/);
 assert.doesNotMatch(page, /PersonalJourneyCard|personalJourney|greetingTime|apple-home-header|ios-app-grid|DV-2026/);
 assert.ok(page.includes('Почему ближайший цикл называется DV-2027, а не DV-2028'));
-assert.match(page, /Сканы в DV Navigator не загружаются/);
+assert.match(page, /Без загрузки паспортных файлов/);
 assert.doesNotMatch(page, /скан биографической и подписной страниц|скан страниц|загрузка сканов/i);
 
 assert.match(helper, /TASK_IDS = Object\.freeze\(\['eligibility', 'passport', 'family', 'photo', 'fee'\]\)/);
