@@ -913,3 +913,18 @@
     transition: none !important;
   }
 }
+
+
+.dv-vault__winner-locked .dv-vault__note-card button {
+  justify-self: start;
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 15px;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dv-vault__winner-locked .dv-vault__note-card button:active { transform: scale(.985); }

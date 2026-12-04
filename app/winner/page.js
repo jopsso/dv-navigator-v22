@@ -29,7 +29,7 @@ function NativeSpinner({ text }) {
 
 export default function WinnerPage() {
   const router = useRouter();
-  const { session, hasWinnerPlusAccess, accessLoading } = useGlobal();
+  const { session, hasWinnerPlusAccess, accessLoading, openWinnerPaywall, isTelegramMiniApp } = useGlobal();
 
   const winnerChecklistState = useChecklistProgress();
   const winnerChecklist = winnerChecklistState.checkedIds;
@@ -197,7 +197,7 @@ export default function WinnerPage() {
 
     if (!hasWinnerPlusAccess) {
       setWinnerMessage('Нужен Winner Plus.');
-      router.push('/premium');
+      if (!openWinnerPaywall()) router.push('/premium');
       return;
     }
     if (!supabase || !session?.user?.id) return;
@@ -237,7 +237,7 @@ export default function WinnerPage() {
   async function toggleWinnerTask(taskKey) {
     triggerHaptic();
     if (!hasWinnerPlusAccess) {
-      router.push('/premium');
+      if (!openWinnerPaywall()) router.push('/premium');
       return;
     }
     if (!supabase || !session?.user?.id) return;
@@ -292,7 +292,9 @@ export default function WinnerPage() {
             </div>
             <h3>Расширенный маршрут доступен по тарифу Winner Plus</h3>
             <p>Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы.</p>
-            <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>Посмотреть тарифы</button>
+            <button type="button" className="btn-primary" onClick={() => {
+              if (!openWinnerPaywall()) handleNav('premium');
+            }}>{isTelegramMiniApp ? 'Открыть Winner Plus' : 'Посмотреть тарифы'}</button>
           </div>
         ) : winnerContentLoading || (!winnerContent && !winnerContentError) ? (
           <NativeSpinner text="Загружаем защищённые материалы…" />

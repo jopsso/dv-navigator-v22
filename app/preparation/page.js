@@ -102,7 +102,7 @@ async function copyText(value) {
 
 export default function PreparationPage() {
   const router = useRouter();
-  const { session } = useGlobal();
+  const { session, hasWinnerPlusAccess, openWinnerPaywall } = useGlobal();
   const checklist = useChecklistProgress();
   const checkedIds = checklist.checkedIds;
   const replaceCheckedIds = checklist.replace;
@@ -642,7 +642,10 @@ export default function PreparationPage() {
               >
                 {checkedIds.includes('selected_ds260_submitted') ? <Icon name="check" size={14} /> : '2'}
               </button>
-              <div><strong>Заполнить DS-260 для каждого заявителя на визу</strong><p>Ответы сверяйте с паспортами и документами. После отправки сохраните отдельную страницу подтверждения для каждого заявителя.</p><div className="pp-link-row"><a href={CEAC_URL} target="_blank" rel="noreferrer noopener">Открыть CEAC / DS-260 ↗</a><button type="button" onClick={() => openTool('/winner?tab=ds260')}>Маршрут и памятка DS-260</button></div></div>
+              <div><strong>Заполнить DS-260 для каждого заявителя на визу</strong><p>Ответы сверяйте с паспортами и документами. После отправки сохраните отдельную страницу подтверждения для каждого заявителя.</p><div className="pp-link-row"><a href={CEAC_URL} target="_blank" rel="noreferrer noopener">Открыть CEAC / DS-260 ↗</a><button type="button" onClick={() => {
+                    if (!hasWinnerPlusAccess && openWinnerPaywall({ onPaid: () => openTool('/winner?tab=ds260') })) return;
+                    openTool('/winner?tab=ds260');
+                  }}>Маршрут и памятка DS-260</button></div></div>
             </article>
             <article className="pp-selected-card">
               <button
@@ -668,7 +671,10 @@ export default function PreparationPage() {
               >
                 {checkedIds.includes('selected_interview_prepared') ? <Icon name="check" size={14} /> : '4'}
               </button>
-              <div><strong>Подготовиться к медосмотру и интервью</strong><p>Используйте список уполномоченных врачей и требования именно вашего консульства. Возьмите оригиналы документов и подтверждения DS-260.</p><button type="button" onClick={() => openTool('/winner?tab=interview')}>Открыть маршрут подготовки</button></div>
+              <div><strong>Подготовиться к медосмотру и интервью</strong><p>Используйте список уполномоченных врачей и требования именно вашего консульства. Возьмите оригиналы документов и подтверждения DS-260.</p><button type="button" onClick={() => {
+                  if (!hasWinnerPlusAccess && openWinnerPaywall({ onPaid: () => openTool('/winner?tab=interview') })) return;
+                  openTool('/winner?tab=interview');
+                }}>Открыть маршрут подготовки</button></div>
             </article>
           </div>
         </>

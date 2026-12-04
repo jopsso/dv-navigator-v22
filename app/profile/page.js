@@ -74,6 +74,7 @@ export default function ProfilePage() {
     aiQuotaSnapshot,
     selectedCycle,
     setSelectedCycle,
+    openMainPaywall,
   } = useGlobal();
 
   const checklist = useChecklistProgress();
@@ -460,7 +461,9 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <button type="button" className="profile-v2-plan-action" onClick={() => handleNav('/premium')}>
+          <button type="button" className="profile-v2-plan-action" onClick={() => {
+            if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
+          }}>
             {isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
             <ChevronIcon />
           </button>

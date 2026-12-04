@@ -68,7 +68,8 @@ assert.match(photoPage, /item\.finalTechnicalReport\.checks \|\| \[\]/,
 assert.match(photoPage, /photo-family-full-report[\s\S]*item\.finalTechnicalReport\.checks \|\| \[\]/,
   'technical file findings are shown only inside the unified collapsed AI report');
 assert.match(photoPage, /if \(!hasPremiumAccess \|\| photoBatchRunRef\.current \|\| familyExportBusy\) return/);
-assert.match(photoPage, /if \(!hasPhotoPassAccess\)/);
+assert.match(photoPage, /if \(!hasPhotoPassAccess && !purchaseConfirmed\)/);
+assert.match(photoPage, /downloadDvPhoto\(\{ blobOverride: preparedBlob, purchaseConfirmed: true \}\)/);
 assert.match(photoPage, /Подготовить файл для DV/);
 assert.match(photoPage, /Техническая и визуальная проверка остаётся бесплатной|photo-result-overview/);
 assert.match(photoPage, /photo_pass_7d/);

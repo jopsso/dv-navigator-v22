@@ -22,6 +22,9 @@ export function GlobalProvider({ children }) {
   const [displayName, setDisplayName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
+  const [currentPlanId, setCurrentPlanId] = useState('free');
+  const [paywallRequest, setPaywallRequest] = useState(null);
+  const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(false);
   const [accessClock, setAccessClock] = useState(Date.now());
   const [premiumTermsAccepted, setPremiumTermsAccepted] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
@@ -177,6 +180,10 @@ export function GlobalProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    setIsTelegramMiniApp(Boolean(window.Telegram?.WebApp?.initData));
+  }, []);
+
+  useEffect(() => {
     const timer = window.setInterval(() => setAccessClock(Date.now()), 30000);
     return () => window.clearInterval(timer);
   }, []);
@@ -233,6 +240,7 @@ export function GlobalProvider({ children }) {
 
     if (!supabase || !userId) {
       setIsAdmin(false);
+      setCurrentPlanId('free');
       setPremiumEntitlements([]);
       setDisplayName('');
       setAccessLoading(false);
@@ -259,18 +267,21 @@ export function GlobalProvider({ children }) {
       if (requestId !== accessRequestRef.current) return { ok: false, stale: true };
       if (!accessResponse.ok || !accessResponse.payload?.ok) {
         setIsAdmin(false);
+        setCurrentPlanId('free');
         setPremiumEntitlements([]);
         setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
         return { ok: false };
       }
 
       setIsAdmin(accessResponse.payload.isAdmin === true);
+      setCurrentPlanId(accessResponse.payload.planId || 'free');
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
       return { ok: true, planId: accessResponse.payload.planId || 'free' };
     } catch {
       if (requestId === accessRequestRef.current) {
         setIsAdmin(false);
+        setCurrentPlanId('free');
         setPremiumEntitlements([]);
       }
       return { ok: false };
@@ -281,6 +292,7 @@ export function GlobalProvider({ children }) {
 
   useEffect(() => {
     setIsAdmin(false);
+    setCurrentPlanId('free');
     setPremiumEntitlements([]);
     setDisplayName('');
 
@@ -301,6 +313,34 @@ export function GlobalProvider({ children }) {
 
   const derivedAccess = deriveDvAccess(premiumEntitlements, isAdmin, accessClock);
 
+  const openMainPaywall = useCallback((options = {}) => {
+    const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
+    if (!initData) return false;
+    triggerHaptic();
+    setPremiumTermsAccepted(false);
+    const allowedTriggers = ['photo_export', 'ai_limit', 'library_lock', 'profile'];
+    setPaywallRequest({
+      kind: 'main',
+      trigger: allowedTriggers.includes(options.trigger) ? options.trigger : 'photo_export',
+      onPaid: typeof options.onPaid === 'function' ? options.onPaid : null,
+    });
+    return true;
+  }, []);
+
+  const openWinnerPaywall = useCallback((options = {}) => {
+    const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
+    if (!initData) return false;
+    triggerHaptic();
+    setPremiumTermsAccepted(false);
+    setPaywallRequest({
+      kind: 'winner',
+      onPaid: typeof options.onPaid === 'function' ? options.onPaid : null,
+    });
+    return true;
+  }, []);
+
+  const closePaywall = useCallback(() => setPaywallRequest(null), []);
+
   return (
     <GlobalContext.Provider value={{
       session,
@@ -309,6 +349,12 @@ export function GlobalProvider({ children }) {
       setDisplayName,
       isAdmin,
       premiumEntitlements,
+      currentPlanId,
+      paywallRequest,
+      isTelegramMiniApp,
+      openMainPaywall,
+      openWinnerPaywall,
+      closePaywall,
       accessClock,
       accessLoading,
       refreshAccessData,

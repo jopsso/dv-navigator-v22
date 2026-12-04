@@ -35,7 +35,7 @@ function NativeSpinner({ text }) {
 
 export default function LibraryPage() {
   const router = useRouter();
-  const { session, hasPremiumAccess, accessLoading } = useGlobal();
+  const { session, hasPremiumAccess, accessLoading, openMainPaywall } = useGlobal();
 
   const [premiumLibraryGuides, setPremiumLibraryGuides] = useState([]);
   const [premiumLibraryNotice, setPremiumLibraryNotice] = useState(null);
@@ -236,7 +236,9 @@ export default function LibraryPage() {
             <div className="bento-icon"><Icon name="lock" size={28} /></div>
             <h3>Библиотека Premium</h3>
             <p>Полная база знаний по подаче заявки, документам и этапам получения DV-визы. Доступно по подписке Premium или Winner Plus.</p>
-            <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>
+            <button type="button" className="btn-primary" onClick={() => {
+              if (!openMainPaywall({ trigger: 'library_lock' })) handleNav('premium');
+            }}>
               Посмотреть тарифы
             </button>
           </div>

@@ -542,7 +542,7 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
 
 
 export default function PhotoPage() {
-  const { hasPhotoPassAccess, hasPremiumAccess } = useGlobal();
+  const { hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
 
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
@@ -1125,9 +1125,9 @@ export default function PhotoPage() {
     }
   }
 
-  async function downloadDvPhoto({ share = false } = {}) {
-    if (!hasPhotoPassAccess) { setPhotoDownloadMessage('Экспорт доступен в тарифе Photo Pass или выше.'); return; }
-    const blob = photoExportBlob;
+  async function downloadDvPhoto({ share = false, blobOverride = null, purchaseConfirmed = false } = {}) {
+    if (!hasPhotoPassAccess && !purchaseConfirmed) { setPhotoDownloadMessage('Экспорт доступен в тарифе «1 Заявитель» или выше.'); return; }
+    const blob = blobOverride || photoExportBlob;
     if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return; }
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
 
@@ -1187,12 +1187,12 @@ export default function PhotoPage() {
     }
   }
 
-  async function exportDvPhoto() {
-    if (!hasPhotoPassAccess) {
-      setPhotoExportMessage('Формирование файла доступно в тарифе Photo Pass или выше.');
-      return;
+  async function exportDvPhoto({ purchaseConfirmed = false } = {}) {
+    if (!hasPhotoPassAccess && !purchaseConfirmed) {
+      setPhotoExportMessage('Формирование файла доступно в тарифе «1 Заявитель» или выше.');
+      return null;
     }
-    if (photoExportRunRef.current) return;
+    if (photoExportRunRef.current) return null;
 
     photoExportRunRef.current = true;
     setPhotoExportBusy(true);
@@ -1279,8 +1279,10 @@ export default function PhotoPage() {
         requirementsVerifiedOn: PHOTO_DV_REQUIREMENTS.verifiedOn,
       });
       setPhotoExportMessage('');
+      return outputBlob;
     } catch (error) {
       setPhotoExportMessage(error?.message || 'Ошибка обработки.');
+      return null;
     } finally {
       setPhotoExportBusy(false);
       photoExportRunRef.current = false;
@@ -1951,10 +1953,31 @@ export default function PhotoPage() {
                     {!photoExportUrl && <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
                       <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
                       <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
-                      {(!hasPhotoPassAccess || !hasPremiumAccess) && <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
-                        ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
-                        ...(!hasPremiumAccess ? [{productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}] : [])
-                      ]}/>}
+                      {(!hasPhotoPassAccess || !hasPremiumAccess) && (
+                        isTelegramMiniApp ? (
+                          <button
+                            type="button"
+                            className="photo-result-purchase-export dv-photo-paywall-trigger"
+                            onClick={() => {
+                              const opened = openMainPaywall({
+                                trigger: 'photo_export',
+                                onPaid: async () => {
+                                  const preparedBlob = await exportDvPhoto({ purchaseConfirmed: true });
+                                  if (preparedBlob) await downloadDvPhoto({ blobOverride: preparedBlob, purchaseConfirmed: true });
+                                },
+                              });
+                              if (!opened) setPhotoExportMessage('Откройте Mini App через Telegram, чтобы продолжить.');
+                            }}
+                          >
+                            Выбрать доступ к экспорту фото
+                          </button>
+                        ) : (
+                          <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
+                            ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
+                            ...(!hasPremiumAccess ? [{productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}] : [])
+                          ]}/>
+                        )
+                      )}
                       {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Подготовить готовый JPEG'}</button>}
                     </section>}
                   </div>
