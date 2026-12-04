@@ -28,6 +28,8 @@ const checks = [
   ['Admin and active Pro accounts get full photo access and the tariff overview action',
     page.includes('const hasFullPhotoAccess = isAdmin || hasPremiumAccess;') &&
     page.includes("'Полный доступ · до 8 человек'") &&
+    page.includes("const hasEightPersonPhotoAccess = isAdmin || ['family_season', 'winner_60d'].includes(currentPlanId);") &&
+    page.includes("'Полный доступ · до ' + agencyProfileLimit + ' клиентских мест'") &&
     page.includes('if (hasFullPhotoAccess)') &&
     page.includes("handleNav('/premium')") &&
     page.includes("'Тарифы и условия'")],

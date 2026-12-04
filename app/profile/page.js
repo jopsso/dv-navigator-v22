@@ -273,17 +273,19 @@ export default function ProfilePage() {
 
   const cycleValue = ACTIVE_PROGRAM_CYCLE;
   const hasFullPhotoAccess = isAdmin || hasPremiumAccess;
-  const familyAccessLabel = hasFullPhotoAccess
+  const hasEightPersonPhotoAccess = isAdmin || ['family_season', 'winner_60d'].includes(currentPlanId);
+  const agencyProfileLimit = Number(premiumEntitlements.find((item) => item?.plan_id === 'agency_pack_25' && item?.status === 'active')?.max_profiles) || 25;
+  const familyAccessLabel = hasEightPersonPhotoAccess
     ? 'Полный доступ · до 8 человек'
-    : isTelegramMiniApp
-      ? currentPlanId === 'free'
-        ? 'Только диагностика'
-        : currentPlanId === 'solo_season'
-          ? 'Безлимит для 1 человека'
-          : currentPlanId === 'agency_pack_25'
-            ? 'До ' + (Number(premiumEntitlements.find((item) => item?.plan_id === currentPlanId && item?.status === 'active')?.max_profiles) || 25) + ' клиентских мест'
+    : currentPlanId === 'agency_pack_25'
+      ? 'Полный доступ · до ' + agencyProfileLimit + ' клиентских мест'
+      : isTelegramMiniApp
+        ? currentPlanId === 'free'
+          ? 'Только диагностика'
+          : currentPlanId === 'solo_season'
+            ? 'Безлимит для 1 человека'
             : 'До 8 членов семьи'
-      : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
+        : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
     telegramUser?.username ? 'Мой Telegram: @' + telegramUser.username + '.' : 'Я обращаюсь со своего аккаунта Telegram.'
