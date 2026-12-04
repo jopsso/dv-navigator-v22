@@ -299,7 +299,7 @@ function GuideReaderPage() {
 
   const toc = sections.map((section, index) => ({ title: section.heading, index }));
   const activeChapterTitle = sections[activeSection]?.heading || guide.title;
-  const formattedChapterTitle = activeChapterTitle.replace(/^ГЛАВА\\s+\\d+\\s*/i, '');
+  const formattedChapterTitle = activeChapterTitle;
 
   return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px` }}>
     <header className="guide-reader-toolbar guide-reader-toolbar--compact">
