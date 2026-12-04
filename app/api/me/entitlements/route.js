@@ -44,6 +44,22 @@ export async function GET(request) {
   const nextResetAt = new Date(now.getTime() + DAY_MS).toISOString();
 
   // Scoped, row-locking UPDATEs keep expiry/reset state authoritative for this user.
+  // Backfill legacy null statuses before applying the current-state transitions.
+  const { error: legacyExpiredError } = await admin.from('dv_user_entitlements')
+    .update({ status: 'expired', updated_at: nowIso })
+    .eq('user_id', user.id).is('status', null).lte('expires_at', nowIso);
+  if (legacyExpiredError) {
+    console.error('DV legacy entitlement expiry update failed:', legacyExpiredError.message);
+    return NextResponse.json({ ok: false, error: 'Не удалось обновить старые записи доступа.' }, { status: 503, headers: noStore });
+  }
+  const { error: legacyActiveError } = await admin.from('dv_user_entitlements')
+    .update({ status: 'active', updated_at: nowIso })
+    .eq('user_id', user.id).is('status', null).gt('expires_at', nowIso);
+  if (legacyActiveError) {
+    console.error('DV legacy entitlement activation failed:', legacyActiveError.message);
+    return NextResponse.json({ ok: false, error: 'Не удалось обновить старые записи доступа.' }, { status: 503, headers: noStore });
+  }
+
   const { error: expiryError } = await admin.from('dv_user_entitlements')
     .update({ status: 'expired', updated_at: nowIso })
     .eq('user_id', user.id).eq('status', 'active').lte('expires_at', nowIso);
