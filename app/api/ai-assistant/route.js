@@ -181,6 +181,37 @@ export async function POST(request) {
     const row = Array.isArray(result.data) ? result.data[0] : result.data;
     return row?.ok === true;
   }
+
+  async function getCommittedQuotaSnapshot() {
+    const result = await admin.rpc('get_dv_plan_ai_quota_snapshot', {
+      p_user_id: userId,
+      p_plan_id: quotaConfig.planId,
+      p_quota_type: quotaConfig.quotaType,
+      p_quota_limit: quotaConfig.quotaLimit,
+      p_is_admin: adminResult.data === true,
+    });
+    if (result.error) {
+      console.error('DV assistant quota snapshot refresh failed:', result.error.message);
+      return {
+        remaining,
+        dailyLimit,
+        packageRemaining: null,
+        freeRemaining: 0,
+        resetsAt: quotaRow?.resets_at || null,
+      };
+    }
+    const row = Array.isArray(result.data) ? result.data[0] : result.data;
+    const packageRemaining = row?.package_remaining == null ? null : Math.max(0, Number(row.package_remaining));
+    return {
+      remaining: Math.max(0, Number(row?.remaining ?? remaining)),
+      dailyLimit,
+      packageRemaining,
+      freeRemaining: quotaType === 'lifetime_bonus'
+        ? Math.max(0, Number(row?.remaining ?? 0) - Number(packageRemaining || 0))
+        : quotaType === 'lifetime' ? Math.max(0, Number(row?.remaining ?? 0)) : 0,
+      resetsAt: row?.resets_at || quotaRow?.resets_at || null,
+    };
+  }
   const quotaType = quotaConfig.quotaType;
   const quotaLabel = quotaType === 'daily'
     ? dailyLimit + ' вопросов в сутки'
@@ -205,6 +236,8 @@ export async function POST(request) {
       planId: quotaConfig.planId,
       accessTier,
       upgradeRequired: quotaConfig.planId === 'free' || quotaConfig.planId === 'solo_season',
+      packageRemaining: 0,
+      freeRemaining: 0,
       resetsAt: quotaRow?.resets_at || null,
     }, { status: 402, headers: noStore });
   }
@@ -220,17 +253,20 @@ export async function POST(request) {
       await releaseReservation();
       return jsonError('Не удалось подтвердить списание вопроса. Попробуйте ещё раз.', 503);
     }
+    const snapshot = await getCommittedQuotaSnapshot();
     return NextResponse.json({
       ok: true,
       answer: status.answer,
       sources: buildStatusSourceList(liveSources),
-      remaining,
-      dailyLimit,
+      remaining: snapshot.remaining,
+      dailyLimit: snapshot.dailyLimit,
+      packageRemaining: snapshot.packageRemaining,
+      freeRemaining: snapshot.freeRemaining,
       quotaType,
       quotaLabel,
       planId: quotaConfig.planId,
       accessTier,
-      resetsAt: quotaRow?.resets_at || null,
+      resetsAt: snapshot.resetsAt,
     }, { headers: noStore });
   }
 
@@ -316,6 +352,7 @@ export async function POST(request) {
     return jsonError('Не удалось подтвердить использование вопроса. Попробуйте ещё раз.', 503);
   }
 
+  const snapshot = await getCommittedQuotaSnapshot();
   const safeSources = sources.map(source => ({
     citation: source.citation,
     title: source.title,
@@ -329,11 +366,14 @@ export async function POST(request) {
     ok: true,
     answer,
     sources: safeSources,
-    remaining,
-    dailyLimit,
+    remaining: snapshot.remaining,
+    dailyLimit: snapshot.dailyLimit,
+    packageRemaining: snapshot.packageRemaining,
+    freeRemaining: snapshot.freeRemaining,
     quotaType,
     quotaLabel,
     planId: quotaConfig.planId,
     accessTier,
+    resetsAt: snapshot.resetsAt,
   }, { headers: noStore });
 }
