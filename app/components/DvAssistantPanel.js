@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from './AppUi';
 import { useGlobal } from '../GlobalProvider';
 import QuickPurchasePanel from './QuickPurchasePanel';
+import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 
 function sourceFreshness(source) {
   const date = source.lastVerifiedAt
@@ -18,6 +19,7 @@ function sourceFreshness(source) {
 }
 
 const STARTER_QUESTIONS = [
+  'Почему сейчас DV-2027, а не DV-2028?',
   'Какие документы обычно готовят после отбора?',
   'Когда требуется справка о несудимости?',
   'Как проверять актуальность Visa Bulletin?',
@@ -73,14 +75,12 @@ function resizeComposer(element) {
 
 export default function DvAssistantPanel({
   session,
-  cycle = 'DV-2027',
-  selectedCycle: selectedCycleProp,
-  onCycleChange,
+  cycle = ACTIVE_PROGRAM_CYCLE,
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
   const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId, aiQuotaSnapshot: sharedQuotaSnapshot, updateAiQuotaSnapshot, aiQuotaSnapshot } = useGlobal();
-  const selectedCycle = selectedCycleProp || cycle;
+  const selectedCycle = ACTIVE_PROGRAM_CYCLE;
   const activeQuotaSnapshot = quotaSnapshot || sharedQuotaSnapshot;
   const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
   const dailyLimit = Number(activeQuotaSnapshot?.dailyLimit) || (isTelegramMiniApp
@@ -310,18 +310,6 @@ export default function DvAssistantPanel({
           Сервисы
         </Link>
         <div className="dv-assistant-header-actions">
-          <label className="dv-assistant-cycle-control">
-            <select
-              aria-label="Цикл программы"
-              value={selectedCycle}
-              onChange={event => onCycleChange?.(event.target.value)}
-              disabled={busy}
-            >
-              <option value="DV-2026">DV-2026</option>
-              <option value="DV-2027">DV-2027</option>
-              <option value="DV-2028">DV-2028</option>
-            </select>
-          </label>
           {messages.length > 0 && (
             <button
               className="dv-assistant-new-chat"
