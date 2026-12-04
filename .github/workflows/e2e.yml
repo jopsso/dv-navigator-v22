@@ -79,3 +79,9 @@ jobs:
 
       - name: Run browser end-to-end tests
         run: npm run test:e2e
+
+      - name: Measure live production routes after main updates
+        if: github.event_name == 'push'
+        env:
+          PLAYWRIGHT_BASE_URL: https://dv-navigator-v22.vercel.app
+        run: npx playwright test e2e/performance-baseline.spec.mjs --workers=1
