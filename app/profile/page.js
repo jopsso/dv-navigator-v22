@@ -210,7 +210,7 @@ export default function ProfilePage() {
       ? 'Осталось ' + (quotaRemaining ?? 2) + ' из 2 вопросов'
       : currentPlanId === 'solo_season'
         ? Number(aiQuotaSnapshot?.freeRemaining) > 0
-          ? 'Осталось ' + Number(aiQuotaSnapshot.freeRemaining) + ' бесплатных · 5 в пакете'
+          ? 'Бесплатные: ' + Number(aiQuotaSnapshot.freeRemaining) + ' · пакет: ' + Math.max(0, Number(aiQuotaSnapshot?.packageRemaining ?? 5)) + ' из 5'
           : 'Осталось ' + (Number(aiQuotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
         : 'Осталось ' + (quotaRemaining ?? planQuotaLimit) + ' из ' + planQuotaLimit + ' вопросов сегодня';
 
