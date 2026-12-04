@@ -2,8 +2,9 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { triggerHaptic } from '../GlobalProvider';
+import { triggerHaptic, useGlobal } from '../GlobalProvider';
 import { Icon } from './AppUi';
+import PaywallSheetHost from './PaywallSheetHost';
 
 const navItems = [
   { id: '', label: 'Главная', short: 'Главная', icon: 'home' },
@@ -26,6 +27,7 @@ function PremiumNavIcon({ name, active }) {
 export default function NativeShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { paywallRequest } = useGlobal();
   const currentRoute = pathname.split('/')[1] || '';
 
   useEffect(() => {
@@ -49,11 +51,13 @@ export default function NativeShell({ children }) {
   };
 
   const shellClassName = 'app-shell native-app-shell'
+    + (paywallRequest ? ' is-paywall-open' : '')
     + (currentRoute === 'photo' ? ' photo-entry-shell' : '')
     + (currentRoute === 'assistant' ? ' assistant-app-shell' : '')
     + (currentRoute === 'documents' ? ' documents-app-shell' : '');
 
   return (
+    <>
     <div className={shellClassName}>
       <aside className="sidebar">
         <div style={{ padding: '24px 16px' }}>
@@ -111,7 +115,7 @@ export default function NativeShell({ children }) {
         </div>
       </main>
 
-      <nav className={'mobile-nav' + (currentRoute === 'photo' ? ' photo-mobile-nav' : '')} aria-label="Основная навигация">
+      <nav className={'mobile-nav' + (currentRoute === 'photo' ? ' photo-mobile-nav' : '')} aria-label="Основная навигация" aria-hidden={Boolean(paywallRequest)}>
         {navItems.map(item => (
           <button
             type="button"
@@ -127,5 +131,7 @@ export default function NativeShell({ children }) {
         ))}
       </nav>
     </div>
+    <PaywallSheetHost />
+    </>
   );
 }
