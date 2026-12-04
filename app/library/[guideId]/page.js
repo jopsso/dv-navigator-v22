@@ -58,7 +58,7 @@ function renderHighlightedText(value) {
 }
 
 function GuideReaderPage() {
-  const { hasPremiumAccess, openMainPaywall } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
   const params = useParams();
   const guideId = typeof params?.guideId === 'string' ? params.guideId : '';
   const [guide, setGuide] = useState(null);
@@ -134,7 +134,10 @@ function GuideReaderPage() {
 
         const requestWithToken = (url, token) => fetch(url, {
           method: 'GET',
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(isTelegramMiniApp ? { 'x-dv-client': 'telegram-mini-app' } : {}),
+          },
           cache: 'no-store',
           signal: controller.signal,
         });
@@ -190,7 +193,7 @@ function GuideReaderPage() {
       active = false;
       controller.abort();
     };
-  }, [guideId, retry]);
+  }, [guideId, retry, isTelegramMiniApp]);
 
   useEffect(() => {
     if (status !== 'ready' || !guideId) return undefined;
