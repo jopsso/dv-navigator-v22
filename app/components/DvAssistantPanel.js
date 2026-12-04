@@ -79,9 +79,13 @@ export default function DvAssistantPanel({
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
-  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId } = useGlobal();
   const selectedCycle = selectedCycleProp || cycle;
-  const dailyLimit = hasPremiumAccess ? 20 : 2;
+  const planDefaultLimit = currentPlanId === 'solo_season' ? 7
+    : currentPlanId === 'winner_60d' ? 30
+      : currentPlanId === 'agency_pack_25' ? 50
+        : hasPremiumAccess ? 20 : 2;
+  const dailyLimit = planDefaultLimit;
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [quotaResetAt, setQuotaResetAt] = useState(null);
   const [quotaRemaining, setQuotaRemaining] = useState(
@@ -97,9 +101,17 @@ export default function DvAssistantPanel({
   const threadRef = useRef(null);
   const composerInputRef = useRef(null);
 
-  const remainingLabel = quotaRemaining !== null
-    ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов'
-    : 'До ' + dailyLimit + ' вопросов в сутки';
+  const remainingLabel = currentPlanId === 'free'
+    ? (quotaRemaining !== null
+        ? 'Осталось ' + quotaRemaining + ' бесплатных вопросов'
+        : 'Осталось 2 бесплатных вопроса')
+    : currentPlanId === 'solo_season'
+      ? Number(quotaSnapshot?.freeRemaining) > 0
+        ? 'Осталось ' + Number(quotaSnapshot.freeRemaining) + ' бесплатных вопроса'
+        : 'Осталось ' + Math.max(0, Number(quotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
+      : quotaRemaining !== null
+        ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов сегодня'
+        : 'До ' + dailyLimit + ' вопросов сегодня';
 
   useEffect(() => {
     const preparedPrompt = new URLSearchParams(window.location.search).get('prompt');
@@ -164,7 +176,7 @@ export default function DvAssistantPanel({
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok || !payload?.ok) {
-        if (response.status === 429) {
+        if (response.status === 402 || response.status === 429) {
           const receivedLimit = Number(payload?.dailyLimit) || dailyLimit;
           const upgradeRequired = Boolean(payload?.upgradeRequired) && !hasPremiumAccess;
           if (upgradeRequired && isTelegramMiniApp) {
@@ -180,6 +192,10 @@ export default function DvAssistantPanel({
           onQuotaUpdate?.({
             remaining: 0,
             dailyLimit: receivedLimit,
+            packageRemaining: 0,
+            freeRemaining: 0,
+            planId: payload?.planId || currentPlanId,
+            quotaType: payload?.quotaType || quotaSnapshot?.quotaType || 'lifetime',
             accessTier: payload?.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
             upgradeRequired,
             resetsAt: payload?.resetsAt || null,
@@ -201,6 +217,10 @@ export default function DvAssistantPanel({
         onQuotaUpdate?.({
           remaining: payload.remaining,
           dailyLimit: receivedLimit,
+          packageRemaining: typeof payload.packageRemaining === 'number' ? payload.packageRemaining : null,
+          freeRemaining: typeof payload.freeRemaining === 'number' ? payload.freeRemaining : 0,
+          planId: payload.planId || currentPlanId,
+          quotaType: payload.quotaType || quotaSnapshot?.quotaType || 'lifetime',
           accessTier: payload.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
           upgradeRequired: false,
           resetsAt: payload.resetsAt || null,
@@ -312,7 +332,7 @@ export default function DvAssistantPanel({
                 <button
                   type="button"
                   key={item}
-                  disabled={!session?.access_token || busy}
+                  disabled={!session?.access_token || busy || (quotaBlocked && quotaRemaining === 0)}
                   onClick={() => handleStarterQuestion(item)}
                 >
                   <span>{item}</span>
@@ -408,7 +428,7 @@ export default function DvAssistantPanel({
               className={question.trim() ? 'is-ready' : ''}
               type="submit"
               aria-label="Отправить вопрос"
-              disabled={!session?.access_token || busy || !question.trim()}
+              disabled={!session?.access_token || busy || !question.trim() || (quotaBlocked && quotaRemaining === 0)}
             >
               {busy ? <Icon name="clock" size={18} /> : <SendArrowIcon />}
             </button>
