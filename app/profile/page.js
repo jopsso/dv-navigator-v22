@@ -189,8 +189,12 @@ export default function ProfilePage() {
     agency_pack_25: 'Агентство 25',
     admin: 'Полный доступ',
   };
+  const isLegacyPhotoPass = isTelegramMiniApp
+    && currentPlanId === 'solo_season'
+    && entitlementSummary?.current?.tier === 'photo_pass'
+    && !entitlementSummary?.current?.plan_id;
   const planTitle = isTelegramMiniApp
-    ? (isAdmin ? 'Полный доступ' : planNames[currentPlanId] || 'Базовый (Бесплатный)')
+    ? (isAdmin ? 'Полный доступ' : isLegacyPhotoPass ? 'Фото-пропуск' : planNames[currentPlanId] || 'Базовый (Бесплатный)')
     : getPlanTitle(activeEntitlement, isAdmin);
   const planQuotaLimit = isTelegramMiniApp
     ? currentPlanId === 'solo_season' ? 5
@@ -286,7 +290,7 @@ export default function ProfilePage() {
     : currentPlanId === 'free'
       ? 'Только диагностика · экспорт закрыт'
       : currentPlanId === 'solo_season'
-        ? 'Безлимит для 1 человека'
+        ? isLegacyPhotoPass ? 'Экспорт фото для 1 человека' : 'Безлимит для 1 человека'
         : currentPlanId === 'agency_pack_25'
           ? 'Использовано ' + profileUsed + ' из ' + Math.max(25, profileMax || 25) + ' мест'
           : 'Безлимитный экспорт · до ' + Math.max(1, profileMax || 8) + ' человек · использовано ' + profileUsed;
@@ -477,9 +481,11 @@ export default function ProfilePage() {
             </span>
           </div>
           {isTelegramMiniApp
-            ? currentPlanId === 'solo_season' || currentPlanId === 'family_season'
-              ? <p className="profile-v2-expiry">Сезон DV-2027 · действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
-              : ['winner_60d','agency_pack_25'].includes(currentPlanId) && <p className="profile-v2-expiry">Действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
+            ? isLegacyPhotoPass
+              ? <p className="profile-v2-expiry">Фото-пропуск · действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
+              : currentPlanId === 'solo_season' || currentPlanId === 'family_season'
+                ? <p className="profile-v2-expiry">Сезон DV-2027 · действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
+                : ['winner_60d','agency_pack_25'].includes(currentPlanId) && <p className="profile-v2-expiry">Действует до {new Date(entitlementSummary?.expires_at || activeEntitlement?.expires_at || '').toLocaleDateString('ru-RU')}</p>
             : activeEntitlement && <p className="profile-v2-expiry">Сезон DV-2027 · Активен</p>}
 
           <div className="profile-v2-plan-metrics">
