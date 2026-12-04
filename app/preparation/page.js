@@ -530,6 +530,9 @@ export default function PreparationPage() {
                     )}
                     <a href={E_DV_URL} target="_blank" rel="noreferrer noopener">Официальный сайт E-DV ↗</a>
                   </div>
+                  {!isTelegramMiniApp && (
+                    <p className="pp-payment-guide-status" id="pp-payment-guide-status">Памятка готовится. Ссылка появится после публикации гайда.</p>
+                  )}
                 </div>
               </div>
             </div>
