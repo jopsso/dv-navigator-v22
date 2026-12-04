@@ -19,7 +19,7 @@ import { Icon } from './components/AppUi';
 const NEWS_ITEMS = [
   {
     id: 'ivannikov-hearing',
-    title: 'Слушания по иску Ivannikov v. Rubio назначены на 11 декабря',
+    title: 'Слушание по делу Ivannikov v. Rubio назначено на 11 декабря',
     meta: 'Суд и сроки · 4 дек',
     summary: 'Рассмотрение ходатайства о предварительном запрете назначено на 11 декабря 2026 года, 10:00. Это дата судебного слушания, а не открытия регистрации DV-2027.',
     href: 'https://www.drdocket.com/case/ivan-ivannikov-v-marco-rubio-cacd-2026',
@@ -53,20 +53,23 @@ function getPlanLabel(isAdmin, planId) {
   return 'Базовый';
 }
 
-function getAiQuotaLabel(snapshot, planId) {
+function getAiQuotaLabel(snapshot, planId, isAdmin) {
+  if (isAdmin) return 'Доступ администратора';
   const hasRemaining = snapshot?.remaining !== null && snapshot?.remaining !== undefined && Number.isFinite(Number(snapshot.remaining));
   const remaining = hasRemaining ? Number(snapshot.remaining) : null;
   const dailyLimit = Number(snapshot?.dailyLimit);
   if (hasRemaining) {
     if (remaining <= 0) return 'Лимит вопросов исчерпан';
-    if (Number.isFinite(dailyLimit) && dailyLimit > 0) return 'Осталось ' + remaining + ' · ' + dailyLimit + '/день';
+    if (planId === 'free') return 'Осталось ' + remaining + ' бесплатных вопросов';
+    if (planId === 'solo_season') return 'Осталось ' + remaining + ' из 7 на сезон';
+    if (Number.isFinite(dailyLimit) && dailyLimit > 0) return 'Осталось ' + remaining + ' из ' + dailyLimit + ' сегодня';
     return 'Осталось ' + remaining + ' вопросов';
   }
   if (planId === 'family_season') return '20 вопросов/день';
   if (planId === 'winner_60d') return '30 вопросов/день';
   if (planId === 'agency_pack_25') return '50 вопросов/день';
-  if (planId === 'solo_season') return 'До 7 вопросов на сезон';
-  return 'Осталось 2 вопроса';
+  if (planId === 'solo_season') return '5 в пакете + 2 бесплатно';
+  return 'Осталось 2 бесплатных вопроса';
 }
 
 export default function HomePage() {
@@ -182,8 +185,10 @@ export default function HomePage() {
       : 'DV-2027 пока не открыта: прежний судебный приказ об открытии регистрации приостановлен. Слушание по делу Ivannikov v. Rubio — 11 декабря 2026 года; это не дата старта.';
 
   const planLabel = getPlanLabel(isAdmin, currentPlanId);
-  const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId);
+  const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId, isAdmin);
   const isFree = !isAdmin && (!currentPlanId || currentPlanId === 'free');
+  const showSeasonOffer = !isAdmin && ['solo_season', 'family_season'].includes(currentPlanId);
+  const offerKind = isFree ? 'family' : showSeasonOffer ? 'fee' : null;
   const preparationReady = progress.completedCount === progress.total;
   const nextStepLabel = preparationReady
     ? 'Пакет готов · Открыть шпаргалку для подачи'
@@ -194,7 +199,11 @@ export default function HomePage() {
   const photoStatus = progress.preparedPhotoCount === 0
     ? 'Не проверено'
     : 'Готово ' + progress.preparedPhotoCount + ' из ' + progress.participantCount + ' фото';
-  const eligibilityStatusLabel = progress.eligibilityIsReady ? 'Проверка пройдена ✓' : 'Пройти за 1 мин ›';
+  const eligibilityStatusLabel = progress.eligibilityIsReady
+    ? 'Допущен ✓'
+    : ['fail', 'review', 'manual_review'].includes(latestEligibility?.overall_status)
+      ? 'Проверить результат ›'
+      : 'Пройти за 1 мин ›';
 
   function navigate(path) {
     triggerHaptic();
@@ -344,24 +353,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-offer-card" aria-label="Рекомендованный тариф">
-        {isFree ? (
-          <>
-            <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
-            <h2>Удвойте шанс на выигрыш в DV-2027</h2>
-            <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
-            <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
-            <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
-          </>
-        ) : (
-          <>
-            <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
-            <h2>Новые правила DV-2027: оплата сбора $1</h2>
-            <p>Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
-            <button type="button" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
-          </>
-        )}
-      </section>
+      {offerKind && (
+        <section className="home-offer-card" aria-label="Рекомендованное действие">
+          {offerKind === 'family' ? (
+            <>
+              <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
+              <h2>Удвойте шанс на выигрыш в DV-2027</h2>
+              <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
+              <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
+              <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
+            </>
+          ) : (
+            <>
+              <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
+              <h2>Новые правила DV-2027: оплата сбора $1</h2>
+              <p>Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
+              <button type="button" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="home-news-section" aria-labelledby="home-news-title">
         <div className="home-section-heading">
