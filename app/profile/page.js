@@ -425,7 +425,7 @@ export default function ProfilePage() {
         ) : (
           <button type="button" className="profile-v2-login-card" onClick={loginWithTelegram} disabled={loading || !supabaseConfigured}>
             <span className="profile-v2-login-icon"><Icon name="user" size={21} /></span>
-            <span><strong>{loading ? 'Подключаем аккаунт…' : 'Войти через Telegram'}</strong><small>Синхронизация прогресса и личных данных</small></span>
+            <span><strong className="t-title-sm">{loading ? 'Подключаем аккаунт…' : 'Войти через Telegram'}</strong><small className="t-sub">Синхронизация прогресса и личных данных</small></span>
             <ChevronIcon />
           </button>
         )}
@@ -452,7 +452,7 @@ export default function ProfilePage() {
             </div>
           </form>
         )}
-        {authMessage && <p className="profile-v2-status" role="status">{authMessage}</p>}
+        {authMessage && <p className="profile-v2-status t-callout" role="status">{authMessage}</p>}
       </section>
 
       <section className="profile-v2-section" aria-labelledby="profile-v2-plan-title">
@@ -562,7 +562,7 @@ export default function ProfilePage() {
         <div className="profile-v2-group">
           <a className="profile-v2-row profile-v2-support-link" href="https://t.me/dvn_support" target="_blank" rel="noreferrer noopener">
             <span className="profile-v2-row-icon"><Icon name="message-circle" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Написать в поддержку</strong><small>Ответы по работе DV Navigator</small></span>
+            <span className="profile-v2-row-copy"><strong className="t-title-sm">Написать в поддержку</strong><small className="t-sub">Ответы по работе DV Navigator</small></span>
             <ChevronIcon />
           </a>
         </div>
@@ -574,12 +574,12 @@ export default function ProfilePage() {
           <div className="profile-v2-group">
             <a className="profile-v2-row" href="/admin">
               <span className="profile-v2-row-icon"><Icon name="settings" size={19} /></span>
-              <span className="profile-v2-row-copy"><strong>Редакция и доступ</strong><small>Публикации, программа DV и права</small></span>
+              <span className="profile-v2-row-copy"><strong className="t-title-sm">Редакция и доступ</strong><small className="t-sub">Публикации, программа DV и права</small></span>
               <ChevronIcon />
             </a>
             <a className="profile-v2-row" href="/admin/payments">
               <span className="profile-v2-row-icon"><Icon name="file" size={19} /></span>
-              <span className="profile-v2-row-copy"><strong>Управление платежами</strong><small>Заказы и статусы оплаты</small></span>
+              <span className="profile-v2-row-copy"><strong className="t-title-sm">Управление платежами</strong><small className="t-sub">Заказы и статусы оплаты</small></span>
               <ChevronIcon />
             </a>
           </div>
@@ -591,12 +591,12 @@ export default function ProfilePage() {
         <div className="profile-v2-group">
           <a className="profile-v2-row" href="/privacy" target="_blank" rel="noreferrer noopener">
             <span className="profile-v2-row-icon"><Icon name="shield" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Политика конфиденциальности</strong><small>Обработка и хранение данных</small></span>
+            <span className="profile-v2-row-copy"><strong className="t-title-sm">Политика конфиденциальности</strong><small className="t-sub">Обработка и хранение данных</small></span>
             <ChevronIcon />
           </a>
           <a className="profile-v2-row" href="/terms" target="_blank" rel="noreferrer noopener">
             <span className="profile-v2-row-icon"><Icon name="file" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Условия использования</strong><small>Правила работы с сервисом</small></span>
+            <span className="profile-v2-row-copy"><strong className="t-title-sm">Условия использования</strong><small className="t-sub">Правила работы с сервисом</small></span>
             <ChevronIcon />
           </a>
           <button type="button" className="profile-v2-row profile-v2-row-button" onClick={() => {
@@ -604,7 +604,7 @@ export default function ProfilePage() {
             setActiveSheet('account');
           }}>
             <span className="profile-v2-row-icon"><Icon name="user" size={19} /></span>
-            <span className="profile-v2-row-copy"><strong>Управление аккаунтом и данными</strong><small>Локальная очистка и запрос на удаление профиля</small></span>
+            <span className="profile-v2-row-copy"><strong className="t-title-sm">Управление аккаунтом и данными</strong><small className="t-sub">Локальная очистка и запрос на удаление профиля</small></span>
             <ChevronIcon />
           </button>
         </div>
