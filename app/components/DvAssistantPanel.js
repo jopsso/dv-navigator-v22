@@ -185,6 +185,11 @@ export default function DvAssistantPanel({
             resetsAt: payload?.resetsAt || null,
             checkedAt: new Date().toISOString(),
           });
+          if (upgradeRequired && isTelegramMiniApp) {
+            setMessages(current => current.slice(0, -2));
+            setQuestion(text);
+            return;
+          }
         }
         throw new Error(payload?.error || 'Помощник временно недоступен. Повторите попытку позже.');
       }
