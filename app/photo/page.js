@@ -630,9 +630,17 @@ export default function PhotoPage() {
 
   const photoProfileLimit = Number(entitlementSummary?.max_profiles || (currentPlanId === 'agency_pack_25' ? 25 : currentPlanId === 'solo_season' ? 1 : 8));
   const photoProfileUsed = Number(entitlementSummary?.used_profiles_count || 0);
+
+  function getPhotoProfileSlotId(index) {
+    const participant = getDocumentVaultPhotoParticipants()[index] || {};
+    return currentPlanId === 'agency_pack_25'
+      ? familySlotIds[index] || 'agency-client-' + (index + 1)
+      : index === 0 ? 'applicant' : participant.id || 'family-' + index;
+  }
+
   const photoClaimedQueueCount = photoBatchResults.filter((item, index) => {
-    const slotId = familySlotIds[index];
-    return Boolean(slotId && familyClaimedSlots[slotId]);
+    const slotId = getPhotoProfileSlotId(index);
+    return Boolean(familyClaimedSlots[slotId]);
   }).length;
   const photoPendingQueueCount = Math.max(0, photoBatchResults.length - photoClaimedQueueCount);
   const photoSlotsReserved = photoProfileUsed + photoPendingQueueCount;
@@ -1106,9 +1114,7 @@ export default function PhotoPage() {
         ? 'client'
         : index === 0 ? 'applicant'
           : /супруг|супруга/i.test(familyRoles[index] || participant.role || '') ? 'spouse' : 'child';
-      const profileSlotId = currentPlanId === 'agency_pack_25'
-        ? familySlotIds[index] || 'agency-client-' + crypto.randomUUID()
-        : index === 0 ? 'applicant' : participant.id || 'family-' + index;
+      const profileSlotId = getPhotoProfileSlotId(index);
       await claimPhotoProfileSlot(profileSlotId, displayName, role);
       setFamilyClaimedSlots(current => ({ ...current, [profileSlotId]: true }));
       markPreparedPhoto({
