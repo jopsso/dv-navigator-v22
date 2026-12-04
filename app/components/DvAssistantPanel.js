@@ -185,7 +185,7 @@ export default function DvAssistantPanel({
               onPaid: () => submitQuestion(undefined, text),
             });
           }
-          setQuotaBlocked(upgradeRequired);
+          setQuotaBlocked(true);
           setQuotaResetAt(payload?.resetsAt || null);
           setQuotaRemaining(0);
           setQuotaDailyLimit(receivedLimit);
@@ -223,6 +223,10 @@ export default function DvAssistantPanel({
           quotaType: payload.quotaType || quotaSnapshot?.quotaType || 'lifetime',
           accessTier: payload.accessTier || (hasPremiumAccess ? 'premium' : 'free'),
           upgradeRequired: false,
+          packageRemaining: typeof payload.packageRemaining === 'number' ? payload.packageRemaining : null,
+          freeRemaining: typeof payload.freeRemaining === 'number' ? payload.freeRemaining : 0,
+          planId: payload.planId || currentPlanId,
+          quotaType: payload.quotaType || quotaSnapshot?.quotaType || 'lifetime',
           resetsAt: payload.resetsAt || null,
           checkedAt: new Date().toISOString(),
         });
@@ -377,30 +381,38 @@ export default function DvAssistantPanel({
         ))}
       </div>
 
-      {quotaBlocked && !hasPremiumAccess && (
+      {quotaBlocked && (
         <div className="dv-assistant-quota-wall">
           <div className="dv-assistant-quota-wall-copy">
-            <strong>Бесплатные вопросы на сегодня закончились</strong>
-            <p>В бесплатном доступе доступны 2 вопроса в сутки. Premium открывает 20 вопросов каждый день.</p>
-            {quotaResetAt && <small>Лимит обновится {new Date(quotaResetAt).toLocaleString('ru-RU')} (UTC).</small>}
+            <strong>{currentPlanId === 'solo_season'
+              ? 'Пакет из 5 вопросов исчерпан'
+              : currentPlanId === 'free'
+                ? 'Бесплатные вопросы закончились'
+                : 'Суточная квота AI-помощника исчерпана'}</strong>
+            <p>{currentPlanId === 'free' || currentPlanId === 'solo_season'
+              ? 'Откройте вопросы к AI-помощнику, пакетную подготовку фото для семьи и полную библиотеку правил DV-2027.'
+              : 'Квота восстановится автоматически после окончания текущего 24-часового окна.'}</p>
+            {quotaResetAt && <small>Следующее обновление: {new Date(quotaResetAt).toLocaleString('ru-RU')}.</small>}
           </div>
-          {isTelegramMiniApp ? (
-            <button
-              type="button"
-              className="dv-assistant-paywall-trigger"
-              onClick={() => openMainPaywall({
-                trigger: 'ai_limit',
-                onPaid: () => submitQuestion(undefined, question),
-              })}
-            >
-              Открыть тарифы и продолжить диалог
-            </button>
-          ) : (
-            <QuickPurchasePanel
-              title="Продолжить с Premium"
-              description="20 вопросов AI-помощнику в сутки, семейная проверка фото и полная Библиотека руководств."
-              products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
-            />
+          {(currentPlanId === 'free' || currentPlanId === 'solo_season') && (
+            isTelegramMiniApp ? (
+              <button
+                type="button"
+                className="dv-assistant-paywall-trigger"
+                onClick={() => openMainPaywall({
+                  trigger: 'ai_limit',
+                  onPaid: () => submitQuestion(undefined, question),
+                })}
+              >
+                Выбрать тариф ›
+              </button>
+            ) : (
+              <QuickPurchasePanel
+                title="Продолжить с Premium"
+                description="20 вопросов AI-помощнику в сутки, семейная подготовка фото и полная Библиотека."
+                products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
+              />
+            )
           )}
         </div>
       )}
