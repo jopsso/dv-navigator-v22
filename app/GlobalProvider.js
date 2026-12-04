@@ -32,6 +32,7 @@ export function GlobalProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
   const [currentPlanId, setCurrentPlanId] = useState('free');
+  const [unlockedGuideIds, setUnlockedGuideIds] = useState([]);
   const [paywallRequest, setPaywallRequest] = useState(null);
   const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(false);
   const [accessClock, setAccessClock] = useState(Date.now());
@@ -274,6 +275,7 @@ export function GlobalProvider({ children }) {
       setIsAdmin(false);
       setCurrentPlanId('free');
       setPremiumEntitlements([]);
+      setUnlockedGuideIds([]);
       setAiQuotaSnapshot(null);
       setDisplayName('');
       setAccessLoading(false);
@@ -296,6 +298,7 @@ export function GlobalProvider({ children }) {
         setIsAdmin(false);
         setCurrentPlanId('free');
         setPremiumEntitlements([]);
+      setUnlockedGuideIds([]);
         setAiQuotaSnapshot(null);
         const profileFallback = await supabase.from('user_profiles')
           .select('display_name,dv_alerts_enabled')
@@ -314,12 +317,16 @@ export function GlobalProvider({ children }) {
       setDvAlertsEnabled(accessResponse.payload.dvAlertsEnabled === true);
       setHasLinkedTelegramAccount(Boolean(accessResponse.payload.telegramId));
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
+      setUnlockedGuideIds(Array.isArray(accessResponse.payload.unlocked_guides)
+        ? accessResponse.payload.unlocked_guides.filter((guideId) => typeof guideId === 'string')
+        : []);
       return { ok: true, planId: accessResponse.payload.planId || 'free' };
     } catch {
       if (requestId === accessRequestRef.current) {
         setIsAdmin(false);
         setCurrentPlanId('free');
         setPremiumEntitlements([]);
+      setUnlockedGuideIds([]);
       }
       return { ok: false };
     } finally {
@@ -331,6 +338,7 @@ export function GlobalProvider({ children }) {
     setIsAdmin(false);
     setCurrentPlanId('free');
     setPremiumEntitlements([]);
+      setUnlockedGuideIds([]);
     setDisplayName('');
     setDvAlertsEnabled(false);
     setHasLinkedTelegramAccount(false);
@@ -402,6 +410,7 @@ export function GlobalProvider({ children }) {
     telegramUser,
     isAdmin,
     premiumEntitlements,
+    unlockedGuideIds,
     currentPlanId,
     isTelegramMiniApp,
     openMainPaywall,
@@ -424,6 +433,7 @@ export function GlobalProvider({ children }) {
     telegramUser,
     isAdmin,
     premiumEntitlements,
+    unlockedGuideIds,
     currentPlanId,
     isTelegramMiniApp,
     openMainPaywall,
