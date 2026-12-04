@@ -189,7 +189,10 @@ export default function HomePage() {
   const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId, isAdmin);
   const isFree = !isAdmin && (!currentPlanId || currentPlanId === 'free');
   const showSeasonOffer = !isAdmin && ['solo_season', 'family_season'].includes(currentPlanId);
-  const offerKind = isFree ? 'family' : showSeasonOffer ? 'fee' : null;
+  const marriedAtEntry = latestEligibility?.answers?.marriedAtEntry;
+  const offerKind = isFree
+    ? marriedAtEntry === 'no' ? 'family-general' : 'family-spouse'
+    : showSeasonOffer ? 'fee' : null;
   const preparationReady = progress.completedCount === progress.total;
   const nextStepLabel = preparationReady
     ? 'Пакет готов · Открыть шпаргалку для подачи'
@@ -371,11 +374,19 @@ export default function HomePage() {
 
       {offerKind && (
         <section className="home-offer-card" aria-label="Рекомендованное действие">
-          {offerKind === 'family' ? (
+          {offerKind === 'family-spouse' ? (
             <>
               <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
               <h2>Удвойте шанс на выигрыш в DV-2027</h2>
               <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
+              <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
+              <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
+            </>
+          ) : offerKind === 'family-general' ? (
+            <>
+              <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
+              <h2>Подготовьте всю семью к DV-2027 в одном месте</h2>
+              <p>До 8 профилей, 20 вопросов к AI-помощнику в сутки и все руководства по подготовке и этапу после отбора.</p>
               <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
               <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
             </>
