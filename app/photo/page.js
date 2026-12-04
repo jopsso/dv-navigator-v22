@@ -761,7 +761,8 @@ export default function PhotoPage() {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
-    const limitedFiles = selectedFiles.slice(0, 8);
+    const maxSlots = Math.max(1, Math.min(250, Number(photoProfileLimit) || 8));
+    const limitedFiles = selectedFiles.slice(0, maxSlots);
     photoBatchResults.forEach(item => { if (item.thumbnailUrl) URL.revokeObjectURL(item.thumbnailUrl); if (item.finalUrl) URL.revokeObjectURL(item.finalUrl); });
     photoBatchRunRef.current = true;
     photoBatchCancelRef.current = false;
@@ -772,19 +773,21 @@ export default function PhotoPage() {
     if (!preserveFamilyMetadata) {
       const vaultParticipants = getDocumentVaultPhotoParticipants();
       const suggestedNames = Object.fromEntries(limitedFiles
-        .map((file, index) => [index, vaultParticipants[index]?.displayName || ''])
+        .map((file, index) => [index, currentPlanId === 'agency_pack_25'
+          ? (vaultParticipants[index]?.displayName || 'Клиент ' + (index + 1))
+          : vaultParticipants[index]?.displayName || ''])
         .filter(([, name]) => Boolean(name)));
       setFamilyNames(suggestedNames);
       setFamilyRoles(Object.fromEntries(limitedFiles.map((file, index) => [
         index,
-        vaultParticipants[index]?.role || getFamilyDefaultRole(index),
+        currentPlanId === 'agency_pack_25' ? 'Клиент' : vaultParticipants[index]?.role || getFamilyDefaultRole(index),
       ])));
       setFamilyCropAdjustments({});
     }
     setFamilyManualChecks({}); setFamilyPreviewModes({}); setFamilyExportMessage('');
     setPhotoBatchTotal(limitedFiles.length);
     setPhotoBatchMessage(selectedFiles.length > limitedFiles.length
-      ? 'Выбраны первые 8 файлов. Проверка выполняется последовательно.'
+      ? 'Выбраны первые ' + maxSlots + ' файлов — это лимит мест текущего тарифа. Проверка выполняется последовательно.'
       : 'Проверяем фотографии по единому алгоритму. Анализ выполняется на устройстве.');
     setPhotoBatchBusy(true);
     const results = [];
@@ -841,7 +844,7 @@ export default function PhotoPage() {
     // keep only completed files so participant indexes stay aligned.
     const existingResults = [...photoBatchResults];
     const existingFiles = photoBatchFilesRef.current.slice(0, existingResults.length);
-    const maxSlots = Math.max(1, Math.min(25, photoProfileLimit || 8));
+    const maxSlots = Math.max(1, Math.min(250, Number(photoProfileLimit) || 8));
     const availableSlots = Math.max(0, maxSlots - existingResults.length);
     if (!availableSlots) {
       setPhotoBatchMessage('Уже использованы все ' + maxSlots + ' мест текущего тарифа.');
@@ -1483,7 +1486,7 @@ export default function PhotoPage() {
         }
         setPhotoMode('family');
       }}>
-        <Icon name="users" size={17}/><span>{currentPlanId === 'agency_pack_25' ? 'Клиенты до 25' : 'Семья до 8'}</span>
+        <Icon name="users" size={17}/><span>{currentPlanId === 'solo_season' ? '+ Добавить супруга или ребёнка' : currentPlanId === 'agency_pack_25' ? 'Клиенты до ' + photoProfileLimit : 'Семья до 8'}</span>
       </button>
     </div>
   )}
@@ -1543,15 +1546,28 @@ export default function PhotoPage() {
                     </> : (
                       <div className="photo-family-unlocked-toolbar">
                         <div>
-                          <strong>Фотографии семьи</strong>
-                          <small>{photoBatchResults.length} из 8 · можно добавить ещё {Math.max(0, 8 - photoBatchResults.length)}</small>
+                          <strong>{currentPlanId === 'agency_pack_25' ? 'Фото клиентов' : 'Фотографии семьи'}</strong>
+                          <small>{photoBatchResults.length} из {photoProfileLimit} · можно добавить ещё {Math.max(0, photoProfileLimit - photoBatchResults.length)}</small>
                         </div>
-                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8}>
-                          <Icon name="plus" size={16}/>
-                          <span>{photoBatchResults.length >= 8 ? 'Лимит достигнут' : 'Добавить фото'}</span>
-                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
-                        </label>
                       </div>
+                      <nav className="dv-photo-family-slot-rail" aria-label={currentPlanId === 'agency_pack_25' ? 'Клиентские профили' : 'Слоты участников'}>
+                        {photoBatchResults.map((item, index) => {
+                          const slotLabel = currentPlanId === 'agency_pack_25'
+                            ? 'Клиент ' + (index + 1)
+                            : getFamilyRoleLabel(familyRoles[index] || item.role, index, photoBatchResults, familyRoles);
+                          return (
+                            <button type="button" key={item.id} className={'dv-photo-family-slot' + (activeFamilySheetIndex === index ? ' is-active' : '')} onClick={() => setActiveFamilySheetIndex(index)}>
+                              <strong>{slotLabel}</strong>
+                              <small>{item.finalBlob ? 'JPEG готов' : 'Фото загружено'}</small>
+                            </button>
+                          );
+                        })}
+                        <label className="dv-photo-family-slot dv-photo-family-slot--add" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit}>
+                          <strong>＋ Добавить</strong>
+                          <small>{photoBatchResults.length >= photoProfileLimit ? 'Места использованы' : 'Новое фото'}</small>
+                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                        </label>
+                      </nav>
                     )}
                   </section>
 
