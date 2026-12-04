@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import { Icon } from '../components/AppUi';
+import { cancelPendingStarsOrder } from '../../lib/stars-payments-client.mjs';
 
 function NativeSpinner({ text }) {
   return (
@@ -142,7 +143,10 @@ export default function PremiumPage() {
       }
 
       setPremiumMessage('Завершите оплату в окне Telegram.');
-      telegramApp.openInvoice(payload.invoiceUrl, (status) => {
+      telegramApp.openInvoice(payload.invoiceUrl, async (status) => {
+        if ((status === 'cancelled' || status === 'failed') && payload.orderId) {
+          await cancelPendingStarsOrder(payload.orderId, session.access_token);
+        }
         if (status === 'paid') {
           setPremiumMessage('Проверяем подтверждение и активируем доступ…');
           window.setTimeout(() => {

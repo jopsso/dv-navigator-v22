@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdmin, createSupabaseUserClient, readBearerToken } from '../../../lib/telegram-stars-server';
 import { deriveDvAccess } from '../../../lib/access-control.mjs';
+import { getAiQuotaConfig } from '../../../lib/dv-plans.mjs';
 import {
   buildDvAssistantSystemPrompt,
   rankDvAssistantSources,
@@ -123,7 +124,7 @@ export async function POST(request) {
   // caller-bound RPC; never trust editable user_metadata for paid access.
   const [entitlementsResult, adminResult] = await Promise.all([
     admin.from('dv_user_entitlements')
-      .select('tier,starts_at,expires_at')
+      .select('plan_id,tier,starts_at,expires_at')
       .eq('user_id', userId)
       .lte('starts_at', new Date().toISOString())
       .gt('expires_at', new Date().toISOString()),
@@ -135,27 +136,59 @@ export async function POST(request) {
   }
 
   const access = deriveDvAccess(entitlementsResult.data || [], adminResult.data === true);
-  const dailyLimit = access.premium ? 20 : 2;
-  const accessTier = access.winnerPlus ? 'winner_plus' : access.premium ? 'premium' : 'free';
+  const quotaConfig = adminResult.data === true
+    ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20 }
+    : getAiQuotaConfig(entitlementsResult.data || []);
+  const quotaLimit = quotaConfig.quotaLimit;
+  const dailyLimit = quotaConfig.quotaType === 'lifetime_bonus' ? quotaLimit + 2 : quotaLimit;
+  const accessTier = access.winnerPlus ? 'winner_plus'
+    : access.premium ? 'premium'
+      : access.photoPass ? 'photo_pass' : 'free';
 
-  const quota = await admin.rpc('consume_dv_ai_assistant_quota', {
-    p_user_id: userId,
-    p_daily_limit: dailyLimit,
-  });
+  // Admin accounts retain their existing private 20/day allowance. Every regular
+  // account uses the plan-aware quota ledger (2 lifetime, 5 bonus or tiered daily).
+  const quota = adminResult.data === true
+    ? await admin.rpc('consume_dv_ai_assistant_quota', {
+      p_user_id: userId,
+      p_daily_limit: dailyLimit,
+    })
+    : await admin.rpc('consume_dv_plan_ai_quota', {
+      p_user_id: userId,
+      p_plan_id: quotaConfig.planId,
+      p_quota_type: quotaConfig.quotaType,
+      p_quota_limit: quotaConfig.quotaLimit,
+    });
   if (quota.error) {
     console.error('DV assistant quota check failed:', quota.error.message);
-    return jsonError('Не удалось проверить дневной лимит помощника. Попробуйте позже.', 503);
+    return jsonError('Не удалось проверить лимит AI-помощника. Попробуйте позже.', 503);
   }
   const quotaRow = Array.isArray(quota.data) ? quota.data[0] : quota.data;
+  const remaining = Number.isFinite(Number(quotaRow?.remaining))
+    ? Math.max(0, Number(quotaRow.remaining))
+    : Math.max(0, dailyLimit - Number(quotaRow?.used || 0));
+  const quotaType = quotaConfig.quotaType;
+  const quotaLabel = quotaType === 'daily'
+    ? dailyLimit + ' вопросов в сутки'
+    : quotaType === 'lifetime_bonus'
+      ? dailyLimit + ' вопросов всего: 2 бесплатных + 5 дополнительных'
+      : dailyLimit + ' бесплатных вопросов на весь аккаунт';
+
   if (!quotaRow?.allowed) {
+    const quotaMessage = quotaType === 'daily'
+      ? 'Лимит AI-помощника на сегодня исчерпан. Он обновится по UTC.'
+      : quotaType === 'lifetime_bonus'
+        ? 'Вы использовали все 7 вопросов: 2 бесплатных и 5 дополнительных по тарифу «1 Заявитель».'
+        : 'Вы использовали 2 бесплатных вопроса на весь аккаунт. Выберите платный тариф, чтобы продолжить.';
     return NextResponse.json({
       ok: false,
-      error: access.premium
-        ? 'Лимит вопросов AI-помощнику на сегодня исчерпан. Он обновится по UTC.'
-        : 'Вы использовали 2 бесплатных вопроса на сегодня. Premium открывает 20 вопросов в сутки.',
+      error: quotaMessage,
       dailyLimit,
+      remaining: 0,
+      quotaType,
+      quotaLabel,
+      planId: quotaConfig.planId,
       accessTier,
-      upgradeRequired: !access.premium,
+      upgradeRequired: quotaConfig.planId === 'free' || quotaConfig.planId === 'solo_season',
       resetsAt: quotaRow?.resets_at || null,
     }, { status: 429, headers: noStore });
   }
@@ -170,8 +203,11 @@ export async function POST(request) {
       ok: true,
       answer: status.answer,
       sources: buildStatusSourceList(liveSources),
-      remaining: Math.max(0, dailyLimit - Number(quotaRow.used || 1)),
+      remaining,
       dailyLimit,
+      quotaType,
+      quotaLabel,
+      planId: quotaConfig.planId,
       accessTier,
       resetsAt: quotaRow?.resets_at || null,
     }, { headers: noStore });
@@ -260,8 +296,11 @@ export async function POST(request) {
     ok: true,
     answer,
     sources: safeSources,
-    remaining: Math.max(0, dailyLimit - Number(quotaRow.used || 1)),
+    remaining,
     dailyLimit,
+    quotaType,
+    quotaLabel,
+    planId: quotaConfig.planId,
     accessTier,
   }, { headers: noStore });
 }

@@ -241,24 +241,33 @@ export function GlobalProvider({ children }) {
 
     setAccessLoading(true);
     try {
-      const [adminResult, profileResult, entitlementResult] = await Promise.all([
-        supabase.rpc('is_dv_admin'),
+      const [accessResponse, profileResult] = await Promise.all([
+        fetch('/api/me/entitlements', {
+          method: 'GET',
+          headers: { Authorization: 'Bearer ' + session.access_token },
+          cache: 'no-store',
+        }).then(async (response) => ({
+          ok: response.ok,
+          payload: await response.json().catch(() => ({})),
+        })),
         supabase.from('user_profiles')
           .select('display_name')
           .eq('id', userId)
           .maybeSingle(),
-        supabase.from('dv_user_entitlements')
-          .select('tier,starts_at,expires_at')
-          .eq('user_id', userId)
-          .gt('expires_at', new Date().toISOString()),
       ]);
 
       if (requestId !== accessRequestRef.current) return { ok: false, stale: true };
+      if (!accessResponse.ok || !accessResponse.payload?.ok) {
+        setIsAdmin(false);
+        setPremiumEntitlements([]);
+        setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
+        return { ok: false };
+      }
 
-      setIsAdmin(!adminResult.error && adminResult.data === true);
+      setIsAdmin(accessResponse.payload.isAdmin === true);
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
-      setPremiumEntitlements(!entitlementResult.error ? entitlementResult.data || [] : []);
-      return { ok: !adminResult.error && !entitlementResult.error };
+      setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
+      return { ok: true, planId: accessResponse.payload.planId || 'free' };
     } catch {
       if (requestId === accessRequestRef.current) {
         setIsAdmin(false);
@@ -268,7 +277,7 @@ export function GlobalProvider({ children }) {
     } finally {
       if (requestId === accessRequestRef.current) setAccessLoading(false);
     }
-  }, [session?.user?.id]);
+  }, [session?.user?.id, session?.access_token]);
 
   useEffect(() => {
     setIsAdmin(false);
