@@ -795,6 +795,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
 const photoDesignSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
+const sharedDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
 const smartPhotoValidatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
@@ -935,7 +936,7 @@ assert.match(photoDesignSource, /\.photo-page-settings \.photo-result-settings-p
   'the AI switch is a clearly separated first row in the shared settings sheet');
 assert.match(photoDesignSource, /\.native-app-shell \.photo-workspace \.wizard-step-container\s*\{\s*padding-bottom: 0 !important;/,
   'the Photo Checker does not inherit the generic 90px wizard gap');
-assert.match(photoDesignSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1 !important/,
+assert.match(sharedDesignSystemSource, /mobile-nav button small,[\s\S]{0,600}opacity: 1 !important/,
   'all five mobile navigation captions remain visible');
 assert.match(photoDesignSource, /content-wrap\.has-fixed-action-bar:has\(\.photo-workspace\)[\s\S]{0,180}padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom\)\)/,
   'photo upload content clears the floating tab bar and safe area');
@@ -1106,7 +1107,6 @@ const photoStylesSource = readFileSync(new URL('../app/photo/photo-workbench.css
 const photoDesignSystemSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
 const familyPhotoStylesSource = readFileSync(new URL('../app/photo/family-photo.css', import.meta.url), 'utf8');
 const globalStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
-const sharedDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 assert.match(photoPageSource, /import '\.\/photo-workbench\.css'/, 'Photo route imports its dedicated stylesheet');
 assert.doesNotMatch(globalStylesSource + sharedDesignSystemSource, /\.photo-dropzone\s*\{|\.apple-photo-result-screen\s*\{/, 'Photo-only rules must not be shipped in the shared global stylesheets');
 
@@ -1373,7 +1373,7 @@ assert.ok(familyPhotoStylesSource.includes('color: #FF453A'),
 // shared AI settings sheet and natural agreement language.
 assert.match(nativeShellSource, /photo-entry-shell/);
 assert.match(nativeShellSource, /photo-mobile-nav/);
-const globalMobileNavCss = photoDesignSource.slice(photoDesignSource.lastIndexOf('/* GLOBAL NATIVE MOBILE NAV'), photoDesignSource.indexOf('/* Family paywall:'));
+const globalMobileNavCss = sharedDesignSystemSource.slice(sharedDesignSystemSource.lastIndexOf('/* GLOBAL NATIVE MOBILE NAV'), sharedDesignSystemSource.indexOf('/* Family paywall:'));
 assert.ok(globalMobileNavCss.includes('.native-app-shell .mobile-nav {') && globalMobileNavCss.includes('position: fixed !important') && globalMobileNavCss.includes('border-top: 0.5px solid'), 'the full-width iOS bar is applied to every native app route, not only Photo Checker');
 assert.ok(globalMobileNavCss.includes('background: rgba(242, 242, 247, 0.92) !important'), 'the shared light navigation uses a soft system-grey glass surface rather than a white capsule');
 assert.ok(globalMobileNavCss.includes('html[data-dv-theme="dark"] .native-app-shell .mobile-nav') && globalMobileNavCss.includes('background: rgba(28, 28, 30, 0.94) !important'), 'the shared navigation uses a graphite surface in dark/OLED mode');
