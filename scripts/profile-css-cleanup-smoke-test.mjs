@@ -15,4 +15,7 @@ assert.doesNotMatch(css, /native-profile/i);
 assert.doesNotMatch(css, /\.profile-hero|\.profile-summary-card|\.profile-next-step/);
 assert.match(css, /\.profile-admin-panel/);
 assert.match(css, /\.native-premium-center \.native-product-card/);
+const libraryDarkSurface = css.indexOf('html[data-dv-theme="dark"] .native-app-shell :is(.native-library-locked-panel');
+assert.ok(libraryDarkSurface >= 0);
+assert.match(css.slice(libraryDarkSurface, libraryDarkSurface + 500), /background:\s*#2C2C2E/);
 console.log('Obsolete Profile CSS cleanup checks passed.');
