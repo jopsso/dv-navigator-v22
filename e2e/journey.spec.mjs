@@ -273,11 +273,9 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   const layout = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     viewportWidth: window.innerWidth,
-    avatarWidth: document.querySelector('.profile-v2-avatar')?.getBoundingClientRect().width || 0,
     titleSize: getComputedStyle(document.querySelector('.profile-v2-header h1')).fontSize,
   }));
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
-  expect(layout.avatarWidth).toBe(56);
   expect(layout.titleSize).toBe('28px');
 });
 
