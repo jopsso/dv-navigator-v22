@@ -794,7 +794,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
-const photoDesignSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+const photoDesignSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
 const smartPhotoValidatorSource = readFileSync(new URL('../lib/dv-smart-photo-validator.mjs', import.meta.url), 'utf8');
@@ -1102,9 +1102,14 @@ assert.match(photoPageSource, /getPhotoCropMetrics/,
   'live crop measurements are calculated from the active square crop');
 assert.match(photoPageSource, /measurements\.landmarkQuality/,
   'the UI must disclose geometric landmark quality');
-const photoStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
-const photoDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+const photoStylesSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
+const photoDesignSystemSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
 const familyPhotoStylesSource = readFileSync(new URL('../app/photo/family-photo.css', import.meta.url), 'utf8');
+const globalStylesSource = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+const sharedDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+assert.match(photoPageSource, /import '\.\/photo-workbench\.css'/, 'Photo route imports its dedicated stylesheet');
+assert.doesNotMatch(globalStylesSource + sharedDesignSystemSource, /\.photo-dropzone\s*\{|\.apple-photo-result-screen\s*\{/, 'Photo-only rules must not be shipped in the shared global stylesheets');
+
 const globalProviderSource = readFileSync(new URL('../app/GlobalProvider.js', import.meta.url), 'utf8');
 
 assert.ok(photoDesignSystemSource.includes('.photo-mode-switch') && photoDesignSystemSource.includes('.photo-upload-hero'),
