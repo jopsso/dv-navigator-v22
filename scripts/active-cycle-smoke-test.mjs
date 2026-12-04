@@ -10,7 +10,7 @@ assert.match(provider,/ACTIVE_PROGRAM_CYCLE/); assert.doesNotMatch(provider,/dv-
 assert.doesNotMatch(profile,/Программный цикл по умолчанию|DV-2026|DV-2028/);
 assert.doesNotMatch(eligibility,/Программный цикл DV|DV-2026|DV-2028|setSelectedCycle/); assert.match(eligibility,/cycle: ACTIVE_PROGRAM_CYCLE/);
 assert.doesNotMatch(assistantPage,/selectedCycle|setSelectedCycle|onCycleChange/);
-assert.doesNotMatch(assistant,/DV-2026|DV-2028|dv-assistant-cycle-control/); assert.match(assistant,/Почему сейчас DV-2027, а не DV-2028\?/);
+assert.doesNotMatch(assistant,/option value="DV-2026"|option value="DV-2028"|dv-assistant-cycle-control/); assert.match(assistant,/Почему сейчас DV-2027, а не DV-2028\?/);
 assert.match(api,/const cycle = ACTIVE_PROGRAM_CYCLE/); assert.doesNotMatch(api,/VALID_CYCLES/);
 assert.match(home,/Ожидаем официальное окно подачи/); assert.match(home,/11 декабря 2026/); assert.match(css,/\.apple-home-cycle-status/);
 assert.match(plan,/pp-cycle-status/); assert.match(library,/Почему сейчас DV-2027, а не DV-2028\?/);
