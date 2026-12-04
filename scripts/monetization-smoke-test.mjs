@@ -94,7 +94,9 @@ assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAud
   'single-photo export does not use the removed manual-check download gate');
 assert.doesNotMatch(photoPage, /hasJpegName|nameLooksJpeg/);
 
-assert.match(aiRoute, /getAiQuotaConfig/);\nassert.match(aiRoute, /const dailyLimit = quotaConfig\.quotaType === 'lifetime_bonus' \? quotaLimit \+ 2 : quotaLimit/);\nassert.match(aiRoute, /consume_dv_plan_ai_quota/);
+assert.match(aiRoute, /getAiQuotaConfig/);
+assert.match(aiRoute, /const dailyLimit = quotaConfig\.quotaType === 'lifetime_bonus' \? quotaLimit \+ 2 : quotaLimit/);
+assert.match(aiRoute, /consume_dv_plan_ai_quota/);
 assert.match(aiRoute, /p_daily_limit: dailyLimit/);
 assert.match(aiRoute, /upgradeRequired: quotaConfig\.planId === 'free' \|\| quotaConfig\.planId === 'solo_season'/);
 assert.match(aiRoute, /accessTier/);
