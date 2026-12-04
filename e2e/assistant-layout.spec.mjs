@@ -9,7 +9,7 @@ test('AI assistant keeps the first-screen chat layout compact and readable', asy
   await expect(page.locator('.dv-assistant-cycle-control')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Почему сейчас DV-2027, а не DV-2028/ })).toBeVisible();
   await expect(page.locator('.dv-assistant-trust')).toBeVisible();
-  await expect(page.locator('.dv-assistant-starters button')).toHaveCount(3);
+  await expect(page.locator('.dv-assistant-starters button')).toHaveCount(4);
   await expect(page.locator('.dv-assistant-composer textarea')).toHaveAttribute('placeholder', 'Задайте вопрос по DV...');
   await expect(page.getByText(/До \d+ вопросов в сутки/)).toBeVisible();
   await expect(page.getByText('ВЫ', { exact: true })).toHaveCount(0);
