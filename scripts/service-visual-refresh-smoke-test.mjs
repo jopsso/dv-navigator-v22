@@ -35,7 +35,7 @@ assert.match(profile, /profile-v2-edit-button/);
 assert.match(profile, /profile-v2-plan-card/);
 assert.match(profile, /ТАРИФ И ЛИМИТЫ/);
 assert.match(profile, /Сборка заявки ·/);
-assert.doesNotMatch(profile, /<strong>Уровень доступа<\\/strong>|До 15 вопросов в сутки/,
+assert.doesNotMatch(profile, /Уровень доступа|До 15 вопросов в сутки/,
   'Profile must not reintroduce the old technical access row or stale AI quota');
 assert.match(eligibility, /service-workspace--eligibility/);
 assert.match(eligibility, /service-step-panel/);
