@@ -279,6 +279,25 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   expect(layout.titleSize).toBe('28px');
 });
 
+
+test('Profile default DV cycle stays synchronized with Eligibility and AI assistant', async ({ page }) => {
+  await page.goto('/profile');
+  const cycleSelect = page.locator('.profile-v2-cycle-select select');
+  await expect(cycleSelect).toHaveValue('DV-2027');
+  await cycleSelect.selectOption('DV-2028');
+
+  await page.goto('/eligibility');
+  const eligibilityCycle = page.locator('.eligibility-select-wrap select.native-select').first();
+  await expect(eligibilityCycle).toHaveValue('DV-2028');
+
+  await page.goto('/assistant');
+  await expect(page.locator('.dv-assistant-cycle-control select')).toHaveValue('DV-2028');
+
+  await page.locator('.dv-assistant-cycle-control select').selectOption('DV-2026');
+  await page.goto('/profile');
+  await expect(page.locator('.profile-v2-cycle-select select')).toHaveValue('DV-2026');
+});
+
 test('DV News uses native cards, cycle filter and official State Department links', async ({ page }) => {
   await page.goto('/news');
   await expect(page.getByRole('heading', { name: 'Новости DV', exact: true })).toBeVisible();
