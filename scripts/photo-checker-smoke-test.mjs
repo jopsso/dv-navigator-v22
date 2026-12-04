@@ -797,6 +797,20 @@ const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta
 // Keep the expensive MediaPipe/accessory validator out of the initial photo-route bundle.
 assert.match(photoPageSource, /import\(['"]\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs['"]\)/,
   'advanced photo AI is loaded only when a photo analysis is requested');
+assert.match(photoPageSource, /import\(['"]\.\.\/\.\.\/lib\/photo-checker\.mjs['"]\)/,
+  'the large photo analysis core is loaded only when a photo inspector runs');
+assert.doesNotMatch(photoPageSource, /from ['"]\.\.\/\.\.\/lib\/photo-checker\.mjs['"]/,
+  'the photo route does not statically import the heavy analysis module');
+assert.match(photoPageSource, /from ['"]\.\.\/\.\.\/lib\/photo-requirements\.mjs['"]/,
+  'the photo route statically loads only lightweight requirement metadata');
+assert.match(photoPageSource, /await loadPhotoChecker\(\)/,
+  'both source and prepared-photo inspection load the core before using it');
+const photoRequirementsSource = readFileSync(new URL('../lib/photo-requirements.mjs', import.meta.url), 'utf8');
+const photoJpegExportSource = readFileSync(new URL('../lib/photo-jpeg-export.mjs', import.meta.url), 'utf8');
+assert.match(photoJpegExportSource, /from ['"]\.\/photo-requirements\.mjs['"]/,
+  'JPEG export depends only on light requirement constants, not the photo analyzer');
+assert.match(photoRequirementsSource, /PHOTO_MAX_BYTES = 240_000/);
+assert.match(photoRequirementsSource, /PHOTO_MIN_BYTES = Math\.ceil\(\(600 \* 600 \* 3\) \/ 20\)/);
 assert.doesNotMatch(photoPageSource, /import\s*\{\s*analyzeDvSmartPhoto\s*\}\s*from/,
   'the advanced photo AI validator is not statically bundled with the photo page');
 const photoDesignSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
