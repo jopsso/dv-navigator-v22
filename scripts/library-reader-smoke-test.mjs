@@ -102,7 +102,7 @@ assert.match(designStyles, /guide-reader-section-label/);
 assert.match(designStyles, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
 
 assert.match(readerPage, /useState\(16\)/);
-assert.match(readerPage, /storedSize === 20[\\s\\S]*?setFontSize\\(18\\)/);
+assert.ok(readerPage.includes('storedSize === 20') && readerPage.includes('setFontSize(18)'), 'Legacy 20px reader size migrates to 18px');
 assert.match(readerPage, /'--guide-line-height': fontSize === 15 \? 1\.52 : fontSize === 18 \? 1\.58 : 1\.55/);
 assert.match(designStyles, /content-wrap:has\(> \.guide-reader-page\)/);
 assert.match(designStyles, /rgba\(18,18,20,\.94\)/);
