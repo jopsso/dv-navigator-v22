@@ -355,7 +355,7 @@ export default function ProfilePage() {
       setDocumentProfile(createEmptyDocumentVaultProfile());
       setPreparedPhotos([]);
       setActiveSheet(null);
-      setAuthMessage('Локальные данные паспорта, фото и Confirmation Number очищены. Облачный прогресс плана сохранён.');
+      setAuthMessage('Локальные записи паспорта, состава семьи, фотоотметок и Confirmation Number очищены. Облачный прогресс плана сохранён.');
     } catch {
       setAuthMessage('Не удалось полностью очистить локальные данные. Проверьте настройки хранилища устройства.');
     }
@@ -605,7 +605,7 @@ export default function ProfilePage() {
 
             {activeSheet === 'vault' ? (
               <>
-                <p>Удалить сохранённые данные паспорта и Confirmation Number с этого устройства? Локальные сведения о составе семьи и подготовленных фото также будут очищены. Облачный прогресс плана сохранится.</p>
+                <p>Удалить сохранённые данные паспорта и Confirmation Number с этого устройства? Также будут очищены сведения о составе семьи и отметки о подготовленных фото. Облачный прогресс плана сохранится. Локальные записи хранятся в браузере без шифрования; уже скачанные JPEG-файлы эта команда не удаляет.</p>
                 <div className="profile-v2-sheet-actions">
                   <button type="button" className="profile-v2-secondary-button" onClick={() => setActiveSheet(null)}>Отмена</button>
                   <button type="button" className="profile-v2-danger-button" onClick={clearLocalVault}>Очистить данные</button>
@@ -615,7 +615,7 @@ export default function ProfilePage() {
               <>
                 <div className="profile-v2-account-option">
                   <strong>Локальные данные на устройстве</strong>
-                  <p>Можно сразу удалить паспортные сведения, подготовленные фото и Confirmation Number. Облачные отметки плана останутся.</p>
+                  <p>Можно сразу удалить данные паспорта, семейный состав, фотоотметки и Confirmation Number. Облачные отметки плана останутся.</p>
                   <button type="button" className="profile-v2-secondary-button" onClick={() => setActiveSheet('vault')}>Очистить локальный сейф</button>
                 </div>
                 <div className="profile-v2-account-option">
