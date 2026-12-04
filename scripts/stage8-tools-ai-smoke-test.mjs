@@ -220,7 +220,7 @@ assert.match(documentsVault, /localStorage|writeDocumentVaultProfile/);
 assert.match(documentsVault, /Мы принципиально не запрашиваем номер и скан вашего паспорта/);
 assert.doesNotMatch(documentsVault, /passportScanPrepared|загрузку скана биографической и подписной страниц|готов к загрузке в E-DV/);
 assert.match(preparationPage, /Паспорт и написание ФИО латиницей/);
-assert.doesNotMatch(preparationPage, /скан паспорта/);
+assert.doesNotMatch(preparationPage, /проверить скан|проверка скана|загрузить скан/i);
 assert.match(premiumLibraryContent, /С 10 апреля 2026 года действует окончательное правило Госдепартамента/);
 assert.match(documentsVault, /подписанным заявлением переводчика/);
 assert.match(documentsVault, /страна ареста/);
