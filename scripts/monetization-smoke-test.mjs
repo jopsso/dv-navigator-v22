@@ -94,9 +94,9 @@ assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAud
   'single-photo export does not use the removed manual-check download gate');
 assert.doesNotMatch(photoPage, /hasJpegName|nameLooksJpeg/);
 
-assert.match(aiRoute, /const dailyLimit = access\.premium \? 20 : 2/);
+assert.match(aiRoute, /getAiQuotaConfig/);\nassert.match(aiRoute, /const dailyLimit = quotaConfig\.quotaType === 'lifetime_bonus' \? quotaLimit \+ 2 : quotaLimit/);\nassert.match(aiRoute, /consume_dv_plan_ai_quota/);
 assert.match(aiRoute, /p_daily_limit: dailyLimit/);
-assert.match(aiRoute, /upgradeRequired: !access\.premium/);
+assert.match(aiRoute, /upgradeRequired: quotaConfig\.planId === 'free' \|\| quotaConfig\.planId === 'solo_season'/);
 assert.match(aiRoute, /accessTier/);
 assert.match(aiRoute, /deriveDvAccess/);
 assert.doesNotMatch(aiRoute, /const DAILY_LIMIT = 15/);
@@ -113,7 +113,7 @@ assert.match(quickPurchase, /\/terms/);
 assert.match(quickPurchase, /\/privacy/);
 assert.match(quickPurchase, /NEXT_PUBLIC_TELEGRAM_STARS_ENABLED/);
 assert.match(invoiceRoute, /getPurchaseConflictTiers/);
-assert.match(webhookRoute, /getPurchaseConflictTiers/);
+assert.match(webhookRoute, /validate_dv_stars_precheckout/);
 assert.match(globalProvider, /hasPhotoPassAccess: derivedAccess\.photoPass/);
 assert.match(premiumPage, /hasPhotoPassAccess/);
 assert.match(eligibilityPage, /eligibility-spouse-tip/);
