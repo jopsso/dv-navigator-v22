@@ -12095,3 +12095,60 @@ html[data-dv-theme="light"] .native-app-shell .guide-reader-callout p { color:rg
  .native-app-shell .guide-reader-article { padding-top:18px; }
  .native-app-shell .native-library-page .library-guide-status { font-size:10px; }
 }
+
+
+/* PREMIUM LIBRARY — full-width editorial canvas and pinned reader toolbar. */
+.native-app-shell > .main-area > .content-wrap:has(> .guide-reader-page) {
+  padding-top: 0 !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+.native-app-shell .guide-reader-page {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 20px calc(36px + env(safe-area-inset-bottom)) !important;
+}
+.native-app-shell .guide-reader-page .guide-reader-article {
+  width: min(100%, 820px) !important;
+  max-width: 820px !important;
+  margin: 0 auto !important;
+  padding: 22px 0 28px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-page .guide-reader-article,
+html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-article {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.native-app-shell .guide-reader-page .guide-reader-toolbar--compact {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 120 !important;
+  isolation: isolate;
+  margin: 0 !important;
+  background: rgba(255,255,255,.94) !important;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+html[data-dv-theme="dark"] .native-app-shell .guide-reader-page .guide-reader-toolbar--compact {
+  background: rgba(18,18,20,.94) !important;
+  border-bottom-color: rgba(255,255,255,.12) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.24);
+}
+html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-toolbar--compact {
+  background: rgba(255,255,255,.94) !important;
+  border-bottom-color: rgba(0,0,0,.08) !important;
+}
+.native-app-shell .guide-reader-page .guide-reader-chapter {
+  scroll-margin-top: 54px;
+}
+.native-app-shell .guide-reader-page .guide-reader-chapter p,
+.native-app-shell .guide-reader-page .guide-reader-chapter li {
+  font-size: var(--guide-font-size,16px);
+  line-height: 1.55;
+}
