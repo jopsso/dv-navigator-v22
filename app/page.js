@@ -170,10 +170,10 @@ export default function HomePage() {
     ? Date.now() - cycleVerifiedAt.getTime()
     : Number.POSITIVE_INFINITY;
   const cyclePublished = cycleProgram?.is_published === true && Boolean(cycleVerifiedAt);
-  const registrationOpen = cycleVerificationFresh && cycleProgram?.status === 'registration_open';
   const cycleVerificationFresh = cyclePublished
     && cycleVerificationAge >= 0
     && cycleVerificationAge <= 7 * 24 * 60 * 60 * 1000;
+  const registrationOpen = cycleVerificationFresh && cycleProgram?.status === 'registration_open';
   const cycleStatusLabel = cycleVerificationFresh
     ? cycleProgram.status_label || 'Статус подтверждён'
     : cyclePublished
