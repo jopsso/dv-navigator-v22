@@ -1,5 +1,125 @@
 import { test, expect } from '@playwright/test';
 
+test('services page uses a large title, accessible rows and no duplicate topbar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools');
+
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Сервисы', exact: true })).toBeVisible();
+
+  const titleStyle = await page.locator('.wizard-header-native h2').evaluate(element => ({
+    fontSize: getComputedStyle(element).fontSize,
+    fontWeight: getComputedStyle(element).fontWeight,
+    lineHeight: getComputedStyle(element).lineHeight,
+  }));
+  expect(titleStyle.fontSize).toBe('28px');
+  expect(titleStyle.fontWeight).toBe('760');
+
+  const rows = page.locator('.tools-service-list > button.tools-service-item');
+  await expect(rows).toHaveCount(5);
+  for (const title of ['Допуск к лотерее', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
+    await expect(rows.filter({ hasText: title })).toHaveCount(1);
+  }
+
+  const rowSemantics = await rows.first().evaluate(element => ({
+    tagName: element.tagName,
+    iconBackground: getComputedStyle(element.querySelector('.tools-service-icon')).backgroundImage,
+    iconColor: getComputedStyle(element.querySelector('.tools-service-icon')).color,
+    iconSize: element.querySelector('.tools-service-icon').getBoundingClientRect().width,
+  }));
+  expect(rowSemantics.tagName).toBe('BUTTON');
+  expect(rowSemantics.iconBackground).toContain('linear-gradient');
+  expect(rowSemantics.iconColor).toBe('rgb(255, 255, 255)');
+  expect(rowSemantics.iconSize).toBe(40);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' })).toBeVisible();
+  await rows.filter({ hasText: 'Проверка фото' }).click();
+  await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
+  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }))
+    .toHaveAttribute('aria-current', 'page');
+});
+
+test('mobile preparation pipeline keeps each step label in a flexible column', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/preparation');
+
+  const row = page.locator('.preparation-plan .pp-step-row').first();
+  const open = row.locator('.pp-step-open');
+  const copy = open.locator('.pp-step-copy');
+  const indicator = row.locator('.pp-step-indicator');
+  await expect(row).toBeVisible();
+  await expect(copy.locator('strong')).toContainText('Право на участие и страна приписки');
+  await expect(indicator).toBeVisible();
+  const passportStep = page.locator('.preparation-plan .pp-step-row').nth(1);
+  await expect(passportStep.locator('.pp-step-copy strong')).toHaveText('Паспорт и написание ФИО латиницей');
+  await expect(passportStep.locator('.pp-step-copy')).not.toContainText(/скан/i);
+
+  const layout = await row.evaluate(element => {
+    const action = element.querySelector('.pp-step-open');
+    const copyElement = element.querySelector('.pp-step-copy');
+    return {
+      rowWidth: element.getBoundingClientRect().width,
+      actionWidth: action.getBoundingClientRect().width,
+      copyWidth: copyElement.getBoundingClientRect().width,
+      actionFlex: getComputedStyle(action).flex,
+      actionMinWidth: getComputedStyle(action).minWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  expect(layout.rowWidth).toBeGreaterThan(280);
+  expect(layout.actionWidth).toBeGreaterThan(220);
+  expect(layout.copyWidth).toBeGreaterThan(170);
+  expect(layout.actionMinWidth).toBe('0px');
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+});
+
+test('regional $1 payment guide stays disabled until a real destination is configured', async ({ page }) => {
+  await page.goto('/preparation');
+  const paymentStep = page.locator('.preparation-plan .pp-step-row').nth(4);
+  const guideButton = paymentStep.getByRole('button', { name: /Как оплатить \$1 из РФ и СНГ/ });
+  await expect(guideButton).toBeDisabled();
+  await expect(guideButton).not.toHaveAttribute('href', /.+/);
+  await expect(paymentStep.getByRole('link', { name: 'Официальный сайт E-DV ↗' })).toHaveAttribute('href', 'https://dvprogram.state.gov/');
+  await expect(page.locator('#pp-payment-guide-status')).toContainText('Памятка готовится');
+});
+
+test('preparation family audit updates the five-step readiness tracker', async ({ page }) => {
+  await page.goto('/preparation');
+  await expect(page.locator('.pp-step-row')).toHaveCount(5);
+  await expect(page.locator('.pp-progress-track')).toHaveAttribute('aria-valuenow', '0');
+
+  const familyRow = page.locator('.pp-step-row').nth(2);
+  await familyRow.locator('.pp-step-open').click();
+  const sheet = page.getByRole('dialog', { name: 'Аудит состава семьи' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('.mobile-nav')).toBeHidden();
+
+  await sheet.getByRole('button', { name: 'Есть супруг(а) или дети' }).click();
+  const familyChecks = sheet.locator('.pp-family-confirmations input');
+  await expect(familyChecks).toHaveCount(3);
+  await expect(familyChecks.nth(0)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(familyChecks.nth(1)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const checkboxBorder = await familyChecks.nth(0).evaluate(element => getComputedStyle(element).border);
+  expect(checkboxBorder).toContain('rgba(255, 255, 255, 0.28)');
+
+  await sheet.getByRole('button', { name: 'Подаю один(а)' }).click();
+  await sheet.getByRole('button', { name: 'Подтвердить и закрыть' }).click();
+
+  await expect(familyRow).toContainText('Только заявитель · Состав подтверждён');
+  await expect(page.locator('.pp-progress-track')).toHaveAttribute('aria-valuenow', '20');
+});
+
+test('Winner Plus keeps its access boundary for a guest', async ({ page }) => {
+  await page.goto('/winner');
+  await expect(page.getByRole('heading', { name: 'Расширенный маршрут доступен по тарифу Winner Plus' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Посмотреть тарифы' })).toBeVisible();
+  await expect(page.locator('.winner-tabs')).toHaveCount(0, 'Winner Plus tabs must not render for guests');
+  await expect(page.getByRole('tablist')).toHaveCount(0);
+});
+
 test('Documents Vault separates entry data from the post-selection checklist and stores fields locally', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/documents');
