@@ -142,28 +142,30 @@ function MainPaywallSheet({
 
 function AgencyPaywallSheet({
   onBack, onClose, onBuy, accepted, onTermsChange, busyPlan, feedback,
-  paymentsEnabled, sessionReady, accessLoading, canBuyAgency,
+  paymentsEnabled, sessionReady, accessLoading, canBuyAgency, isAgencyTopUp, agencyCapacity,
 }) {
   return (
     <SheetFrame labelledBy="dv-agency-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
       <button type="button" className="dv-paywall-back" onClick={onBack} disabled={Boolean(busyPlan)}>‹ Назад</button>
       <div className="dv-paywall-agency-eyebrow">ДЛЯ ВИЗОВЫХ ЦЕНТРОВ И АГЕНТСТВ</div>
       <div className="dv-paywall-agency-title-row">
-        <div><h2 id="dv-agency-paywall-title">Пакет «Агентство 25»</h2><p>30 дней доступа</p></div>
+        <div><h2 id="dv-agency-paywall-title">Пакет «Агентство 25»</h2><p>{isAgencyTopUp ? 'Дополнительные 25 мест · до окончания текущего доступа' : '30 дней доступа'}</p></div>
         <strong>2 499 ⭐</strong>
       </div>
       <div className="dv-paywall-included-card">
         <BenefitList>
-          <Benefit><strong>25 заявителей на 30 дней</strong> — мультипрофильная проверка и экспорт фото 600×600 px без привязки к семье (≈100 ⭐ за клиента)</Benefit>
+          <Benefit>{isAgencyTopUp
+            ? <><strong>Ещё 25 клиентских мест</strong> — расширение текущего лимита с {agencyCapacity} до {agencyCapacity + 25}; срок окончания доступа не меняется</>
+            : <><strong>25 заявителей на 30 дней</strong> — мультипрофильная проверка и экспорт фото 600×600 px без привязки к семье (≈100 ⭐ за клиента)</>}</Benefit>
           <Benefit><strong>50 вопросов в сутки</strong> к AI-помощнику с агентской квотой</Benefit>
           <Benefit><strong>Полная Библиотека</strong> — все 8 руководств и правил цикла DV-2027</Benefit>
-          <Benefit><strong>Следующий пакет:</strong> повторную покупку можно оформить после завершения текущего 30-дневного доступа</Benefit>
+          <Benefit><strong>Дополнительный пакет:</strong> после заполнения всех мест можно докупить ещё 25; уже созданные профили сохраняются</Benefit>
         </BenefitList>
       </div>
       <div className="dv-paywall-actions">
         <TermsConsent accepted={accepted} onChange={onTermsChange} />
         <button type="button" className="dv-paywall-primary" disabled={!paymentsEnabled || !accepted || !sessionReady || accessLoading || !canBuyAgency || Boolean(busyPlan)} onClick={() => onBuy('agency_pack_25')}>
-          {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : canBuyAgency ? 'Оплатить 2 499 ⭐' : 'Этот тариф недоступен для текущего плана'}
+          {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : canBuyAgency ? (isAgencyTopUp ? 'Докупить пакет 25 мест · 2 499 ⭐' : 'Оплатить 2 499 ⭐') : 'Этот тариф недоступен для текущего плана'}
         </button>
         <p className="dv-paywall-trust">Разовый пакет на 30 дней · Без автопродления</p>
         {feedback && <p className="dv-paywall-feedback" role="status">{feedback}</p>}
@@ -210,7 +212,7 @@ export default function PaywallSheetHost() {
   const {
     paywallRequest, closePaywall, session, refreshAccessData, currentPlanId,
     isAdmin, hasPremiumAccess, hasWinnerPlusAccess, premiumTermsAccepted,
-    setPremiumTermsAccepted, accessLoading,
+    setPremiumTermsAccepted, accessLoading, entitlementSummary,
   } = useGlobal();
   const [mounted, setMounted] = useState(false);
   const [sheetMode, setSheetMode] = useState('main');
@@ -248,7 +250,11 @@ export default function PaywallSheetHost() {
   const sessionReady = Boolean(session?.access_token && hasInitData);
   const canBuySolo = currentPlanId === 'free' && !hasPremiumAccess && !isAdmin;
   const canBuyFamily = ['free', 'solo_season'].includes(currentPlanId) && !hasPremiumAccess && !isAdmin;
-  const canBuyAgency = !isAdmin && !hasWinnerPlusAccess && currentPlanId !== 'agency_pack_25';
+  const agencyCapacity = Number(entitlementSummary?.max_profiles || 25);
+  const agencyUsed = Number(entitlementSummary?.used_profiles_count || 0);
+  const isAgencyTopUp = currentPlanId === 'agency_pack_25' && agencyUsed >= agencyCapacity;
+  const canBuyAgency = !isAdmin && !hasWinnerPlusAccess
+    && (currentPlanId !== 'agency_pack_25' || isAgencyTopUp);
   const canBuyWinner = !isAdmin && !hasWinnerPlusAccess && currentPlanId !== 'agency_pack_25';
 
   async function buyPlan(planId) {
@@ -337,7 +343,7 @@ export default function PaywallSheetHost() {
 
   let sheet;
   if (sheetMode === 'agency') {
-    sheet = <AgencyPaywallSheet {...sharedProps} onBack={() => setSheetMode('main')} onClose={() => closePaywall()} onBuy={buyPlan} canBuyAgency={canBuyAgency} />;
+    sheet = <AgencyPaywallSheet {...sharedProps} onBack={() => setSheetMode('main')} onClose={() => closePaywall()} onBuy={buyPlan} canBuyAgency={canBuyAgency} isAgencyTopUp={isAgencyTopUp} agencyCapacity={agencyCapacity} />;
   } else if (sheetMode === 'winner') {
     sheet = <WinnerPaywallSheet {...sharedProps} onClose={() => { if (!busyPlan) closePaywall(); }} onBuy={buyPlan} canBuyWinner={canBuyWinner} />;
   } else {
