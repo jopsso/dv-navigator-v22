@@ -110,9 +110,10 @@ export async function GET(request) {
     return NextResponse.json({ ok: false, error: 'Не удалось обновить остаток AI-вопросов.' }, { status: 503, headers: noStore });
   }
   const quotaSnapshot = Array.isArray(quotaSnapshotResult.data) ? quotaSnapshotResult.data[0] : quotaSnapshotResult.data;
+  const isLegacyPhotoPass = current?.tier === 'photo_pass' && current?.plan_id == null;
   const unlockedGuides = isAdmin || ['family_season','winner_60d','agency_pack_25'].includes(planId)
     ? ['photo','eligibility','entry-rules','anti-scam','documents','ds260','interview','medical']
-    : planId === 'solo_season'
+    : planId === 'solo_season' && !isLegacyPhotoPass
       ? ['photo','eligibility','entry-rules','anti-scam']
       : ['photo'];
   const currentProfileSlots = current?.profile_slots && Array.isArray(current.profile_slots) ? current.profile_slots : [];
