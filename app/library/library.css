@@ -737,3 +737,7 @@ html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-t
   font-size: var(--guide-font-size,16px);
   line-height: 1.55;
 }
+/* Keep the external-link cue attached to the final word when the notice wraps. */
+.library-external-link-tail {
+  white-space: nowrap;
+}

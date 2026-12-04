@@ -10,6 +10,10 @@ const workflow = read('.github/workflows/e2e.yml');
 const shell = read('app/components/NativeShell.js');
 const e2e = read('e2e/journey.spec.mjs');
 const packageJson = JSON.parse(read('package.json'));
+const provider = read('app/GlobalProvider.js');
+const access = read('lib/dv-library-access.mjs');
+const entitlementRoute = read('app/api/me/entitlements/route.js');
+const libraryRoute = read('app/api/library/guides/route.js');
 
 const checks = [
   ['Library has the large native title and concise knowledge-base subtitle',
@@ -44,6 +48,20 @@ const checks = [
     page.includes('Прочитано ✓') &&
     page.includes("Math.round(readingProgress) + '% ›'") &&
     page.includes("(guide.readingMinutes || 8) + ' мин. ›'")],
+  ['Guide locks read the shared unlocked_guide IDs from the entitlements response',
+    provider.includes('payload.unlocked_guides') &&
+    provider.includes('unlockedGuideIds') &&
+    page.includes('isGuideUnlockedByEntitlements(guide, unlockedGuideIds)') &&
+    page.includes('isGuideUnlockedByEntitlements(matchedGuide, unlockedGuideIds)') &&
+    access.includes("'documents'") &&
+    !access.includes("'winner-process'") &&
+    entitlementRoute.includes('getUnlockedGuideIds(planId, isAdmin)') &&
+    libraryRoute.includes('getGuideCatalogForPlan(PREMIUM_GUIDES, planId, isAdmin)')],
+  ['External State Department link keeps its arrow with the final word',
+    page.includes('library-external-link-tail') &&
+    page.includes('Госдепартамента&nbsp;↗') &&
+    libraryCss.includes('.library-external-link-tail') &&
+    libraryCss.includes('white-space: nowrap;')],
   ['Search keeps chapter deep links and clear empty-state feedback',
     page.includes('result.chapterIndex >= 0') &&
     page.includes('?chapter=') &&

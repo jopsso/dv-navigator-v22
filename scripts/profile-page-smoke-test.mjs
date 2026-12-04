@@ -8,6 +8,7 @@ const provider = read('app/GlobalProvider.js');
 const assistantPage = read('app/assistant/page.js');
 const assistant = read('app/components/DvAssistantPanel.js');
 const eligibility = read('app/eligibility/page.js');
+const appUi = read('app/components/AppUi.js');
 const packageJson = JSON.parse(read('package.json'));
 const supportSection = page.slice(page.indexOf('aria-label="Поддержка"'), page.indexOf('aria-label="Администрирование"'));
 
@@ -24,16 +25,27 @@ const checks = [
     page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('Сезон DV-2027 · Активен') && !page.includes('latestEntitlementExpiry') && page.includes('Тарифы и условия')],
   ['Admin role is shown beside the user name only; the tariff card shows an active status',
     page.includes('profile-v2-badge is-admin\">Admin') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
-  ['Active Pro and Admin accounts see the tariffs-and-terms action; only free accounts see the upgrade CTA',
-    page.includes("isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'")],
+  ['Admin and active Pro accounts get full photo access and the tariff overview action',
+    page.includes('const hasFullPhotoAccess = isAdmin || hasPremiumAccess;') &&
+    page.includes("'Полный доступ · до 8 человек'") &&
+    page.includes('if (hasFullPhotoAccess)') &&
+    page.includes("handleNav('/premium')") &&
+    page.includes("'Тарифы и условия'")],
   ['Both tariff service rows have matching navigation chevrons',
     (page.match(/className="profile-v2-metric-action"/g) || []).length === 2 && page.includes("aria-label=\"Открыть проверку фото\"") && page.includes("handleNav('/photo')")],
   ['AI and photo service icons keep their distinct blue and violet anchors',
     page.includes('profile-v2-metric-icon--ai') && page.includes('profile-v2-metric-icon--photo') && css.includes('color: #0a84ff;') && css.includes('color: #bf5af2;')],
   ['Preparation icon is blue from zero to four steps and green only at five of five',
     page.includes("journeyProgress.completed === journeyProgress.total ? ' is-complete' : ''") && css.includes('.profile-v2-journey-icon.is-complete') && css.includes('color: #30d158;')],
-  ['Support row uses a message icon and a neutral white title in dark mode',
-    page.includes('profile-v2-support-link') && supportSection.includes('Icon name="message-circle"') && !supportSection.includes('Icon name="spark"') && css.includes('color: #ffffff;')],
+  ['Support row uses a real message-bubble glyph instead of the AI fallback spark',
+    page.includes('profile-v2-support-link') &&
+    supportSection.includes('Icon name="message-circle"') &&
+    !supportSection.includes('Icon name="spark"') &&
+    appUi.includes("'message-circle':") &&
+    css.includes('color: #ffffff;')],
+  ['Admin and legal list titles share the same neutral foreground color in dark mode',
+    css.includes('.profile-v2-page .profile-v2-group .profile-v2-row-copy strong') &&
+    css.includes('color: #FFFFFF;')],
   ['AI assistant quota uses the current daily limit and a same-day returned snapshot',
     page.includes('planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 }') && page.includes('aiQuotaSnapshot?.remaining') && page.includes('quotaType') && page.includes('Осталось ') && page.includes("'До ' + quotaLimit")],
   ['Photo access clearly distinguishes single-user and family access',
