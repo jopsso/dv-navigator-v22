@@ -37,6 +37,7 @@ export async function POST(request) {
     .eq('status', 'registration_open')
     .eq('is_published', true)
     .not('last_verified_at', 'is', null)
+    .gte('last_verified_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
     .maybeSingle();
 
   if (programError) return json({ ok: false, error: 'Unable to verify published program status' }, 500);
