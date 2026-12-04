@@ -465,4 +465,3 @@ export function GlobalProvider({ children }) {
     </PaywallContext.Provider>
   );
 }
-}
