@@ -49,7 +49,8 @@ assert.doesNotMatch(photo, /PhotoLiveGuide|DV SMART CAMERA/);
 assert.match(photo, /DV Smart Photo Validator/);
 assert.match(photo, /analyzeDvSmartPhoto/);
 assert.match(photo, /inspectPhotoBatch/);
-assert.match(photo, /slice\(0, 8\)/);
+assert.match(photo, /maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'/);
+assert.match(photo, /: 8;/);
 assert.doesNotMatch(photo, /detectPhotoFace|analyzePhotoSegmentation|analyzePhotoPixels/);
 assert.match(photo, /getPhotoCropPlan/);
 assert.doesNotMatch(photo, /buildPhotoExportAudit|photoExportAudit|canDownloadPhotoExport/,
