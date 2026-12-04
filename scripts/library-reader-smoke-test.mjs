@@ -38,7 +38,7 @@ assert.doesNotMatch(readerPage, /CHECKLIST_PREFIX|toggleChecklistStep|Мой ч�
 assert.doesNotMatch(readerPage, /guide-reader-notice|Подробнее/);
 assert.match(readerPage, /guide-reader-current-chapter/);
 assert.match(readerPage, /guide-reader-icon-button/);
-assert.match(readerPage, /\[15, 16, 18\]/);
+assert.match(readerPage, /\[16, 18, 20\]/);
 assert.match(readerPage, /guide-reader-font-popover/);
 assert.match(readerPage, /guide-reader-toc-sheet/);
 assert.match(readerPage, /guide-reading-progress-top/);
@@ -88,6 +88,13 @@ assert.match(designStyles, /guide-reader-intro-divider/);
 assert.match(designStyles, /rgba\(255,159,10,.10\)/);
 assert.match(designStyles, /guide-reader-section-label/);
 assert.match(designStyles, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
+
+assert.match(readerPage, /useState\(16\)/);
+assert.match(designStyles, /content-wrap:has\(> \.guide-reader-page\)/);
+assert.match(designStyles, /rgba\(18,18,20,\.94\)/);
+assert.match(designStyles, /position: sticky !important;[\s\S]*?top: 0 !important;[\s\S]*?z-index: 120 !important;/);
+assert.match(designStyles, /line-height: 1\.55/);
+assert.match(designStyles, /border: 0 !important;[\s\S]*?background: transparent !important;[\s\S]*?box-shadow: none !important;/);
 
 console.log('PASS: eight Premium guides and no duplicated article checklists');
 console.log('PASS: grouped catalog, stage filters, search and urgent notice sheet');
