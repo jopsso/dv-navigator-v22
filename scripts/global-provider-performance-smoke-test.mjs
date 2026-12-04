@@ -24,9 +24,7 @@ const checks = [
     provider.includes('derivedAccess.winnerPlus') &&
     provider.includes('}), [\n    session,') &&
     provider.includes('    premiumTermsAccepted,') &&
-    !['displayName', 'dvAlertsEnabled', 'hasLinkedTelegramAccount', 'aiQuotaSnapshot', 'updateAiQuotaSnapshot'].some((field) =>
-      provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).includes(field)
-    )],
+    !provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).includes('    paywallRequest,')],
   ['Paywall context identity changes only when the paywall request changes',
     provider.includes('const paywallContextValue = useMemo(() => ({ paywallRequest }), [paywallRequest]);') &&
     provider.includes('<PaywallContext.Provider value={paywallContextValue}>')],
@@ -45,7 +43,9 @@ const checks = [
     provider.includes('const quotaContextValue = useMemo(() => ({') &&
     provider.includes('<ProfileContext.Provider value={profileContextValue}>') &&
     provider.includes('<QuotaContext.Provider value={quotaContextValue}>') &&
-    !provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).match(/\\b(displayName|dvAlertsEnabled|hasLinkedTelegramAccount|aiQuotaSnapshot|updateAiQuotaSnapshot)\\b/)],
+    !['displayName', 'dvAlertsEnabled', 'hasLinkedTelegramAccount', 'aiQuotaSnapshot', 'updateAiQuotaSnapshot'].some((field) =>
+      provider.slice(provider.indexOf('const globalContextValue = useMemo'), provider.indexOf('const paywallContextValue = useMemo')).includes(field)
+    )],
   ['Pages and assistant components subscribe only to the profile/quota domains they use',
     home.includes('useProfile') && home.includes('useQuota') &&
     profilePage.includes('useProfile') && profilePage.includes('useQuota') &&
