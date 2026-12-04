@@ -16,7 +16,6 @@ on:
       - 'e2e/photo-accessory-mobile.spec.mjs'
       - 'e2e/photo-official-examples.spec.mjs'
       - 'playwright.photo-model.config.mjs'
-      - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
 
