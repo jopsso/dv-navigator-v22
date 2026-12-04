@@ -283,7 +283,7 @@ export default function ProfilePage() {
       : currentPlanId === 'solo_season'
         ? 'Безлимит для 1 человека'
         : currentPlanId === 'agency_pack_25'
-          ? 'Использовано ' + profileUsed + ' из ' + (profileMax || 25) + ' мест'
+          ? 'Использовано ' + profileUsed + ' из ' + Math.max(25, profileMax || 25) + ' мест'
           : 'Безлимитный экспорт · до ' + Math.max(1, profileMax || 8) + ' человек · использовано ' + profileUsed;
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
