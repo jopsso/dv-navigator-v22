@@ -168,10 +168,10 @@ export default function LibraryPage() {
           <Icon name={guide.icon || 'book'} size={22} />
         </span>
         <span className="library-guide-copy">
-          <strong>{guide.title}</strong>
+          <strong className="t-title-sm">{guide.title}</strong>
           <span className="library-guide-summary t-sub">{guide.summary}</span>
         </span>
-        <span className={'library-guide-status' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
+        <span className={'library-guide-status t-badge t-num ' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
           {guide.locked ? <Icon name="lock" size={13} /> : guideProgressLabel(guide)}
         </span>
       </Link>
@@ -212,7 +212,7 @@ export default function LibraryPage() {
           </span>
           <span className="library-guide-copy">
             <span className="library-guide-meta">{matchedGuide.category || 'Руководство'} · {result.chapterTitle}</span>
-            <strong>{result.guideTitle}</strong>
+            <strong className="t-title-sm">{result.guideTitle}</strong>
             <span className="library-guide-summary">{result.excerpt}</span>
           </span>
           <span className={'library-guide-status' + (matchedGuide.locked ? ' is-locked' : isRead ? ' is-read' : '')}>
