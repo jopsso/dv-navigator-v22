@@ -256,7 +256,7 @@ export default function HomePage() {
     <div className="home-command" data-cycle={ACTIVE_PROGRAM_CYCLE}>
       <header className="home-command-header">
         <div className="home-command-brand">
-          <h1>DV Navigator</h1>
+          <h1 className="t-display">DV Navigator</h1>
           <p>Ваш командный центр подготовки</p>
         </div>
         <button
@@ -318,13 +318,13 @@ export default function HomePage() {
 
       <section className="home-progress-card" aria-labelledby="home-progress-title">
         <div className="home-section-heading">
-          <h2 id="home-progress-title">Сборка заявки {ACTIVE_PROGRAM_CYCLE}</h2>
-          <strong>{progress.completedCount} из {progress.total} · {progress.progressPercent}%</strong>
+          <h2 id="home-progress-title" className="t-title-sm">Сборка заявки {ACTIVE_PROGRAM_CYCLE}</h2>
+          <strong className="t-caption t-num">{progress.completedCount} из {progress.total} · {progress.progressPercent}%</strong>
         </div>
         <div className="home-progress-track" role="progressbar" aria-label="Готовность заявки" aria-valuenow={progress.progressPercent} aria-valuemin="0" aria-valuemax="100">
           <span style={{ width: progress.progressPercent + '%' }} />
         </div>
-        <button type="button" className="home-next-step" onClick={() => navigate(nextStepRoute)}>
+        <button type="button" className="home-next-step t-title-lg" onClick={() => navigate(nextStepRoute)}>
           <span>{nextStepLabel}</span>
           <Icon name="chevron-right" size={20} />
         </button>
@@ -332,13 +332,13 @@ export default function HomePage() {
       </section>
 
       <section className="home-tools-section" aria-labelledby="home-tools-title">
-        <div className="home-section-heading"><h2 id="home-tools-title">Основные инструменты</h2></div>
+        <div className="home-section-heading"><h2 id="home-tools-title" className="t-title-sm">Основные инструменты</h2></div>
         <div className="home-tool-grid">
           <button type="button" className="home-tool-card home-tool-photo" onClick={() => navigate('/photo')}>
             <span className="home-tool-accent"><Icon name="camera" size={23} /></span>
             <span className="home-tool-copy">
-              <strong>Проверка фото 600×600</strong>
-              <small>Локальный аудит по правилам Госдепа и экспорт JPEG ≤ 240 КБ</small>
+              <strong className="t-title-sm">Проверка фото 600×600</strong>
+              <small className="t-sub">Локальный аудит по правилам Госдепа и экспорт JPEG ≤ 240 КБ</small>
             </span>
             <span className="home-tool-status">{photoStatus}</span>
             <Icon name="chevron-right" size={19} />
@@ -346,16 +346,16 @@ export default function HomePage() {
 
           <button type="button" className="home-tool-card home-tool-half home-tool-eligibility" onClick={() => navigate('/eligibility')}>
             <span className="home-tool-accent"><Icon name="check" size={23} /></span>
-            <strong>Допуск к DV-2027</strong>
-            <small>Страна рождения, образование и стаж</small>
+            <strong className="t-title-sm">Допуск к DV-2027</strong>
+            <small className="t-sub">Страна рождения, образование и стаж</small>
             <span className="home-tool-status">{eligibilityStatusLabel}</span>
             <Icon name="chevron-right" size={18} />
           </button>
 
           <button type="button" className="home-tool-card home-tool-half home-tool-ai" onClick={() => navigate('/assistant')}>
             <span className="home-tool-accent"><Icon name="spark" size={23} /></span>
-            <strong>AI-помощник</strong>
-            <small>Ответы со ссылками на официальные правила США</small>
+            <strong className="t-title-sm">AI-помощник</strong>
+            <small className="t-sub">Ответы со ссылками на официальные правила США</small>
             <span className="home-tool-status">{quotaLabel}</span>
             <Icon name="chevron-right" size={18} />
           </button>
@@ -363,8 +363,8 @@ export default function HomePage() {
           <button type="button" className="home-tool-card home-tool-data" onClick={() => navigate('/documents')}>
             <span className="home-tool-accent"><Icon name="file" size={20} /></span>
             <span className="home-tool-copy">
-              <strong>Данные паспорта и ФИО</strong>
-              <small>Латиница без отчества и срок действия · Без загрузки паспортных файлов · Сведения локально на устройстве</small>
+              <strong className="t-title-sm">Данные паспорта и ФИО</strong>
+              <small className="t-sub">Латиница без отчества и срок действия · Без загрузки паспортных файлов · Сведения локально на устройстве</small>
             </span>
             <Icon name="chevron-right" size={19} />
           </button>
@@ -410,8 +410,8 @@ export default function HomePage() {
             <article className="home-news-item" key={item.id}>
               <div className="home-news-item-copy">
                 <small>{item.meta}</small>
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
+                <h3 className="t-title-sm">{item.title}</h3>
+                <p className="t-sub">{item.summary}</p>
                 {item.secondaryHref && <a href={item.secondaryHref} target="_blank" rel="noreferrer noopener">Правило о сборе $1 ↗</a>}
               </div>
               {item.external ? (
