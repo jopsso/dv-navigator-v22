@@ -1480,13 +1480,17 @@ export default function PhotoPage() {
         <Icon name="user" size={17}/><span>Один человек</span>
       </button>
       <button type="button" className={photoMode === 'family' ? 'is-active' : ''} aria-pressed={photoMode === 'family'} onClick={() => {
-        if (!supportsFamilyPhotoSlots) {
+        if (isTelegramMiniApp && !supportsFamilyPhotoSlots) {
           openMainPaywall({ trigger: 'photo_export' });
           return;
         }
         setPhotoMode('family');
       }}>
-        <Icon name="users" size={17}/><span>{currentPlanId === 'solo_season' ? '+ Добавить супруга или ребёнка' : currentPlanId === 'agency_pack_25' ? 'Клиенты до ' + photoProfileLimit : 'Семья до 8'}</span>
+        <Icon name="users" size={17}/><span>{isTelegramMiniApp && currentPlanId === 'solo_season'
+          ? '+ Добавить супруга или ребёнка'
+          : isTelegramMiniApp && currentPlanId === 'agency_pack_25'
+            ? 'Клиенты до ' + photoProfileLimit
+            : 'Семья до 8'}</span>
       </button>
     </div>
   )}
@@ -1550,24 +1554,38 @@ export default function PhotoPage() {
                           <small>{photoBatchResults.length} из {photoProfileLimit} · можно добавить ещё {Math.max(0, photoProfileLimit - photoBatchResults.length)}</small>
                         </div>
                       </div>
-                      <nav className="dv-photo-family-slot-rail" aria-label={currentPlanId === 'agency_pack_25' ? 'Клиентские профили' : 'Слоты участников'}>
-                        {photoBatchResults.map((item, index) => {
-                          const slotLabel = currentPlanId === 'agency_pack_25'
-                            ? 'Клиент ' + (index + 1)
-                            : getFamilyRoleLabel(familyRoles[index] || item.role, index, photoBatchResults, familyRoles);
-                          return (
-                            <button type="button" key={item.id} className={'dv-photo-family-slot' + (activeFamilySheetIndex === index ? ' is-active' : '')} onClick={() => setActiveFamilySheetIndex(index)}>
-                              <strong>{slotLabel}</strong>
-                              <small>{item.finalBlob ? 'JPEG готов' : 'Фото загружено'}</small>
-                            </button>
-                          );
-                        })}
-                        <label className="dv-photo-family-slot dv-photo-family-slot--add" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit}>
-                          <strong>＋ Добавить</strong>
-                          <small>{photoBatchResults.length >= photoProfileLimit ? 'Места использованы' : 'Новое фото'}</small>
-                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
-                        </label>
-                      </nav>
+                      {isTelegramMiniApp ? (
+                        <nav className="dv-photo-family-slot-rail" aria-label={currentPlanId === 'agency_pack_25' ? 'Клиентские профили' : 'Слоты участников'}>
+                          {photoBatchResults.map((item, index) => {
+                            const slotLabel = currentPlanId === 'agency_pack_25'
+                              ? 'Клиент ' + (index + 1)
+                              : getFamilyRoleLabel(familyRoles[index] || item.role, index, photoBatchResults, familyRoles);
+                            return (
+                              <button type="button" key={item.id} className={'dv-photo-family-slot' + (activeFamilySheetIndex === index ? ' is-active' : '')} onClick={() => setActiveFamilySheetIndex(index)}>
+                                <strong>{slotLabel}</strong>
+                                <small>{item.finalBlob ? 'JPEG готов' : 'Фото загружено'}</small>
+                              </button>
+                            );
+                          })}
+                          <label className="dv-photo-family-slot dv-photo-family-slot--add" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit}>
+                            <strong>＋ Добавить</strong>
+                            <small>{photoBatchResults.length >= photoProfileLimit ? 'Места использованы' : 'Новое фото'}</small>
+                            <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= photoProfileLimit} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                          </label>
+                        </nav>
+                      ) : (
+                        <div className="photo-family-unlocked-toolbar">
+                          <div>
+                            <strong>Фотографии семьи</strong>
+                            <small>{photoBatchResults.length} из 8 · можно добавить ещё {Math.max(0, 8 - photoBatchResults.length)}</small>
+                          </div>
+                          <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8}>
+                            <Icon name="plus" size={16}/>
+                            <span>{photoBatchResults.length >= 8 ? 'Лимит достигнут' : 'Добавить фото'}</span>
+                            <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                          </label>
+                        </div>
+                      )}
                     )}
                   </section>
 
