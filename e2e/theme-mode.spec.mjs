@@ -48,6 +48,10 @@ test('OLED applies to every public app section and the shared navigation', async
     const heading = page.locator(route.heading).first();
     await expect(surface, route.path + ' main surface exists').toBeVisible();
     await expect(heading, route.path + ' page heading exists').toBeVisible();
+    if (route.path === '/profile') {
+      await expect(page.locator('.profile-v2-support-link .profile-v2-row-copy strong'))
+        .toHaveCSS('color', 'rgb(255, 255, 255)');
+    }
 
     const rendered = await page.evaluate((selectors) => {
       const shell = document.querySelector('.native-app-shell');
