@@ -8,7 +8,7 @@ const DARK = {
 };
 
 const ARTICLE_FIXTURE = [
-  '<main id="top" class="guide-reader-page" style="--guide-font-size:18px">',
+  '<main id="top" class="guide-reader-page" style="--guide-font-size:16px">',
   '<header class="guide-reader-toolbar guide-reader-toolbar--compact">',
   '<a class="guide-reader-back">‹ Библиотека</a><div class="guide-reader-current-chapter">Сначала определите, какие документы нужны именно вам</div>',
   '<div class="guide-reader-toolbar-actions"><button class="guide-reader-icon-button">☷</button><button class="guide-reader-icon-button guide-reader-aa-button">Аа</button></div>',
@@ -40,8 +40,14 @@ async function loadReaderFixture(page, theme) {
 test('Premium reader uses a compact one-row toolbar and OLED article surfaces', async ({ page }) => {
   await loadReaderFixture(page, 'dark');
   await expect(page.locator('.guide-reader-page')).toHaveCSS('background-color', DARK.black);
-  await expect(page.locator('.guide-reader-toolbar')).toHaveCSS('background-color', 'rgba(28, 28, 30, 0.94)');
-  await expect(page.locator('.guide-reader-article')).toHaveCSS('background-color', DARK.surface);
+  await expect(page.locator('.guide-reader-toolbar')).toHaveCSS('background-color', 'rgba(18, 18, 20, 0.94)');
+  await expect(page.locator('.guide-reader-toolbar')).toHaveCSS('position', 'sticky');
+  await expect(page.locator('.guide-reader-toolbar')).toHaveCSS('z-index', '120');
+  await expect(page.locator('.guide-reader-article')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('.guide-reader-article')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.guide-reader-article')).toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('.guide-reader-chapter p').first()).toHaveCSS('font-size', '16px');
+  await expect(page.locator('.guide-reader-chapter p').first()).toHaveCSS('line-height', '24.8px');
   await expect(page.locator('.guide-reader-article h1')).toHaveCSS('color', DARK.white);
   await expect(page.locator('.guide-reader-chapter p').first()).toHaveCSS('color', 'rgba(235, 235, 245, 0.88)');
   await expect(page.locator('.guide-reading-progress-top')).toHaveCSS('height', '2px');
@@ -77,6 +83,38 @@ test('article uses a clean transparent editorial canvas in the light theme', asy
   await expect(page.locator('.guide-reader-article')).toHaveCSS('box-shadow', 'none');
   await expect(page.locator('.guide-reader-article h1')).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(page.locator('.guide-reader-next-guide-card')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+
+test('reader toolbar stays flush with the scroll viewport and covers moving text', async ({ page }) => {
+  await loadReaderFixture(page, 'dark');
+  await page.locator('.guide-reader-chapter').evaluate((chapter) => {
+    chapter.insertAdjacentHTML('beforeend', Array.from({ length: 18 }, () =>
+      '<p>Текст руководства для проверки поведения закреплённой панели при прокрутке страницы.</p>'
+    ).join(''));
+  });
+  const metrics = await page.evaluate(async () => {
+    const scrollRoot = document.querySelector('.native-app-shell .content-wrap');
+    const toolbar = document.querySelector('.guide-reader-toolbar--compact');
+    scrollRoot.scrollTop = 180;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rootRect = scrollRoot.getBoundingClientRect();
+    const toolbarRect = toolbar.getBoundingClientRect();
+    const style = getComputedStyle(toolbar);
+    return {
+      topGap: toolbarRect.top - rootRect.top,
+      position: style.position,
+      zIndex: style.zIndex,
+      background: style.backgroundColor,
+      paddingTop: style.paddingTop,
+      scrollTop: scrollRoot.scrollTop,
+    };
+  });
+  expect(metrics.scrollTop).toBeGreaterThan(0);
+  expect(Math.abs(metrics.topGap)).toBeLessThanOrEqual(1);
+  expect(metrics.position).toBe('sticky');
+  expect(metrics.zIndex).toBe('120');
+  expect(metrics.background).toBe('rgba(18, 18, 20, 0.94)');
 });
 
 test('reader state cards stay readable in OLED before access is available', async ({ page }) => {

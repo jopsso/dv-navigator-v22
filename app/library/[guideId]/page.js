@@ -78,13 +78,16 @@ function GuideReaderPage() {
   useEffect(() => {
     try {
       const storedSize = Number(window.localStorage.getItem(FONT_KEY));
-      if (Number.isFinite(storedSize) && [15, 16, 18].includes(storedSize)) {
+      if (Number.isFinite(storedSize) && [16, 18, 20].includes(storedSize)) {
         setFontSize(storedSize);
+      } else if (storedSize === 15) {
+        setFontSize(16);
+        window.localStorage.setItem(FONT_KEY, '16');
       } else {
         const oldScale = Number(window.localStorage.getItem('dv-navigator-reader-scale'));
         if (Number.isFinite(oldScale) && oldScale >= 0.8 && oldScale <= 1.25) {
           const scaled = Math.round(16 * oldScale);
-          const normalized = [15, 16, 18].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
+          const normalized = [16, 18, 20].reduce((closest, size) => Math.abs(size - scaled) < Math.abs(closest - scaled) ? size : closest, 16);
           setFontSize(normalized);
           window.localStorage.setItem(FONT_KEY, String(normalized));
         } else {
@@ -238,7 +241,7 @@ function GuideReaderPage() {
   }, [status, guideId]);
 
   const changeFontSize = useCallback((size) => {
-    const next = [15, 16, 18].includes(size) ? size : 16;
+    const next = [16, 18, 20].includes(size) ? size : 16;
     setFontSize(next);
     try {
       window.localStorage.setItem(FONT_KEY, String(next));
@@ -295,7 +298,7 @@ function GuideReaderPage() {
           <button type="button" className="guide-reader-icon-button guide-reader-aa-button" aria-label="Размер текста" aria-expanded={fontPopoverOpen} onClick={() => { setFontPopoverOpen((value) => !value); setTocOpen(false); }}>Аа</button>
           {fontPopoverOpen && (
             <div className="guide-reader-font-popover" role="group" aria-label="Размер текста">
-              {[15, 16, 18].map((size) => (
+              {[16, 18, 20].map((size) => (
                 <button type="button" key={size} className={fontSize === size ? 'is-active' : ''} aria-pressed={fontSize === size} onClick={() => changeFontSize(size)}>{size}px</button>
               ))}
             </div>
