@@ -96,8 +96,26 @@ export async function GET(request) {
   const quota = firstRow(snapshotResult.data) || {};
   const quotaDisplayLimit = quotaConfig.quotaType === 'lifetime_bonus' ? quotaConfig.quotaLimit + 2 : quotaConfig.quotaLimit;
   const aiRemaining = Math.max(0, Number(quota.remaining) || 0);
-  const maxProfiles = isAdmin ? 25 : Math.max(0, Number(current?.max_profiles ?? plan.maxProfiles) || 0);
-  const usedProfilesCount = Math.max(0, Number(current?.used_profiles_count) || 0);
+  let agencyCapacity = null;
+  if (!isAdmin && planId === 'agency_pack_25') {
+    const capacityResult = await admin.rpc('get_dv_agency_profile_capacity', { p_user_id: user.id });
+    if (capacityResult.error) {
+      console.error('DV Agency capacity snapshot failed:', capacityResult.error.message);
+      return NextResponse.json({ ok: false, error: 'Не удалось загрузить клиентские места агентства.' }, { status: 503, headers: noStore });
+    }
+    agencyCapacity = firstRow(capacityResult.data);
+  }
+  const maxProfiles = isAdmin ? 25 : planId === 'agency_pack_25' && agencyCapacity
+    ? Math.max(0, Number(agencyCapacity.max_profiles) || 25)
+    : Math.max(0, Number(current?.max_profiles ?? plan.maxProfiles) || 0);
+  const usedProfilesCount = Math.max(0, Number(
+    planId === 'agency_pack_25' && agencyCapacity
+      ? agencyCapacity.used_profiles_count
+      : current?.used_profiles_count
+  ) || 0);
+  const clientEntitlements = active.map((item) => item.id === current?.id
+    ? { ...item, max_profiles: maxProfiles, used_profiles_count: usedProfilesCount }
+    : item);
   const unlockedGuides = getUnlockedGuideIds(planId, isAdmin);
   const canExportPhoto = isAdmin || plan.photoMode !== 'diagnostic_only';
 
@@ -131,9 +149,10 @@ export async function GET(request) {
     aiResetAt: quota.resets_at || null,
     unlockedGuides,
     hasWinnerAccess: isAdmin || plan.winnerCenterAccess === true,
+    agencyCapacity,
     aiQuotaSnapshot,
-    entitlements: active,
-    current: current ? { ...current, profile_slots: Array.isArray(current.profile_slots) ? current.profile_slots : [] } : null,
+    entitlements: clientEntitlements,
+    current: current ? { ...current, max_profiles: maxProfiles, used_profiles_count: usedProfilesCount, profile_slots: Array.isArray(current.profile_slots) ? current.profile_slots : [] } : null,
     telegramId: account.telegram_id,
     seasonEndAt: SEASON_END_DATE,
   }, { headers: noStore });
