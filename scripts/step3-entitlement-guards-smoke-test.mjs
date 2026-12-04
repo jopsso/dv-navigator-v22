@@ -16,6 +16,7 @@ const refundApi = read('app/api/telegram/stars/refund/route.js');
 const libraryApi = read('app/api/premium/library/route.js');
 const guideApi = read('app/api/library/guides/[slug]/route.js');
 const libraryAccess = read('lib/dv-library-access.mjs');
+const libraryContent = read('lib/premium-library-content.mjs');
 const libraryPage = read('app/library/page.js');
 const reader = read('app/library/[guideId]/page.js');
 const assistant = read('app/components/DvAssistantPanel.js');
@@ -64,6 +65,10 @@ assert.match(snapshotRpc,/package_remaining/);
 assert.match(privateGrants,/grant execute on function private\.reserve_dv_plan_ai_quota/);
 assert.match(privateGrants,/grant execute on function private\.claim_dv_profile_slot/);
 
+assert.match(libraryContent,/id: 'documents'/);
+assert.match(libraryContent,/id: 'ds260'/);
+assert.match(libraryContent,/id: 'interview'/);
+assert.match(libraryContent,/id: 'medical'/);
 assert.match(libraryAccess,/intro: \['photo'\]/);
 assert.match(libraryAccess,/pre_entry: \['photo','eligibility','entry-rules','anti-scam'\]/);
 assert.match(libraryAccess,/documents','ds260','interview','medical'/);
