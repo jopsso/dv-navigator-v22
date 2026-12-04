@@ -404,3 +404,11 @@ html[data-dv-theme="dark"] .profile-v2-page .profile-v2-journey-icon.is-complete
   background: rgba(48, 209, 88, .17);
   color: #30d158;
 }
+
+/* Keep grouped profile row titles neutral in both admin and legal lists. */
+.profile-v2-page .profile-v2-group .profile-v2-row-copy strong {
+  color: #1c1c1e;
+}
+html[data-dv-theme="dark"] .profile-v2-page .profile-v2-group .profile-v2-row-copy strong {
+  color: #FFFFFF;
+}

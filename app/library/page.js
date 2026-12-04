@@ -17,6 +17,11 @@ const STAGE_OPTIONS = [
   { id: 'selected', label: 'После отбора' },
 ];
 
+function isGuideUnlockedByEntitlements(guide, unlockedGuideIds) {
+  const guideSlug = guide?.slug || guide?.id;
+  return Boolean(guideSlug && Array.isArray(unlockedGuideIds) && unlockedGuideIds.includes(guideSlug));
+}
+
 function readLocalJson(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
@@ -37,7 +42,7 @@ function NativeSpinner({ text }) {
 
 export default function LibraryPage() {
   const router = useRouter();
-  const { session, hasPremiumAccess, accessLoading, openMainPaywall, isTelegramMiniApp } = useGlobal();
+  const { session, hasPremiumAccess, accessLoading, openMainPaywall, isTelegramMiniApp, unlockedGuideIds } = useGlobal();
 
   const [premiumLibraryGuides, setPremiumLibraryGuides] = useState([]);
   const [premiumLibraryNotice, setPremiumLibraryNotice] = useState(null);
@@ -158,6 +163,7 @@ export default function LibraryPage() {
 
   function renderGuideCard(guide) {
     const isRead = libraryReadIds.includes(guide.id);
+    const isLocked = !isGuideUnlockedByEntitlements(guide, unlockedGuideIds);
     const readingProgress = libraryPositions[guide.id]?.progress;
     const hasProgress = Number.isFinite(readingProgress) && readingProgress > 1 && !isRead;
     const target = '/library/' + encodeURIComponent(guide.id);
@@ -171,8 +177,8 @@ export default function LibraryPage() {
           <strong className="t-title-sm">{guide.title}</strong>
           <span className="library-guide-summary t-sub">{guide.summary}</span>
         </span>
-        <span className={'library-guide-status t-badge t-num ' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
-          {guide.locked ? <Icon name="lock" size={13} /> : guideProgressLabel(guide)}
+        <span className={'library-guide-status t-badge t-num ' + (isLocked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
+          {isLocked ? <Icon name="lock" size={13} /> : guideProgressLabel(guide)}
         </span>
       </Link>
     );
@@ -201,6 +207,7 @@ export default function LibraryPage() {
       const matchedGuide = premiumLibraryGuides.find((guide) => guide.id === result.guideId);
       if (!matchedGuide) return null;
       const isRead = libraryReadIds.includes(result.guideId);
+      const isLocked = !isGuideUnlockedByEntitlements(matchedGuide, unlockedGuideIds);
       const target = result.chapterIndex >= 0
         ? '/library/' + encodeURIComponent(result.guideId) + '?chapter=' + result.chapterIndex
         : '/library/' + encodeURIComponent(result.guideId);
@@ -215,8 +222,8 @@ export default function LibraryPage() {
             <strong className="t-title-sm">{result.guideTitle}</strong>
             <span className="library-guide-summary">{result.excerpt}</span>
           </span>
-          <span className={'library-guide-status' + (matchedGuide.locked ? ' is-locked' : isRead ? ' is-read' : '')}>
-            {matchedGuide.locked ? <Icon name="lock" size={13} /> : isRead ? 'Прочитано ✓' : (matchedGuide.readingMinutes || 8) + ' мин. ›'}
+          <span className={'library-guide-status' + (isLocked ? ' is-locked' : isRead ? ' is-read' : '')}>
+            {isLocked ? <Icon name="lock" size={13} /> : isRead ? 'Прочитано ✓' : (matchedGuide.readingMinutes || 8) + ' мин. ›'}
           </span>
         </Link>
       );
@@ -264,7 +271,7 @@ export default function LibraryPage() {
               <div>
                 <strong id="dv-cycle-faq-title" className="t-title-sm">Почему сейчас DV-2027, а не DV-2028?</strong>
                 <p className="t-callout">DV Navigator сейчас сосредоточен на DV-2027: Госдепартамент объявил, что отдельно сообщит дату начала регистрации этого цикла, но пока не опубликовал окно подачи. Судебное разбирательство продолжается; слушание 11 декабря — не дата регистрации. Нельзя гарантировать, что DV-2027 откроется следующим, или называть даты без официального объявления.</p>
-                <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Уведомление Госдепартамента <Icon name="arrow" size={13} /></a>
+                <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Уведомление <span className="library-external-link-tail">Госдепартамента&nbsp;↗</span></a>
               </div>
             </section>
 

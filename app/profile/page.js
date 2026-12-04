@@ -272,15 +272,20 @@ export default function ProfilePage() {
   }, [documentProfile, eligibilityHistory, checkedIds, preparedPhotos]);
 
   const cycleValue = ACTIVE_PROGRAM_CYCLE;
-  const familyAccessLabel = isTelegramMiniApp
-    ? currentPlanId === 'free'
-      ? 'Только диагностика'
-      : currentPlanId === 'solo_season'
-        ? 'Безлимит для 1 человека'
-        : currentPlanId === 'agency_pack_25'
-          ? 'До ' + (Number(premiumEntitlements.find((item) => item?.plan_id === currentPlanId && item?.status === 'active')?.max_profiles) || 25) + ' клиентских мест'
-          : 'До 8 членов семьи'
-    : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
+  const hasFullPhotoAccess = isAdmin || hasPremiumAccess;
+  const hasEightPersonPhotoAccess = isAdmin || ['family_season', 'winner_60d'].includes(currentPlanId);
+  const agencyProfileLimit = Number(premiumEntitlements.find((item) => item?.plan_id === 'agency_pack_25' && item?.status === 'active')?.max_profiles) || 25;
+  const familyAccessLabel = hasEightPersonPhotoAccess
+    ? 'Полный доступ · до 8 человек'
+    : currentPlanId === 'agency_pack_25'
+      ? 'Полный доступ · до ' + agencyProfileLimit + ' клиентских мест'
+      : isTelegramMiniApp
+        ? currentPlanId === 'free'
+          ? 'Только диагностика'
+          : currentPlanId === 'solo_season'
+            ? 'Безлимит для 1 человека'
+            : 'До 8 членов семьи'
+        : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
     telegramUser?.username ? 'Мой Telegram: @' + telegramUser.username + '.' : 'Я обращаюсь со своего аккаунта Telegram.'
@@ -504,15 +509,21 @@ export default function ProfilePage() {
           </div>
 
           <button type="button" className="profile-v2-plan-action t-title-lg" onClick={() => {
+            if (hasFullPhotoAccess) {
+              handleNav('/premium');
+              return;
+            }
             if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
           }}>
-            {isTelegramMiniApp
-              ? currentPlanId === 'free'
-                ? 'Открыть семейный доступ и Pro'
-                : currentPlanId === 'solo_season'
-                  ? 'Расширить до Семья + AI'
-                  : 'Условия тарифа'
-              : isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
+            {hasFullPhotoAccess
+              ? 'Тарифы и условия'
+              : isTelegramMiniApp
+                ? currentPlanId === 'free'
+                  ? 'Открыть семейный доступ и Pro'
+                  : currentPlanId === 'solo_season'
+                    ? 'Расширить до Семья + AI'
+                    : 'Условия тарифа'
+                : activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
             <ChevronIcon />
           </button>
         </article>

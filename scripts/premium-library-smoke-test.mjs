@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CURRENT_DV_NOTICE, PREMIUM_GUIDES } from '../lib/premium-library-content.mjs';
+import { getUnlockedGuideIds } from '../lib/dv-library-access.mjs';
 
 const expectedIds = ['photo', 'eligibility', 'entry-rules', 'anti-scam', 'documents', 'ds260', 'interview', 'medical'];
 assert.equal(PREMIUM_GUIDES.length, 8, 'The current Library must publish all eight active guides');
 assert.deepEqual(PREMIUM_GUIDES.map((guide) => guide.id), expectedIds, 'Guide ids and order must match the current catalogue');
+assert.deepEqual(getUnlockedGuideIds('family_season'), expectedIds, 'Family Pro must unlock every guide in the catalogue');
+assert.deepEqual(getUnlockedGuideIds('free', true), expectedIds, 'Admin must unlock every guide in the catalogue');
+
+const entitlementsSource = fs.readFileSync(new URL('../app/api/me/entitlements/route.js', import.meta.url), 'utf8');
+const libraryRouteSource = fs.readFileSync(new URL('../app/api/library/guides/route.js', import.meta.url), 'utf8');
+assert.match(entitlementsSource, /const unlockedGuides = getUnlockedGuideIds\(planId, isAdmin\)/);
+assert.match(libraryRouteSource, /getGuideCatalogForPlan\(PREMIUM_GUIDES, planId, isAdmin\)/);
 
 assert.ok(CURRENT_DV_NOTICE.sourceUrl.startsWith('https://travel.state.gov/'), 'The notice must link to the State Department');
 assert.match(CURRENT_DV_NOTICE.date, /4 декабря 2026 года/, 'The visible notice date must match the content review date');

@@ -21,4 +21,13 @@ assert.match(css, /padding-bottom: calc\(96px \+ env\(safe-area-inset-bottom\)\)
 assert.match(css, /\.home-command-brand h1/);
 assert.doesNotMatch(globalCss, /DV-2027 command-center home|\.home-command-brand h1/);
 assert.match(helper, /'eligibility', 'passport', 'family', 'photo', 'fee'/);
-console.log('Home dashboard structure and 5-step progress smoke tests passed.');
+assert.ok(css.includes('.home-cycle-summary { display:block; overflow:visible; white-space:normal;'));
+assert.ok(!css.includes('.home-cycle-summary { display:-webkit-box;'));
+assert.ok(!page.includes("'Проверить результат ›'"));
+assert.ok(!page.includes("'Пройти за 1 мин ›'"));
+assert.ok(!page.includes("+ ' ›';"));
+assert.ok(css.includes('.home-tool-data > svg:last-child { grid-column:3; grid-row:1; align-self:center;'));
+assert.ok(css.includes('html[data-dv-theme="dark"] .home-news-open'));
+assert.ok(css.includes('rgba(235, 235, 245, .35)'));
+
+console.log('Home dashboard structure, 5-step progress and layout regression checks passed.');
