@@ -261,7 +261,7 @@ export default function HomePage() {
         </div>
         <button
           type="button"
-          className="home-command-plan-pill"
+          className="home-command-plan-pill t-badge"
           aria-label={'Текущий тариф: ' + planLabel + '. Открыть профиль'}
           onClick={() => navigate('/profile')}
         >
@@ -272,7 +272,7 @@ export default function HomePage() {
 
       <section className="home-cycle-card" aria-labelledby="home-cycle-title">
         <div className="home-cycle-card-top">
-          <span className={'home-cycle-live-label' + (registrationOpen ? ' is-open' : '')}><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · {cycleStatusLabel}</span>
+          <span className={'home-cycle-live-label t-callout t-num' + (registrationOpen ? ' is-open' : '')}><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · {cycleStatusLabel}</span>
           <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
         </div>
         <h2 id="home-cycle-title" className="home-visually-hidden">Статус регистрации DV-2027</h2>
@@ -340,7 +340,7 @@ export default function HomePage() {
               <strong className="t-title-sm">Проверка фото 600×600</strong>
               <small className="t-sub">Локальный аудит по правилам Госдепа и экспорт JPEG ≤ 240 КБ</small>
             </span>
-            <span className="home-tool-status">{photoStatus}</span>
+            <span className="home-tool-status t-badge t-num">{photoStatus}</span>
             <Icon name="chevron-right" size={19} />
           </button>
 
@@ -378,7 +378,7 @@ export default function HomePage() {
               <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
               <h2>Удвойте шанс на выигрыш в DV-2027</h2>
               <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
-              <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
+              <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small>на сезон · до 8 профилей</small></div>
               <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
             </>
           ) : offerKind === 'family-general' ? (
@@ -409,7 +409,7 @@ export default function HomePage() {
           {NEWS_ITEMS.map(item => (
             <article className="home-news-item" key={item.id}>
               <div className="home-news-item-copy">
-                <small>{item.meta}</small>
+                <small className="t-caption t-num">{item.meta}</small>
                 <h3 className="t-title-sm">{item.title}</h3>
                 <p className="t-sub">{item.summary}</p>
                 {item.secondaryHref && <a href={item.secondaryHref} target="_blank" rel="noreferrer noopener">Правило о сборе $1 ↗</a>}
