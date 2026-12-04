@@ -131,7 +131,7 @@ export default function ToolsPage() {
     <div className="fullscreen-wizard tools-page">
       <header className="wizard-header-native fade-slide-up tools-service-header">
         <h2 className="t-display">Сервисы</h2>
-        <p>Инструменты и проверки для подготовки к DV</p>
+        <p className="t-sub">Инструменты и проверки для подготовки к DV</p>
       </header>
 
       <div className="wizard-step-container tools-service-content fade-slide-up">
