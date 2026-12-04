@@ -96,15 +96,17 @@ assert.doesNotMatch(photoPage, /canDownloadPhotoExport\(\{ audit: photoExportAud
 assert.doesNotMatch(photoPage, /hasJpegName|nameLooksJpeg/);
 
 assert.match(aiRoute, /getAiQuotaConfig/);
-assert.match(aiRoute, /const dailyLimit = quotaConfig\.quotaType === 'lifetime_bonus' \? quotaLimit \+ 2 : quotaLimit/);
-assert.match(aiRoute, /consume_dv_plan_ai_quota/);
-assert.match(aiRoute, /p_daily_limit: dailyLimit/);
+assert.match(aiRoute, /const quotaDisplayLimit = quotaType === 'lifetime_bonus' \? quotaLimit \+ 2 : quotaLimit/);
+assert.match(aiRoute, /reserve_dv_plan_ai_quota/);
+assert.match(aiRoute, /commit_dv_plan_ai_quota/);
+assert.match(aiRoute, /release_dv_plan_ai_quota/);
 assert.match(aiRoute, /upgradeRequired: quotaConfig\.planId === 'free' \|\| quotaConfig\.planId === 'solo_season'/);
 assert.match(aiRoute, /accessTier/);
 assert.match(aiRoute, /deriveDvAccess/);
 assert.doesNotMatch(aiRoute, /const DAILY_LIMIT = 15/);
-assert.match(assistantPanel, /В бесплатном доступе доступны 2 вопроса в сутки/);
-assert.ok(assistantPanel.includes('const dailyLimit = hasPremiumAccess ? 20 : 2'));
+assert.match(assistantPanel, /planQuotaDefaults = \{ free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 \}/);
+assert.match(assistantPanel, /quotaUpgradeRequired/);
+assert.match(assistantPanel, /Бесплатные вопросы закончились/);
 assert.match(assistantPanel, /quotaBlocked/);
 assert.match(assistantPanel, /premium_30d/);
 assert.doesNotMatch(assistantPanel, /Осталось сегодня:/);
