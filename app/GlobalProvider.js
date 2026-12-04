@@ -317,6 +317,7 @@ export function GlobalProvider({ children }) {
     const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
     if (!initData) return false;
     triggerHaptic();
+    setPremiumTermsAccepted(false);
     const allowedTriggers = ['photo_export', 'ai_limit', 'library_lock', 'profile'];
     setPaywallRequest({
       kind: 'main',
@@ -330,6 +331,7 @@ export function GlobalProvider({ children }) {
     const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
     if (!initData) return false;
     triggerHaptic();
+    setPremiumTermsAccepted(false);
     setPaywallRequest({
       kind: 'winner',
       onPaid: typeof options.onPaid === 'function' ? options.onPaid : null,
