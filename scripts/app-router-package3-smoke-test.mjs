@@ -66,7 +66,8 @@ assert.match(winner, /winnerContentRetry/);
 assert.match(winner, /\/premium/);
 
 assert.match(library, /findLibrarySearchResults\(/);
-assert.match(library, /librarySearchResults\.map\(\(result\)/);
+assert.match(library, /function renderSearchRows\(\)/);
+assert.match(library, /searchResults\.map\(\(result\)/);
 assert.match(library, /result\.chapterIndex >= 0/);
 assert.match(library, /\/library\/' \+ encodeURIComponent\(result\.guideId\)/);
 assert.match(library, /dv-navigator-library-read/);
@@ -75,7 +76,8 @@ assert.match(library, /\/api\/premium\/library/);
 assert.match(library, /Authorization: 'Bearer '/);
 assert.match(library, /cache: 'no-store'/);
 assert.match(library, /hasPremiumAccess/);
-assert.match(library, /<Link className="native-guide-card"/);
+assert.match(library, /<Link className="library-guide-search-row"/);
+assert.match(library, /<Link className="library-guide-row"/);
 
 assert.match(premium, /NEXT_PUBLIC_TELEGRAM_STARS_ENABLED/);
 assert.match(premium, /if \(!paymentsUiEnabled\)/);
