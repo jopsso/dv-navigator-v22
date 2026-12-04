@@ -102,7 +102,7 @@ async function copyText(value) {
 
 export default function PreparationPage() {
   const router = useRouter();
-  const { session, hasWinnerPlusAccess, openWinnerPaywall } = useGlobal();
+  const { session, hasWinnerPlusAccess, openWinnerPaywall, isTelegramMiniApp } = useGlobal();
   const checklist = useChecklistProgress();
   const checkedIds = checklist.checkedIds;
   const replaceCheckedIds = checklist.replace;
@@ -519,9 +519,15 @@ export default function PreparationPage() {
                     <Icon name="chevron-right" size={17} />
                   </button>
                   <div className="pp-step-followup pp-step-payment-actions">
-                    <button type="button" onClick={() => openTool('/library/entry-rules')}>
-                      Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
-                    </button>
+                    {isTelegramMiniApp ? (
+                      <button type="button" onClick={() => openTool('/library/entry-rules')}>
+                        Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
+                      </button>
+                    ) : (
+                      <button type="button" disabled aria-describedby="pp-payment-guide-status">
+                        Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
+                      </button>
+                    )}
                     <a href={E_DV_URL} target="_blank" rel="noreferrer noopener">Официальный сайт E-DV ↗</a>
                   </div>
                 </div>
