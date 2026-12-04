@@ -794,6 +794,11 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
+// Keep the expensive MediaPipe/accessory validator out of the initial photo-route bundle.
+assert.match(photoPageSource, /import\(['"]\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs['"]\)/,
+  'advanced photo AI is loaded only when a photo analysis is requested');
+assert.doesNotMatch(photoPageSource, /import\s*\{\s*analyzeDvSmartPhoto\s*\}\s*from/,
+  'the advanced photo AI validator is not statically bundled with the photo page');
 const photoDesignSource = readFileSync(new URL('../app/photo/photo-workbench.css', import.meta.url), 'utf8');
 const sharedDesignSystemSource = readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
 const purchasePanelSource = readFileSync(new URL('../app/components/QuickPurchasePanel.js', import.meta.url), 'utf8');
