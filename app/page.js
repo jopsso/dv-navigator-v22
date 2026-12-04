@@ -383,11 +383,11 @@ export default function HomePage() {
             </>
           ) : offerKind === 'family-general' ? (
             <>
-              <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
+              <span className="home-offer-kicker t-overline">СЕМЕЙНАЯ ПОДГОТОВКА</span>
               <h2 className="t-h2">Подготовьте всю семью к DV-2027 в одном месте</h2>
               <p className="t-sub t-num">До 8 профилей, 20 вопросов к AI-помощнику в сутки и все руководства по подготовке и этапу после отбора.</p>
-              <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small>на сезон · до 8 профилей</small></div>
-              <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
+              <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small className="t-caption t-num">на сезон · до 8 профилей</small></div>
+              <button type="button" className="t-title-lg" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
             </>
           ) : (
             <>
