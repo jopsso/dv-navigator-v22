@@ -79,7 +79,7 @@ export default function DvAssistantPanel({
   onQuotaUpdate,
   quotaSnapshot = null,
 }) {
-  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId, aiQuotaSnapshot: sharedQuotaSnapshot, updateAiQuotaSnapshot } = useGlobal();
+  const { hasPremiumAccess, isTelegramMiniApp, openMainPaywall, currentPlanId, aiQuotaSnapshot: sharedQuotaSnapshot, updateAiQuotaSnapshot, aiQuotaSnapshot } = useGlobal();
   const selectedCycle = selectedCycleProp || cycle;
   const activeQuotaSnapshot = quotaSnapshot || sharedQuotaSnapshot;
   const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
