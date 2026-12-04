@@ -49,8 +49,8 @@ function scrollReaderTo(top, behavior = 'smooth') {
 }
 
 function renderHighlightedText(value) {
-  const pattern = /(600\\s*[×x]\\s*600\\s*px|от\\s*54\\s*до\\s*240\\s*КБ|не ранее чем за 6 месяцев|не менее шести месяцев)/gi;
-  const emphasis = /^(600\\s*[×x]\\s*600\\s*px|от\\s*54\\s*до\\s*240\\s*КБ|не ранее чем за 6 месяцев|не менее шести месяцев)$/i;
+  const pattern = /(600\s*[×x]\s*600\s*px|от\s*54\s*до\s*240\s*КБ|не ранее чем за 6 месяцев|не менее шести месяцев)/gi;
+  const emphasis = /^(600\s*[×x]\s*600\s*px|от\s*54\s*до\s*240\s*КБ|не ранее чем за 6 месяцев|не менее шести месяцев)$/i;
   return String(value).split(pattern).map((part, index) => (
     emphasis.test(part) ? <strong key={index}>{part}</strong> : part
   ));
