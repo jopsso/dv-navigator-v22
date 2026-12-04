@@ -253,6 +253,7 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   await expect(page.locator('.profile-v2-journey-card')).toBeVisible();
   await expect(page.locator('.profile-v2-journey-card')).toContainText('Сборка заявки · DV-2027');
   await expect(page.locator('.profile-v2-journey-card [role="progressbar"]')).toBeVisible();
+  await expect(page.locator('.profile-v2-journey-icon')).toHaveCSS('color', 'rgb(10, 132, 255)');
 
   const settings = page.locator('.profile-v2-group').nth(0);
   await expect(settings).toContainText('Программный цикл по умолчанию');
