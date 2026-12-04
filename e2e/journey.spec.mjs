@@ -244,10 +244,16 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   await expect(plan).toContainText('До 2 вопросов в сутки');
   await expect(plan).toContainText('Проверка фото');
   await expect(plan.getByRole('button', { name: 'Открыть семейный доступ и Pro' })).toBeVisible();
+  await expect(plan.locator('.profile-v2-badge.is-free')).toHaveText('Базовый');
+  await expect(plan.locator('.profile-v2-metric-action')).toHaveCount(2);
+  await expect(plan.getByRole('button', { name: 'Открыть проверку фото' })).toBeVisible();
+  await expect(plan.locator('.profile-v2-metric-icon--ai')).toHaveCSS('color', 'rgb(10, 132, 255)');
+  await expect(plan.locator('.profile-v2-metric-icon--photo')).toHaveCSS('color', 'rgb(191, 90, 242)');
 
   await expect(page.locator('.profile-v2-journey-card')).toBeVisible();
   await expect(page.locator('.profile-v2-journey-card')).toContainText('Сборка заявки · DV-2027');
   await expect(page.locator('.profile-v2-journey-card [role="progressbar"]')).toBeVisible();
+  await expect(page.locator('.profile-v2-journey-icon')).toHaveCSS('color', 'rgb(10, 132, 255)');
 
   const settings = page.locator('.profile-v2-group').nth(0);
   await expect(settings).toContainText('Программный цикл по умолчанию');
@@ -256,7 +262,8 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   await expect(settings.locator('input[type="checkbox"]')).toBeVisible();
   await expect(settings).toContainText('Сейф и кэш');
 
-  await expect(page.locator('.profile-v2-row[href="https://t.me/dvn_support"]')).toContainText('Написать в поддержку');
+  await expect(page.locator('.profile-v2-support-link')).toContainText('Написать в поддержку');
+  await expect(page.locator('.profile-v2-support-link .profile-v2-row-icon svg')).toBeVisible();
   await expect(page.locator('.profile-v2-row[href="/privacy"]')).toBeVisible();
   await expect(page.locator('.profile-v2-row[href="/terms"]')).toBeVisible();
   await expect(page.locator('.profile-v2-signout')).toHaveCount(0);

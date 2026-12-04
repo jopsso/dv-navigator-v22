@@ -435,15 +435,15 @@ export default function ProfilePage() {
               <span className="profile-v2-overline">ТЕКУЩИЙ ПЛАН</span>
               <h3 id="profile-v2-plan-title">{accessLoading ? 'Проверяем доступ…' : planTitle}</h3>
             </div>
-            <span className={'profile-v2-badge ' + (isAdmin ? 'is-admin' : activeEntitlement ? 'is-active' : 'is-free')}>
-              {isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}
+            <span className={'profile-v2-badge ' + (isAdmin || activeEntitlement ? 'is-active' : 'is-free')}>
+              {isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}
             </span>
           </div>
           {latestEntitlementExpiry && <p className="profile-v2-expiry">Действует до {new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}</p>}
 
           <div className="profile-v2-plan-metrics">
             <div className="profile-v2-metric">
-              <span className="profile-v2-metric-icon"><Icon name="spark" size={18} /></span>
+              <span className="profile-v2-metric-icon profile-v2-metric-icon--ai"><Icon name="spark" size={18} /></span>
               <span className="profile-v2-metric-copy">
                 <strong>AI-помощник</strong>
                 <small>{quotaLabel}</small>
@@ -453,16 +453,19 @@ export default function ProfilePage() {
               </button>
             </div>
             <div className="profile-v2-metric">
-              <span className="profile-v2-metric-icon"><Icon name="camera" size={18} /></span>
+              <span className="profile-v2-metric-icon profile-v2-metric-icon--photo"><Icon name="camera" size={18} /></span>
               <span className="profile-v2-metric-copy">
                 <strong>Проверка фото</strong>
                 <small>{familyAccessLabel}</small>
               </span>
+              <button type="button" className="profile-v2-metric-action" aria-label="Открыть проверку фото" onClick={() => handleNav('/photo')}>
+                <ChevronIcon />
+              </button>
             </div>
           </div>
 
           <button type="button" className="profile-v2-plan-action" onClick={() => handleNav('/premium')}>
-            {activeEntitlement ? 'Управлять тарифом' : 'Открыть семейный доступ и Pro'}
+            {isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
             <ChevronIcon />
           </button>
         </article>
@@ -471,7 +474,7 @@ export default function ProfilePage() {
       <section className="profile-v2-section" aria-labelledby="profile-v2-journey-title">
         <div className="profile-v2-section-heading"><h2>ПРОГРЕСС ПОДГОТОВКИ</h2></div>
         <button type="button" className="profile-v2-journey-card" onClick={() => handleNav('/preparation')}>
-          <span className="profile-v2-journey-icon"><Icon name="clipboard" size={20} /></span>
+          <span className={'profile-v2-journey-icon' + (journeyProgress.completed === journeyProgress.total ? ' is-complete' : '')}><Icon name="clipboard" size={20} /></span>
           <span className="profile-v2-journey-copy">
             <strong id="profile-v2-journey-title">Сборка заявки · {cycleValue}</strong>
             <small>{journeyProgress.nextStep} · {journeyProgress.completed} из {journeyProgress.total} шагов</small>
@@ -524,7 +527,7 @@ export default function ProfilePage() {
       <section className="profile-v2-section" aria-label="Поддержка">
         <div className="profile-v2-section-heading"><h2>ПОДДЕРЖКА</h2></div>
         <div className="profile-v2-group">
-          <a className="profile-v2-row" href="https://t.me/dvn_support" target="_blank" rel="noreferrer noopener">
+          <a className="profile-v2-row profile-v2-support-link" href="https://t.me/dvn_support" target="_blank" rel="noreferrer noopener">
             <span className="profile-v2-row-icon"><Icon name="message-circle" size={19} /></span>
             <span className="profile-v2-row-copy"><strong>Написать в поддержку</strong><small>Ответы по работе DV Navigator</small></span>
             <ChevronIcon />

@@ -9,18 +9,31 @@ const assistantPage = read('app/assistant/page.js');
 const assistant = read('app/components/DvAssistantPanel.js');
 const eligibility = read('app/eligibility/page.js');
 const packageJson = JSON.parse(read('package.json'));
+const supportSection = page.slice(page.indexOf('aria-label="Поддержка"'), page.indexOf('aria-label="Администрирование"'));
 
 const checks = [
   ['Profile uses a single large title and its own responsive stylesheet',
     page.includes('<h1>Профиль</h1>') && page.includes("import './profile.css'") && css.includes('.profile-v2-header h1')],
   ['Account identity is one compact card with a 56px avatar and an Admin pill',
-    page.includes('profile-v2-user-card') && page.includes('profile-v2-avatar') && css.includes('width: 56px;') && page.includes('profile-v2-badge is-admin')],
+    page.includes('<span className="profile-v2-badge is-admin">Admin</span>') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
   ['Name editing is inline and only shows save controls while editing',
     page.includes('editingName') && page.includes('Изменить имя') && page.includes('onSubmit={saveProfile}') && page.includes('Сохранить')],
   ['The old technical access row and oversized reader settings are gone',
     !page.includes('Уровень доступа') && !page.includes('До 15 вопросов') && !page.includes('Размер текста в библиотеке') && !page.includes('readerScale')],
   ['Tariff card reflects actual entitlement tiers and active expiration',
-    page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('latestEntitlementExpiry') && page.includes('Управлять тарифом')],
+    page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('latestEntitlementExpiry') && page.includes('Тарифы и условия')],
+  ['Admin role is shown beside the user name only; the tariff card shows an active status',
+    page.includes('profile-v2-badge is-admin\">Admin') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
+  ['Active Pro and Admin accounts see the tariffs-and-terms action; only free accounts see the upgrade CTA',
+    page.includes("isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'")],
+  ['Both tariff service rows have matching navigation chevrons',
+    (page.match(/className="profile-v2-metric-action"/g) || []).length === 2 && page.includes("aria-label=\"Открыть проверку фото\"") && page.includes("handleNav('/photo')")],
+  ['AI and photo service icons keep their distinct blue and violet anchors',
+    page.includes('profile-v2-metric-icon--ai') && page.includes('profile-v2-metric-icon--photo') && css.includes('color: #0a84ff;') && css.includes('color: #bf5af2;')],
+  ['Preparation icon is blue from zero to four steps and green only at five of five',
+    page.includes("journeyProgress.completed === journeyProgress.total ? ' is-complete' : ''") && css.includes('.profile-v2-journey-icon.is-complete') && css.includes('color: #30d158;')],
+  ['Support row uses a message icon and a neutral white title in dark mode',
+    page.includes('profile-v2-support-link') && supportSection.includes('Icon name="message-circle"') && !supportSection.includes('Icon name="spark"') && css.includes('color: #ffffff;')],
   ['AI assistant quota uses the current daily limit and a same-day returned snapshot',
     page.includes('const dailyLimit = hasPremiumAccess ? 20 : 2') && page.includes('aiQuotaSnapshot?.remaining') && page.includes('Осталось ') && page.includes("'До ' + dailyLimit")],
   ['Photo access clearly distinguishes single-user and family access',
