@@ -8,7 +8,6 @@ on:
       - 'e2e/photo-*.spec.mjs'
       - 'lib/dv-smart-photo-validator.mjs'
       - 'lib/photo-*.mjs'
-      - 'lib/dv-smart-photo-validator.mjs'
       - 'public/model-notices/**'
       - 'public/photo-accessory-inference-worker.js'
       - 'scripts/photo-*.mjs'
