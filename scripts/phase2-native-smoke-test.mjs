@@ -61,6 +61,8 @@ assert.doesNotMatch(photoCss, /\.native-app-shell \.mobile-nav/);
 
 assert.doesNotMatch(photoModelWorkflow, /app\/photo\/\*\*/);
 assert.doesNotMatch(photoModelWorkflow, /scripts\/photo-\*\.mjs/);
+assert.doesNotMatch(photoModelWorkflow, /package\.json/);
+assert.match(photoModelWorkflow, /package-lock\.json/);
 assert.match(photoModelWorkflow, /lib\/dv-smart-photo-validator\.mjs/);
 assert.match(photoModelWorkflow, /lib\/photo-\*\.mjs/);
 assert.match(photoModelWorkflow, /public\/photo-accessory-inference-worker\.js/);
