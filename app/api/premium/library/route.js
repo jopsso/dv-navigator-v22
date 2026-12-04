@@ -71,15 +71,18 @@ export async function GET(request) {
     .map(item => ({ ...item, planId: resolveEntitlementPlanId(item) }))
     .sort((a,b) => (getDvPlan(b.planId)?.purchaseRank || 0) - (getDvPlan(a.planId)?.purchaseRank || 0))[0] || null;
   const planId = isAdmin ? 'admin' : current?.planId || 'free';
+  const libraryPlanId = !isAdmin && current?.tier === 'photo_pass' && current?.plan_id == null
+    ? 'legacy_photo_pass'
+    : planId;
 
   return NextResponse.json({
     ok: true,
     planId,
     unlockedGuideIds: isAdmin
       ? PREMIUM_GUIDES.map(guide => guide.id)
-      : getGuideCatalogForPlan(PREMIUM_GUIDES, planId, false).filter(guide => !guide.locked).map(guide => guide.id),
+      : getGuideCatalogForPlan(PREMIUM_GUIDES, libraryPlanId, false).filter(guide => !guide.locked).map(guide => guide.id),
     currentNotice: CURRENT_DV_NOTICE,
     lastVerified: '2026-12-04',
-    guides: getGuideCatalogForPlan(PREMIUM_GUIDES, planId, isAdmin),
+    guides: getGuideCatalogForPlan(PREMIUM_GUIDES, libraryPlanId, isAdmin),
   }, { headers: noStore });
 }
