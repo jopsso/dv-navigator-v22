@@ -343,6 +343,19 @@ function GuideReaderPage() {
           )}
         </section>)}
       </div>
+      {guide.preview && (
+        <section className="guide-reader-preview-unlock" aria-label="Разблокировать полное руководство">
+          <div className="guide-reader-preview-fade" aria-hidden="true" />
+          <div className="guide-reader-preview-card">
+            <span className="guide-reader-preview-lock"><Icon name="lock" size={18} /></span>
+            <h2>Откройте полное руководство</h2>
+            <p>Первая глава доступна для ознакомления. Остальные главы, официальные источники и практические инструменты открываются по вашему тарифу.</p>
+            <button type="button" className="guide-reader-primary" onClick={() => {
+              if (!openMainPaywall({ trigger: 'library_lock' })) window.location.assign('/premium');
+            }}>Открыть доступ к руководству ›</button>
+          </div>
+        </section>
+      )}
 
       <section className="guide-reader-sources-section">
         <span className="guide-reader-section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span>
