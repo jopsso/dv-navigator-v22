@@ -35,9 +35,16 @@ body{
   color: var(--ink);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
-button, a, input, select, textarea{ -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible,
-select:focus-visible, textarea:focus-visible{
+button,
+a,
+input,
+select,
+textarea{ -webkit-tap-highlight-color: transparent; }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
@@ -105,11 +112,21 @@ select:focus-visible, textarea:focus-visible{
 .hero-panel .button-primary:hover{ background: #f0dfbd; }
 .journey-card{ box-shadow: 0 18px 44px rgba(7, 29, 20, .2); }
 
-.cycle-card, .panel-card, .tool-card, .form-card, .upload-card,
-.checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card,
-.eligibility-aside-card, .eligibility-history-card, .news-card,
-.document-checker-card, .document-checklist-card, .winner-overview-card,
-.winner-next-card, .winner-sources-card{
+.cycle-card,
+.panel-card,
+.tool-card,
+.form-card,
+.upload-card,
+.checklist-card,
+.profile-card,
+.side-info-card,
+.eligibility-wizard-card,
+.eligibility-aside-card,
+.eligibility-history-card,
+.news-card,
+.winner-overview-card,
+.winner-next-card,
+.winner-sources-card{
   border-color: var(--line);
   box-shadow: var(--shadow-sm);
 }
@@ -125,35 +142,59 @@ select:focus-visible, textarea:focus-visible{
   border-color: #cbdccc;
   box-shadow: 0 13px 30px rgba(24, 54, 41, .075);
 }
-.panel-card, .form-card, .upload-card, .checklist-card,
-.profile-card, .side-info-card, .eligibility-wizard-card,
-.eligibility-aside-card, .eligibility-history-card, .news-card{
+.panel-card,
+.form-card,
+.upload-card,
+.checklist-card,
+.profile-card,
+.side-info-card,
+.eligibility-wizard-card,
+.eligibility-aside-card,
+.eligibility-history-card,
+.news-card{
   border-radius: var(--radius-lg);
 }
-.section-title-row h2, .page-heading h1{ color: var(--ink); }
+.section-title-row h2,
+.page-heading h1{ color: var(--ink); }
 .page-heading{ margin-bottom: 29px; }
 .page-heading h1{
   letter-spacing: -1.55px;
   line-height: 1.12;
 }
 .page-heading p{ max-width: 720px; line-height: 1.8; }
-.button-primary, .button-ghost, .primary-button, .primary-link{
+.button-primary,
+.button-ghost,
+.primary-button,
+.primary-link{
   min-height: 46px;
   border-radius: 12px;
   font-size: 11px;
   letter-spacing: -.05px;
   transition: transform .18s ease, background .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.button-primary:hover, .primary-button:hover, .primary-link:hover{ transform: translateY(-1px); }
-.button-primary:active, .button-ghost:active, .primary-button:active, .primary-link:active{ transform: translateY(0) scale(.99); }
-.form-card input, .form-card select, .profile-form input,
-.admin-form input, .admin-form select, .admin-form textarea{
+.button-primary:hover,
+.primary-button:hover,
+.primary-link:hover{ transform: translateY(-1px); }
+.button-primary:active,
+.button-ghost:active,
+.primary-button:active,
+.primary-link:active{ transform: translateY(0) scale(.99); }
+.form-card input,
+.form-card select,
+.profile-form input,
+.admin-form input,
+.admin-form select,
+.admin-form textarea{
   border-color: #dce5dc;
   border-radius: 12px;
   background: #fdfefd;
 }
-.form-card input:focus, .form-card select:focus, .profile-form input:focus,
-.admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus{
+.form-card input:focus,
+.form-card select:focus,
+.profile-form input:focus,
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus{
   border-color: #88ad91;
   box-shadow: 0 0 0 4px rgba(81, 139, 91, .095);
 }
@@ -203,9 +244,16 @@ select:focus-visible, textarea:focus-visible{
   .page-heading p{ font-size: 13px; line-height: 1.7; }
   .cycle-card{ border-radius: 16px; }
   .tool-card{ border-radius: 16px; }
-  .panel-card, .form-card, .upload-card, .checklist-card,
-  .profile-card, .side-info-card, .eligibility-wizard-card,
-  .eligibility-aside-card, .eligibility-history-card, .news-card{
+  .panel-card,
+.form-card,
+.upload-card,
+.checklist-card,
+.profile-card,
+.side-info-card,
+.eligibility-wizard-card,
+.eligibility-aside-card,
+.eligibility-history-card,
+.news-card{
     border-radius: 16px;
   }
   .news-card{ padding: 17px; }
@@ -216,8 +264,13 @@ select:focus-visible, textarea:focus-visible{
   .mobile-nav button{ min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce){
-  .nav-item, .tool-card, .mobile-nav button, .button-primary,
-  .button-ghost, .primary-button, .primary-link{
+  .nav-item,
+.tool-card,
+.mobile-nav button,
+.button-primary,
+.button-ghost,
+.primary-button,
+.primary-link{
     transition: none !important;
     transform: none !important;
   }
@@ -350,7 +403,8 @@ select:focus-visible, textarea:focus-visible{
   background: #f8faf7;
 }
 .dv-assistant-form label{ color: #405448; }
-.dv-assistant-form select, .dv-assistant-form textarea{
+.dv-assistant-form select,
+.dv-assistant-form textarea{
   border-color: #dce5db;
   border-radius: 11px;
   background: #fff;
@@ -439,7 +493,8 @@ select:focus-visible, textarea:focus-visible{
   transition: background .18s ease, border-color .18s ease;
 }
 .updates-official-links a:hover{ border-color: #cbdccc; background: #fff; }
-.profile-subscription-card, .reader-settings-card{
+.profile-subscription-card,
+.reader-settings-card{
   border-color: #e2eae1;
   border-radius: 18px;
   background: linear-gradient(150deg, #fff, #fcfdfb);
@@ -465,7 +520,8 @@ select:focus-visible, textarea:focus-visible{
   .tools-hub-card{ min-height: 190px; padding: 17px; border-radius: 16px; }
   .tools-hub-card > strong{ font-size: 15px; }
   .tools-hub-card > p{ font-size: 11px; }
-  .profile-subscription-card, .reader-settings-card{ padding: 17px; border-radius: 16px; }
+  .profile-subscription-card,
+.reader-settings-card{ padding: 17px; border-radius: 16px; }
   .updates-official-panel{ border-radius: 15px; }
 }
 
@@ -515,7 +571,8 @@ body{
   box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
 }
 .brand-copy strong{ color: #f4f7f1; }
-.brand-copy small, .sidebar-label{ color: #91aa9a; }
+.brand-copy small,
+.sidebar-label{ color: #91aa9a; }
 .nav-item{
   min-height: 48px;
   padding: 0 13px;
@@ -545,7 +602,8 @@ body{
 .sidebar-note a{ color: #d7c18e; }
 .sidebar-note-icon{ background: rgba(153, 197, 153, .15); color: #c0dfc2; }
 .sidebar-account{ color: #eef4ed; }
-.sidebar-account:hover, .sidebar-account.active{ background: rgba(255,255,255,.07); }
+.sidebar-account:hover,
+.sidebar-account.active{ background: rgba(255,255,255,.07); }
 .account-avatar{ background: rgba(174, 211, 177, .16); color: #e0f0df; }
 .sidebar-account small{ color: #a1b5a7; }
 .admin-link{ color: #94aa9a; }
@@ -615,16 +673,16 @@ body{
 }
 .hero-trust{ color: #b7cdbd; }
 
-.home-focus-card, .journey-card{
+.journey-card{
   transform: none;
   border: 1px solid rgba(226, 238, 225, .95);
   border-radius: 23px;
   background: linear-gradient(155deg, #fff 0%, #f5faf4 100%);
   box-shadow: 0 23px 54px rgba(5, 28, 17, .24);
 }
-.home-focus-card{ padding: 27px; }
-.home-focus-card h2{ color: #1b4330; }
-.home-focus-icon{ background: #e5f1e5; border-color: #d6e7d6; }
+
+
+
 .journey-card{ width: min(100%, 340px); }
 .journey-progress-ring{
   background: conic-gradient(#2c7951 0deg, #2c7951 120deg, #dfe9df 120deg, #dfe9df 360deg);
@@ -700,22 +758,38 @@ body{
 .page-heading{ margin: 7px 0 30px; gap: 26px; }
 .page-heading h1{ font-size: clamp(34px, 3.4vw, 44px); letter-spacing: -1.9px; }
 .page-heading p{ max-width: 760px; font-size: 13px; line-height: 1.8; }
-.form-card, .upload-card, .checklist-card, .profile-card, .side-info-card,
-.eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card,
-.document-checker-card, .document-checklist-card, .news-card,
-.winner-overview-card, .winner-next-card, .winner-sources-card{
+.form-card,
+.upload-card,
+.checklist-card,
+.profile-card,
+.side-info-card,
+.eligibility-wizard-card,
+.eligibility-aside-card,
+.eligibility-history-card,
+.news-card,
+.winner-overview-card,
+.winner-next-card,
+.winner-sources-card{
   border: 1px solid #e0e8e0;
   border-radius: 21px;
   box-shadow: var(--shadow-sm);
 }
-.form-card, .upload-card, .checklist-card, .profile-card{ padding: 27px; }
-.form-card input, .form-card select, .profile-form input,
-.admin-form input, .admin-form select, .admin-form textarea{
+.form-card,
+.upload-card,
+.checklist-card,
+.profile-card{ padding: 27px; }
+.form-card input,
+.form-card select,
+.profile-form input,
+.admin-form input,
+.admin-form select,
+.admin-form textarea{
   min-height: 48px;
   border-radius: 12px;
   border-color: #d6e2d8;
 }
-.form-card button, .profile-form button{ min-height: 47px; }
+.form-card button,
+.profile-form button{ min-height: 47px; }
 .news-card{ padding: 23px 25px; }
 .disclaimer-strip{
   border: 1px solid #dfe8dc;
@@ -736,7 +810,9 @@ body{
 }
 .tools-hub-card > strong{ font-size: 18px; }
 .tools-hub-card > p{ font-size: 12px; line-height: 1.8; }
-.profile-subscription-card, .reader-settings-card, .profile-side-note{
+.profile-subscription-card,
+.reader-settings-card,
+.profile-side-note{
   border-radius: 21px;
   box-shadow: var(--shadow-sm);
 }
@@ -774,7 +850,7 @@ body{
   }
   .content-wrap{ width: calc(100% - 30px); padding: 16px 0 32px; }
   .home-dashboard .home-hero-focused,
-  .hero-panel{
+.hero-panel{
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 17px;
@@ -785,8 +861,9 @@ body{
   .hero-copy h1{ margin: 14px 0 11px; font-size: clamp(31px, 8.3vw, 39px); letter-spacing: -1.65px; }
   .hero-copy > p{ font-size: 12px; line-height: 1.7; }
   .hero-actions{ display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 19px; }
-  .hero-actions > a, .hero-actions > button{ width: 100%; }
-  .home-focus-card, .journey-card{
+  .hero-actions > a,
+.hero-actions > button{ width: 100%; }
+  .journey-card{
     width: 100%;
     max-width: none;
     padding: 16px;
@@ -831,7 +908,10 @@ body{
   .page-heading{ display: block; margin: 4px 0 22px; }
   .page-heading h1{ margin-top: 5px; font-size: clamp(29px, 8vw, 36px); letter-spacing: -1.35px; }
   .page-heading p{ font-size: 12px; }
-  .form-card, .upload-card, .checklist-card, .profile-card{ padding: 17px; border-radius: 17px; }
+  .form-card,
+.upload-card,
+.checklist-card,
+.profile-card{ padding: 17px; border-radius: 17px; }
   .news-card{ padding: 17px; border-radius: 17px; }
   .tools-hub-grid{ grid-template-columns: 1fr; gap: 10px; }
   .tools-hub-card{ min-height: 0; padding: 18px; border-radius: 17px; }
@@ -845,8 +925,13 @@ body{
   .mobile-nav button{ min-height: 48px; border-radius: 13px; }
 }
 @media (prefers-reduced-motion: reduce){
-  .nav-item, .tool-card, .mobile-nav button, .button-primary,
-  .button-ghost, .primary-button, .primary-link{
+  .nav-item,
+.tool-card,
+.mobile-nav button,
+.button-primary,
+.button-ghost,
+.primary-button,
+.primary-link{
     transition: none !important;
     transform: none !important;
   }
@@ -887,7 +972,8 @@ body{
 .profile-progress-track{ overflow:hidden; width:100%; height:6px; border-radius:999px; background:#e8eee7; }
 .profile-progress-track > span{ display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#3e9160,#8dbd83); }
 .profile-content-grid{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(290px,.92fr); align-items:start; gap:16px; }
-.profile-account-card, .profile-side-column > .profile-card{ min-width:0; padding:23px; border:1px solid #e0e9e0; border-radius:20px; background:#fff; box-shadow:0 7px 23px rgba(18,48,34,.045); }
+.profile-account-card,
+.profile-side-column > .profile-card{ min-width:0; padding:23px; border:1px solid #e0e9e0; border-radius:20px; background:#fff; box-shadow:0 7px 23px rgba(18,48,34,.045); }
 .profile-section-heading{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
 .profile-section-heading > div{ min-width:0; }
 .profile-section-heading h2{ margin:4px 0 0; color:#213d2e; font-size:17px; line-height:1.3; letter-spacing:-.45px; }
@@ -916,11 +1002,15 @@ body{
 .profile-side-column{ display:grid; gap:13px; }
 .profile-side-column > .profile-card{ padding:19px 20px; }
 .profile-side-column .profile-section-heading{ margin-bottom:12px; }
-.profile-ai-icon, .profile-reading-icon, .profile-privacy-icon{ width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; border-radius:12px; background:#edf5ed; color:#377a50; }
+.profile-ai-icon,
+.profile-reading-icon,
+.profile-privacy-icon{ width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; border-radius:12px; background:#edf5ed; color:#377a50; }
 .profile-quota-value{ display:flex; align-items:baseline; gap:11px; margin:2px 0 8px; }
 .profile-quota-value strong{ color:#1d5235; font-size:35px; line-height:1; letter-spacing:-1.4px; }
 .profile-quota-value span{ color:#76867a; font-size:10px; line-height:1.4; }
-.profile-ai-quota > p, .profile-reading-card > p, .profile-privacy-card > p{ margin:0; color:#7b897e; font-size:10px; line-height:1.7; }
+.profile-ai-quota > p,
+.profile-reading-card > p,
+.profile-privacy-card > p{ margin:0; color:#7b897e; font-size:10px; line-height:1.7; }
 .profile-card-link{ display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:0; border:0; background:none; color:#246746; font-size:10px; font-weight:900; }
 .profile-card-link:hover{ color:#174b38; text-decoration:underline; }
 .profile-reading-card .profile-section-heading{ margin-bottom:8px; }
@@ -963,14 +1053,16 @@ body{
   .profile-progress-caption span{ font-size:8px; }
   .profile-progress-track{ grid-column:2; }
   .profile-content-grid{ grid-template-columns:minmax(0,1fr); gap:11px; }
-  .profile-account-card, .profile-side-column > .profile-card{ padding:17px; border-radius:17px; }
+  .profile-account-card,
+.profile-side-column > .profile-card{ padding:17px; border-radius:17px; }
   .profile-section-heading h2{ font-size:15px; }
   .profile-telegram-identity{ padding:12px; gap:9px; }
   .profile-verified-label{ font-size:8px; }
   .profile-quota-value strong{ font-size:31px; }
   .profile-side-column{ gap:10px; }
 }
-@media (prefers-reduced-motion: reduce){ .profile-card-link, .profile-signout-button{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .profile-card-link,
+.profile-signout-button{ transition:none; } }
 
 
 /* Admin workspace entry: rendered only after the verified admin RPC returns true. */
@@ -1035,7 +1127,8 @@ body{
   --shadow-md: 0 10px 30px rgba(10, 28, 46, 0.08);
 }
 
-html, body{
+html,
+body{
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: var(--bg);
   color: var(--ink);
@@ -1043,7 +1136,11 @@ html, body{
   letter-spacing: -0.01em;
 }
 
-button, a, input, select, textarea{
+button,
+a,
+input,
+select,
+textarea{
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1145,16 +1242,8 @@ button, a, input, select, textarea{
 }
 
 /* Specific Bento Cards */
-.bento-journey{
-  background: var(--accent);
-  color: #FFFFFF;
-  border: none;
-  box-shadow: var(--shadow-md);
-}
-.bento-journey-header{
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 16px;
-}
+
+
 .bento-tag{
   background: rgba(255, 255, 255, 0.15);
   padding: 6px 10px;
@@ -1164,21 +1253,9 @@ button, a, input, select, textarea{
   letter-spacing: 0.05em;
   color: #FFFFFF;
 }
-.bento-journey > h3{
-  font-size: 22px;
-  font-weight: 600;
-  margin: 0 0 16px;
-  letter-spacing: -0.03em;
-}
-.bento-journey .personal-journey-card{ /* Overriding internal component styles */
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: none;
-  color: #fff;
-}
-.bento-journey .personal-journey-card p, .bento-journey .personal-journey-card small{
-  color: rgba(255, 255, 255, 0.8);
-}
+
+
+
 
 .bento-status-top{
   display: flex; justify-content: space-between; align-items: flex-start;
@@ -1334,7 +1411,8 @@ button, a, input, select, textarea{
 
 /* Base Topbar fallback for desktop/tablets */
 @media (min-width: 701px){
-  .bento-layout, .native-list-layout{ padding-top: 0; }
+  .bento-layout,
+.native-list-layout{ padding-top: 0; }
 }
 
 
@@ -1410,7 +1488,8 @@ button, a, input, select, textarea{
   margin-top: 6px;
   line-height: 1.4;
 }
-.native-select, .native-input{
+.native-select,
+.native-input{
   width: 100%;
   appearance: none;
   background: var(--surface);
@@ -1426,7 +1505,8 @@ button, a, input, select, textarea{
   background-position: right 16px center;
 }
 .native-input{ background-image: none; }
-.native-select:focus, .native-input:focus{
+.native-select:focus,
+.native-input:focus{
   border-color: var(--brand-blue);
   outline: none;
   box-shadow: 0 0 0 4px rgba(0, 88, 221, 0.1);
@@ -1562,13 +1642,18 @@ button, a, input, select, textarea{
 .native-footer a{color:var(--muted)}
 .bento-item[role="button"]{cursor:pointer}
 .bento-item[role="button"]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
-.bento-news-meta,.bento-freshness{display:block;margin-top:6px;color:var(--muted);font-size:11px}
+.bento-news-meta,
+.bento-freshness{display:block;margin-top:6px;color:var(--muted);font-size:11px}
 .native-source-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .native-source-links a{display:inline-flex;align-items:center;gap:5px;color:var(--brand-blue);font-size:12px;font-weight:700}
 .audit-status{display:inline-flex;padding:6px 10px;border-radius:9px;background:var(--accent-soft);font-size:11px}
-.audit-status.status-pass,.audit-icon.status-pass{color:var(--success)}
-.audit-status.status-warning,.audit-icon.status-warning{color:var(--warning)}
-.audit-status.status-review,.audit-status.status-unknown,.audit-icon.status-unknown{color:var(--muted)}
+.audit-status.status-pass,
+.audit-icon.status-pass{color:var(--success)}
+.audit-status.status-warning,
+.audit-icon.status-warning{color:var(--warning)}
+.audit-status.status-review,
+.audit-status.status-unknown,
+.audit-icon.status-unknown{color:var(--muted)}
 .batch-check-line{margin:3px 0;color:var(--muted);font-size:12px;line-height:1.45}
 .batch-check-line.status-pass b{color:var(--success)}
 .batch-check-line.status-warning b{color:var(--warning)}
@@ -1579,7 +1664,9 @@ button, a, input, select, textarea{
  .fullscreen-wizard{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
  .native-footer{flex-direction:column;align-items:flex-start}
 }
-@media(prefers-reduced-motion:reduce){.bento-item,.bottom-action-bar button,.native-progress-bar span{transition:none!important}.fullscreen-wizard{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.bento-item,
+.bottom-action-bar button,
+.native-progress-bar span{transition:none!important}.fullscreen-wizard{animation:none!important}}
 
 
 /* Admin billing shortcut in the verified workspace */
@@ -1779,7 +1866,8 @@ button, a, input, select, textarea{
   box-shadow:0 2px 7px rgba(0,0,0,.11),0 1px 2px rgba(0,0,0,.06);
 }
 .winner-tabs.native-segmented-control button:focus-visible{ outline:3px solid var(--focus-ring); outline-offset:2px; }
-.winner-overview-grid, .winner-workspace{ min-width:0; outline:none; }
+.winner-overview-grid,
+.winner-workspace{ min-width:0; outline:none; }
 .winner-profile-card{
   padding:clamp(16px,2vw,22px);
   border:1px solid var(--line);
@@ -1828,95 +1916,52 @@ button, a, input, select, textarea{
 .winner-workspace-footer{ display:flex; justify-content:flex-start; margin-top:14px; }
 
 /* Document checker wrapper — visual-only; local file parsing and checklist storage stay in the component */
-.native-document-wrapper{ margin-top:16px; }
-.native-document-wrapper .document-readiness-layout{
-  display:grid;
-  grid-template-columns:minmax(260px,.82fr) minmax(0,1.4fr);
-  gap:16px;
-  align-items:start;
-}
-.native-document-wrapper .document-checker-card,
-.native-document-wrapper .document-checklist-card{
-  min-width:0;
-  padding:clamp(16px,2vw,22px);
-  border:1px solid var(--line);
-  border-radius:var(--radius-xl);
-  background:var(--surface);
-  box-shadow:var(--shadow-sm);
-}
-.native-document-wrapper .document-checker-heading{ display:flex; align-items:flex-start; gap:12px; }
-.native-document-wrapper .document-checker-icon{ display:flex; flex:0 0 42px; width:42px; height:42px; align-items:center; justify-content:center; border-radius:13px; background:var(--accent-soft); color:var(--brand-blue); }
-.native-document-wrapper .document-checker-heading > div{ min-width:0; }
-.native-document-wrapper .document-checker-heading h2{ margin:5px 0 6px; color:var(--ink); font-size:17px; letter-spacing:-.02em; }
-.native-document-wrapper .document-checker-heading p{ margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
-.native-document-wrapper .document-file-picker{
-  position:relative;
-  display:flex;
-  min-height:48px;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  margin-top:18px;
-  padding:12px 14px;
-  overflow:hidden;
-  border:1px solid var(--brand-blue);
-  border-radius:12px;
-  background:var(--accent-soft);
-  color:var(--brand-blue);
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-}
-.native-document-wrapper .document-file-picker input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.native-document-wrapper .document-file-picker:focus-within{ outline:3px solid var(--focus-ring); outline-offset:2px; }
-.native-document-wrapper .document-file-limit{ display:block; margin-top:9px; color:var(--muted); font-size:11px; line-height:1.45; }
-.native-document-wrapper .document-file-result{ margin-top:13px; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
-.native-document-wrapper .document-file-result.is-pass{ border-color:rgba(52,199,89,.25); background:rgba(52,199,89,.07); }
-.native-document-wrapper .document-file-result.is-warning{ border-color:rgba(255,149,0,.25); background:rgba(255,149,0,.07); }
-.native-document-wrapper .document-file-result strong{ display:flex; align-items:center; gap:7px; color:var(--ink); font-size:12px; }
-.native-document-wrapper .document-file-result p,.native-document-wrapper .document-file-result small{ display:block; margin:6px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
-.native-document-wrapper .document-checklist-heading{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-.native-document-wrapper .document-checklist-heading h2{ margin:5px 0 5px; color:var(--ink); font-size:18px; letter-spacing:-.02em; }
-.native-document-wrapper .document-checklist-heading p{ margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
-.native-document-wrapper .document-checklist-heading > strong{ flex:0 0 auto; padding:7px 10px; border-radius:10px; background:var(--accent-soft); color:var(--brand-blue); font-size:13px; font-variant-numeric:tabular-nums; }
-.native-document-wrapper .document-checklist-progress{ height:6px; margin:14px 0; overflow:hidden; border-radius:999px; background:var(--line); }
-.native-document-wrapper .document-checklist-progress > span{ display:block; height:100%; border-radius:inherit; background:var(--brand-blue); transition:width .22s ease; }
-.native-document-wrapper .document-checklist-items{ overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); }
-.native-document-wrapper .document-checklist-item{
-  position:relative;
-  display:grid;
-  grid-template-columns:20px minmax(0,1fr) auto;
-  align-items:start;
-  gap:10px;
-  margin:0;
-  padding:13px 12px;
-  border:0;
-  border-bottom:1px solid var(--line);
-  border-radius:0;
-  background:var(--surface);
-  cursor:pointer;
-}
-.native-document-wrapper .document-checklist-item:last-child{ border-bottom:0; }
-.native-document-wrapper .document-checklist-item > input{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.native-document-wrapper .document-checklist-mark{ display:flex; width:20px; height:20px; align-items:center; justify-content:center; margin-top:1px; border:1.5px solid var(--line-strong); border-radius:6px; background:var(--surface); color:transparent; }
-.native-document-wrapper .document-checklist-item > input:checked + .document-checklist-mark{ border-color:var(--success); background:var(--success); color:#fff; }
-.native-document-wrapper .document-checklist-item > input:focus-visible + .document-checklist-mark{ outline:3px solid var(--focus-ring); outline-offset:3px; }
-.native-document-wrapper .document-checklist-item.is-checked{ background:rgba(52,199,89,.045); }
-.native-document-wrapper .document-checklist-item > span:nth-of-type(2){ display:flex; min-width:0; flex-direction:column; gap:4px; }
-.native-document-wrapper .document-checklist-item strong{ color:var(--ink); font-size:12px; line-height:1.4; }
-.native-document-wrapper .document-checklist-item small{ color:var(--muted); font-size:11px; line-height:1.45; }
-.native-document-wrapper .document-checklist-item em{ align-self:center; max-width:116px; padding:4px 7px; border-radius:7px; background:var(--bg); color:var(--muted); font-size:9px; font-style:normal; font-weight:650; text-align:center; }
-.native-document-wrapper .document-local-note{ margin:12px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
-.native-document-wrapper .document-official-links{ display:flex; flex-wrap:wrap; gap:9px 15px; margin-top:15px; }
-.native-document-wrapper .document-official-links a{ display:inline-flex; align-items:center; gap:5px; color:var(--brand-blue); font-size:11px; font-weight:700; }
-.native-document-wrapper .document-security-note{ grid-column:1/-1; display:flex; align-items:flex-start; gap:10px; margin:0; padding:13px 15px; border:1px solid var(--line); border-radius:14px; background:var(--bg); color:var(--muted); }
-.native-document-wrapper .document-security-note > svg{ flex:0 0 auto; color:var(--brand-blue); }
-.native-document-wrapper .document-security-note p{ margin:0; font-size:11px; line-height:1.55; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width:760px){
   .native-preparation-layout{ grid-template-columns:minmax(0,1fr); gap:14px; }
-  .native-document-wrapper .document-readiness-layout{ grid-template-columns:minmax(0,1fr); }
-  .native-document-wrapper .document-security-note{ grid-column:auto; }
+  
+  
   .winner-tabs.native-segmented-control{ width:100%; }
   .winner-tabs.native-segmented-control button{ flex:1 0 auto; }
 }
@@ -1927,11 +1972,13 @@ button, a, input, select, textarea{
   .winner-center-panel .winner-overview-copy h2{ font-size:16px; }
   .winner-profile-form{ grid-template-columns:minmax(0,1fr); }
   .winner-profile-form button{ grid-column:auto; }
-  .native-document-wrapper .document-checklist-item{ grid-template-columns:20px minmax(0,1fr); }
-  .native-document-wrapper .document-checklist-item em{ grid-column:2; justify-self:start; }
+  
+  
 }
 @media (prefers-reduced-motion:reduce){
-  .native-checklist-progress > span,.native-checkmark,.winner-tabs.native-segmented-control button{ transition:none; }
+  .native-checklist-progress > span,
+.native-checkmark,
+.winner-tabs.native-segmented-control button{ transition:none; }
 }
 
 
@@ -2070,8 +2117,9 @@ button, a, input, select, textarea{
   .news-verification-footer a{ margin-left:0; }
 }
 @media (prefers-reduced-motion:reduce){
-  .native-news-card,.news-details-native summary,
-  .native-assistant-wrapper .dv-assistant-starters button{ transition:none !important; }
+  .native-news-card,
+.news-details-native summary,
+.native-assistant-wrapper .dv-assistant-starters button{ transition:none !important; }
 }
 
 
@@ -2093,10 +2141,12 @@ button, a, input, select, textarea{
 .native-guide-title{display:block;margin:0;color:var(--ink);font-size:16px;font-weight:650;line-height:1.35}
 .native-guide-summary{display:-webkit-box;overflow:hidden;color:var(--ink-soft);font-size:13px;line-height:1.45;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .native-guide-chevron{flex:0 0 auto;color:#C7C7CC}
-.native-guide-empty,.native-library-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:38px 22px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--muted);text-align:center}
+.native-guide-empty,
+.native-library-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:38px 22px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--muted);text-align:center}
 .native-guide-empty>svg{color:var(--line-strong)}
 .native-guide-empty strong{color:var(--ink);font-size:16px}
-.native-guide-empty p,.native-library-state p{max-width:420px;margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.native-guide-empty p,
+.native-library-state p{max-width:420px;margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .native-library-locked-panel{display:flex;flex-direction:column;align-items:center;padding:32px 22px;border:0;background:transparent;text-align:center;box-shadow:none}
 .native-library-locked-panel .bento-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 0 16px;border-radius:16px}
 .native-library-locked-panel h3{margin:0 0 8px;color:var(--ink);font-size:22px}
@@ -2178,7 +2228,8 @@ button, a, input, select, textarea{
  .native-transactions-heading{align-items:flex-start;flex-direction:column;gap:4px}
  .native-profile-page{padding-top:8px}
 }
-@media(prefers-reduced-motion:reduce){.native-guide-card,.native-search-clear{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.native-guide-card,
+.native-search-clear{transition:none!important}}
 
 
 /* PHASE 6 — Telegram Mini App scroll containment, native loading and transitions.
@@ -2300,7 +2351,7 @@ body.tma-scroll-locked{
 
 @media (prefers-reduced-motion: reduce){
   .fade-scale-in,
-  .loading-view{
+.loading-view{
     animation: none !important;
   }
   .native-spinner{
@@ -2349,8 +2400,13 @@ body.tma-scroll-locked{
 
 html{ color-scheme: light; }
 
-button, a, input, select, textarea{ -webkit-tap-highlight-color: transparent; }
-input, textarea{ -webkit-user-select: auto; user-select: auto; }
+button,
+a,
+input,
+select,
+textarea{ -webkit-tap-highlight-color: transparent; }
+input,
+textarea{ -webkit-user-select: auto; user-select: auto; }
 
 html.tma-scroll-locked,
 body.tma-scroll-locked{
@@ -2592,145 +2648,47 @@ body.tma-scroll-locked{
 }
 
 /* Legacy DocumentReadinessChecker */
-.native-app-shell .native-document-wrapper .document-checker-card,
-.native-app-shell .native-document-wrapper .document-checklist-card{
-  gap: 15px;
-  padding: clamp(16px, 2.4vw, 22px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.native-app-shell .native-document-wrapper .document-checker-heading h2,
-.native-app-shell .native-document-wrapper .document-checklist-heading h2{ color: var(--ink); }
-.native-app-shell .native-document-wrapper .document-checker-heading p,
-.native-app-shell .native-document-wrapper .document-checklist-heading p,
-.native-app-shell .native-document-wrapper .document-file-limit{ color: var(--muted); }
-.native-app-shell .native-document-wrapper .document-checker-icon{
-  border-color: var(--line);
-  border-radius: 13px;
-  background: var(--accent-soft);
-  color: var(--brand-blue);
-}
-.native-app-shell .native-document-wrapper .document-file-picker{
-  border-color: rgba(0, 88, 221, 0.32);
-  border-radius: 12px;
-  background: rgba(0, 88, 221, 0.045);
-  color: var(--brand-blue);
-}
-.native-app-shell .native-document-wrapper .document-file-picker:focus-within,
-.native-app-shell .native-document-wrapper .document-checklist-item:focus-within{
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.native-app-shell .native-document-wrapper .document-file-result{
-  border-color: var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-}
-.native-app-shell .native-document-wrapper .document-file-result strong,
-.native-app-shell .native-document-wrapper .document-checklist-heading > strong{ color: var(--brand-blue); }
-.native-app-shell .native-document-wrapper .document-file-result p,
-.native-app-shell .native-document-wrapper .document-file-result small,
-.native-app-shell .native-document-wrapper .document-checklist-item small{ color: var(--muted); }
-.native-app-shell .native-document-wrapper .document-file-result.is-warning{
-  border-color: rgba(255, 149, 0, 0.24);
-  background: rgba(255, 149, 0, 0.06);
-}
-.native-app-shell .native-document-wrapper .document-file-result.is-warning strong,
-.native-app-shell .native-document-wrapper .document-local-note{ color: #8A5000; }
-.native-app-shell .native-document-wrapper .document-checklist-progress{ background: var(--line); }
-.native-app-shell .native-document-wrapper .document-checklist-progress > span{ background: var(--brand-blue); }
-.native-app-shell .native-document-wrapper .document-checklist-item{
-  border-color: var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-.native-app-shell .native-document-wrapper .document-checklist-item strong{ color: var(--ink); }
-.native-app-shell .native-document-wrapper .document-checklist-item em{
-  background: var(--bg);
-  color: var(--muted);
-}
-.native-app-shell .native-document-wrapper .document-checklist-item.is-checked{
-  border-color: rgba(52, 199, 89, 0.26);
-  background: rgba(52, 199, 89, 0.045);
-}
-.native-app-shell .native-document-wrapper .document-checklist-item.is-checked .document-checklist-mark{
-  border-color: var(--success);
-  background: var(--success);
-  color: #FFFFFF;
-}
-.native-app-shell .native-document-wrapper .document-checklist-item.is-checked strong{ color: var(--muted); }
-.native-app-shell .native-document-wrapper .document-official-links{ border-top-color: var(--line); }
-.native-app-shell .native-document-wrapper .document-official-links a{ color: var(--brand-blue); }
-.native-app-shell .native-document-wrapper .document-security-note,
-.native-app-shell .native-document-wrapper .dv-assistant-trust,
-.native-app-shell .native-document-wrapper .dv-assistant-privacy{
-  border-color: var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--muted);
-}
-.native-app-shell .native-document-wrapper .document-security-note svg,
-.native-app-shell .native-document-wrapper .dv-assistant-trust svg,
-.native-app-shell .native-document-wrapper .dv-assistant-privacy svg{ color: var(--brand-blue); }
-.native-app-shell .native-document-wrapper .document-security-note strong{ color: var(--ink-soft); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Legacy PersonalJourneyCard */
-.native-app-shell .bento-journey .personal-journey-card{
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: none;
-  color: #FFFFFF;
-}
-.native-app-shell .bento-journey .personal-journey-card .home-focus-overline,
-.native-app-shell .bento-journey .personal-journey-card .home-focus-footnote,
-.native-app-shell .bento-journey .personal-journey-card > p,
-.native-app-shell .bento-journey .personal-journey-card .home-focus-meta{ color: rgba(255, 255, 255, 0.78); }
-.native-app-shell .bento-journey .personal-journey-card .home-focus-stage{
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.13);
-  color: #FFFFFF;
-}
-.native-app-shell .bento-journey .personal-journey-card .home-focus-icon{
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-}
-.native-app-shell .bento-journey .personal-journey-card h2,
-.native-app-shell .bento-journey .personal-journey-card .home-focus-meta strong{ color: #FFFFFF; }
-.native-app-shell .bento-journey .personal-journey-card .home-focus-track{ background: rgba(255, 255, 255, 0.2); }
-.native-app-shell .bento-journey .personal-journey-card .home-focus-track > span{ background: #FFFFFF; }
-.native-app-shell .bento-journey .personal-journey-card .home-focus-button{
-  border-color: #FFFFFF;
-  background: #FFFFFF;
-  color: var(--accent);
-}
-.native-app-shell .plan-journey-card{
-  border-color: var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.native-app-shell .plan-journey-card .home-focus-overline,
-.native-app-shell .plan-journey-card .home-focus-footnote,
-.native-app-shell .plan-journey-card > p,
-.native-app-shell .plan-journey-card .home-focus-meta{ color: var(--muted); }
-.native-app-shell .plan-journey-card .home-focus-stage,
-.native-app-shell .plan-journey-card .home-focus-icon{
-  border-color: var(--line);
-  background: var(--accent-soft);
-  color: var(--brand-blue);
-}
-.native-app-shell .plan-journey-card h2,
-.native-app-shell .plan-journey-card .home-focus-meta strong{ color: var(--ink); }
-.native-app-shell .plan-journey-card .home-focus-track{ background: var(--line); }
-.native-app-shell .plan-journey-card .home-focus-track > span{ background: var(--brand-blue); }
-.native-app-shell .plan-journey-card .home-focus-button{
-  border-color: var(--brand-blue);
-  background: var(--brand-blue);
-  color: #FFFFFF;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Assistant legacy subtree */
 .native-app-shell .native-assistant-wrapper .dv-assistant-panel{
@@ -2824,7 +2782,7 @@ body.tma-scroll-locked{
 
 @media (max-width: 700px){
   .native-app-shell .sidebar,
-  .native-app-shell .topbar{ display: none; }
+.native-app-shell .topbar{ display: none; }
   .native-app-shell > .main-area > .content-wrap{
     padding: 16px 15px calc(164px + env(safe-area-inset-bottom));
   }
@@ -2833,7 +2791,7 @@ body.tma-scroll-locked{
     padding: 10px 12px;
   }
   .native-app-shell .bottom-action-bar .btn-primary,
-  .native-app-shell .bottom-action-bar .btn-secondary{
+.native-app-shell .bottom-action-bar .btn-secondary{
     min-height: 50px;
     border-radius: 13px;
     font-size: 15px;
@@ -2848,7 +2806,7 @@ body.tma-scroll-locked{
 @media (max-height: 620px) and (max-width: 700px){
   .native-app-shell .bottom-action-bar{ padding-top: 8px; padding-bottom: 8px; }
   .native-app-shell .bottom-action-bar .btn-primary,
-  .native-app-shell .bottom-action-bar .btn-secondary{ min-height: 44px; }
+.native-app-shell .bottom-action-bar .btn-secondary{ min-height: 44px; }
   .native-app-shell > .main-area > .content-wrap{
     padding-bottom: calc(146px + env(safe-area-inset-bottom));
   }
@@ -2857,12 +2815,10 @@ body.tma-scroll-locked{
 
 @media (prefers-reduced-motion: reduce){
   .native-app-shell .fade-scale-in,
-  .native-app-shell .loading-view{ animation: none !important; }
+.native-app-shell .loading-view{ animation: none !important; }
   .native-app-shell .native-spinner{ animation-duration: 1.8s; }
   .native-app-shell .mobile-nav button,
-  .native-app-shell .bottom-action-bar button,
-  .native-app-shell .home-focus-track > span,
-  .native-app-shell .home-focus-button{ transition: none !important; }
+.native-app-shell .bottom-action-bar button{ transition: none !important; }
 }
 
 
@@ -2889,7 +2845,7 @@ body.tma-scroll-locked{
 }
 @media (min-width: 701px){
   .native-app-shell > .main-area > .content-wrap.has-mobile-nav-only,
-  .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar{
+.native-app-shell > .main-area > .content-wrap.has-fixed-action-bar{
     padding-bottom: 48px !important;
   }
 }
@@ -3252,7 +3208,7 @@ body.tma-scroll-locked{
 .guide-reader-state-card p{ color: var(--ink-soft) !important; }
 @media (max-width: 700px){
   .guide-reader-page,
-  .guide-reader-state{ padding-right: 12px !important; padding-left: 12px !important; }
+.guide-reader-state{ padding-right: 12px !important; padding-left: 12px !important; }
   .guide-reader-toolbar{ gap: 8px; }
   .guide-reader-toolbar-actions{ flex-wrap: wrap; justify-content: space-between; }
   .guide-reader-article{ margin-top: 12px; padding: 21px 16px; border-radius: 17px; }
@@ -3278,7 +3234,7 @@ body.tma-scroll-locked{
 }
 @media (prefers-reduced-motion: reduce){
   .native-app-shell .fade-slide-up,
-  .native-app-shell .fullscreen-wizard{
+.native-app-shell .fullscreen-wizard{
     animation: none !important;
   }
 }
@@ -3893,23 +3849,9 @@ body.tma-scroll-locked{
   font-size: 9px;
   line-height: 1.3;
 }
-.native-app-shell .bento-carousel-card.bento-journey{
-  border: 0;
-  background: var(--accent);
-  color: #fff;
-  box-shadow: var(--shadow-float);
-}
-.native-app-shell .bento-carousel-card.bento-journey h3{
-  margin: 0 0 10px;
-  color: #fff;
-  font-size: 17px;
-  letter-spacing: -0.02em;
-}
-.native-app-shell .bento-carousel-card.bento-journey .personal-journey-card{
-  margin-top: auto;
-  padding: 12px;
-  border-radius: 14px;
-}
+
+
+
 @media (min-width: 701px){
   .native-app-shell .bento-featured-tools{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .native-app-shell .bento-carousel-wrapper{
@@ -3980,11 +3922,11 @@ body.tma-scroll-locked{
 }
 @media (prefers-reduced-motion: reduce){
   .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button small,
-  .native-app-shell .bento-featured-tool,
-  .native-app-shell .winner-tabs.native-segmented-control button,
-  .native-app-shell .photo-dropzone,
-  .native-app-shell .fullscreen-wizard .wizard-step-container.fade-slide-up{
+.native-app-shell .mobile-nav button small,
+.native-app-shell .bento-featured-tool,
+.native-app-shell .winner-tabs.native-segmented-control button,
+.native-app-shell .photo-dropzone,
+.native-app-shell .fullscreen-wizard .wizard-step-container.fade-slide-up{
     animation: none !important;
     transition: none !important;
     transform: none !important;
@@ -4324,7 +4266,9 @@ body.tma-scroll-locked{
   padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,.18);
   color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .09em;
 }
-.hero-card-copy, .hero-card-progress, .hero-card-action{ position: relative; z-index: 1; display: flex; }
+.hero-card-copy,
+.hero-card-progress,
+.hero-card-action{ position: relative; z-index: 1; display: flex; }
 .hero-card-copy{ max-width: min(100%, 520px); flex-direction: column; gap: 7px; }
 .hero-card-copy strong{ color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
 .hero-card-copy > span{ max-width: 470px; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
@@ -4419,31 +4363,29 @@ body.tma-scroll-locked{
   .ios-app-icon{ width: 56px; height: 56px; }
 }
 @media (prefers-reduced-motion: reduce){
-  .apple-avatar-btn, :is(.apple-home, .native-preparation-page) .hero-card, .ios-app-item,
-  .native-app-shell .mobile-nav button,
-  .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button small{ transition: none !important; transform: none !important; }
+  .apple-avatar-btn,
+:is(.apple-home, .native-preparation-page) .hero-card,
+.ios-app-item,
+.native-app-shell .mobile-nav button,
+.native-app-shell .mobile-nav button svg,
+.native-app-shell .mobile-nav button small{ transition: none !important; transform: none !important; }
 }
 
 /* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
-:is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card{
-  gap: 0; padding: 23px 24px; border: 0; border-radius: 26px;
-  background: linear-gradient(135deg, #0878ed 0%, #0058c9 58%, #073c91 100%);
-  box-shadow: 0 17px 36px rgba(0, 88, 221, .23); color: #fff;
-}
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-topline{ display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-overline{ display: block; color: rgba(255,255,255,.78); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-stage{ display: inline-flex; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: rgba(255,255,255,.15); color: #fff; font-size: 10px; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-icon{ display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; }
+
+
+
+
+
 :is(.apple-home, .native-preparation-page) .hero-card h2{ margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
 :is(.apple-home, .native-preparation-page) .hero-card > p{ margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta{ display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; color: rgba(255,255,255,.85); font-size: 11px; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta strong{ color: #fff; font-size: 12px; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-track{ height: 5px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-track > span{ display: block; height: 100%; border-radius: inherit; background: #fff; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-button{ display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin-top: 18px; padding: 0 14px; border: 1px solid #fff; border-radius: 12px; background: #fff; color: #0757bd; font-size: 12px; font-weight: 750; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-footnote{ display: block; margin-top: 13px; color: rgba(255,255,255,.66); font-size: 9px; line-height: 1.45; }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-button:focus-visible{ outline-color: #fff; outline-offset: 3px; }
+
+
+
+
+
+
+
 
 
 /* Apple home refinement — remove visual duplication and keep typography readable on mobile. */
@@ -4455,17 +4397,9 @@ body.tma-scroll-locked{
   font-size: 14px;
   line-height: 1.45;
 }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-topline{
-  justify-content: flex-start;
-}
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-overline{
-  font-size: 10px;
-  line-height: 1.35;
-}
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-stage{
-  font-size: 11px;
-  line-height: 1.35;
-}
+
+
+
 :is(.apple-home, .native-preparation-page) .hero-card h2{
   font-size: clamp(23px, 4.8vw, 29px);
   line-height: 1.2;
@@ -4474,21 +4408,10 @@ body.tma-scroll-locked{
   font-size: 15px;
   line-height: 1.55;
 }
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta{
-  font-size: 13px;
-  line-height: 1.4;
-}
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-meta strong{
-  font-size: 14px;
-}
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-button{
-  min-height: 44px;
-  font-size: 14px;
-}
-:is(.apple-home, .native-preparation-page) .hero-card .home-focus-footnote{
-  font-size: 11px;
-  line-height: 1.5;
-}
+
+
+
+
 
 
 /* Services hub — semantic list rows with the same gradient icon language as Home. */
@@ -4806,10 +4729,10 @@ body.tma-scroll-locked{
 }
 @media (prefers-reduced-motion: reduce){
   .native-app-shell .native-preparation-page .native-check-row,
-  .native-app-shell .native-preparation-page .native-checkmark,
-  .native-app-shell .native-preparation-page .native-check-copy,
-  .native-app-shell .native-preparation-page .native-check-copy > strong,
-  .native-app-shell .native-preparation-page .native-task-tag{
+.native-app-shell .native-preparation-page .native-checkmark,
+.native-app-shell .native-preparation-page .native-check-copy,
+.native-app-shell .native-preparation-page .native-check-copy > strong,
+.native-app-shell .native-preparation-page .native-task-tag{
     transition: none !important;
     transform: none !important;
   }
@@ -4817,18 +4740,8 @@ body.tma-scroll-locked{
 
 
 /* Preparation uses the same live Apple hero card as Home, with a decorative globe. */
-.native-app-shell .native-preparation-page .hero-card.personal-journey-card > :not(.hero-card-art){
-  position: relative;
-  z-index: 1;
-}
-.native-app-shell .native-preparation-page .hero-card.personal-journey-card .hero-card-art{
-  right: -20px;
-  bottom: -40px;
-  z-index: 0;
-  opacity: .15;
-  transform: rotate(-15deg);
-  pointer-events: none;
-}
+
+
 
 
 /* Apple Library — native large title, quiet guide rows and an iOS-style search field. */
@@ -4945,7 +4858,7 @@ body.tma-scroll-locked{
 }
 @media (prefers-reduced-motion: reduce){
   .native-app-shell .native-library-page .native-library-search,
-  .native-app-shell .native-library-page .native-guide-card{
+.native-app-shell .native-library-page .native-guide-card{
     transition: none !important;
     transform: none !important;
   }
@@ -5253,7 +5166,7 @@ body.tma-scroll-locked{
 }
 @media (prefers-reduced-motion: reduce){
   .native-app-shell .native-profile-page .native-list-item,
-  .native-app-shell .native-profile-page .native-profile-signout{
+.native-app-shell .native-profile-page .native-profile-signout{
     transition: none !important;
   }
 }
@@ -5363,7 +5276,8 @@ body.tma-scroll-locked{
   accent-color: #174b3a;
 }
 .quick-purchase-terms a{ color: #174b3a; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
-.quick-purchase-note, .quick-purchase-message{
+.quick-purchase-note,
+.quick-purchase-message{
   margin: 0;
   color: #8a7452;
   font-size: 11px;
@@ -5502,21 +5416,17 @@ body.tma-scroll-locked{
 }
 
 /* New passport readiness tool: personal checklist and local format check only. */
-.native-app-shell .passport-checker-layout{ display:grid; gap:13px; min-width:0; }
-.native-app-shell .passport-checker-hero,
-.native-app-shell .passport-checker-card{ min-width:0; padding:16px; border:1px solid var(--line); border-radius:17px; background:#fff; box-shadow:var(--shadow-sm); }
-.native-app-shell .passport-checker-hero{ display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; align-items:start; background:linear-gradient(145deg,#fff 0%,#f6faf7 100%); }
-.native-app-shell .passport-checker-hero-icon,
-.native-app-shell .passport-card-icon{ display:grid; width:39px; height:39px; place-items:center; border-radius:12px; background:var(--accent-soft); color:var(--brand-blue); }
-.native-app-shell .passport-checker-hero h2{ margin:4px 0 6px; color:var(--ink); font-size:18px; letter-spacing:-.025em; }
-.native-app-shell .passport-checker-hero p{ margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+
+
+
+
+
+
 .native-app-shell .passport-local-badge{ grid-column:2; display:inline-flex; align-items:center; gap:6px; color:var(--success); font-size:10px; font-weight:750; }
 .native-app-shell .passport-local-badge i{ width:7px; height:7px; border-radius:50%; background:var(--success); }
-.native-app-shell .passport-card-heading,
-.native-app-shell .passport-checklist-heading{ display:flex; align-items:flex-start; gap:11px; }
-.native-app-shell .passport-card-heading strong{ display:block; margin:2px 0 4px; color:var(--ink); font-size:14px; font-weight:750; }
-.native-app-shell .passport-card-heading small,
-.native-app-shell .passport-checklist-heading p{ display:block; margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+
+
+
 .native-app-shell .passport-date-field{ display:grid; gap:6px; margin-top:13px; color:var(--ink-soft); font-size:11px; font-weight:700; }
 .native-app-shell .passport-date-field input{ width:100%; padding:0 11px; }
 .native-app-shell .passport-expiry-result,
@@ -5535,23 +5445,23 @@ body.tma-scroll-locked{
 .native-app-shell .passport-file-limit,
 .native-app-shell .passport-file-result small,
 .native-app-shell .passport-local-note{ display:block; margin-top:8px; color:var(--muted); font-size:10px; line-height:1.55; }
-.native-app-shell .passport-checklist-heading{ justify-content:space-between; }
-.native-app-shell .passport-checklist-heading > div{ min-width:0; }
-.native-app-shell .passport-checklist-heading h2{ margin:5px 0 4px; color:var(--ink); font-size:18px; }
-.native-app-shell .passport-checklist-heading > strong{ flex:0 0 auto; color:var(--brand-blue); font-size:20px; }
-.native-app-shell .passport-checklist-heading > strong small{ color:var(--muted); font-size:11px; }
-.native-app-shell .passport-checklist-progress{ height:6px; overflow:hidden; margin:13px 0; border-radius:99px; background:#edf1ec; }
-.native-app-shell .passport-checklist-progress span{ display:block; height:100%; border-radius:inherit; background:var(--brand-blue); transition:width .2s ease; }
-.native-app-shell .passport-checklist-items{ display:grid; gap:7px; }
-.native-app-shell .passport-checklist-item{ display:grid; grid-template-columns:0 23px minmax(0,1fr); gap:9px; align-items:start; padding:10px; border:1px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; }
-.native-app-shell .passport-checklist-item input{ width:1px; height:1px; opacity:0; }
+
+
+
+
+
+
+
+
+
+
 .native-app-shell .passport-checkmark{ display:grid; width:23px; height:23px; place-items:center; border:1.5px solid #cbd6cd; border-radius:8px; color:transparent; }
-.native-app-shell .passport-checklist-item.is-checked{ border-color:rgba(0,122,255,.2); background:rgba(0,122,255,.04); }
-.native-app-shell .passport-checklist-item.is-checked .passport-checkmark{ border-color:var(--brand-blue); background:var(--brand-blue); color:#fff; }
-.native-app-shell .passport-checklist-copy{ display:grid; gap:4px; }
-.native-app-shell .passport-checklist-copy strong{ color:var(--ink); font-size:12px; line-height:1.45; }
-.native-app-shell .passport-checklist-copy small{ color:var(--muted); font-size:10px; line-height:1.5; }
-.native-app-shell .passport-checklist-complete{ display:flex; align-items:flex-start; gap:7px; margin:13px 0 0; color:var(--success); font-size:11px; line-height:1.5; }
+
+
+
+
+
+
 .native-app-shell .passport-security-note{ display:flex; gap:9px; align-items:flex-start; padding:13px; border:1px solid var(--line); border-radius:13px; background:#f7faf7; color:var(--muted); }
 .native-app-shell .passport-security-note > svg{ flex:0 0 18px; color:var(--brand-blue); }
 .native-app-shell .passport-security-note p{ margin:0; font-size:10px; line-height:1.6; }
@@ -5625,7 +5535,6 @@ body.tma-scroll-locked{
 .native-app-shell .service-workspace--news .news-verification-footer{ gap:7px; border-top-color:var(--line); color:var(--muted); }
 .native-app-shell .service-workspace--news .news-verification-footer a{ color:var(--brand-blue); }
 @media (prefers-reduced-motion:reduce){
-  .native-app-shell .passport-checklist-progress span,
   .native-app-shell .dv-assistant-panel--modern *{ transition:none !important; }
 }
 
@@ -6041,7 +5950,7 @@ body.tma-scroll-locked{
 }
 @media (prefers-reduced-motion:reduce){
   .native-app-shell .service-workspace--assistant .dv-assistant-starters button,
-  .native-app-shell .service-workspace--assistant .dv-assistant-composer-main > button{
+.native-app-shell .service-workspace--assistant .dv-assistant-composer-main > button{
     transition:none !important;
   }
 }
@@ -6139,48 +6048,11 @@ html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active{
   background: rgba(10, 132, 255, 0.14);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .cycle-main h2, .section-title-row h2, .page-heading h1, .page-heading h2,
-  .panel-head h2, .tool-card > strong, .home-focus-card h2, .journey-card strong,
-  .native-list-group strong, .native-guide-card strong, .native-tools-list-item strong,
-  .native-news-card strong, .passport-checker-hero h2, .passport-card-heading strong,
-  .passport-checklist-heading h2, .passport-checklist-copy strong,
-  .profile-subscription-main strong, .quick-purchase-heading h3,
-  .quick-purchase-product-copy strong, .native-product-card strong,
-  .guide-reader-article h1, .guide-reader-article h2, .guide-reader-article h3,
-  .guide-reader-article strong, .native-app-shell .service-workspace h1,
-  .native-app-shell .service-workspace h2, .native-app-shell .service-workspace h3,
-  .native-app-shell .service-workspace strong, .native-app-shell .service-workspace label
-){
-  color: var(--ink);
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .cycle-main p, .tool-card > p, .page-heading p, .section-title-row p,
-  .panel-description, .news-row-meta, .news-row small, .news-empty,
-  .passport-checker-hero p, .passport-card-heading small, .passport-checklist-heading p,
-  .passport-file-limit, .passport-local-note, .passport-security-note,
-  .dv-assistant-panel--modern .dv-assistant-welcome > p,
-  .native-app-shell .service-workspace p, .native-app-shell .service-workspace small,
-  .native-app-shell .service-workspace .field-hint, .native-app-shell .service-workspace .helper-text
-){
-  color: var(--muted);
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .cycle-card, .tool-card, .panel-card, .form-card, .profile-card, .news-card,
-  .native-list-group, .native-guide-card, .native-document-wrapper .document-checklist-item,
-  .native-document-wrapper .document-file-result, .native-document-wrapper .document-security-note,
-  .service-step-panel, .native-info-box, .passport-checklist-item, .passport-expiry-result,
-  .passport-file-result, .passport-security-note, .passport-official-links,
-  .dv-assistant-welcome, .dv-assistant-message, .dv-assistant-composer,
-  .dv-assistant-starters button, .native-source-item, .news-details-native,
-  .native-tools-list-item, .native-checklist-group, .native-check-row,
-  .native-profile-page .native-list-group, .native-preparation-page .native-checklist-group,
-  .native-app-shell .service-workspace .native-input, .native-app-shell .service-workspace .native-select
-){
-  border-color: var(--line);
-}
+
+
+
 
 html[data-dv-theme="dark"] .native-app-shell :is(
   .native-input, .native-select, .native-search-bar, .native-search-bar input,
@@ -6233,25 +6105,9 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   color: var(--muted);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .status-badge, .profile-account-status, .profile-connection-pill,
-  .native-task-tag, .document-checklist-item em, .passport-local-badge,
-  .dv-assistant-source-badge, .dv-assistant-remaining, .profile-progress-card
-){
-  background: #2C2C2E;
-  border-color: var(--line);
-  color: var(--muted);
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .status-badge.positive, .profile-account-status.is-connected,
-  .profile-connection-pill.is-connected, .passport-local-badge,
-  .document-checklist-item em.is-complete, .native-task-tag.is-done
-){
-  background: rgba(50, 215, 75, 0.12);
-  border-color: rgba(50, 215, 75, 0.28);
-  color: var(--success);
-}
+
+
 
 html[data-dv-theme="dark"] .native-app-shell :is(
   .status-badge.warning, .profile-connection-pill.is-guest,
@@ -6270,16 +6126,7 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   color: var(--danger);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-checklist-group, .native-check-row, .guide-checklist--modern .guide-checklist-item,
-  .document-checklist-item, .passport-checklist-item, .winner-task-list, .winner-profile-form,
-  .quick-purchase-product, .native-profile-name-group, .native-profile-reader-row,
-  .native-app-shell .service-workspace .native-list-item
-){
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-}
+
 
 html[data-dv-theme="dark"] .native-app-shell :is(
   .native-check-row:active, .native-list-item:active, .native-tools-list-item:active,
@@ -6288,13 +6135,7 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   background: #242426;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .progress-track, .progress-bar, .native-checklist-progress, .passport-checklist-progress,
-  .guide-checklist--modern .guide-checklist-track, .profile-progress-track,
-  .home-focus-track, .journey-progress-ring > div
-){
-  background-color: #2C2C2E;
-}
+
 
 html[data-dv-theme="dark"] .native-app-shell :is(
   .dv-assistant-panel--modern .dv-assistant-source-badge,
@@ -6526,53 +6367,23 @@ html[data-dv-theme="dark"] .native-app-shell :is(
 
 /* The actionable journey card stays a compact dark surface, not a white card
    or an oversized light panel; the primary action remains Telegram blue. */
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card{
-  min-height: 225px;
-  background: #1C1C1E !important;
-  border: 1px solid var(--line) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48) !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card h2{
-  color: #FFFFFF !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card > p,
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-overline,
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-meta,
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-footnote{
-  color: var(--muted) !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-stage,
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-icon{
-  background: #2C2C2E !important;
-  border-color: var(--line) !important;
-  color: var(--ink-soft) !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-meta strong{
-  color: var(--brand-blue) !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-track{
-  background: #2C2C2E !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-track > span{
-  background: var(--brand-blue) !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-button{
-  background: var(--brand-blue) !important;
-  border-color: var(--brand-blue) !important;
-  color: #FFFFFF !important;
-}
 
-html[data-dv-theme="dark"] .native-app-shell :is(.apple-home, .native-preparation-page) .hero-card.personal-journey-card .home-focus-button:hover{
-  background: #006FE6 !important;
-}
+
+
+
+
+
+
+
+
+
 
 /* Telegram's floating dock had a light background marked !important.
    Match the dark glass shell and keep the active state in system blue. */
@@ -6631,21 +6442,10 @@ html[data-dv-theme="dark"] .native-app-shell .native-check-row .native-task-tag{
 
 
 /* OLED coverage expansion — screens with their own light-only components. */
-html[data-dv-theme="dark"] .native-app-shell .apple-home .home-focus-card.personal-journey-card > button.home-focus-button,
-html[data-dv-theme="dark"] .native-app-shell .native-preparation-page .home-focus-card.personal-journey-card > button.home-focus-button{
-  background-color: #0A84FF !important;
-  background-image: none !important;
-  border-color: #0A84FF !important;
-  color: #FFFFFF !important;
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home .home-focus-card.personal-journey-card > button.home-focus-button:hover,
-html[data-dv-theme="dark"] .native-app-shell .native-preparation-page .home-focus-card.personal-journey-card > button.home-focus-button:hover{
-  background-color: #006FE6 !important;
-  border-color: #006FE6 !important;
-}
+
+
 
 html[data-dv-theme="dark"] .native-app-shell .photo-dropzone-icon,
-html[data-dv-theme="dark"] .native-app-shell .native-document-wrapper .document-checker-icon,
 html[data-dv-theme="dark"] .native-app-shell .native-preparation-reminder .list-icon{
   background: #2C2C2E !important;
   border-color: var(--line) !important;
@@ -6895,14 +6695,15 @@ html[data-dv-theme="dark"] .native-app-shell .native-profile-page .native-profil
 }
 @media (max-width: 420px){
   .guide-reader-page,
-  .guide-reader-state{ padding-right: 3px !important; padding-left: 3px !important; }
+.guide-reader-state{ padding-right: 3px !important; padding-left: 3px !important; }
   .guide-reader-article{ padding: 15px 13px; border-radius: 17px; }
   .guide-reader-toolbar{ padding: 8px 9px; border-radius: 14px; }
 }
 
 
 /* APPLE PHOTOS RESULT EXPERIENCE — a complete visual language for Photo Checker outcomes. */
-.apple-photo-result-screen,.apple-family-results{
+.apple-photo-result-screen,
+.apple-family-results{
   --apple-ink:#1D1D1F; --apple-secondary:#6E6E73; --apple-tertiary:#8E8E93;
   --apple-blue:#007AFF; --apple-green:#34C759; --apple-orange:#FF9F0A;
   --apple-line:rgba(60,60,67,.13); --apple-fill:#F5F5F7; --apple-fill-2:#EBEBF0;
@@ -6958,7 +6759,9 @@ html[data-dv-theme="dark"] .native-app-shell .apple-family-results{
 html[data-dv-theme="dark"] .apple-family-person-summary-photo{ color:#70B7FF; background:#2C2C2E; }
 html[data-dv-theme="dark"] .apple-family-person-summary-copy strong{ color:#FFFFFF; }
 @media(prefers-reduced-motion:reduce){
-  .photo-ai-consent-toggle .photo-ai-consent-switch,.photo-ai-consent-toggle .photo-ai-consent-switch::after,.apple-family-person-chevron{ transition:none !important; }
+  .photo-ai-consent-toggle .photo-ai-consent-switch,
+.photo-ai-consent-toggle .photo-ai-consent-switch::after,
+.apple-family-person-chevron{ transition:none !important; }
 }
 .quick-purchase-terms.is-attention{
   color: #B42318 !important;
@@ -6982,14 +6785,14 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong{ color:#FFFF
     justify-content: center !important;
   }
   .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button.active svg{
+.native-app-shell .mobile-nav button.active svg{
     width: 22px;
     height: 22px;
     margin: 0;
     transform: none !important;
   }
   .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small{
+.native-app-shell .mobile-nav button.active small{
     position: static !important;
     display: block !important;
     max-width: 100%;
@@ -7008,7 +6811,7 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong{ color:#FFFF
 }
 @media (max-width: 360px){
   .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small{ font-size: 8px !important; }
+.native-app-shell .mobile-nav button.active small{ font-size: 8px !important; }
 }
 @media (prefers-reduced-motion: reduce){
   .quick-purchase-terms.is-attention{ animation: none !important; }
@@ -7079,12 +6882,12 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong{ color:#FFFF
   .native-app-shell .mobile-nav button.active{ color: #007AFF !important; background: transparent !important; }
   .native-app-shell .mobile-nav button:active{ transform: none !important; }
   .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button.active svg{
+.native-app-shell .mobile-nav button.active svg{
     display: block !important; width: 22px !important; height: 22px !important;
     margin: 0 !important; transform: none !important; stroke-width: 1.8px;
   }
   .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small{
+.native-app-shell .mobile-nav button.active small{
     position: static !important; display: block !important; width: 100% !important; max-width: 100% !important;
     height: auto !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important;
     color: inherit !important; font-size: 9px !important; font-weight: 600 !important; line-height: 1.1 !important;
@@ -7095,7 +6898,7 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong{ color:#FFFF
 }
 @media (max-width: 360px){
   .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small{ font-size: 8.5px !important; }
+.native-app-shell .mobile-nav button.active small{ font-size: 8.5px !important; }
 }
 @media (max-width: 700px){
   html[data-dv-theme="dark"] .native-app-shell .mobile-nav{
@@ -7147,89 +6950,15 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong{ color:#FFFF
 }
 .apple-home-access-pill:active{ transform: scale(.97); }
 .apple-home-access-pill:focus-visible{ outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-.apple-home .hero-card.home-focus-compact{
-  min-height: 0;
-  gap: 0;
-  margin: 0 0 17px;
-  padding: 15px 17px 16px;
-  border-radius: 22px;
-  overflow: hidden;
-}
-.apple-home .hero-card.home-focus-compact .home-focus-compact-head{
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 9px;
-}
-.apple-home .hero-card.home-focus-compact .home-focus-compact-step{
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  padding: 5px 8px;
-  border: 1px solid rgba(255,255,255,.24);
-  border-radius: 999px;
-  background: rgba(255,255,255,.14);
-  color: rgba(255,255,255,.96);
-  font-size: 10px;
-  font-weight: 650;
-  line-height: 1.1;
-}
-.apple-home .hero-card.home-focus-compact .home-focus-compact-percent{
-  flex: 0 0 auto;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-.apple-home .hero-card.home-focus-compact h2{
-  max-width: 100%;
-  margin: 0 0 4px;
-  color: #fff;
-  font-size: clamp(21px, 5.4vw, 23px);
-  font-weight: 780;
-  line-height: 1.14;
-  letter-spacing: -.035em;
-}
-.apple-home .hero-card.home-focus-compact > p{
-  max-width: 100%;
-  margin: 0;
-  color: rgba(255,255,255,.83);
-  font-size: 13px;
-  line-height: 1.38;
-}
-.apple-home .hero-card.home-focus-compact .home-focus-track{
-  width: 100%;
-  height: 4px;
-  margin-top: 11px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(255,255,255,.24);
-}
-.apple-home .hero-card.home-focus-compact .home-focus-track > span{
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #fff;
-}
-.apple-home .hero-card.home-focus-compact .home-focus-button{
-  display: flex;
-  width: 100%;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 12px;
-  padding: 0 16px;
-  border: 1px solid rgba(255,255,255,.96);
-  border-radius: 12px;
-  background: #fff;
-  color: #0757bd;
-  font-size: 14px;
-  font-weight: 720;
-  line-height: 1;
-}
+
+
+
+
+
+
+
+
+
 .apple-home .apple-app-section{ margin-bottom: 17px; }
 .apple-home .apple-section-heading{ margin: 0 4px 10px; }
 .apple-home .apple-section-heading h2{ font-size: 20px; }
@@ -7366,7 +7095,7 @@ html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-latest{
   .apple-home .apple-home-header{ gap: 8px; padding-bottom: 11px; }
   .apple-home .apple-home-title{ font-size: clamp(23px, 6.4vw, 26px); }
   .apple-home-access-pill{ max-width: 126px; padding-inline: 9px; font-size: 9px; }
-  .apple-home .hero-card.home-focus-compact{ padding: 14px 15px 15px; }
+  
   .apple-home .ios-app-grid{ gap: 12px 8px; }
   .apple-home .ios-app-icon{ width: 56px; height: 56px; border-radius: 15px; }
 }
@@ -7991,8 +7720,8 @@ html[data-dv-theme="dark"] .guide-reader-toc button.active{ background: rgba(10,
 
 @media (prefers-reduced-motion: reduce){
   .library-guide-row,
-  .guide-reader-font-popover,
-  .guide-reading-progress-top span{ transition: none !important; }
+.guide-reader-font-popover,
+.guide-reading-progress-top span{ transition: none !important; }
 }
 
 html[data-dv-theme="dark"] .guide-chapter-action{ color: #5AA9FF; }
@@ -8017,15 +7746,19 @@ html[data-dv-theme="dark"] .guide-chapter-action{ color: #5AA9FF; }
 .native-app-shell .guide-reader-chapter:last-child{ border-bottom:0; }
 .native-app-shell .guide-chapter-number{ margin:0 0 8px; color:#0A84FF !important; font-size:13px; font-weight:650; letter-spacing:0; text-transform:none; }
 .native-app-shell .guide-reader-chapter h2{ margin:0 0 12px; color:var(--ink) !important; font-size:21px; font-weight:740; line-height:1.28; letter-spacing:-.015em; }
-.native-app-shell .guide-reader-chapter p, .native-app-shell .guide-reader-chapter li{ color:var(--ink-soft) !important; font-size:var(--guide-font-size,16px); line-height:1.58; }
+.native-app-shell .guide-reader-chapter p,
+.native-app-shell .guide-reader-chapter li{ color:var(--ink-soft) !important; font-size:var(--guide-font-size,16px); line-height:1.58; }
 .native-app-shell .guide-reader-chapter p{ margin:0 0 14px; }
-.native-app-shell .guide-reader-chapter p strong, .native-app-shell .guide-reader-chapter li strong{ color:var(--ink) !important; font-weight:650; }
+.native-app-shell .guide-reader-chapter p strong,
+.native-app-shell .guide-reader-chapter li strong{ color:var(--ink) !important; font-weight:650; }
 .native-app-shell .guide-reader-chapter ul{ display:grid; gap:10px; margin:12px 0 18px; padding:0; list-style:none; }
 .native-app-shell .guide-reader-chapter li{ position:relative; padding-left:17px; }
 .native-app-shell .guide-reader-chapter li::before{ content:""; position:absolute; top:.66em; left:1px; width:5px; height:5px; border-radius:50%; background:#0A84FF; }
-.native-app-shell .guide-reader-callout, .native-app-shell .guide-reader-callout.warning{ display:grid; gap:7px; margin:18px 0; padding:14px 16px !important; border:0 !important; border-radius:16px; background:rgba(10,132,255,.10) !important; }
+.native-app-shell .guide-reader-callout,
+.native-app-shell .guide-reader-callout.warning{ display:grid; gap:7px; margin:18px 0; padding:14px 16px !important; border:0 !important; border-radius:16px; background:rgba(10,132,255,.10) !important; }
 .native-app-shell .guide-reader-callout.warning{ background:rgba(255,159,10,.10) !important; }
-.native-app-shell .guide-reader-callout > strong, .native-app-shell .guide-reader-callout.warning > strong{ display:flex; align-items:center; gap:7px; color:#0A84FF !important; font-size:14px; font-weight:650; line-height:1.35; }
+.native-app-shell .guide-reader-callout > strong,
+.native-app-shell .guide-reader-callout.warning > strong{ display:flex; align-items:center; gap:7px; color:#0A84FF !important; font-size:14px; font-weight:650; line-height:1.35; }
 .native-app-shell .guide-reader-callout.warning > strong{ color:#FF9F0A !important; }
 .native-app-shell .guide-reader-callout > strong svg{ flex:0 0 auto; }
 .native-app-shell .guide-reader-callout p{ margin:0; color:var(--ink-soft) !important; font-size:14px; line-height:1.5; }
@@ -8042,7 +7775,8 @@ html[data-dv-theme="dark"] .guide-chapter-action{ color: #5AA9FF; }
 .native-app-shell .guide-reader-finish h2{ margin:0; color:var(--ink) !important; font-size:18px; }
 .native-app-shell .guide-reader-finish p{ margin:0; color:#8E8E93 !important; font-size:13px; }
 .native-app-shell .guide-reader-finish-actions{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; }
-.native-app-shell .guide-reader-finish-actions .guide-reader-primary, .native-app-shell .guide-reader-finish-actions .guide-print-button{ display:flex; min-height:44px; align-items:center; justify-content:center; padding:0 10px; border-radius:12px; font-size:13px; font-weight:650; }
+.native-app-shell .guide-reader-finish-actions .guide-reader-primary,
+.native-app-shell .guide-reader-finish-actions .guide-print-button{ display:flex; min-height:44px; align-items:center; justify-content:center; padding:0 10px; border-radius:12px; font-size:13px; font-weight:650; }
 .native-app-shell .guide-reader-finish-actions .guide-print-button{ border:1px solid var(--line) !important; background:var(--bg) !important; color:var(--ink) !important; }
 .native-app-shell .guide-reader-disclaimer{ margin:16px 2px 0; color:#8E8E93 !important; font-size:12px; line-height:1.5; }
 .native-app-shell .guide-reader-next-guide-card{ margin-top:18px; border:1px solid var(--line) !important; border-radius:16px; background:var(--surface) !important; }
@@ -8166,7 +7900,8 @@ html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-t
 .home-alert-connect{ flex:0 0 auto; color:#65B7FF; font-size:12px; font-weight:750; text-decoration:none; }
 .home-inline-feedback{ margin:-2px 0 0; color:rgba(255,255,255,.74); font-size:10px; line-height:1.45; }
 .home-visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
-.home-progress-card,.home-offer-card{ display:grid; gap:12px; padding:17px; border:1px solid var(--line,rgba(60,60,67,.12)); border-radius:18px; background:var(--surface,#fff); }
+.home-progress-card,
+.home-offer-card{ display:grid; gap:12px; padding:17px; border:1px solid var(--line,rgba(60,60,67,.12)); border-radius:18px; background:var(--surface,#fff); }
 .home-section-heading{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .home-section-heading h2{ margin:0; color:var(--ink,#1c1c1e); font-size:15px; font-weight:780; letter-spacing:-.2px; }
 .home-section-heading > strong{ flex:0 0 auto; color:var(--ink-soft,#3a3a3c); font-size:12px; font-weight:760; font-variant-numeric:tabular-nums; }
@@ -8175,7 +7910,8 @@ html[data-dv-theme="light"] .native-app-shell .guide-reader-page .guide-reader-t
 .home-next-step{ display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; padding:2px 0 0; border:0; background:transparent; color:var(--brand-blue,#0A84FF); text-align:left; font-size:13px; font-weight:720; line-height:1.45; }
 .home-next-step svg{ flex:0 0 auto; }
 .home-sync-note{ color:var(--muted,#8e8e93); font-size:10px; }
-.home-tools-section,.home-news-section{ display:grid; gap:11px; }
+.home-tools-section,
+.home-news-section{ display:grid; gap:11px; }
 .home-tool-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .home-tool-card{
   position:relative; display:grid; min-width:0; grid-template-columns:40px minmax(0,1fr) auto;
