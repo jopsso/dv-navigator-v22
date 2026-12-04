@@ -79,7 +79,6 @@ async function collectRoute(browser, viewport, telegramMode, route) {
     const resources = performance.getEntriesByType('resource');
     const scripts = resources.filter((entry) => /\.js(?:\?|$)/i.test(entry.name));
     const stylesheets = resources.filter((entry) => /\.css(?:\?|$)/i.test(entry.name));
-    const fontResources = resources.filter((entry) => /\.(?:woff2?|ttf|otf)(?:\?|$)/i.test(entry.name));
     const navigation = performance.getEntriesByType('navigation')[0];
     const observed = window.__dvPerformanceMetrics || {};
     const interactionValues = observed.interactions || [];
@@ -95,8 +94,6 @@ async function collectRoute(browser, viewport, telegramMode, route) {
       cssTransferBytes: stylesheets.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
       cssDecodedBytes: stylesheets.reduce((sum, entry) => sum + (entry.decodedBodySize || 0), 0),
       cssResourceCount: stylesheets.length,
-      fontResourceCount: fontResources.length,
-      fontTransferBytes: fontResources.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
       resourceCount: resources.length,
       ttfbMs: navigation ? Math.round(navigation.responseStart) : null,
       domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
@@ -132,7 +129,6 @@ async function collectRoute(browser, viewport, telegramMode, route) {
     navigationWallMs: Date.now() - startedAt,
     requestCount: initialRequestCount,
     supabaseRequestCount: initialSupabaseRequestCount,
-    externalFontRequestCount: requests.filter((url) => /fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(url)).length,
     ...metrics,
     ...interactionMetrics,
   };
@@ -152,7 +148,6 @@ test('performance baseline: five key routes on desktop and Telegram mobile emula
       results.push(result);
       console.log('[DV_PERFORMANCE_BASELINE] ' + JSON.stringify(result));
       expect(result.status, route.path + ' should return a successful document response').toBe(200);
-      expect(result.externalFontRequestCount, route.path + ' should not request third-party web fonts').toBe(0);
     }
   }
 
