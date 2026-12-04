@@ -54,9 +54,10 @@ function getPlanLabel(isAdmin, planId) {
 }
 
 function getAiQuotaLabel(snapshot, planId) {
-  const remaining = Number(snapshot?.remaining);
+  const hasRemaining = snapshot?.remaining !== null && snapshot?.remaining !== undefined && Number.isFinite(Number(snapshot.remaining));
+  const remaining = hasRemaining ? Number(snapshot.remaining) : null;
   const dailyLimit = Number(snapshot?.dailyLimit);
-  if (snapshot && Number.isFinite(remaining)) {
+  if (hasRemaining) {
     if (remaining <= 0) return 'Лимит вопросов исчерпан';
     if (Number.isFinite(dailyLimit) && dailyLimit > 0) return 'Осталось ' + remaining + ' · ' + dailyLimit + '/день';
     return 'Осталось ' + remaining + ' вопросов';
@@ -233,7 +234,7 @@ export default function HomePage() {
             <strong>Уведомить в Telegram после подтверждения старта DV-2027</strong>
             <small>{hasLinkedTelegramAccount
               ? dvAlertsEnabled ? 'Подписка включена' : 'Сообщение придёт после проверки официального статуса'
-              : 'Нужно открыть @DVNavigatorAppBot и нажать Start'}</small>
+              : 'Откройте @DVNavigatorAppBot, нажмите Start и затем кнопку «Открыть DV Navigator»'}</small>
           </div>
           {hasLinkedTelegramAccount ? (
             <button
