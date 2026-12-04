@@ -381,7 +381,7 @@ export default function DvAssistantPanel({
         ))}
       </div>
 
-      {quotaBlocked && (
+      {quotaBlocked && (isTelegramMiniApp || !hasPremiumAccess) && (
         <div className="dv-assistant-quota-wall">
           <div className="dv-assistant-quota-wall-copy">
             <strong>{currentPlanId === 'solo_season'
@@ -417,7 +417,7 @@ export default function DvAssistantPanel({
         </div>
       )}
 
-      <div className="dv-assistant-quota-indicator" aria-live="polite">{remainingLabel}</div>
+      {isTelegramMiniApp && <div className="dv-assistant-quota-indicator" aria-live="polite">{remainingLabel}</div>}
       <form className="dv-assistant-form dv-assistant-composer" onSubmit={submitQuestion}>
           <div className="dv-assistant-composer-main">
             <textarea
@@ -451,7 +451,7 @@ export default function DvAssistantPanel({
               Не вводите паспортные данные
             </span>
             <span className="dv-assistant-composer-separator" aria-hidden="true">·</span>
-            <small>Не передавайте личные данные</small>
+            <small>{isTelegramMiniApp ? 'Не передавайте личные данные' : remainingLabel}</small>
             {error && <p className="dv-assistant-error" role="alert">{error}</p>}
           </div>
       </form>
