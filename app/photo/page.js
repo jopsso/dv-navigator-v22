@@ -2108,7 +2108,7 @@ export default function PhotoPage() {
                           ]}/>
                         )
                       )}
-                      {hasPhotoPassAccess && (isTelegramMiniApp || hasPremiumAccess) && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Скачать JPEG 600×600'}</button>}
+                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Скачать JPEG 600×600'}</button>}
                     </section>}
                   </div>
                   {photoExportUrl && photoExportMeta && <>
