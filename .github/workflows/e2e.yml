@@ -73,6 +73,9 @@ jobs:
       - name: Run obsolete Profile CSS cleanup check
         run: node scripts/profile-css-cleanup-smoke-test.mjs
 
+      - name: Run Photo Checker regression check
+        run: npm run test:photo-checker
+
       - name: Run production build
         run: npm run build
 

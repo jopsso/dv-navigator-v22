@@ -6,24 +6,52 @@ import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { useRouter } from 'next/navigation';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
-  buildPhotoAnalysisInsights,
-  evaluatePhotoMetadata,
-  getPhotoCropPlan,
-  getAdjustedPhotoCropPlan,
-  getPhotoCropMetrics,
   PHOTO_MAX_BYTES,
   PHOTO_DV_REQUIREMENTS,
   PHOTO_MANUAL_CHECKS as PHOTO_SELF_CHECKS,
-  getPhotoFileAssessment,
-  getPhotoResultStatus,
-  evaluatePhotoVisual,
-} from '../../lib/photo-checker.mjs';
+} from '../../lib/photo-requirements.mjs';
 import { createDvJpegBlob } from '../../lib/photo-jpeg-export.mjs';
 import { Icon } from '../components/AppUi';
 import { getDocumentVaultPhotoParticipants } from '../../lib/document-vault.mjs';
 import { clearPreparedPhotos, markPreparedPhoto, removePreparedPhoto } from '../../lib/preparation-plan.mjs';
 import './photo-workbench.css';
 import './family-photo.css';
+
+let photoCheckerModulePromise = null;
+let photoCheckerModule = null;
+
+function loadPhotoChecker() {
+  if (!photoCheckerModulePromise) {
+    photoCheckerModulePromise = import('../../lib/photo-checker.mjs')
+      .then(module => {
+        photoCheckerModule = module;
+        return module;
+      })
+      .catch(error => {
+        photoCheckerModulePromise = null;
+        throw error;
+      });
+  }
+  return photoCheckerModulePromise;
+}
+
+function callPhotoChecker(name, ...args) {
+  const method = photoCheckerModule?.[name];
+  if (typeof method !== 'function') {
+    throw new Error('Модуль проверки фотографии ещё не загружен. Выберите фото и повторите попытку.');
+  }
+  return method(...args);
+}
+
+const buildPhotoAnalysisInsights = (...args) => callPhotoChecker('buildPhotoAnalysisInsights', ...args);
+const evaluatePhotoMetadata = (...args) => callPhotoChecker('evaluatePhotoMetadata', ...args);
+const getPhotoCropPlan = (...args) => callPhotoChecker('getPhotoCropPlan', ...args);
+const getAdjustedPhotoCropPlan = (...args) => callPhotoChecker('getAdjustedPhotoCropPlan', ...args);
+const getPhotoCropMetrics = (...args) => callPhotoChecker('getPhotoCropMetrics', ...args);
+const getPhotoFileAssessment = (...args) => callPhotoChecker('getPhotoFileAssessment', ...args);
+const getPhotoResultStatus = (...args) => callPhotoChecker('getPhotoResultStatus', ...args);
+const evaluatePhotoVisual = (...args) => callPhotoChecker('evaluatePhotoVisual', ...args);
+
 
 let smartPhotoValidatorPromise = null;
 
@@ -189,6 +217,7 @@ function createPhotoAnalysisSource(image) {
 }
 
 async function inspectBrowserPhotoFile(file, onProgress = () => {}, { enableAdvancedModels = true } = {}) {
+  await loadPhotoChecker();
   const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({ headerBytes, sizeBytes: file.size, mimeType: file.type, fileName: file.name });
   let objectUrl = '';
@@ -324,6 +353,7 @@ async function inspectBrowserPhotoFile(file, onProgress = () => {}, { enableAdva
 }
 
 async function inspectPreparedPhotoBlob(blob, { fileName = '', enableAdvancedModels = true } = {}) {
+  await loadPhotoChecker();
   if (!blob || typeof blob.slice !== 'function') throw new Error('Итоговый JPEG не найден.');
   const headerBytes = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
   const assessment = getPhotoFileAssessment({
@@ -732,7 +762,7 @@ export default function PhotoPage() {
         passedCount: 0,
         checks: [{ id: 'read', label: 'Чтение файла', passed: false, detail: error?.message || 'Не удалось прочитать файл.' }],
       });
-      setPhotoVisualReport(evaluatePhotoVisual({ faceDetectionAvailable: false }));
+      setPhotoVisualReport(photoCheckerModule ? evaluatePhotoVisual({ faceDetectionAvailable: false }) : null);
       setPhotoVisionMessage(error?.message || 'Не удалось обработать файл.');
     } finally {
       setPhotoInspectionBusy(false);
