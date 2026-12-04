@@ -13,74 +13,48 @@ async function reply(chatId, text, extra = {}) {
 }
 
 async function processPreCheckout(admin, query) {
-  try {
   const payload = query?.invoice_payload;
   const telegramId = query?.from?.id != null ? String(query.from.id) : '';
   let reason = '';
-  if (!payload || !telegramId || query.currency !== 'XTR') reason = 'Данные платежа неполные или неверные.';
-
-  let order = null;
-  if (!reason) {
-    const { data, error } = await admin.from('dv_payment_orders')
-      .select('id,telegram_id,amount_stars,status,user_id,tier,plan_id')
-      .eq('invoice_payload', payload)
-      .maybeSingle();
-    if (error || !data) reason = 'Заказ не найден. Создайте новый счёт в DV Navigator.';
-    else order = data;
-  }
-  if (!reason && order.telegram_id !== telegramId) reason = 'Этот счёт создан для другого Telegram-аккаунта.';
-  if (!reason && order.status !== 'pending') reason = 'Этот заказ уже обработан или больше не активен.';
-  if (!reason && Number(query.total_amount) !== Number(order.amount_stars)) reason = 'Сумма счёта не совпадает. Создайте новый заказ.';
-  if (!reason && order.plan_id) {
-    const plan = getDvPlan(order.plan_id);
-    const { data: configuredPlan, error: planError } = await admin
-      .from('dv_plan_catalog')
-      .select('plan_id,price_stars,access_tier,active')
-      .eq('plan_id', order.plan_id)
-      .maybeSingle();
-    if (!plan || !configuredPlan || planError || !configuredPlan.active
-      || Number(configuredPlan.price_stars) !== Number(order.amount_stars)
-      || configuredPlan.access_tier !== order.tier
-      || Number(plan.priceStars) !== Number(order.amount_stars)) {
-      reason = 'Тариф или сумма заказа больше не соответствуют каталогу. Создайте новый счёт.';
-    } else {
-      const now = new Date().toISOString();
-      const { data: current, error } = await admin.from('dv_user_entitlements')
-        .select('plan_id,tier,starts_at,expires_at')
-        .eq('user_id', order.user_id)
-        .lte('starts_at', now)
-        .gt('expires_at', now);
-      if (error || !canPurchaseDvPlan(order.plan_id, current || [], Date.now())) {
-        reason = 'Этот тариф нельзя приобрести поверх текущего доступа.';
-      }
-    }
-  } else if (!reason) {
-    const tiersToCheck = getPurchaseConflictTiers(order.tier);
-    const now = new Date().toISOString();
-    const { data: current, error } = await admin.from('dv_user_entitlements')
-      .select('tier,starts_at,expires_at')
-      .eq('user_id', order.user_id)
-      .in('tier', tiersToCheck)
-      .lte('starts_at', now)
-      .gt('expires_at', now);
-    if (error || current?.length) reason = 'Этот уровень доступа уже активен или не удалось проверить его статус.';
-  }
-
-  await callTelegram('answerPreCheckoutQuery', reason
-    ? { pre_checkout_query_id: query.id, ok: false, error_message: reason }
-    : { pre_checkout_query_id: query.id, ok: true });
-  } catch (error) {
-    console.error('Telegram pre-checkout validation failed:', error?.message || error);
+  if (!payload || !telegramId || query.currency !== 'XTR') {
+    reason = 'Данные платежа неполные или неверные.';
+  } else {
     try {
-      await callTelegram('answerPreCheckoutQuery', {
-        pre_checkout_query_id: query?.id,
-        ok: false,
-        error_message: 'Не удалось проверить заказ. Создайте новый счёт и попробуйте ещё раз.',
-      });
-    } catch (answerError) {
-      console.error('Could not answer Telegram pre-checkout query:', answerError?.message || answerError);
-      throw answerError;
+      const { data, error } = await admin.rpc('validate_dv_stars_precheckout', {
+        p_invoice_payload: payload,
+        p_telegram_id: telegramId,
+        p_currency: query.currency,
+        p_total_amount: Number(query.total_amount),
+      }).abortSignal(AbortSignal.timeout(3000));
+      if (error || !data?.ok) {
+        const reasonMap = {
+          order_not_found: 'Заказ не найден. Создайте новый счёт в DV Navigator.',
+          order_not_pending: 'Этот заказ уже обработан или больше не активен.',
+          telegram_user_mismatch: 'Этот счёт создан для другого Telegram-аккаунта.',
+          currency_mismatch: 'Неверная валюта платежа.',
+          amount_mismatch: 'Сумма счёта не совпадает. Создайте новый заказ.',
+          another_invoice_in_checkout: 'У вас уже открыта оплата другого счёта. Завершите её или вернитесь позже.',
+          plan_catalog_mismatch: 'Тариф обновился. Создайте новый счёт.',
+          plan_conflict: 'Этот тариф нельзя приобрести поверх текущего доступа.',
+          legacy_tier_conflict: 'Этот уровень доступа уже активен.',
+        };
+        reason = error
+          ? 'Не удалось быстро проверить заказ. Создайте новый счёт и попробуйте ещё раз.'
+          : reasonMap[data?.reason] || 'Не удалось подтвердить этот заказ.';
+      }
+    } catch (error) {
+      console.error('Telegram pre-checkout validation failed:', error?.name || 'DatabaseError');
+      reason = 'Не удалось быстро проверить заказ. Создайте новый счёт и попробуйте ещё раз.';
     }
+  }
+
+  try {
+    await callTelegram('answerPreCheckoutQuery', reason
+      ? { pre_checkout_query_id: query.id, ok: false, error_message: reason }
+      : { pre_checkout_query_id: query.id, ok: true }, { timeoutMs: 2500 });
+  } catch (error) {
+    console.error('Could not answer Telegram pre-checkout query:', error?.name || 'TelegramApiError');
+    throw error;
   }
 }
 
