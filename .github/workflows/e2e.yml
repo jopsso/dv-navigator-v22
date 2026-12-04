@@ -55,6 +55,9 @@ jobs:
       - name: Run Home dashboard regression check
         run: npm run test:home-dashboard
 
+      - name: Run Winner Center regression check
+        run: npm run test:winner-center
+
       - name: Run Library catalog regression check
         run: npm run test:library-ui
 

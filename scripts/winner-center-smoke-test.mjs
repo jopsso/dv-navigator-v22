@@ -40,4 +40,10 @@ assert.match(designSystem, /\.native-app-shell \.winner-center-panel \.winner-pr
 assert.match(designSystem, /\.winner-center-panel \.winner-profile-form\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s, 'Winner profile form is a single-column grid');
 assert.match(designSystem, /\.winner-center-panel \.winner-workspace-heading > :is\(\.section-label, h2, p\)/, 'workspace heading lines have explicit full-width block layout');
 
+const obsoleteWinnerClasses = ["winner-overview-card","winner-next-card","winner-sources-card","winner-profile-card","winner-card-heading","winner-overview-grid","winner-workspace","winner-task-list","winner-task","winner-task-check","winner-task-copy","winner-workspace-footer"];
+const winnerClassNames = new Set([...winnerPage.matchAll(/className=["']([^"']+)["']/g)].flatMap((match) => match[1].split(/\s+/)));
+for (const className of obsoleteWinnerClasses) {
+  assert.ok(!winnerClassNames.has(className), 'obsolete Winner markup is absent: ' + className);
+  assert.doesNotMatch(designSystem, new RegExp('\\.' + className + '(?![A-Za-z0-9_-])'), 'obsolete Winner CSS is removed: ' + className);
+}
 console.log(`Winner Center checks passed (${WINNER_ALL_TASKS.length} tasks, ${WINNER_SECTIONS.length} sections, ${COUNTRIES.length} country/area options).`);
