@@ -155,10 +155,10 @@ function AgencyPaywallSheet({
       <div className="dv-paywall-agency-eyebrow t-overline">ДЛЯ ВИЗОВЫХ ЦЕНТРОВ И АГЕНТСТВ</div>
       <div className="dv-paywall-agency-title-row">
         <div>
-          <h2 id="dv-agency-paywall-title">{isAgencyAddon ? 'Дополнительный пакет 25 мест' : 'Пакет «Агентство 25»'}</h2>
+          <h2 id="dv-agency-paywall-title" className="t-h1">{isAgencyAddon ? 'Дополнительный пакет 25 мест' : 'Пакет «Агентство 25»'}</h2>
           <p>{isAgencyAddon ? 'До окончания текущего доступа' + (agencyExpiryLabel ? ' · до ' + agencyExpiryLabel : '') : '30 дней доступа'}</p>
         </div>
-        <strong>2 499 ⭐</strong>
+        <strong className="t-h2 t-num">2 499 ⭐</strong>
       </div>
       <div className="dv-paywall-included-card">
         <BenefitList>
@@ -170,7 +170,7 @@ function AgencyPaywallSheet({
       </div>
       <div className="dv-paywall-actions">
         <TermsConsent accepted={accepted} onChange={onTermsChange} />
-        <button type="button" className="dv-paywall-primary" disabled={!paymentsEnabled || !accepted || !sessionReady || accessLoading || !canBuyAgency || Boolean(busyPlan)} onClick={() => onBuy('agency_pack_25')}>
+        <button type="button" className="dv-paywall-primary t-title-lg" disabled={!paymentsEnabled || !accepted || !sessionReady || accessLoading || !canBuyAgency || Boolean(busyPlan)} onClick={() => onBuy('agency_pack_25')}>
           {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : canBuyAgency ? (isAgencyAddon ? 'Докупить пакет 25 мест · 2 499 ⭐' : 'Оплатить 2 499 ⭐') : 'Этот тариф доступен после заполнения мест'}
         </button>
         <p className="dv-paywall-trust">{isAgencyAddon ? 'Дополнительные места до окончания текущего доступа · Без автопродления' : 'Разовый пакет на 30 дней · Без автопродления'}</p>
@@ -189,8 +189,8 @@ function WinnerPaywallSheet({
     <SheetFrame labelledBy="dv-winner-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
       <div className="dv-paywall-winner-eyebrow t-overline">ЭТАП ПОСЛЕ ОТБОРА · DS-260 И ИНТЕРВЬЮ</div>
       <div className="dv-paywall-winner-title-row">
-        <div><h2 id="dv-winner-paywall-title">Winner Plus</h2><p>60 дней доступа</p></div>
-        <strong>1 499 ⭐</strong>
+        <div><h2 id="dv-winner-paywall-title" className="t-h1">Winner Plus</h2><p>60 дней доступа</p></div>
+        <strong className="t-h2 t-num">1 499 ⭐</strong>
       </div>
       <p className="dv-paywall-winner-description">Пошаговое сопровождение всей семьи от уведомления о выигрыше до визового интервью.</p>
       <div className="dv-paywall-included-card">
