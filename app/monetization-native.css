@@ -252,13 +252,13 @@ html[data-dv-theme="dark"] .native-app-shell .native-premium-center :is(
   display:inline-flex; margin:-2px 0 7px; padding:4px 8px; border-radius:20px;
   background:rgba(10,132,255,.12); color:#0a84ff; font-size:11px; font-weight:700;
 }
-.dv-paywall-family-note { margin:7px 0 5px; color:#1684d6; font-size:12px; font-weight:650; line-height:1.35; }
+.dv-paywall-family-note { margin:7px 0 5px; color:#1684d6; font-size:13px; font-weight:650; line-height:1.35; }
 .dv-paywall-benefits {
   display:grid; gap:5px; margin:8px 0 0; padding:0; list-style:none;
 }
 .dv-paywall-benefits li {
   display:flex; align-items:flex-start; gap:7px;
-  color:#45454a; font-size:12px; line-height:1.32;
+  color:#45454a; font-size:13px; line-height:1.32;
 }
 .dv-paywall-benefits li > span:first-child { flex:0 0 auto; color:#0a84ff; font-size:14px; font-weight:800; line-height:1.1; }
 .dv-paywall-benefits strong { color:inherit; font-weight:750; }
@@ -279,19 +279,19 @@ html[data-dv-theme="dark"] .native-app-shell .native-premium-center :is(
   border-top-color:#fff; border-radius:50%; animation:dv-paywall-spin .7s linear infinite;
 }
 @keyframes dv-paywall-spin { to { transform:rotate(360deg); } }
-.dv-paywall-trust { margin:0; color:#8e8e93; text-align:center; font-size:11px; line-height:1.3; }
+.dv-paywall-trust { margin:0; color:#8e8e93; text-align:center; font-size:12px; line-height:1.3; }
 .dv-paywall-feedback { margin:0; color:#8e8e93; text-align:center; font-size:11px; line-height:1.4; }
-.dv-paywall-divider { height:1px; margin:2px 0 0; background:rgba(60,60,67,.13); }
+.dv-paywall-divider { height:.5px; margin:2px 0 0; background:rgba(60,60,67,.13); }
 .dv-paywall-agency-link {
   justify-self:center; padding:2px 4px; border:0; background:transparent; color:#0a84ff;
-  font-size:12px; font-weight:650; line-height:1.35; cursor:pointer;
+  font-size:13px; font-weight:650; line-height:1.35; cursor:pointer;
 }
 .dv-paywall-back {
   display:inline-flex; align-items:center; min-height:28px; margin:0 0 13px; padding:0;
   border:0; background:transparent; color:#0a84ff; font-size:14px; font-weight:650; cursor:pointer;
 }
 .dv-paywall-agency-eyebrow,.dv-paywall-winner-eyebrow {
-  margin:0 38px 8px 0; color:#bf5af2; font-size:10px; font-weight:750; letter-spacing:.045em;
+  margin:0 38px 8px 0; color:#bf5af2; font-size:11px; font-weight:750; letter-spacing:.045em;
 }
 .dv-paywall-agency-title-row,.dv-paywall-winner-title-row {
   display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px;
@@ -301,7 +301,7 @@ html[data-dv-theme="dark"] .native-app-shell .native-premium-center :is(
 }
 .dv-paywall-agency-title-row p,.dv-paywall-winner-title-row p { margin:4px 0 0; color:#8e8e93; font-size:12px; }
 .dv-paywall-agency-title-row > strong,.dv-paywall-winner-title-row > strong {
-  color:#1c1c1e; font-size:23px; font-weight:800; white-space:nowrap; letter-spacing:-.6px;
+  color:#1c1c1e; font-size:30px; font-weight:800; white-space:nowrap; letter-spacing:-.8px;
 }
 .dv-paywall-included-card {
   padding:15px; border:1px solid rgba(60,60,67,.12); border-radius:18px;
