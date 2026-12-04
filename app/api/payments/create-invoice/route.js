@@ -91,6 +91,15 @@ export async function POST(request) {
   }
 
   const now = Date.now();
+  const seasonEndMs = staticPlan.durationType === 'season' ? Date.parse(SEASON_END_DATE) : NaN;
+  if (staticPlan.durationType === 'season' && (!Number.isFinite(seasonEndMs) || seasonEndMs <= now)) {
+    return fail('Окно доступа DV-2027 завершено. Покупка сезонного тарифа закрыта.', 409);
+  }
+  if (staticPlan.durationType === 'season'
+    && Date.parse(catalogPlan.season_end_at || '') !== seasonEndMs) {
+    return fail('Срок сезонного тарифа синхронизируется. Попробуйте позже.', 503);
+  }
+
   const { data: currentEntitlements, error: entitlementError } = await admin
     .from('dv_user_entitlements')
     .select('plan_id,tier,starts_at,expires_at')
@@ -113,7 +122,6 @@ export async function POST(request) {
   if (pendingError) return fail('Не удалось проверить незавершённые заказы. Попробуйте позже.', 500);
   if ((pendingCount || 0) >= 3) return fail('У вас уже есть несколько незавершённых счетов. Подождите 15 минут и попробуйте снова.', 429);
 
-  const seasonEndMs = staticPlan.durationType === 'season' ? Date.parse(SEASON_END_DATE) : NaN;
   const durationDays = staticPlan.durationType === 'days'
     ? staticPlan.durationDays
     : Math.max(1, Math.min(365, Math.ceil((seasonEndMs - now) / 86400000)));
