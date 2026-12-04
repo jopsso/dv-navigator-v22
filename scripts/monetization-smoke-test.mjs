@@ -127,6 +127,8 @@ assert.match(paywallHost, /import '\.\/paywall-sheet\.css'/,
   'the contextual paywall loads its styles with the lazy paywall component');
 assert.match(paywallCss, /\.dv-paywall-overlay/);
 assert.match(paywallCss, /\.dv-paywall-plan-card/);
+assert.match(monetizationCss, /\.native-app-shell\.is-paywall-open \.mobile-nav/,
+  'the mobile navigation hides immediately without waiting for the lazy paywall stylesheet');
 assert.doesNotMatch(monetizationCss, /\.dv-paywall-overlay/,
   'paywall-only styles are not part of the initial global stylesheet');
 
