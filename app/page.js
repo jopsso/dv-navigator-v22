@@ -348,7 +348,7 @@ export default function HomePage() {
             <span className="home-tool-accent"><Icon name="check" size={23} /></span>
             <strong className="t-title-sm">Допуск к DV-2027</strong>
             <small className="t-sub">Страна рождения, образование и стаж</small>
-            <span className="home-tool-status">{eligibilityStatusLabel}</span>
+            <span className="home-tool-status t-badge t-num">{eligibilityStatusLabel}</span>
             <Icon name="chevron-right" size={18} />
           </button>
 
@@ -356,7 +356,7 @@ export default function HomePage() {
             <span className="home-tool-accent"><Icon name="spark" size={23} /></span>
             <strong className="t-title-sm">AI-помощник</strong>
             <small className="t-sub">Ответы со ссылками на официальные правила США</small>
-            <span className="home-tool-status">{quotaLabel}</span>
+            <span className="home-tool-status t-badge t-num">{quotaLabel}</span>
             <Icon name="chevron-right" size={18} />
           </button>
 
