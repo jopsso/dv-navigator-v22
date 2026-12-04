@@ -142,7 +142,7 @@ function MainPaywallSheet({
 
 function AgencyPaywallSheet({
   onBack, onClose, onBuy, accepted, onTermsChange, busyPlan, feedback,
-  paymentsEnabled, sessionReady, accessLoading, canBuyAgency, isAgencyTopUp, agencyCapacity,
+  paymentsEnabled, sessionReady, accessLoading, canBuyAgency, isAgencyTopUp, isAgencyActive, agencyCapacity,
 }) {
   return (
     <SheetFrame labelledBy="dv-agency-paywall-title" onClose={onClose} busy={Boolean(busyPlan)}>
@@ -165,7 +165,7 @@ function AgencyPaywallSheet({
       <div className="dv-paywall-actions">
         <TermsConsent accepted={accepted} onChange={onTermsChange} />
         <button type="button" className="dv-paywall-primary" disabled={!paymentsEnabled || !accepted || !sessionReady || accessLoading || !canBuyAgency || Boolean(busyPlan)} onClick={() => onBuy('agency_pack_25')}>
-          {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : canBuyAgency ? (isAgencyTopUp ? 'Докупить пакет 25 мест · 2 499 ⭐' : 'Оплатить 2 499 ⭐') : 'Этот тариф недоступен для текущего плана'}
+          {busyPlan ? <><span className="dv-paywall-spinner" />Открываем счёт...</> : isAgencyTopUp ? 'Докупить пакет 25 мест · 2 499 ⭐' : isAgencyActive ? 'Пакет активен' : canBuyAgency ? 'Оплатить 2 499 ⭐' : 'Этот тариф недоступен для текущего плана'}
         </button>
         <p className="dv-paywall-trust">Разовый пакет на 30 дней · Без автопродления</p>
         {feedback && <p className="dv-paywall-feedback" role="status">{feedback}</p>}
@@ -348,7 +348,7 @@ export default function PaywallSheetHost() {
 
   let sheet;
   if (sheetMode === 'agency') {
-    sheet = <AgencyPaywallSheet {...sharedProps} onBack={() => setSheetMode('main')} onClose={() => closePaywall()} onBuy={buyPlan} canBuyAgency={canBuyAgency} isAgencyTopUp={isAgencyTopUp} agencyCapacity={agencyCapacity} />;
+    sheet = <AgencyPaywallSheet {...sharedProps} onBack={() => setSheetMode('main')} onClose={() => closePaywall()} onBuy={buyPlan} canBuyAgency={canBuyAgency} isAgencyTopUp={isAgencyTopUp} isAgencyActive={currentPlanId === 'agency_pack_25'} agencyCapacity={agencyCapacity} />;
   } else if (sheetMode === 'winner') {
     sheet = <WinnerPaywallSheet {...sharedProps} onClose={() => { if (!busyPlan) closePaywall(); }} onBuy={buyPlan} canBuyWinner={canBuyWinner} />;
   } else {
