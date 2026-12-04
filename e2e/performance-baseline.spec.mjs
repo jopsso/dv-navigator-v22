@@ -1,0 +1,146 @@
+import { test, expect } from '@playwright/test';
+
+const routes = [
+  { name: 'Home', path: '/' },
+  { name: 'Library', path: '/library' },
+  { name: 'Documents', path: '/documents' },
+  { name: 'Photo', path: '/photo' },
+  { name: 'Profile', path: '/profile' },
+];
+
+async function installObservers(page, telegramMode) {
+  await page.addInitScript(({ telegramMode }) => {
+    if (telegramMode) {
+      const webApp = {
+        initData: '',
+        version: '8.0',
+        platform: 'ios',
+        colorScheme: 'light',
+        viewportHeight: window.innerHeight,
+        viewportStableHeight: window.innerHeight,
+        ready() {},
+        expand() {},
+        onEvent() {},
+        offEvent() {},
+        setBackgroundColor() {},
+        setHeaderColor() {},
+        setBottomBarColor() {},
+        HapticFeedback: { selectionChanged() {} },
+      };
+      window.Telegram = { WebApp: webApp };
+    }
+
+    const metrics = { lcp: null, cls: 0, interactions: [] };
+    window.__dvPerformanceMetrics = metrics;
+
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) metrics.cls += entry.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch {}
+
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) metrics.lcp = entry.startTime;
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch {}
+
+    try {
+      const interactions = new Map();
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.interactionId) continue;
+          interactions.set(entry.interactionId, Math.max(
+            interactions.get(entry.interactionId) || 0,
+            entry.duration,
+          ));
+        }
+        metrics.interactions = [...interactions.values()].sort((a, b) => a - b);
+      }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+    } catch {}
+  }, { telegramMode });
+}
+
+async function collectRoute(browser, viewport, telegramMode, route) {
+  const context = await browser.newContext(viewport);
+  const page = await context.newPage();
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
+
+  await installObservers(page, telegramMode);
+  const startedAt = Date.now();
+  const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.native-app-shell')).toBeVisible();
+  await page.waitForTimeout(1100);
+
+  const heading = page.locator('.service-page-heading h2, .wizard-header-native h2, h1').first();
+  if (await heading.count()) {
+    const bounds = await heading.boundingBox();
+    if (bounds && bounds.width > 0 && bounds.height > 0) {
+      for (let i = 0; i < 3; i += 1) {
+        await page.mouse.click(bounds.x + Math.min(bounds.width / 2, 120), bounds.y + Math.min(bounds.height / 2, 18));
+        await page.waitForTimeout(80);
+      }
+    }
+  }
+  await page.waitForTimeout(250);
+
+  const metrics = await page.evaluate(() => {
+    const resources = performance.getEntriesByType('resource');
+    const scripts = resources.filter((entry) => /\.js(?:\?|$)/i.test(entry.name));
+    const navigation = performance.getEntriesByType('navigation')[0];
+    const observed = window.__dvPerformanceMetrics || {};
+    const interactionValues = observed.interactions || [];
+    const p75Index = interactionValues.length
+      ? Math.min(interactionValues.length - 1, Math.ceil(interactionValues.length * 0.75) - 1)
+      : -1;
+
+    return {
+      lcpMs: observed.lcp === null ? null : Math.round(observed.lcp),
+      cls: Number((observed.cls || 0).toFixed(4)),
+      interactionP75SampleMs: p75Index >= 0 ? Math.round(interactionValues[p75Index]) : null,
+      interactionSamples: interactionValues.length,
+      jsTransferBytes: scripts.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
+      jsDecodedBytes: scripts.reduce((sum, entry) => sum + (entry.decodedBodySize || 0), 0),
+      jsResourceCount: scripts.length,
+      resourceCount: resources.length,
+      ttfbMs: navigation ? Math.round(navigation.responseStart) : null,
+      domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
+      loadEventMs: navigation ? Math.round(navigation.loadEventEnd) : null,
+    };
+  });
+
+  const supabaseRequests = requests.filter((url) => /supabase\.(co|in)\//i.test(url) || /\/rest\/v1\//i.test(url));
+  const result = {
+    route: route.name,
+    path: route.path,
+    viewport: viewport.isMobile ? 'mobile-telegram-webview-emulation' : 'desktop-chromium',
+    status: response?.status() ?? null,
+    navigationWallMs: Date.now() - startedAt,
+    requestCount: requests.length,
+    supabaseRequestCount: supabaseRequests.length,
+    ...metrics,
+  };
+
+  await context.close();
+  return result;
+}
+
+test('performance baseline: five key routes on desktop and Telegram mobile emulation', async ({ browser }) => {
+  const results = [];
+  for (const viewport of [
+    { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+    { viewport: { width: 1365, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 },
+  ]) {
+    for (const route of routes) {
+      const result = await collectRoute(browser, viewport, viewport.isMobile, route);
+      results.push(result);
+      console.log('[DV_PERFORMANCE_BASELINE] ' + JSON.stringify(result));
+      expect(result.status, route.path + ' should return a successful document response').toBe(200);
+    }
+  }
+
+  console.log('[DV_PERFORMANCE_BASELINE_SUMMARY] ' + JSON.stringify(results));
+});
