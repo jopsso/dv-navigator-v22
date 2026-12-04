@@ -157,6 +157,11 @@ function GuideReaderPage() {
           setError(catalogPayload?.error || 'Не удалось подтвердить сессию. Откройте Mini App заново через Telegram.');
           return;
         }
+        if (catalogResponse.status === 403) {
+          setStatus('locked');
+          setError(catalogPayload?.error || 'Для чтения этого руководства нужен активный Premium или Winner Plus.');
+          return;
+        }
         if (!catalogResponse.ok || !catalogPayload?.ok || !Array.isArray(catalogPayload.guides)) {
           throw new Error(catalogPayload?.error || 'Не удалось загрузить каталог руководств. Попробуйте ещё раз.');
         }
