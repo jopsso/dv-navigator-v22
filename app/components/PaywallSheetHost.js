@@ -139,7 +139,7 @@ function AgencyPaywallSheet({
       <div className="dv-paywall-included-card">
         <BenefitList>
           <Benefit><strong>25 заявителей на 30 дней</strong> — мультипрофильная проверка и экспорт фото 600×600 px без привязки к семье (≈100 ⭐ за клиента)</Benefit>
-          <Benefit><strong>50 вопросов в сутки</strong> к AI-помощнику с приоритетной обработкой</Benefit>
+          <Benefit><strong>50 вопросов в сутки</strong> к AI-помощнику с агентской квотой</Benefit>
           <Benefit><strong>Полная Библиотека</strong> — все 8 руководств и правил цикла DV-2027</Benefit>
           <Benefit><strong>Пополнение в 1 клик:</strong> при исчерпании 25 мест можно докупить следующий пакет в любой момент</Benefit>
         </BenefitList>
