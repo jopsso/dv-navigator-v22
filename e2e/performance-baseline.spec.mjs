@@ -75,18 +75,6 @@ async function collectRoute(browser, viewport, telegramMode, route) {
   await expect(page.locator('.native-app-shell')).toBeVisible();
   await page.waitForTimeout(1100);
 
-  const main = page.locator('.native-app-shell main').first();
-  const bounds = await main.boundingBox();
-  if (bounds && bounds.width > 40 && bounds.height > 40) {
-    // Click an inert padding point in the main surface to sample event timing
-    // without activating navigation, a purchase, or a user-data control.
-    for (let i = 0; i < 3; i += 1) {
-      await page.mouse.click(bounds.x + 8, bounds.y + 8);
-      await page.waitForTimeout(100);
-    }
-  }
-  await page.waitForTimeout(250);
-
   const metrics = await page.evaluate(() => {
     const resources = performance.getEntriesByType('resource');
     const scripts = resources.filter((entry) => /\.js(?:\?|$)/i.test(entry.name));
@@ -112,16 +100,36 @@ async function collectRoute(browser, viewport, telegramMode, route) {
     };
   });
 
-  const supabaseRequests = requests.filter((url) => /supabase\.(co|in)\//i.test(url) || /\/rest\/v1\//i.test(url));
+  const initialRequestCount = requests.length;
+  const initialSupabaseRequestCount = requests.filter((url) => /supabase\\.(co|in)\\//i.test(url) || /\\/rest\\/v1\\//i.test(url)).length;
+
+  // Sample a real, safe navigation interaction after collecting load metrics.
+  // The active destination only changes the current view; it never edits data.
+  const activeNav = page.locator(viewport.isMobile
+    ? '.mobile-nav button.active'
+    : '.side-nav button[aria-current="page"]').first();
+  if (await activeNav.count()) {
+    await activeNav.click();
+    await page.waitForTimeout(300);
+  }
+  const interactionMetrics = await page.evaluate(() => {
+    const values = window.__dvPerformanceMetrics?.interactions || [];
+    return {
+      interactionLatencySampleMs: values.length ? Math.round(Math.max(...values)) : null,
+      interactionSamples: values.length,
+    };
+  });
+
   const result = {
     route: route.name,
     path: route.path,
     viewport: viewport.isMobile ? 'mobile-telegram-webview-emulation' : 'desktop-chromium',
     status: response?.status() ?? null,
     navigationWallMs: Date.now() - startedAt,
-    requestCount: requests.length,
-    supabaseRequestCount: supabaseRequests.length,
+    requestCount: initialRequestCount,
+    supabaseRequestCount: initialSupabaseRequestCount,
     ...metrics,
+    ...interactionMetrics,
   };
 
   await context.close();
