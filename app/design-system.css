@@ -1773,6 +1773,9 @@ button, a, input, select, textarea {
 }
 .native-assistant-wrapper .dv-assistant-starters button:hover:not(:disabled) { background:var(--line) !important; }
 .native-assistant-wrapper .dv-assistant-form textarea::placeholder { color:var(--muted); opacity:1; }
+@media (prefers-reduced-motion:reduce) {
+  .native-app-shell .dv-assistant-panel--modern *{ transition:none !important; }
+}
 
 @media (max-width:700px) {
   .native-assistant-wrapper .dv-assistant-panel { padding:16px !important; border-radius:17px !important; }

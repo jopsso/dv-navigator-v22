@@ -30,6 +30,14 @@ const checks = [
     performanceSpec.includes('cssTransferBytes: stylesheets.reduce') &&
     performanceSpec.includes('cssDecodedBytes: stylesheets.reduce') &&
     performanceSpec.includes('cssResourceCount: stylesheets.length')],
+  ['Obsolete News empty-state, old body and filter selectors have been removed',
+    !routeCss.includes('.native-news-empty') &&
+    !routeCss.includes('.news-body-content') &&
+    !routeCss.includes('.phase4-news-notice') &&
+    !routeCss.includes('.phase4-news-filter')],
+  ['AI assistant reduced-motion behavior stays global and is not coupled to News',
+    globalCss.includes('.native-app-shell .dv-assistant-panel--modern *{ transition:none !important; }') &&
+    !routeCss.includes('.native-app-shell .dv-assistant-panel--modern *')],
   ['News keeps responsive and reduced-motion behavior',
     routeCss.includes('@media (max-width:700px)') &&
     routeCss.includes('@media (prefers-reduced-motion:reduce)')],
