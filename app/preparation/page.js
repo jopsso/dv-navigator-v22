@@ -258,9 +258,10 @@ export default function PreparationPage() {
   }, [eligibilityIsReady, passportReady]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#pp-cheat-sheet') {
-      setCheatSheetOpen(true);
-    }
+    if (typeof window === 'undefined') return;
+    if (window.location.hash === '#pp-cheat-sheet') setCheatSheetOpen(true);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('open') === 'family-audit') setFamilySheetOpen(true);
   }, []);
 
   async function setChecklistItem(taskKey, shouldBeChecked, useHaptic = true) {
