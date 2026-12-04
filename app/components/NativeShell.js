@@ -130,7 +130,7 @@ export default function NativeShell({ children }) {
             onClick={() => handleNav(item.id)}
           >
             <PremiumNavIcon name={item.icon} active={activeNavId === item.id} />
-            <small>{item.short}</small>
+            <small className="t-tab">{item.short}</small>
           </button>
         ))}
       </nav>
