@@ -139,7 +139,7 @@ assert.match(currentStatus.answer, /29 октября 2026 года/);
 assert.match(currentStatus.answer, /11 декабря 2026 года/);
 assert.match(currentStatus.answer, /не дата открытия регистрации/);
 assert.match(currentStatus.answer, /не являются действующим расписанием/);
-const staleStatus = buildDv2027StatusAnswer('2026-12-10');
+const staleStatus = buildDv2027StatusAnswer('2026-12-12');
 assert.equal(staleStatus.fresh, false);
 assert.match(staleStatus.answer, /не хочу сообщать устаревший статус/i);
 assert.equal(hasDv2027ScheduleAnnouncement(liveSources), false);
