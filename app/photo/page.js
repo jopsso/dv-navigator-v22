@@ -630,6 +630,10 @@ export default function PhotoPage() {
 
   const photoProfileLimit = Number(entitlementSummary?.max_profiles || (currentPlanId === 'agency_pack_25' ? 25 : currentPlanId === 'solo_season' ? 1 : 8));
   const photoProfileUsed = Number(entitlementSummary?.used_profiles_count || 0);
+  const existingAgencyProfileSlots = (Array.isArray(entitlementSummary?.profile_slots) ? entitlementSummary.profile_slots : [])
+    .filter(slot => slot?.role === 'client' && typeof slot?.profile_slot_id === 'string')
+    .slice()
+    .sort((a,b) => String(a.display_name || '').localeCompare(String(b.display_name || ''), 'ru'));
 
   function getPhotoProfileSlotId(index) {
     const participant = getDocumentVaultPhotoParticipants()[index] || {};
@@ -1762,6 +1766,36 @@ export default function PhotoPage() {
                                   <span>Имя</span>
                                   <input className="photo-family-name-input" aria-label={"Имя участника " + (index + 1)} value={familyNames[index] ?? ''} placeholder="Например, Анна" onChange={event => setFamilyNames(current => ({ ...current, [index]: event.target.value }))} />
                                 </label>
+                                {currentPlanId === 'agency_pack_25' && existingAgencyProfileSlots.length > 0 && (
+                                  <label>
+                                    <span>Существующий клиент</span>
+                                    <select
+                                      className="photo-family-role-select"
+                                      aria-label={"Выбрать существующий профиль клиента " + (index + 1)}
+                                      value={familySlotIds[index] || '__new__'}
+                                      onChange={event => {
+                                        const selectedId = event.target.value;
+                                        if (selectedId === '__new__') {
+                                          setFamilySlotIds(current => ({ ...current, [index]: 'agency-client-' + crypto.randomUUID() }));
+                                          return;
+                                        }
+                                        const selectedSlot = existingAgencyProfileSlots.find(slot => slot.profile_slot_id === selectedId);
+                                        setFamilySlotIds(current => ({ ...current, [index]: selectedId }));
+                                        setFamilyClaimedSlots(current => ({ ...current, [selectedId]: true }));
+                                        if (selectedSlot?.display_name) {
+                                          setFamilyNames(current => ({ ...current, [index]: selectedSlot.display_name }));
+                                        }
+                                      }}
+                                    >
+                                      <option value={familySlotIds[index] || '__new__'}>Новый клиент — займёт место</option>
+                                      {existingAgencyProfileSlots.map(slot => (
+                                        <option key={slot.profile_slot_id} value={slot.profile_slot_id}>
+                                          {slot.display_name || 'Клиент'} · профиль уже учтён
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                )}
                                 <label>
                                   <span>Роль в заявке</span>
                                   <select className="photo-family-role-select" aria-label={"Роль участника " + (index + 1)} value={selectedRole} onChange={event => setFamilyRoles(current => ({ ...current, [index]: event.target.value }))}>
