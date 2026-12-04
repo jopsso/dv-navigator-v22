@@ -56,6 +56,9 @@ assert.ok(library.includes('<h2 className="t-display">Библиотека</h2>'
 assert.ok(library.includes('t-title-sm'));
 assert.ok(reader.includes('<h1 className="t-h1">'));
 assert.ok(reader.includes('<h2 className="t-h2">'));
+assert.ok(reader.includes('guide-reader-current-chapter t-caption t-num'));
+assert.ok(reader.includes('guide-reader-disclaimer t-callout'));
+assert.ok(library.includes('library-guide-meta t-caption'));
 assert.ok(reader.includes('[15, 16, 18]'));
 assert.ok(reader.includes('storedSize === 20') && reader.includes("setFontSize(18)"), 'legacy 20px selection should migrate to 18px');
 assert.ok(reader.includes("'--guide-line-height': fontSize === 15 ? 1.52 : fontSize === 18 ? 1.58 : 1.55"));
