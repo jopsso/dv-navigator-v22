@@ -11,6 +11,7 @@ const slotRpc = read('supabase/migrations/20261204043826_step3_entitlement_limit
 const snapshotRpc = read('supabase/migrations/20261204043953_step3_ai_quota_snapshot_and_reservation_limit_fix.sql');
 const privateGrants = read('supabase/migrations/20261204044017_step3_private_function_service_role_execution.sql');
 const agencyAddon = read('supabase/migrations/20261204051019_step3_agency_profile_capacity_addons.sql');
+const agencyCapacityRpc = read('supabase/migrations/20261204084200_step3_agency_capacity_rpc_and_profile_slot_fix.sql');
 const refundApi = read('app/api/telegram/stars/refund/route.js');
 const libraryApi = read('app/api/premium/library/route.js');
 const guideApi = read('app/api/library/guides/[slug]/route.js');
@@ -33,7 +34,8 @@ for (const field of ['plan_id','plan_name','expires_at','can_export_photo','max_
   assert.ok(api.includes(field), 'entitlement response contains ' + field);
 }
 assert.match(api,/get_dv_plan_ai_quota_snapshot/);
-assert.match(api,/dv_agency_profile_packs/);
+assert.match(api,/get_dv_agency_profile_capacity/);
+assert.doesNotMatch(api,/from\('dv_agency_profile_packs'\)/);
 
 assert.match(ai,/reserve_dv_plan_ai_quota/);
 assert.match(ai,/commit_dv_plan_ai_quota/);
@@ -59,7 +61,7 @@ assert.match(privateGrants,/grant execute on function private\.claim_dv_profile_
 
 assert.match(libraryAccess,/intro: \['photo'\]/);
 assert.match(libraryAccess,/pre_entry: \['photo','eligibility','entry-rules','anti-scam'\]/);
-assert.match(libraryAccess,/winner-process','ds260','interview','medical'/);
+assert.match(libraryAccess,/documents','ds260','interview','medical'/);
 assert.match(libraryAccess,/sections: firstChapter/);
 assert.match(libraryAccess,/getGuideCatalogForPlan/);
 assert.match(libraryApi,/x-dv-client/);
@@ -95,21 +97,29 @@ assert.match(agencyAddon,/dv_agency_profile_packs/);
 assert.match(agencyAddon,/agency_pack_not_exhausted/);
 assert.match(agencyAddon,/addon_pack/);
 assert.match(agencyAddon,/profiles_used_count > 0/);
+assert.match(agencyCapacityRpc,/get_dv_agency_profile_capacity/);
+assert.match(agencyCapacityRpc,/where id=v_entitlement\.id and user_id=p_user_id/);
+assert.match(agencyCapacityRpc,/profiles_used_count<25/);
 assert.match(refundApi,/Agency add-on refund preflight failed/);
 assert.match(refundApi,/Дополнительный пакет нельзя вернуть после использования хотя бы одного места/);
 assert.ok(refundApi.indexOf('Agency add-on packs can only be refunded') < refundApi.indexOf("callTelegram('refundStarPayment'"));
 
 assert.match(profile,/planNames/);
 assert.match(profile,/Безлимит для 1 человека/);
-assert.match(profile,/agency_extra_packs|max_profiles/);
+assert.match(profile,/max_profiles/);
+assert.match(profile,/Остался 1 бесплатный вопрос/);
+assert.match(profile,/profile-v2-journey-icon/);
 assert.match(provider,/entitlementSummary/);
 assert.match(documents,/Мы принципиально не запрашиваем номер и скан вашего паспорта — все данные сохраняются только на вашем устройстве/);
 assert.match(documents,/Как самому сделать JPEG-скан паспорта ≤ 5 МБ/);
+assert.match(documents,/не запрашиваем номер и скан вашего паспорта/);
 assert.doesNotMatch(documents,/FileReader|FormData|navigator\.sendBeacon/);
 assert.match(documents,/openWinnerPaywall\(\{ onPaid: \(\) => applySelectionCheck/);
 assert.match(eligibility,/Удвойте шанс на выигрыш в DV-2027/);
+assert.match(eligibility,/Каждый супруг может подать отдельную заявку|каждый супруг имеет право подать отдельную заявку/);
 assert.match(eligibility,/isTelegramMiniApp && eligibilityForm\.marriedAtEntry/);
 assert.match(preparation,/Откройте Гайд №3 в Библиотеке/);
+assert.match(preparation,/Паспорт и написание ФИО латиницей/);
 assert.match(preparation,/isTelegramMiniApp \?/);
 
 console.log('Step 3 entitlement, AI quota, profile slot, Agency add-on, Library preview and TMA isolation checks passed.');
