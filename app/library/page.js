@@ -69,7 +69,7 @@ export default function LibraryPage() {
 
   useEffect(() => {
     if (accessLoading) return undefined;
-    if (!hasPremiumAccess || !session?.access_token) {
+    if (!session?.access_token) {
       setPremiumLibraryGuides([]);
       setPremiumLibraryNotice(null);
       setPremiumLibraryError('');
@@ -113,7 +113,7 @@ export default function LibraryPage() {
       active = false;
       controller.abort();
     };
-  }, [session?.access_token, hasPremiumAccess, accessLoading, libraryRetry]);
+  }, [session?.access_token, accessLoading, libraryRetry]);
 
   const normalizedLibrarySearch = librarySearch.trim();
   const librarySearchResults = useMemo(
@@ -169,8 +169,8 @@ export default function LibraryPage() {
           <strong>{guide.title}</strong>
           <span className="library-guide-summary">{guide.summary}</span>
         </span>
-        <span className={'library-guide-status' + (isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
-          {guideProgressLabel(guide)}
+        <span className={'library-guide-status' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
+          {guide.locked ? <><Icon name="lock" size={13} /><span className="visually-hidden">Закрыто</span></> : guideProgressLabel(guide)}
         </span>
       </Link>
     );
@@ -213,8 +213,8 @@ export default function LibraryPage() {
             <strong>{result.guideTitle}</strong>
             <span className="library-guide-summary">{result.excerpt}</span>
           </span>
-          <span className={'library-guide-status' + (isRead ? ' is-read' : '')}>
-            {isRead ? 'Прочитано ✓' : (matchedGuide.readingMinutes || 8) + ' мин. ›'}
+          <span className={'library-guide-status' + (matchedGuide.locked ? ' is-locked' : isRead ? ' is-read' : '')}>
+            {matchedGuide.locked ? <Icon name="lock" size={13} /> : isRead ? 'Прочитано ✓' : (matchedGuide.readingMinutes || 8) + ' мин. ›'}
           </span>
         </Link>
       );
@@ -231,17 +231,6 @@ export default function LibraryPage() {
       <div className="wizard-step-container native-library-content fade-slide-up" style={{ animationDelay: '0.05s' }}>
         {accessLoading ? (
           <NativeSpinner text="Проверяем доступ к библиотеке..." />
-        ) : !hasPremiumAccess ? (
-          <div className="native-list-group native-library-locked-panel">
-            <div className="bento-icon"><Icon name="lock" size={28} /></div>
-            <h3>Библиотека Premium</h3>
-            <p>Полная база знаний по подаче заявки, документам и этапам получения DV-визы. Доступно по подписке Premium или Winner Plus.</p>
-            <button type="button" className="btn-primary" onClick={() => {
-              if (!openMainPaywall({ trigger: 'library_lock' })) handleNav('premium');
-            }}>
-              Посмотреть тарифы
-            </button>
-          </div>
         ) : (
           <>
             {premiumLibraryNotice && (
