@@ -38,7 +38,7 @@ assert.doesNotMatch(readerPage, /CHECKLIST_PREFIX|toggleChecklistStep|Мой ч�
 assert.doesNotMatch(readerPage, /guide-reader-notice|Подробнее/);
 assert.match(readerPage, /guide-reader-current-chapter/);
 assert.match(readerPage, /guide-reader-icon-button/);
-assert.match(readerPage, /\[16, 18, 20\]/);
+assert.match(readerPage, /\[15, 16, 18\]/);
 assert.match(readerPage, /guide-reader-font-popover/);
 assert.match(readerPage, /guide-reader-toc-sheet/);
 assert.match(readerPage, /guide-reading-progress-top/);
