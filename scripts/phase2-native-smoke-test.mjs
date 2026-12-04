@@ -49,7 +49,8 @@ assert.doesNotMatch(photo, /PhotoLiveGuide|DV SMART CAMERA/);
 assert.match(photo, /DV Smart Photo Validator/);
 assert.match(photo, /analyzeDvSmartPhoto/);
 assert.match(photo, /inspectPhotoBatch/);
-assert.match(photo, /slice\(0, 8\)/);
+assert.match(photo, /maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'/);
+assert.match(photo, /: 8;/);
 assert.doesNotMatch(photo, /detectPhotoFace|analyzePhotoSegmentation|analyzePhotoPixels/);
 assert.match(photo, /getPhotoCropPlan/);
 assert.doesNotMatch(photo, /buildPhotoExportAudit|photoExportAudit|canDownloadPhotoExport/,
@@ -64,7 +65,11 @@ assert.match(photo, /photoExportBusy/);
 assert.match(photo, /inspectBrowserPhotoFile/);
 assert.match(photo, /getPhotoFileAssessment/);
 assert.match(photo, /URL\.revokeObjectURL/);
-assert.doesNotMatch(photo, /fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
+assert.equal((photo.match(/fetch\(/g) || []).length, 1,
+  'the photo page sends only one metadata-only request to claim a profile slot');
+assert.match(photo, /fetch\('\/api\/profiles\/claim-slot'/);
+assert.match(photo, /profile_slot_id: String\(participant\.id/);
+assert.doesNotMatch(photo, /FormData|XMLHttpRequest|navigator\.sendBeacon/);
 
 assert.doesNotMatch(home, /photo-checker\.mjs|photo-vision\.mjs|countries\.mjs|eligibility\.mjs/);
 assert.doesNotMatch(home, /PhotoLiveGuide/);

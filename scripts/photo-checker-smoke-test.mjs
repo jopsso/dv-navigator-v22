@@ -804,11 +804,15 @@ assert.doesNotMatch(photoPageSource, /hasJpegName|nameLooksJpeg/,
   'file extensions must not determine whether bytes are JPEG');
 assert.match(photoPageSource, /getPhotoFileAssessment\(\{/);
 assert.match(photoPageSource, /getPhotoResultStatus\(/);
-assert.match(photoPageSource, /accept="image\/\*" multiple disabled=\{photoBatchBusy \|\| familyExportBusy \|\| photoBatchResults\.length >= 8\}/,
-  'family upload stays within the eight-photo limit and locks while processing');
+assert.ok(photoPageSource.includes('multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize}'),
+  'family uploads stay within the active plan capacity and lock while processing');
+assert.match(photoPageSource, /maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'/,
+  'Agency uses purchased capacity while Family remains limited to eight photos');
+assert.match(photoPageSource, /: 8;/,
+  'non-Agency family photo limits remain at eight');
 assert.match(photoPageSource, /async function appendFamilyPhotos/);
 assert.match(photoPageSource, /selectedFiles\.slice\(0, availableSlots\)/,
-  'adding a family participant preserves existing results and respects the eight-photo limit');
+  'adding a family participant preserves existing results and respects the active plan capacity');
 assert.match(photoPageSource, /photoBatchCancelRef\.current = true/,
   'family analysis can be stopped after the current file');
 assert.match(photoPageSource, /async function replaceFamilyPhoto\(index,file\)[\s\S]{0,350}inspectBrowserPhotoFile\(file/,

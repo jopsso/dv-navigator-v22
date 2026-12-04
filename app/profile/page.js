@@ -50,11 +50,22 @@ function isDateInFuture(value) {
   return new Date(value + 'T23:59:59').getTime() >= Date.now();
 }
 
-function getPlanTitle(entitlement, isAdmin) {
-  if (entitlement?.tier === 'winner_plus') return 'Winner Plus';
-  if (entitlement?.tier === 'premium') return 'Семейный Pro';
-  if (entitlement?.tier === 'photo_pass') return 'Photo Pass';
-  return isAdmin ? 'Полный доступ' : 'Базовый';
+function getPlanTitle(entitlement, isAdmin, planId = 'free') {
+  const planTitles = {
+    free: 'Базовый (Бесплатный)',
+    solo_season: '1 Заявитель',
+    family_season: 'Семья + AI',
+    winner_60d: 'Winner Plus',
+    agency_pack_25: 'Агентство · 25 клиентов',
+  };
+  if (isAdmin) return 'Администратор · полный доступ';
+  if (!planId || planId === 'free') {
+    if (entitlement?.tier === 'winner_plus') return 'Winner Plus';
+    if (entitlement?.tier === 'premium') return 'Семейный Pro';
+    if (entitlement?.tier === 'photo_pass') return 'Photo Pass';
+    return 'Базовый (Бесплатный)';
+  }
+  return planTitles[planId] || 'Базовый (Бесплатный)';
 }
 
 export default function ProfilePage() {
@@ -65,6 +76,7 @@ export default function ProfilePage() {
     displayName,
     setDisplayName,
     isAdmin,
+    currentPlanId,
     hasPhotoPassAccess,
     hasPremiumAccess,
     hasWinnerPlusAccess,
@@ -168,27 +180,43 @@ export default function ProfilePage() {
 
   const activeEntitlement = useMemo(() => {
     const now = Number(accessClock) || Date.now();
-    const priority = { photo_pass: 1, premium: 2, winner_plus: 3 };
+    const priority = { free: 0, solo_season: 10, family_season: 20, winner_60d: 30, agency_pack_25: 40 };
     return premiumEntitlements
       .filter(item => {
         const expiry = Date.parse(item?.expires_at || '');
         const start = item?.starts_at ? Date.parse(item.starts_at) : Number.NEGATIVE_INFINITY;
-        return Number.isFinite(expiry) && expiry > now && (!Number.isFinite(start) || start <= now);
+        return (item?.status === 'active' || (!isTelegramMiniApp && !item?.status)) && Number.isFinite(expiry) && expiry > now && (!Number.isFinite(start) || start <= now);
       })
-      .sort((a, b) => (priority[b.tier] || 0) - (priority[a.tier] || 0))[0] || null;
+      .sort((a, b) => {
+        const aRank = priority[a.plan_id] || ({ photo_pass: 10, premium: 20, winner_plus: 30 }[a.tier] || 0);
+        const bRank = priority[b.plan_id] || ({ photo_pass: 10, premium: 20, winner_plus: 30 }[b.tier] || 0);
+        return bRank - aRank;
+      })[0] || null;
   }, [premiumEntitlements, accessClock]);
 
-  const planTitle = getPlanTitle(activeEntitlement, isAdmin);
-  const dailyLimit = hasPremiumAccess ? 20 : 2;
+  const planTitle = getPlanTitle(activeEntitlement, isAdmin, isTelegramMiniApp ? currentPlanId : 'free');
+  const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
+  const quotaType = isTelegramMiniApp
+    ? aiQuotaSnapshot?.quotaType || (currentPlanId === 'solo_season' ? 'lifetime_bonus' : hasPremiumAccess ? 'daily' : 'lifetime')
+    : hasPremiumAccess ? 'daily' : 'lifetime';
+  const quotaLimit = Number(aiQuotaSnapshot?.dailyLimit) || (isTelegramMiniApp ? planQuotaDefaults[currentPlanId] : (hasPremiumAccess ? 20 : 2)) || 2;
   const quotaCheckedAt = Date.parse(aiQuotaSnapshot?.checkedAt || '');
-  const isQuotaSnapshotToday = Number.isFinite(quotaCheckedAt)
-    && new Date(quotaCheckedAt).toISOString().slice(0, 10) === new Date(Number(accessClock) || Date.now()).toISOString().slice(0, 10);
-  const hasFreshQuota = isQuotaSnapshotToday
-    && Number(aiQuotaSnapshot?.dailyLimit) === dailyLimit
-    && Number.isFinite(aiQuotaSnapshot?.remaining);
-  const quotaLabel = hasFreshQuota
-    ? 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из ' + dailyLimit + ' сегодня'
-    : 'До ' + dailyLimit + ' вопросов в сутки';
+  const hasFreshQuota = Number.isFinite(quotaCheckedAt)
+    && Number.isFinite(aiQuotaSnapshot?.remaining)
+    && Date.now() - quotaCheckedAt < 24 * 60 * 60 * 1000;
+  const quotaLabel = !isTelegramMiniApp
+    ? (hasFreshQuota ? 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из ' + (hasPremiumAccess ? 20 : 2) + ' сегодня' : 'До ' + (hasPremiumAccess ? 20 : 2) + ' вопросов в сутки')
+    : hasFreshQuota
+    ? quotaType === 'daily'
+      ? 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из ' + quotaLimit + ' сегодня'
+      : quotaType === 'lifetime_bonus'
+        ? 'Осталось ' + (aiQuotaSnapshot.packageRemaining ?? Math.max(0, aiQuotaSnapshot.remaining - 2)) + ' из 5 вопросов пакета'
+        : 'Осталось ' + Math.max(0, aiQuotaSnapshot.remaining) + ' из 2 бесплатных вопросов'
+    : quotaType === 'daily'
+      ? 'До ' + quotaLimit + ' вопросов в сутки'
+      : quotaType === 'lifetime_bonus'
+        ? '5 вопросов пакета + 2 бесплатных'
+        : '2 бесплатных вопроса';
 
   const journeyProgress = useMemo(() => {
     const applicant = documentProfile?.applicant || {};
@@ -247,9 +275,15 @@ export default function ProfilePage() {
   }, [documentProfile, eligibilityHistory, checkedIds, preparedPhotos]);
 
   const cycleValue = VALID_CYCLES.includes(selectedCycle) ? selectedCycle : 'DV-2027';
-  const familyAccessLabel = hasPhotoPassAccess
-    ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)'
-    : 'Одиночный режим';
+  const familyAccessLabel = isTelegramMiniApp
+    ? currentPlanId === 'free'
+      ? 'Только диагностика'
+      : currentPlanId === 'solo_season'
+        ? 'Безлимит для 1 человека'
+        : currentPlanId === 'agency_pack_25'
+          ? 'До ' + (Number(premiumEntitlements.find((item) => item?.plan_id === currentPlanId && item?.status === 'active')?.max_profiles) || 25) + ' клиентских мест'
+          : 'До 8 членов семьи'
+    : hasPhotoPassAccess ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)' : 'Одиночный режим';
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
     telegramUser?.username ? 'Мой Telegram: @' + telegramUser.username + '.' : 'Я обращаюсь со своего аккаунта Telegram.'
@@ -436,7 +470,18 @@ export default function ProfilePage() {
               {isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}
             </span>
           </div>
-          {activeEntitlement && <p className="profile-v2-expiry">Сезон DV-2027 · Активен</p>}
+          {activeEntitlement && <p className="profile-v2-expiry">
+            {isTelegramMiniApp && (currentPlanId === 'winner_60d' || currentPlanId === 'agency_pack_25')
+              ? 'Доступ до ' + new Date(activeEntitlement.expires_at).toLocaleDateString('ru-RU')
+              : 'Сезон DV-2027 · Активен'}
+          </p>}
+          {isTelegramMiniApp && ['family_season', 'winner_60d', 'agency_pack_25'].includes(currentPlanId) && activeEntitlement && (
+            <p className="profile-v2-expiry">
+              {currentPlanId === 'agency_pack_25' ? 'Использовано ' : 'Профили: '}
+              {Number(activeEntitlement.used_profiles_count) || 0} из {Number(activeEntitlement.max_profiles) || (currentPlanId === 'agency_pack_25' ? 25 : 8)}
+              {currentPlanId === 'agency_pack_25' ? ' мест' : ' человек'}
+            </p>
+          )}
 
           <div className="profile-v2-plan-metrics">
             <div className="profile-v2-metric">
@@ -464,7 +509,13 @@ export default function ProfilePage() {
           <button type="button" className="profile-v2-plan-action" onClick={() => {
             if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
           }}>
-            {isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
+            {isTelegramMiniApp
+              ? currentPlanId === 'free'
+                ? 'Открыть семейный доступ и Pro'
+                : currentPlanId === 'solo_season'
+                  ? 'Расширить до Семья + AI'
+                  : 'Условия тарифа'
+              : isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'}
             <ChevronIcon />
           </button>
         </article>

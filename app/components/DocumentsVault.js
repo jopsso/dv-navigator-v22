@@ -182,7 +182,7 @@ function NameField({ label, value, placeholder, onChange, copyLabel, onCopied })
 
 export default function DocumentsVault() {
   const router = useRouter();
-  const { hasWinnerPlusAccess, openWinnerPaywall, isTelegramMiniApp } = useGlobal();
+  const { hasWinnerPlusAccess, openWinnerPaywall, isTelegramMiniApp, currentPlanId, premiumEntitlements } = useGlobal();
   const [profile, setProfile] = useState(createEmptyDocumentVaultProfile);
   const [loaded, setLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState('entry');
@@ -192,6 +192,9 @@ export default function DocumentsVault() {
   const [familySheet, setFamilySheet] = useState(null);
   const [familyDraft, setFamilyDraft] = useState(null);
   const [copied, setCopied] = useState('');
+  const agencyEntitlement = premiumEntitlements.find((item) => item?.plan_id === 'agency_pack_25' && item?.status === 'active') || null;
+  const agencyProfileLimit = Math.min(100, Math.max(25, Number(agencyEntitlement?.max_profiles) || 25));
+  const maxAdditionalProfiles = isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? agencyProfileLimit - 1 : 7;
 
   useEffect(() => {
     const initial = readDocumentVaultProfile();
@@ -270,7 +273,7 @@ export default function DocumentsVault() {
     setProfile(current => {
       let family = current.family.filter(item => item.id !== normalized.id);
       if (normalized.role === 'spouse') family = family.filter(item => item.role !== 'spouse');
-      if (family.length >= 7) return current;
+      if (family.length >= maxAdditionalProfiles) return current;
       return { ...current, family: [...family, normalized] };
     });
     setFamilySheet(null);
@@ -285,8 +288,8 @@ export default function DocumentsVault() {
   }
 
   function addFamilyMember() {
-    if (profile.family.length >= 7) return;
-    openFamilyMember(spouse ? 'child' : 'spouse');
+    if (profile.family.length >= maxAdditionalProfiles) return;
+    openFamilyMember(isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'child' : spouse ? 'child' : 'spouse');
   }
 
   function notifyCopied(label) {
@@ -299,7 +302,10 @@ export default function DocumentsVault() {
       <>
         <section className="dv-vault__card">
           <div className="dv-vault__section-heading">
-            <div><span className="dv-vault__eyebrow">ОСНОВНОЙ ЗАЯВИТЕЛЬ</span><h3>Паспорт и написание ФИО</h3></div>
+            <div>
+              <span className="dv-vault__eyebrow">{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'КЛИЕНТ 1 ИЗ 25' : 'ОСНОВНОЙ ЗАЯВИТЕЛЬ'}</span>
+              <h3>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Данные первого клиента' : 'Паспорт и написание ФИО'}</h3>
+            </div>
             <span className="dv-vault__section-icon">ID</span>
           </div>
           <div className="dv-vault__fields">
@@ -349,7 +355,7 @@ export default function DocumentsVault() {
             </label>
             <div className="dv-vault__rule-callout">
               <strong>Безопасность паспортных данных</strong>
-              <p>Мы принципиально не запрашиваем номер и скан вашего паспорта. Вся подготовка данных проходит локально на вашем устройстве.</p>
+              <p>Мы принципиально не запрашиваем номер и скан вашего паспорта — все данные сохраняются только на вашем устройстве.</p>
             </div>
           </div>
           <div className="dv-vault__subsection">
@@ -372,19 +378,45 @@ export default function DocumentsVault() {
         </section>
 
         <section className="dv-vault__section">
-          <div className="dv-vault__section-title"><h3>Данные семьи</h3><p>Сведения будут доступны для сверки с семейными фотографиями и планом подготовки на этом устройстве.</p></div>
-          <div className="dv-vault__group">
-            <button type="button" className="dv-vault__family-row" onClick={() => spouse ? openFamilyMember('spouse', spouse) : openFamilyMember('spouse')}>
-              <span className="dv-vault__avatar">♡</span><span className="dv-vault__family-copy"><strong>Супруг / Супруга</strong><small>{spouse ? [spouse.firstName, spouse.lastName].filter(Boolean).join(' ') || 'Данные не заполнены' : 'Добавить данные'}</small></span><span className={spouseFilled ? 'dv-vault__status is-done' : 'dv-vault__status'}>{spouseFilled ? 'Заполнено' : 'Добавить ›'}</span>
-            </button>
-            {children.map((child, index) => (
-              <button type="button" className="dv-vault__family-row" key={child.id} onClick={() => openFamilyMember('child', child)}>
-                <span className="dv-vault__avatar">{index + 1}</span><span className="dv-vault__family-copy"><strong>Ребёнок {index + 1}</strong><small>{[child.firstName, child.lastName].filter(Boolean).join(' ') || 'Данные не заполнены'}</small></span><span className={child.firstName || child.lastName ? 'dv-vault__status is-done' : 'dv-vault__status'}>{child.firstName || child.lastName ? 'Заполнено' : 'Добавить ›'}</span>
-              </button>
-            ))}
-            <button type="button" className="dv-vault__add-family" onClick={addFamilyMember} disabled={profile.family.length >= 7}>＋ Добавить члена семьи</button>
+          <div className="dv-vault__section-title">
+            <h3>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Клиентские профили' : 'Данные семьи'}</h3>
+            <p>{isTelegramMiniApp && currentPlanId === 'agency_pack_25'
+              ? 'До ' + agencyProfileLimit + ' клиентских мест. Имена, документы и фотографии остаются на этом устройстве; сервер получает только ID занятого слота и роль для проверки лимита.'
+              : 'Сведения будут доступны для сверки с семейными фотографиями и планом подготовки на этом устройстве.'}</p>
           </div>
-          <p className="dv-vault__hint dv-vault__family-footnote">При подготовке семейных фото добавляйте участников в том же порядке: заявитель, супруг(а), затем дети. Имена можно сверить и изменить в карточке фото.</p>
+          <div className="dv-vault__group">
+            {isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? (
+              profile.family.map((person, index) => (
+                <button type="button" className="dv-vault__family-row" key={person.id} onClick={() => openFamilyMember(person.role === 'spouse' ? 'spouse' : 'child', person)}>
+                  <span className="dv-vault__avatar">{index + 1}</span>
+                  <span className="dv-vault__family-copy">
+                    <strong>Клиент {index + 2}</strong>
+                    <small>{[person.firstName, person.lastName].filter(Boolean).join(' ') || 'Данные не заполнены'}</small>
+                  </span>
+                  <span className={person.firstName || person.lastName ? 'dv-vault__status is-done' : 'dv-vault__status'}>{person.firstName || person.lastName ? 'Заполнено' : 'Добавить ›'}</span>
+                </button>
+              ))
+            ) : (
+              <>
+                <button type="button" className="dv-vault__family-row" onClick={() => spouse ? openFamilyMember('spouse', spouse) : openFamilyMember('spouse')}>
+                  <span className="dv-vault__avatar">♡</span><span className="dv-vault__family-copy"><strong>Супруг / Супруга</strong><small>{spouse ? [spouse.firstName, spouse.lastName].filter(Boolean).join(' ') || 'Данные не заполнены' : 'Добавить данные'}</small></span><span className={spouseFilled ? 'dv-vault__status is-done' : 'dv-vault__status'}>{spouseFilled ? 'Заполнено' : 'Добавить ›'}</span>
+                </button>
+                {children.map((child, index) => (
+                  <button type="button" className="dv-vault__family-row" key={child.id} onClick={() => openFamilyMember('child', child)}>
+                    <span className="dv-vault__avatar">{index + 1}</span><span className="dv-vault__family-copy"><strong>Ребёнок {index + 1}</strong><small>{[child.firstName, child.lastName].filter(Boolean).join(' ') || 'Данные не заполнены'}</small></span><span className={child.firstName || child.lastName ? 'dv-vault__status is-done' : 'dv-vault__status'}>{child.firstName || child.lastName ? 'Заполнено' : 'Добавить ›'}</span>
+                  </button>
+                ))}
+              </>
+            )}
+            <button type="button" className="dv-vault__add-family" onClick={addFamilyMember} disabled={profile.family.length >= maxAdditionalProfiles}>
+              ＋ {isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Добавить клиента' : 'Добавить члена семьи'}
+            </button>
+          </div>
+          <p className="dv-vault__hint dv-vault__family-footnote">
+            {isTelegramMiniApp && currentPlanId === 'agency_pack_25'
+              ? 'Для каждого клиента используется отдельное место. На сервер передаётся только технический ID слота и роль; имена, документы и изображения остаются на устройстве.'
+              : 'При подготовке семейных фото добавляйте участников в том же порядке: заявитель, супруг(а), затем дети. Имена можно сверить и изменить в карточке фото.'}
+          </p>
         </section>
 
         <section className="dv-vault__section">
@@ -419,7 +451,7 @@ export default function DocumentsVault() {
               <a href={DOS_COUNTRY_DOCS_URL} target="_blank" rel="noreferrer noopener">Открыть официальный справочник по странам ↗</a>
             </div>}
             <button type="button" className="dv-vault__reference-row" onClick={() => setReferenceOpen(referenceOpen === 'passport-jpeg' ? '' : 'passport-jpeg')} aria-expanded={referenceOpen === 'passport-jpeg'}>
-              <span>Как самому сделать JPEG-скан паспорта ≤ 5 МБ за 10 секунд</span><b>{referenceOpen === 'passport-jpeg' ? '⌄' : '›'}</b>
+              <span>Как самому сделать JPEG-скан паспорта ≤ 5 МБ</span><b>{referenceOpen === 'passport-jpeg' ? '⌄' : '›'}</b>
             </button>
             {referenceOpen === 'passport-jpeg' && <div className="dv-vault__reference-body">
               <p><strong>Сначала сделайте чёткий снимок.</strong> Положите паспорт ровно при дневном свете, держите камеру параллельно странице. Отключите вспышку, уберите блики и тени; все края и строки должны быть в фокусе. Не ретушируйте и не меняйте содержание изображения.</p>
@@ -455,7 +487,13 @@ export default function DocumentsVault() {
               <div className="dv-vault__group dv-vault__checks">
                 {items.map(item => (
                   <label className="dv-vault__check-row" key={item.title}>
-                    <input type="checkbox" checked={Boolean(profile.afterSelectionChecks[item.index])} onChange={event => updateSelectionCheck(item.index, event.target.checked)} />
+                    <input type="checkbox" checked={Boolean(profile.afterSelectionChecks[item.index])} onChange={event => {
+                      const nextValue = event.target.checked;
+                      if (isTelegramMiniApp && !hasWinnerPlusAccess) {
+                        if (openWinnerPaywall({ onPaid: () => updateSelectionCheck(item.index, nextValue) })) return;
+                      }
+                      updateSelectionCheck(item.index, nextValue);
+                    }} />
                     <span className="dv-vault__checkmark" aria-hidden="true">✓</span>
                     <span><strong>{item.title}</strong><small>{item.detail}</small></span>
                   </label>

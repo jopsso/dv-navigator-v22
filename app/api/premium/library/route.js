@@ -34,8 +34,9 @@ export async function GET(request) {
   const [adminResult, entitlementResult] = await Promise.all([
     userClient.rpc('is_dv_admin'),
     userClient.from('dv_user_entitlements')
-      .select('tier,starts_at,expires_at')
+      .select('tier,status,starts_at,expires_at')
       .eq('user_id', userId)
+      .or('status.eq.active,status.is.null')
       .gt('expires_at', now),
   ]);
 

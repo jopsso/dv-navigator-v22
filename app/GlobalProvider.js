@@ -242,6 +242,7 @@ export function GlobalProvider({ children }) {
       setIsAdmin(false);
       setCurrentPlanId('free');
       setPremiumEntitlements([]);
+      setAiQuotaSnapshot(null);
       setDisplayName('');
       setAccessLoading(false);
       return { ok: false };
@@ -269,12 +270,14 @@ export function GlobalProvider({ children }) {
         setIsAdmin(false);
         setCurrentPlanId('free');
         setPremiumEntitlements([]);
+        setAiQuotaSnapshot(null);
         setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
         return { ok: false };
       }
 
       setIsAdmin(accessResponse.payload.isAdmin === true);
       setCurrentPlanId(accessResponse.payload.planId || 'free');
+      setAiQuotaSnapshot(accessResponse.payload.aiQuotaSnapshot || null);
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
       return { ok: true, planId: accessResponse.payload.planId || 'free' };
@@ -327,6 +330,18 @@ export function GlobalProvider({ children }) {
     return true;
   }, []);
 
+  const openAgencyPaywall = useCallback((options = {}) => {
+    const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
+    if (!initData) return false;
+    triggerHaptic();
+    setPremiumTermsAccepted(false);
+    setPaywallRequest({
+      kind: 'agency',
+      onPaid: typeof options.onPaid === 'function' ? options.onPaid : null,
+    });
+    return true;
+  }, []);
+
   const openWinnerPaywall = useCallback((options = {}) => {
     const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
     if (!initData) return false;
@@ -340,6 +355,11 @@ export function GlobalProvider({ children }) {
   }, []);
 
   const closePaywall = useCallback(() => setPaywallRequest(null), []);
+  const updateAiQuotaSnapshot = useCallback((snapshot) => {
+    if (!snapshot || typeof snapshot !== 'object') return;
+    setAiQuotaSnapshot((current) => ({ ...(current || {}), ...snapshot }));
+  }, []);
+
 
   return (
     <GlobalContext.Provider value={{
@@ -350,14 +370,17 @@ export function GlobalProvider({ children }) {
       isAdmin,
       premiumEntitlements,
       currentPlanId,
+      aiQuotaSnapshot,
       paywallRequest,
       isTelegramMiniApp,
       openMainPaywall,
+      openAgencyPaywall,
       openWinnerPaywall,
       closePaywall,
       accessClock,
       accessLoading,
       refreshAccessData,
+      updateAiQuotaSnapshot,
       premiumTermsAccepted,
       setPremiumTermsAccepted,
       hasPhotoPassAccess: derivedAccess.photoPass,

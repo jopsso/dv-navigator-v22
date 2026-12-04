@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
+import { useRouter } from 'next/navigation';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
 import {
   buildPhotoAnalysisInsights,
@@ -542,7 +543,12 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
 
 
 export default function PhotoPage() {
-  const { hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
+  const { session, currentPlanId, premiumEntitlements, refreshAccessData, hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall, openAgencyPaywall } = useGlobal();
+  const router = useRouter();
+  const agencyEntitlement = premiumEntitlements.find((item) => item?.plan_id === 'agency_pack_25' && item?.status === 'active') || null;
+  const maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'
+    ? Math.min(100, Math.max(25, Number(agencyEntitlement?.max_profiles) || 25))
+    : 8;
 
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
@@ -722,7 +728,7 @@ export default function PhotoPage() {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
-    const limitedFiles = selectedFiles.slice(0, 8);
+    const limitedFiles = selectedFiles.slice(0, maxPhotoBatchSize);
     photoBatchResults.forEach(item => { if (item.thumbnailUrl) URL.revokeObjectURL(item.thumbnailUrl); if (item.finalUrl) URL.revokeObjectURL(item.finalUrl); });
     photoBatchRunRef.current = true;
     photoBatchCancelRef.current = false;
@@ -802,9 +808,9 @@ export default function PhotoPage() {
     // keep only completed files so participant indexes stay aligned.
     const existingResults = [...photoBatchResults];
     const existingFiles = photoBatchFilesRef.current.slice(0, existingResults.length);
-    const availableSlots = Math.max(0, 8 - existingResults.length);
+    const availableSlots = Math.max(0, maxPhotoBatchSize - existingResults.length);
     if (!availableSlots) {
-      setPhotoBatchMessage('Уже добавлены все 8 фотографий.');
+      setPhotoBatchMessage('Уже добавлены все ' + maxPhotoBatchSize + ' фотографий.');
       return;
     }
     const limitedFiles = selectedFiles.slice(0, availableSlots);
@@ -1044,6 +1050,54 @@ export default function PhotoPage() {
     }
   }
 
+  async function claimPhotoProfileSlot(index = 0) {
+    if (!isTelegramMiniApp) return true;
+    if (!session?.access_token) throw new Error('Откройте Mini App через Telegram, чтобы проверить доступ к месту.');
+
+    const participants = getDocumentVaultPhotoParticipants();
+    const participant = participants[index] || { id: index === 0 ? 'applicant' : 'profile-' + index, displayName: '', role: index === 0 ? 'Заявитель' : 'Ребёнок' };
+    const roleText = String(familyRoles[index] || participant.role || '').toLowerCase();
+    const role = currentPlanId === 'agency_pack_25'
+      ? 'client'
+      : index === 0
+        ? 'applicant'
+        : roleText.includes('супруг') || roleText.includes('супруга')
+          ? 'spouse'
+          : 'child';
+
+    const response = await fetch('/api/profiles/claim-slot', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + session.access_token,
+      },
+      body: JSON.stringify({
+        profile_slot_id: String(participant.id || ('profile-' + index)),
+        role,
+      }),
+      cache: 'no-store',
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload?.ok) {
+      if (payload?.code === 'SLOTS_LIMIT_REACHED' && currentPlanId === 'solo_season') {
+        openMainPaywall({ trigger: 'photo_export' });
+      }
+      throw new Error(payload?.error || 'Не удалось подтвердить свободное место для этого человека.');
+    }
+    refreshAccessData?.().catch(() => {});
+    return true;
+  }
+
+  function inviteSpouseToPhotoCheck() {
+    const url = 'https://t.me/DVNavigatorAppBot?startapp=ref_spouse';
+    const webApp = typeof window !== 'undefined' ? window.Telegram?.WebApp : null;
+    if (typeof webApp?.openTelegramLink === 'function') {
+      webApp.openTelegramLink(url);
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   async function downloadFamilyPhoto(index) {
     if (familyExportBusy || photoBatchBusy || !photoBatchResults[index]) return;
     const currentItem = photoBatchResults[index];
@@ -1053,6 +1107,7 @@ export default function PhotoPage() {
       ? 'Открываем скачивание фотографии…'
       : 'Готовим JPEG 600 × 600 px и сразу открываем скачивание…');
     try {
+      await claimPhotoProfileSlot(index);
       let item = currentItem;
       if (!item.finalBlob) {
         const prepared = await createPreparedFamilyPhoto(index, item);
@@ -1088,6 +1143,7 @@ export default function PhotoPage() {
     const preparedItems = [...photoBatchResults];
     try {
       for (let index = 0; index < preparedItems.length; index += 1) {
+        await claimPhotoProfileSlot(index);
         const item = preparedItems[index];
         if (item.finalBlob) continue;
         setFamilyExportMessage('Подготавливаем фото ' + (index + 1) + ' из ' + preparedItems.length + '…');
@@ -1203,6 +1259,9 @@ export default function PhotoPage() {
     setPhotoExportMeta(null);
 
     try {
+      const photoParticipants = getDocumentVaultPhotoParticipants();
+      const selectedParticipantIndex = photoParticipants.findIndex((person) => person.id === requestedPhotoParticipant?.id);
+      await claimPhotoProfileSlot(selectedParticipantIndex >= 0 ? selectedParticipantIndex : 0);
       if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
         throw new Error('Нужно распознать одно лицо.');
       }
@@ -1413,9 +1472,77 @@ export default function PhotoPage() {
       <button type="button" className={photoMode === 'single' ? 'is-active' : ''} aria-pressed={photoMode === 'single'} onClick={() => setPhotoMode('single')}>
         <Icon name="user" size={17}/><span>Один человек</span>
       </button>
-      <button type="button" className={photoMode === 'family' ? 'is-active' : ''} aria-pressed={photoMode === 'family'} onClick={() => setPhotoMode('family')}>
-        <Icon name="users" size={17}/><span>Семья до 8</span>
+      <button type="button" className={photoMode === 'family' ? 'is-active' : ''} aria-pressed={photoMode === 'family'} onClick={() => {
+        if (isTelegramMiniApp && !hasPremiumAccess) {
+          openMainPaywall({ trigger: 'photo_export' });
+          return;
+        }
+        setPhotoMode('family');
+      }}>
+        <Icon name="users" size={17}/><span>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Клиенты до ' + maxPhotoBatchSize : 'Семья до 8'}</span>
       </button>
+    </div>
+  )}
+  {isTelegramMiniApp && currentPlanId === 'solo_season' && (
+    <div className="dv-photo-profile-slots" aria-label="Место для проверки фото">
+      <div className="dv-photo-profile-slots-heading">
+        <strong>Места для фото</strong>
+        <span>1 из 1 · основной заявитель</span>
+      </div>
+      <div className="dv-photo-profile-slots-list">
+        <button type="button" aria-pressed="true"><span>Заявитель</span></button>
+        <button type="button" className="is-add" onClick={() => openMainPaywall({ trigger: 'photo_export' })}>
+          <span>+ Добавить супруга или ребёнка</span><Icon name="lock" size={12} />
+        </button>
+      </div>
+    </div>
+  )}
+  {isTelegramMiniApp && ['family_season', 'winner_60d', 'agency_pack_25'].includes(currentPlanId) && (
+    <div className="dv-photo-profile-slots" aria-label="Места для проверки фото">
+      <div className="dv-photo-profile-slots-heading">
+        <strong>{currentPlanId === 'agency_pack_25' ? 'Клиенты' : 'Участники семьи'}</strong>
+        <span>
+          {(() => {
+            const active = premiumEntitlements.find((item) => item?.plan_id === currentPlanId) || {};
+            const max = Number(active.max_profiles) || (currentPlanId === 'agency_pack_25' ? 25 : 8);
+            const used = Number(active.used_profiles_count) || 0;
+            return currentPlanId === 'agency_pack_25' ? 'Использовано ' + used + ' из ' + max + ' мест' : used + ' из ' + max + ' мест';
+          })()}
+        </span>
+      </div>
+      <div className="dv-photo-profile-slots-list">
+        {getDocumentVaultPhotoParticipants().map((person, index) => (
+          <button type="button" key={person.id} onClick={() => {
+            setPhotoMode(index === 0 ? 'single' : 'family');
+            setRequestedPhotoParticipant({ ...person, index });
+            if (index > 0) setActiveFamilySheetIndex(index);
+          }}>
+            <span>{currentPlanId === 'agency_pack_25' ? 'Клиент ' + (index + 1) : index === 0 ? 'Заявитель' : person.role.includes('Супруг') ? 'Супруг(а)' : 'Ребёнок ' + index}</span>
+          </button>
+        ))}
+        {(() => {
+          const active = premiumEntitlements.find((item) => item?.plan_id === currentPlanId) || {};
+          const max = Number(active.max_profiles) || (currentPlanId === 'agency_pack_25' ? 25 : 8);
+          const used = Number(active.used_profiles_count) || 0;
+          return used < max ? (
+            <button type="button" className="is-add" onClick={() => router.push('/documents')}>
+              <span>+ Добавить</span>
+            </button>
+          ) : null;
+        })()}
+      </div>
+      {currentPlanId === 'agency_pack_25' && (() => {
+        const active = premiumEntitlements.find((item) => item?.plan_id === currentPlanId) || {};
+        const max = Number(active.max_profiles) || 25;
+        const used = Number(active.used_profiles_count) || 0;
+        return used >= max ? (
+          <button type="button" className="dv-photo-profile-slots-addpack" onClick={() => {
+            openAgencyPaywall({ onPaid: () => refreshAccessData?.() });
+          }}>
+            Докупить пакет 25 мест · 2 499 ⭐
+          </button>
+        ) : null;
+      })()}
     </div>
   )}
   <div key={photoMeta ? "photo-review" : "photo-upload"} className="wizard-step-container fade-slide-up">
@@ -1455,11 +1582,11 @@ export default function PhotoPage() {
                         <span><Icon name="user" size={22}/></span><span><Icon name="user" size={22}/></span><span><Icon name="user" size={22}/></span>
                       </div>
                       <div className="photo-family-hero-copy">
-                        <span className="photo-family-hero-eyebrow">ДО 8 ФОТОГРАФИЙ</span>
+                        <span className="photo-family-hero-eyebrow">{currentPlanId === 'agency_pack_25' ? 'ДО ' + maxPhotoBatchSize + ' КЛИЕНТОВ' : 'ДО 8 ФОТОГРАФИЙ'}</span>
                         <h3>Проверка всей семьи</h3>
                       </div>
                       <ul className="photo-family-benefits">
-                        <li><Icon name="check" size={16}/> До 8 фото в одной очереди</li>
+                        <li><Icon name="check" size={16}/> {maxPhotoBatchSize === 25 ? 'До 25 клиентов в одной очереди' : 'До 8 фото в одной очереди'}</li>
                         <li><Icon name="check" size={16}/> Отдельный результат для каждого</li>
                         <li><Icon name="check" size={16}/> Общий семейный архив JPEG</li>
                       </ul>
@@ -1475,12 +1602,12 @@ export default function PhotoPage() {
                       <div className="photo-family-unlocked-toolbar">
                         <div>
                           <strong>Фотографии семьи</strong>
-                          <small>{photoBatchResults.length} из 8 · можно добавить ещё {Math.max(0, 8 - photoBatchResults.length)}</small>
+                          <small>{photoBatchResults.length} из {maxPhotoBatchSize} · можно добавить ещё {Math.max(0, maxPhotoBatchSize - photoBatchResults.length)}</small>
                         </div>
-                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8}>
+                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize}>
                           <Icon name="plus" size={16}/>
-                          <span>{photoBatchResults.length >= 8 ? 'Лимит достигнут' : 'Добавить фото'}</span>
-                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
+                          <span>{photoBatchResults.length >= maxPhotoBatchSize ? 'Лимит достигнут' : 'Добавить фото'}</span>
+                          <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
                         </label>
                       </div>
                     )}
@@ -1953,24 +2080,27 @@ export default function PhotoPage() {
                     {!photoExportUrl && <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
                       <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
                       <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
-                      {(!hasPhotoPassAccess || !hasPremiumAccess) && (
+                      {(!hasPhotoPassAccess || (!isTelegramMiniApp && !hasPremiumAccess)) && (
                         isTelegramMiniApp ? (
-                          <button
-                            type="button"
-                            className="photo-result-purchase-export dv-photo-paywall-trigger"
-                            onClick={() => {
-                              const opened = openMainPaywall({
-                                trigger: 'photo_export',
-                                onPaid: async () => {
-                                  const preparedBlob = await exportDvPhoto({ purchaseConfirmed: true });
-                                  if (preparedBlob) await downloadDvPhoto({ blobOverride: preparedBlob, purchaseConfirmed: true });
-                                },
-                              });
-                              if (!opened) setPhotoExportMessage('Откройте Mini App через Telegram, чтобы продолжить.');
-                            }}
-                          >
-                            Выбрать доступ к экспорту фото
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              className="photo-result-purchase-export dv-photo-paywall-trigger"
+                              onClick={() => {
+                                const opened = openMainPaywall({
+                                  trigger: 'photo_export',
+                                  onPaid: async () => {
+                                    const preparedBlob = await exportDvPhoto({ purchaseConfirmed: true });
+                                    if (preparedBlob) await downloadDvPhoto({ blobOverride: preparedBlob, purchaseConfirmed: true });
+                                  },
+                                });
+                                if (!opened) setPhotoExportMessage('Откройте Mini App через Telegram, чтобы продолжить.');
+                              }}
+                            >
+                              <Icon name="lock" size={15} /> Скачать готовое фото 600×600 JPEG
+                            </button>
+                            <p className="dv-photo-paywall-caption">Обрезка под стандарт DV, сжатие до 240 КБ и удаление метаданных</p>
+                          </>
                         ) : (
                           <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
                             ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
@@ -1978,7 +2108,7 @@ export default function PhotoPage() {
                           ]}/>
                         )
                       )}
-                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Подготовить готовый JPEG'}</button>}
+                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Скачать JPEG 600×600'}</button>}
                     </section>}
                   </div>
                   {photoExportUrl && photoExportMeta && <>
@@ -1999,6 +2129,12 @@ export default function PhotoPage() {
                         <span>{photoExportMeta.colorSpaceObserved === 'srgb' ? 'sRGB · canvas' : 'sRGB запрошен'}</span>
                       </div>
                       <p className="photo-export-manual-note">Перед отправкой проверьте дату съёмки и отсутствие ретуши — эти параметры нельзя надёжно подтвердить автоматически.</p>
+                      {isTelegramMiniApp && currentPlanId !== 'free' && (
+                        <div className="photo-spouse-invite-card">
+                          <div><strong>Отправить ссылку супругу(е)</strong><p>Пусть второй супруг проверит своё фото для отдельной анкеты DV.</p></div>
+                          <button type="button" onClick={inviteSpouseToPhotoCheck}>Отправить ссылку <span aria-hidden="true">›</span></button>
+                        </div>
+                      )}
                       <details className="photo-export-audit-disclosure">
                         <summary>
                           <span>Параметры файла проверены ({photoExportMeta.technicalReport?.passedCount ?? 0} из {photoExportMeta.technicalReport?.checks?.length ?? 4})</span>

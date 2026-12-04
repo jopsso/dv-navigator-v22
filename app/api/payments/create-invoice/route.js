@@ -102,14 +102,25 @@ export async function POST(request) {
 
   const { data: currentEntitlements, error: entitlementError } = await admin
     .from('dv_user_entitlements')
-    .select('plan_id,tier,starts_at,expires_at')
+    .select('plan_id,tier,status,starts_at,expires_at')
     .eq('user_id', authUser.id)
+    .or('status.eq.active,status.is.null')
     .lte('starts_at', new Date(now).toISOString())
     .gt('expires_at', new Date(now).toISOString());
 
   if (entitlementError) return fail('Не удалось проверить действующий доступ. Попробуйте позже.', 500);
-  if (!canPurchaseDvPlan(planId, currentEntitlements || [], now)) {
-    return fail('Этот тариф нельзя приобрести поверх текущего доступа. Проверьте активный план или дождитесь его окончания.', 409);
+  let agencyAddonPurchase = false;
+  if (planId === 'agency_pack_25' && (currentEntitlements || []).some((item) => item.plan_id === 'agency_pack_25')) {
+    const capacityResult = await admin.rpc('get_dv_agency_profile_capacity', { p_user_id: authUser.id });
+    if (capacityResult.error) {
+      console.error('DV Agency capacity check failed:', capacityResult.error.message);
+      return fail('Не удалось проверить оставшиеся клиентские места. Попробуйте позже.', 503);
+    }
+    const capacity = Array.isArray(capacityResult.data) ? capacityResult.data[0] : capacityResult.data;
+    agencyAddonPurchase = Boolean(capacity) && Number(capacity.available_profiles) <= 0;
+  }
+  if (!canPurchaseDvPlan(planId, currentEntitlements || [], now) && !agencyAddonPurchase) {
+    return fail('Этот тариф нельзя приобрести поверх текущего доступа. Пакет 25 мест доступен повторно только после заполнения всех активных мест.', 409);
   }
 
   const pendingSince = new Date(now - 15 * 60 * 1000).toISOString();
