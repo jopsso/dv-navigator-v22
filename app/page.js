@@ -15,6 +15,7 @@ import {
   subscribePreparationStorage,
 } from '../lib/preparation-plan.mjs';
 import { Icon } from './components/AppUi';
+import './home.css';
 
 const NEWS_ITEMS = [
   {
