@@ -1772,7 +1772,7 @@ export default function PhotoPage() {
                                     <select
                                       className="photo-family-role-select"
                                       aria-label={"Выбрать существующий профиль клиента " + (index + 1)}
-                                      value={familySlotIds[index] || '__new__'}
+                                      value={existingAgencyProfileSlots.some(slot => slot.profile_slot_id === familySlotIds[index]) ? familySlotIds[index] : '__new__'}
                                       onChange={event => {
                                         const selectedId = event.target.value;
                                         if (selectedId === '__new__') {
@@ -1787,7 +1787,7 @@ export default function PhotoPage() {
                                         }
                                       }}
                                     >
-                                      <option value={familySlotIds[index] || '__new__'}>Новый клиент — займёт место</option>
+                                      <option value="__new__">Новый клиент — займёт место</option>
                                       {existingAgencyProfileSlots.map(slot => (
                                         <option key={slot.profile_slot_id} value={slot.profile_slot_id}>
                                           {slot.display_name || 'Клиент'} · профиль уже учтён
