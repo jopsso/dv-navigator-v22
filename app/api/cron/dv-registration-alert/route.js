@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const DELIVERY_TABLE = 'dv_cycle_alert_deliveries';
-const MAX_SENDS_PER_RUN = 8;
+const MAX_SENDS_PER_RUN = 25;
 const MAX_ATTEMPTS = 5;
 
 function json(body, status = 200) {
