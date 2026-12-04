@@ -13,11 +13,11 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
     lineHeight: getComputedStyle(element).lineHeight,
   }));
   expect(titleStyle.fontSize).toBe('28px');
-  expect(titleStyle.fontWeight).toBe('760');
+  expect(titleStyle.fontWeight).toBe('700');
 
   const rows = page.locator('.tools-service-list > button.tools-service-item');
   await expect(rows).toHaveCount(5);
-  for (const title of ['Допуск к лотерее', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
+  for (const title of ['Проверка допуска', 'Проверка фото', 'Документы', 'AI-помощник', 'Новости программы']) {
     await expect(rows.filter({ hasText: title })).toHaveCount(1);
   }
 
