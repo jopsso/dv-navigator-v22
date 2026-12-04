@@ -330,6 +330,18 @@ export function GlobalProvider({ children }) {
     return true;
   }, []);
 
+  const openAgencyPaywall = useCallback((options = {}) => {
+    const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
+    if (!initData) return false;
+    triggerHaptic();
+    setPremiumTermsAccepted(false);
+    setPaywallRequest({
+      kind: 'agency',
+      onPaid: typeof options.onPaid === 'function' ? options.onPaid : null,
+    });
+    return true;
+  }, []);
+
   const openWinnerPaywall = useCallback((options = {}) => {
     const initData = typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '';
     if (!initData) return false;
@@ -356,6 +368,7 @@ export function GlobalProvider({ children }) {
       paywallRequest,
       isTelegramMiniApp,
       openMainPaywall,
+      openAgencyPaywall,
       openWinnerPaywall,
       closePaywall,
       accessClock,
