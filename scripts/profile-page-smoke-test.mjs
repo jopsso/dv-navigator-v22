@@ -23,7 +23,7 @@ const checks = [
   ['Tariff card reflects actual entitlement tiers and active expiration',
     page.includes('getPlanTitle') && page.includes("entitlement?.tier === 'premium'") && page.includes('Сезон DV-2027 · Активен') && !page.includes('latestEntitlementExpiry') && page.includes('Тарифы и условия')],
   ['Admin role is shown beside the user name only; the tariff card shows an active status',
-    page.includes('profile-v2-badge is-admin\">Admin') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
+    page.includes('profile-v2-badge is-admin\">Admin') && page.includes("isAdmin || currentPlanId !== 'free' ? 'is-active' : 'is-free'") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
   ['Active Pro and Admin accounts see the tariffs-and-terms action; only free accounts see the upgrade CTA',
     page.includes("isAdmin || activeEntitlement ? 'Тарифы и условия' : 'Открыть семейный доступ и Pro'")],
   ['Both tariff service rows have matching navigation chevrons',
