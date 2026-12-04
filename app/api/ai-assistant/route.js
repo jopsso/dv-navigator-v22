@@ -337,7 +337,7 @@ export async function POST(request) {
   if (!gatewayResponse.ok) {
     await releaseReservation();
     console.error('DV assistant Gateway returned HTTP', gatewayResponse.status);
-    return jsonError('AI Gateway временно отклонил запрос. Попробуйте позже.', gatewayResponse.status === 429 ? 429 : 502);
+    return jsonError('AI Gateway временно отклонил запрос. Попробуйте позже.', 502);
   }
 
   const gatewayPayload = await gatewayResponse.json().catch(() => null);
