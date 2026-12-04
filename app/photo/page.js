@@ -1256,7 +1256,9 @@ export default function PhotoPage() {
     setPhotoExportMeta(null);
 
     try {
-      await claimPhotoProfileSlot(0);
+      const photoParticipants = getDocumentVaultPhotoParticipants();
+      const selectedParticipantIndex = photoParticipants.findIndex((person) => person.id === requestedPhotoParticipant?.id);
+      await claimPhotoProfileSlot(selectedParticipantIndex >= 0 ? selectedParticipantIndex : 0);
       if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
         throw new Error('Нужно распознать одно лицо.');
       }
@@ -2061,24 +2063,27 @@ export default function PhotoPage() {
                     {!photoExportUrl && <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
                       <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
                       <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
-                      {(!hasPhotoPassAccess || !hasPremiumAccess) && (
+                      {(!hasPhotoPassAccess || (!isTelegramMiniApp && !hasPremiumAccess)) && (
                         isTelegramMiniApp ? (
-                          <button
-                            type="button"
-                            className="photo-result-purchase-export dv-photo-paywall-trigger"
-                            onClick={() => {
-                              const opened = openMainPaywall({
-                                trigger: 'photo_export',
-                                onPaid: async () => {
-                                  const preparedBlob = await exportDvPhoto({ purchaseConfirmed: true });
-                                  if (preparedBlob) await downloadDvPhoto({ blobOverride: preparedBlob, purchaseConfirmed: true });
-                                },
-                              });
-                              if (!opened) setPhotoExportMessage('Откройте Mini App через Telegram, чтобы продолжить.');
-                            }}
-                          >
-                            Выбрать доступ к экспорту фото
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              className="photo-result-purchase-export dv-photo-paywall-trigger"
+                              onClick={() => {
+                                const opened = openMainPaywall({
+                                  trigger: 'photo_export',
+                                  onPaid: async () => {
+                                    const preparedBlob = await exportDvPhoto({ purchaseConfirmed: true });
+                                    if (preparedBlob) await downloadDvPhoto({ blobOverride: preparedBlob, purchaseConfirmed: true });
+                                  },
+                                });
+                                if (!opened) setPhotoExportMessage('Откройте Mini App через Telegram, чтобы продолжить.');
+                              }}
+                            >
+                              <Icon name="lock" size={15} /> Скачать готовое фото 600×600 JPEG
+                            </button>
+                            <p className="dv-photo-paywall-caption">Обрезка под стандарт DV, сжатие до 240 КБ и удаление метаданных</p>
+                          </>
                         ) : (
                           <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
                             ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
@@ -2086,7 +2091,7 @@ export default function PhotoPage() {
                           ]}/>
                         )
                       )}
-                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Подготовить готовый JPEG'}</button>}
+                      {hasPhotoPassAccess && (isTelegramMiniApp || hasPremiumAccess) && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Скачать JPEG 600×600'}</button>}
                     </section>}
                   </div>
                   {photoExportUrl && photoExportMeta && <>
