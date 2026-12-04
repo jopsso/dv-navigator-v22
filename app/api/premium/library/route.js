@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseUserClient, readBearerToken } from '../../../../lib/telegram-stars-server';
 import { getActiveEntitlements, resolveEntitlementPlanId, getDvPlan } from '../../../../lib/dv-plans.mjs';
-import { getGuidesForPlan } from '../../../../lib/dv-library-access.mjs';
+import { getGuideCatalogForPlan } from '../../../../lib/dv-library-access.mjs';
 import { PREMIUM_GUIDES, CURRENT_DV_NOTICE } from '../../../../lib/premium-library-content.mjs';
 
 export const runtime = 'nodejs';
@@ -62,9 +62,9 @@ export async function GET(request) {
     planId,
     unlockedGuideIds: isAdmin
       ? PREMIUM_GUIDES.map(guide => guide.id)
-      : getGuidesForPlan(PREMIUM_GUIDES, planId, false).filter(guide => !guide.locked).map(guide => guide.id),
+      : getGuideCatalogForPlan(PREMIUM_GUIDES, planId, false).filter(guide => !guide.locked).map(guide => guide.id),
     currentNotice: CURRENT_DV_NOTICE,
     lastVerified: '2026-12-04',
-    guides: getGuidesForPlan(PREMIUM_GUIDES, planId, isAdmin),
+    guides: getGuideCatalogForPlan(PREMIUM_GUIDES, planId, isAdmin),
   }, { headers: noStore });
 }
