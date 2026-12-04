@@ -1573,6 +1573,7 @@ export default function PhotoPage() {
                         products={[{ productKey: 'premium_30d', title: 'Полный доступ на 30 дней', description: 'Разовая оплата · без автопродления', price: 399, buttonLabel: 'Открыть за 399 ★', featured: true }]}
                       />
                     </> : (
+                      <>
                       <div className="photo-family-unlocked-toolbar">
                         <div>
                           <strong>{currentPlanId === 'agency_pack_25' ? 'Фото клиентов' : 'Фотографии семьи'}</strong>
@@ -1611,6 +1612,7 @@ export default function PhotoPage() {
                           </label>
                         </div>
                       )}
+                      </>
                     )}
                   </section>
 
