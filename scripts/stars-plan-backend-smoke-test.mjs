@@ -152,7 +152,7 @@ assert.match(paywallHost,/WinnerPaywallSheet/);
 assert.match(paywallHost,/\/api\/payments\/create-invoice/);
 assert.match(paywallHost,/plan_id: planId/);
 assert.match(paywallHost,/window\.Telegram\?\.WebApp/);
-assert.match(paywallHost,/status === 'paid'/);
+assert.match(paywallHost,/status !== 'paid'/);
 assert.match(paywallHost,/status === 'cancelled' \|\| status === 'failed'/);
 assert.match(paywallHost,/notificationOccurred\?\.\('success'\)/);
 assert.match(paywallHost,/cancelPendingStarsOrder/);
