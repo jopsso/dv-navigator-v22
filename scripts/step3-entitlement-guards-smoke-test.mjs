@@ -11,6 +11,7 @@ const slotRpc = read('supabase/migrations/20261204043826_step3_entitlement_limit
 const snapshotRpc = read('supabase/migrations/20261204043953_step3_ai_quota_snapshot_and_reservation_limit_fix.sql');
 const privateGrants = read('supabase/migrations/20261204044017_step3_private_function_service_role_execution.sql');
 const agencyAddon = read('supabase/migrations/20261204051019_step3_agency_profile_capacity_addons.sql');
+const refundApi = read('app/api/telegram/stars/refund/route.js');
 const libraryApi = read('app/api/premium/library/route.js');
 const guideApi = read('app/api/library/guides/[slug]/route.js');
 const libraryAccess = read('lib/dv-library-access.mjs');
@@ -94,6 +95,9 @@ assert.match(agencyAddon,/dv_agency_profile_packs/);
 assert.match(agencyAddon,/agency_pack_not_exhausted/);
 assert.match(agencyAddon,/addon_pack/);
 assert.match(agencyAddon,/profiles_used_count > 0/);
+assert.match(refundApi,/Agency add-on refund preflight failed/);
+assert.match(refundApi,/Дополнительный пакет нельзя вернуть после использования хотя бы одного места/);
+assert.ok(refundApi.indexOf('Agency add-on packs can only be refunded') < refundApi.indexOf("callTelegram('refundStarPayment'"));
 
 assert.match(profile,/planNames/);
 assert.match(profile,/Безлимит для 1 человека/);
