@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = path => readFileSync(path, 'utf8');
+const route = read('app/api/cron/dv-registration-alert/route.js');
+const provider = read('app/GlobalProvider.js');
+const home = read('app/page.js');
+const migration = read('supabase/migrations/20261204140104_dv_2027_telegram_registration_alerts.sql');
+
+assert.match(route, /safeEqual\(authorization, 'Bearer ' \+ expected\)/);
+assert.match(route, /\.eq\('cycle', ACTIVE_PROGRAM_CYCLE\)/);
+assert.match(route, /\.eq\('status', 'registration_open'\)/);
+assert.match(route, /\.eq\('is_published', true\)/);
+assert.match(route, /\.not\('last_verified_at', 'is', null\)/);
+assert.match(route, /\.eq\('dv_alerts_enabled', true\)/);
+assert.match(route, /\.upsert\(rows, \{ onConflict: 'cycle,user_id', ignoreDuplicates: true \}\)/);
+assert.match(route, /MAX_SENDS_PER_RUN = 50/);
+assert.match(route, /MAX_ATTEMPTS = 5/);
+assert.match(route, /status: 'sent'/);
+assert.match(route, /web_app: \{ url: 'https:\/\/dv-navigator-v22\.vercel\.app' \}/);
+assert.match(provider, /select\('display_name,dv_alerts_enabled'\)/);
+assert.match(provider, /select\('telegram_id'\)/);
+assert.match(home, /dv_alerts_enabled: Boolean\(nextValue\)/);
+assert.match(home, /Уведомить в Telegram после подтверждения старта DV-2027/);
+assert.match(migration, /dv_alerts_enabled boolean NOT NULL DEFAULT false/);
+assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.dv_cycle_alert_deliveries/);
+assert.match(migration, /ENABLE ROW LEVEL SECURITY/);
+assert.match(migration, /REVOKE ALL ON TABLE public\.dv_cycle_alert_deliveries FROM anon, authenticated/);
+console.log('DV-2027 Telegram alert opt-in, queue, deduplication and security smoke tests passed.');
