@@ -10,7 +10,7 @@ const vault = read('app/components/DocumentsVault.js');
 assert.match(page, /Инструменты и проверки для подготовки к DV/);
 assert.match(page, /ПРОВЕРКИ И ПОДГОТОВКА/);
 assert.match(page, /ПОМОЩЬ И ОБНОВЛЕНИЯ/);
-assert.match(page, /title: 'Допуск к лотерее'/);
+assert.match(page, /title: 'Проверка допуска'/);
 assert.match(page, /title: 'Проверка фото'/);
 assert.doesNotMatch(page, /Photo Checker/);
 assert.match(page, /AI-анализ лица, позы, фона и подготовка JPEG 600×600/);
