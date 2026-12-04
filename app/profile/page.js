@@ -442,11 +442,11 @@ export default function ProfilePage() {
               autoFocus
             />
             <div className="profile-v2-edit-actions">
-              <button type="button" className="profile-v2-secondary-button" onClick={() => {
+              <button type="button" className="profile-v2-secondary-button t-title-lg" onClick={() => {
                 setEditingName(false);
                 setNameDraft(displayName || '');
               }}>Отмена</button>
-              <button type="submit" className="profile-v2-primary-button" disabled={loading || !nameDraft.trim()}>
+              <button type="submit" className="profile-v2-primary-button t-title-lg" disabled={loading || !nameDraft.trim()}>
                 {loading ? 'Сохраняем…' : 'Сохранить'}
               </button>
             </div>
@@ -503,7 +503,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <button type="button" className="profile-v2-plan-action" onClick={() => {
+          <button type="button" className="profile-v2-plan-action t-title-lg" onClick={() => {
             if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
           }}>
             {isTelegramMiniApp
@@ -618,7 +618,7 @@ export default function ProfilePage() {
         </section>
       )}
 
-      <footer className="profile-v2-footer">
+      <footer className="profile-v2-footer t-caption">
         DV Navigator — независимый информационный сервис, не связанный с Госдепартаментом США. Версия 1.0
       </footer>
 
@@ -643,8 +643,8 @@ export default function ProfilePage() {
               <>
                 <p className="t-callout">Удалить сохранённые данные паспорта и Confirmation Number с этого устройства? Также будут очищены сведения о составе семьи и отметки о подготовленных фото. Облачный прогресс плана сохранится. Локальные записи хранятся в браузере без шифрования; уже скачанные JPEG-файлы эта команда не удаляет.</p>
                 <div className="profile-v2-sheet-actions">
-                  <button type="button" className="profile-v2-secondary-button" onClick={() => setActiveSheet(null)}>Отмена</button>
-                  <button type="button" className="profile-v2-danger-button" onClick={clearLocalVault}>Очистить данные</button>
+                  <button type="button" className="profile-v2-secondary-button t-title-lg" onClick={() => setActiveSheet(null)}>Отмена</button>
+                  <button type="button" className="profile-v2-danger-button t-title-lg" onClick={clearLocalVault}>Очистить данные</button>
                 </div>
               </>
             ) : (
@@ -652,7 +652,7 @@ export default function ProfilePage() {
                 <div className="profile-v2-account-option">
                   <strong>Локальные данные на устройстве</strong>
                   <p className="t-callout">Можно сразу удалить данные паспорта, семейный состав, фотоотметки и Confirmation Number. Облачные отметки плана останутся.</p>
-                  <button type="button" className="profile-v2-secondary-button" onClick={() => setActiveSheet('vault')}>Очистить локальный сейф</button>
+                  <button type="button" className="profile-v2-secondary-button t-title-lg" onClick={() => setActiveSheet('vault')}>Очистить локальный сейф</button>
                 </div>
                 <div className="profile-v2-account-option">
                   <strong>Полное удаление профиля</strong>
