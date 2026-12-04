@@ -44,8 +44,8 @@ assert.doesNotMatch(page, /Паспорт, латиница ФИО и скан �
 assert.match(page, /Аудит состава семьи/);
 assert.match(page, /Пакет фотографий 600/);
 assert.match(page, /54–240 КБ/);
-assert.ok(page.includes('JPEG/JFIF до 5 МБ'));
-assert.match(page, /PDF не принимается/);
+assert.doesNotMatch(page, /JPEG\/JFIF до 5 МБ|PDF не принимается/);
+assert.match(page, /DV Navigator не запрашивает номер или скан паспорта/);
 assert.match(page, /не использовано в прошлых циклах/);
 assert.match(page, /официального сбора \$1/);
 assert.ok(page.includes('не визовый сбор $330'));
