@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { Icon } from './AppUi';
+import { cancelPendingStarsOrder } from '../../lib/stars-payments-client.mjs';
 
 export default function QuickPurchasePanel({
   title = 'Откройте доступ',
@@ -73,7 +74,10 @@ export default function QuickPurchasePanel({
       }
 
       setMessage('Завершите оплату в окне Telegram.');
-      telegramApp.openInvoice(payload.invoiceUrl, (status) => {
+      telegramApp.openInvoice(payload.invoiceUrl, async (status) => {
+        if ((status === 'cancelled' || status === 'failed') && payload.orderId) {
+          await cancelPendingStarsOrder(payload.orderId, session.access_token);
+        }
         if (status === 'paid') {
           setMessage('Оплата подтверждена Telegram. Обновляем ваш доступ…');
           window.setTimeout(() => refreshAccessData?.(), 1200);
