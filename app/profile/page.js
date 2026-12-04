@@ -204,8 +204,11 @@ export default function ProfilePage() {
     && Number.isFinite(aiQuotaSnapshot?.remaining)
     && (isTelegramMiniApp ? aiQuotaSnapshot?.planId === currentPlanId : Number(aiQuotaSnapshot?.dailyLimit) === planQuotaLimit);
   const quotaRemaining = hasFreshQuota ? Math.max(0, Number(aiQuotaSnapshot.remaining)) : null;
+  const quotaDisplayLimit = hasFreshQuota
+    ? Math.max(1, Number(aiQuotaSnapshot.dailyLimit) || planQuotaLimit)
+    : planQuotaLimit;
   const quotaLabel = !isTelegramMiniApp
-    ? hasFreshQuota ? 'Осталось ' + quotaRemaining + ' из ' + planQuotaLimit + ' сегодня' : 'До ' + planQuotaLimit + ' вопросов в сутки'
+    ? hasFreshQuota ? 'Осталось ' + quotaRemaining + ' из ' + quotaDisplayLimit + ' сегодня' : 'До ' + quotaDisplayLimit + ' вопросов в сутки'
     : currentPlanId === 'free'
       ? quotaRemaining === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + (quotaRemaining ?? 2) + ' бесплатных вопросов'
       : currentPlanId === 'solo_season'
@@ -214,7 +217,7 @@ export default function ProfilePage() {
             ? 'Остался 1 бесплатный вопрос · пакет из 5'
             : 'Осталось ' + Number(aiQuotaSnapshot.freeRemaining) + ' бесплатных вопроса · пакет из 5'
           : 'Осталось ' + (Number(aiQuotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
-        : 'Осталось ' + (quotaRemaining ?? planQuotaLimit) + ' из ' + planQuotaLimit + ' вопросов сегодня';
+        : 'Осталось ' + (quotaRemaining ?? quotaDisplayLimit) + ' из ' + quotaDisplayLimit + ' вопросов сегодня';
 
 
   const journeyProgress = useMemo(() => {
