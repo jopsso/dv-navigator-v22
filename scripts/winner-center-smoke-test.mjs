@@ -37,7 +37,7 @@ assert.match(winnerPage, /!hasListedInterviewCountry &&/, 'legacy free-text coun
 assert.match(winnerPage, /<h2>\{winnerCurrentGroup\.title\}<\/h2>/, 'workspace heading uses the matching heading rule');
 assert.match(designSystem, /\.winner-center-panel \.winner-progress-track > span\s*\{[^}]*background:\s*var\(--success\)/s, 'legacy progress selector still exists as a known source');
 assert.match(designSystem, /\.native-app-shell \.winner-center-panel \.winner-progress-track > span\s*\{\s*background: var\(--brand-blue\);/s, 'Winner progress bar overrides legacy green with product blue');
-assert.match(designSystem, /\.winner-center-panel \.winner-profile-form \{[^}]*grid-template-columns: minmax\(0, 1fr\)/s, 'Winner profile form is a single-column grid');
+assert.match(designSystem, /\.winner-center-panel \.winner-profile-form\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s, 'Winner profile form is a single-column grid');
 assert.match(designSystem, /\.winner-center-panel \.winner-workspace-heading > :is\(\.section-label, h2, p\)/, 'workspace heading lines have explicit full-width block layout');
 
 console.log(`Winner Center checks passed (${WINNER_ALL_TASKS.length} tasks, ${WINNER_SECTIONS.length} sections, ${COUNTRIES.length} country/area options).`);
