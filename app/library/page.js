@@ -321,7 +321,7 @@ export default function LibraryPage() {
                 searchResults.length > 0 ? (
                   <div className="library-search-results">
                     <div className="library-guide-section-heading">
-                      <div><h3 className="t-title-sm">Результаты поиска</h3><span>{searchResults.length} совпадений</span></div>
+                      <div><h3 className="t-title-sm">Результаты поиска</h3><span className="t-caption t-num">{searchResults.length} совпадений</span></div>
                     </div>
                     <div className="library-guide-group">{renderSearchRows()}</div>
                   </div>
