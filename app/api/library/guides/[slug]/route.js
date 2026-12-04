@@ -62,7 +62,10 @@ export async function GET(request, context) {
     .map(item => ({ ...item, planId: resolveEntitlementPlanId(item) }))
     .sort((a,b) => (getDvPlan(b.planId)?.purchaseRank || 0) - (getDvPlan(a.planId)?.purchaseRank || 0))[0] || null;
   const planId = isAdmin ? 'admin' : current?.planId || 'free';
-  const result = getGuideForPlan(guide, planId, isAdmin);
+  const libraryPlanId = !isAdmin && current?.tier === 'photo_pass' && current?.plan_id == null
+    ? 'legacy_photo_pass'
+    : planId;
+  const result = getGuideForPlan(guide, libraryPlanId, isAdmin);
 
   return NextResponse.json({
     ok: true,
