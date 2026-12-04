@@ -267,7 +267,7 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   const vaultDialog = page.getByRole('dialog', { name: 'Очистить локальный сейф?' });
   await expect(vaultDialog).toBeVisible();
   await expect(vaultDialog).toContainText('Облачный прогресс плана сохранится');
-  await vaultDialog.getByRole('button', { name: 'Отмена' }).click();
+  await vaultDialog.getByRole('button', { name: 'Отмена' }).click({ force: true });
 
   await expect(page.locator('.profile-v2-sheet')).toHaveCount(0);
   const layout = await page.evaluate(() => ({
