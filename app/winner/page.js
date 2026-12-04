@@ -29,7 +29,7 @@ function NativeSpinner({ text }) {
 
 export default function WinnerPage() {
   const router = useRouter();
-  const { session, hasWinnerPlusAccess, accessLoading, openWinnerPaywall } = useGlobal();
+  const { session, hasWinnerPlusAccess, accessLoading, openWinnerPaywall, isTelegramMiniApp } = useGlobal();
 
   const winnerChecklistState = useChecklistProgress();
   const winnerChecklist = winnerChecklistState.checkedIds;
@@ -294,7 +294,7 @@ export default function WinnerPage() {
             <p>Оформите Winner Plus, чтобы открыть персональный маршрут, облачный профиль и расширенные чек-листы.</p>
             <button type="button" className="btn-primary" onClick={() => {
               if (!openWinnerPaywall()) handleNav('premium');
-            }}>Открыть Winner Plus</button>
+            }}>{isTelegramMiniApp ? 'Открыть Winner Plus' : 'Посмотреть тарифы'}</button>
           </div>
         ) : winnerContentLoading || (!winnerContent && !winnerContentError) ? (
           <NativeSpinner text="Загружаем защищённые материалы…" />
