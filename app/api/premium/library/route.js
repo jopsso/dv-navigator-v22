@@ -55,7 +55,7 @@ export async function GET(request) {
   return NextResponse.json({
     ok: true,
     currentNotice: CURRENT_DV_NOTICE,
-    lastVerified: '2026-11-27',
+    lastVerified: '2026-12-04',
     guides: PREMIUM_GUIDES,
   }, { headers: noStore });
 }

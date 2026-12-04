@@ -9,6 +9,11 @@ import { Icon } from '../components/AppUi';
 
 const READ_KEY = 'dv-navigator-library-read';
 const POSITION_PREFIX = 'dv-navigator-library-position-';
+const STAGE_OPTIONS = [
+  { id: 'all', label: 'Все' },
+  { id: 'entry', label: 'Подача заявки' },
+  { id: 'selected', label: 'После отбора' },
+];
 
 function readLocalJson(key, fallback) {
   try {
@@ -39,6 +44,8 @@ export default function LibraryPage() {
   const [libraryReadIds, setLibraryReadIds] = useState([]);
   const [libraryPositions, setLibraryPositions] = useState({});
   const [librarySearch, setLibrarySearch] = useState('');
+  const [libraryStage, setLibraryStage] = useState('all');
+  const [noticeOpen, setNoticeOpen] = useState(false);
   const [libraryRetry, setLibraryRetry] = useState(0);
 
   useEffect(() => {
@@ -55,7 +62,7 @@ export default function LibraryPage() {
         if (guideId && saved && typeof saved === 'object') positions[guideId] = saved;
       }
     } catch {
-      // Reading progress is a convenience; the guide list remains available.
+      // Reading progress is optional; catalog stays usable if storage is unavailable.
     }
     setLibraryPositions(positions);
   }, []);
@@ -113,68 +120,113 @@ export default function LibraryPage() {
     () => findLibrarySearchResults(premiumLibraryGuides, normalizedLibrarySearch),
     [premiumLibraryGuides, normalizedLibrarySearch],
   );
+  const stageGuides = useMemo(
+    () => libraryStage === 'all'
+      ? premiumLibraryGuides
+      : premiumLibraryGuides.filter((guide) => (guide.stage || 'selected') === libraryStage),
+    [premiumLibraryGuides, libraryStage],
+  );
+  const searchResults = useMemo(() => {
+    if (!normalizedLibrarySearch) return [];
+    const allowedIds = new Set(stageGuides.map((guide) => guide.id));
+    return librarySearchResults.filter((result) => allowedIds.has(result.guideId));
+  }, [librarySearchResults, normalizedLibrarySearch, stageGuides]);
+  const entryGuides = useMemo(
+    () => stageGuides.filter((guide) => (guide.stage || 'selected') === 'entry'),
+    [stageGuides],
+  );
+  const selectedGuides = useMemo(
+    () => stageGuides.filter((guide) => (guide.stage || 'selected') === 'selected'),
+    [stageGuides],
+  );
 
   const handleNav = (id) => {
     triggerHaptic();
     router.push(id ? '/' + id : '/');
   };
 
-  function renderSearchResults() {
-    return librarySearchResults.map((result) => {
+  function guideProgressLabel(guide) {
+    if (libraryReadIds.includes(guide.id)) return 'Прочитано ✓';
+    const readingProgress = libraryPositions[guide.id]?.progress;
+    if (Number.isFinite(readingProgress) && readingProgress > 1) {
+      return 'Продолжить ' + Math.round(readingProgress) + '% ›';
+    }
+    return (guide.readingMinutes || 8) + ' мин. ›';
+  }
+
+  function renderGuideCard(guide) {
+    const isRead = libraryReadIds.includes(guide.id);
+    const readingProgress = libraryPositions[guide.id]?.progress;
+    const hasProgress = Number.isFinite(readingProgress) && readingProgress > 1 && !isRead;
+    const target = '/library/' + encodeURIComponent(guide.id);
+
+    return (
+      <Link className="library-guide-row" key={guide.id} href={target}>
+        <span className={'guide-icon-wrap guide-icon-wrap--' + (guide.accent || 'blue') + (isRead ? ' is-read' : '')}>
+          <Icon name={guide.icon || 'book'} size={22} />
+        </span>
+        <span className="library-guide-copy">
+          <span className="library-guide-meta">{guide.readingMinutes || 8} мин. чтения</span>
+          <strong>{guide.title}</strong>
+          <span className="library-guide-summary">{guide.summary}</span>
+        </span>
+        <span className={'library-guide-status' + (isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
+          {guideProgressLabel(guide)}
+        </span>
+      </Link>
+    );
+  }
+
+  function renderGuideGroup(title, guides, stageLabel) {
+    if (!guides.length) return null;
+    return (
+      <section className="library-guide-section" aria-label={title}>
+        <div className="library-guide-section-heading">
+          <div>
+            <h3>{title}</h3>
+            <span>{guides.length} {guides.length === 1 ? 'руководство' : 'руководства'}</span>
+          </div>
+          {stageLabel && <span className="library-guide-stage-label">{stageLabel}</span>}
+        </div>
+        <div className="library-guide-group">
+          {guides.map(renderGuideCard)}
+        </div>
+      </section>
+    );
+  }
+
+  function renderSearchRows() {
+    return searchResults.map((result) => {
       const matchedGuide = premiumLibraryGuides.find((guide) => guide.id === result.guideId);
+      if (!matchedGuide) return null;
       const isRead = libraryReadIds.includes(result.guideId);
       const target = result.chapterIndex >= 0
         ? '/library/' + encodeURIComponent(result.guideId) + '?chapter=' + result.chapterIndex
         : '/library/' + encodeURIComponent(result.guideId);
 
       return (
-        <Link className="native-guide-card" key={result.key} href={target}>
-          <span className={'guide-icon-wrap' + (isRead ? ' is-read' : '')}>
-            <Icon name={isRead ? 'check' : 'book'} size={24} />
+        <Link className="library-guide-row library-guide-search-row" key={result.key} href={target}>
+          <span className={'guide-icon-wrap guide-icon-wrap--' + (matchedGuide.accent || 'blue') + (isRead ? ' is-read' : '')}>
+            <Icon name={matchedGuide.icon || 'book-open'} size={22} />
           </span>
-          <span className="guide-content-wrap">
-            <span className="guide-meta-native">
-              {matchedGuide?.category || 'Руководство'} • {matchedGuide?.readingMinutes || 8} мин. · {result.chapterTitle}
-            </span>
-            <strong className="native-guide-title">{result.guideTitle}</strong>
-            <span className="native-guide-summary">{result.excerpt}</span>
+          <span className="library-guide-copy">
+            <span className="library-guide-meta">{matchedGuide.category || 'Руководство'} · {result.chapterTitle}</span>
+            <strong>{result.guideTitle}</strong>
+            <span className="library-guide-summary">{result.excerpt}</span>
           </span>
-          <Icon name="arrow" size={17} className="native-guide-chevron" />
-        </Link>
-      );
-    });
-  }
-
-  function renderGuides() {
-    return premiumLibraryGuides.map((guide) => {
-      const isRead = libraryReadIds.includes(guide.id);
-      const readingProgress = libraryPositions[guide.id]?.progress;
-      const target = '/library/' + encodeURIComponent(guide.id);
-
-      return (
-        <Link className="native-guide-card" key={guide.id} href={target}>
-          <span className={'guide-icon-wrap' + (isRead ? ' is-read' : '')}>
-            <Icon name={isRead ? 'check' : 'book'} size={24} />
+          <span className={'library-guide-status' + (isRead ? ' is-read' : '')}>
+            {isRead ? 'Прочитано ✓' : (matchedGuide.readingMinutes || 8) + ' мин. ›'}
           </span>
-          <span className="guide-content-wrap">
-            <span className="guide-meta-native">
-              {guide.category || 'Руководство'} • {guide.readingMinutes || 8} мин.
-              {Number.isFinite(readingProgress) && readingProgress > 0 ? ' · Продолжить ' + Math.round(readingProgress) + '%' : ''}
-            </span>
-            <strong className="native-guide-title">{guide.title}</strong>
-            <span className="native-guide-summary">{guide.summary}</span>
-          </span>
-          <Icon name="arrow" size={17} className="native-guide-chevron" />
         </Link>
       );
     });
   }
 
   return (
-    <div className="native-library-page">
+    <div className="native-library-page library-hub">
       <div className="wizard-header-native fade-slide-up">
         <h2>Библиотека</h2>
-        <p>Официальные инструкции и руководства</p>
+        <p>Проверенные руководства и правила DV</p>
       </div>
 
       <div className="wizard-step-container native-library-content fade-slide-up" style={{ animationDelay: '0.05s' }}>
@@ -184,7 +236,7 @@ export default function LibraryPage() {
           <div className="native-list-group native-library-locked-panel">
             <div className="bento-icon"><Icon name="lock" size={28} /></div>
             <h3>Библиотека Premium</h3>
-            <p>Полная база знаний, разбор документов и этапов после отбора. Доступно по подписке Premium или Winner Plus.</p>
+            <p>Полная база знаний по подаче заявки, документам и этапам получения DV-визы. Доступно по подписке Premium или Winner Plus.</p>
             <button type="button" className="btn-primary" onClick={() => handleNav('premium')}>
               Посмотреть тарифы
             </button>
@@ -192,31 +244,26 @@ export default function LibraryPage() {
         ) : (
           <>
             {premiumLibraryNotice && (
-              <details className="native-library-notice details-box fade-slide-up">
-                <summary className="native-library-notice-summary">
-                  <Icon name="info" size={22} />
-                  <span className="native-library-notice-title">{premiumLibraryNotice.title || 'Важное обновление'}</span>
-                  <Icon name="arrow" size={16} className="native-library-notice-chevron" />
-                </summary>
-                <div className="native-library-notice-body">
-                  <p>{premiumLibraryNotice.text}</p>
-                  {premiumLibraryNotice.sourceUrl && (
-                    <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer">
-                      {premiumLibraryNotice.sourceLabel || 'Официальный источник'} ↗
-                    </a>
-                  )}
-                </div>
-              </details>
+              <button
+                type="button"
+                className="library-notice-banner"
+                onClick={() => setNoticeOpen(true)}
+                aria-haspopup="dialog"
+              >
+                <span className="library-notice-banner-icon"><Icon name="info" size={18} /></span>
+                <span>{premiumLibraryNotice.title || 'Важное обновление по выдаче DV-виз'}</span>
+                <span className="library-notice-banner-chevron">›</span>
+              </button>
             )}
 
-            <div className="native-search-bar native-library-search">
+            <div className="native-search-bar native-library-search library-search-field">
               <Icon name="search" size={20} />
               <input
                 type="search"
                 aria-label="Поиск по библиотеке"
                 value={librarySearch}
                 onChange={(event) => setLibrarySearch(event.target.value)}
-                placeholder="Поиск по библиотеке..."
+                placeholder="Поиск по правилам, DS-260, справкам..."
               />
               {normalizedLibrarySearch && (
                 <button
@@ -228,6 +275,20 @@ export default function LibraryPage() {
                   ×
                 </button>
               )}
+            </div>
+
+            <div className="library-stage-filter" role="group" aria-label="Этап DV">
+              {STAGE_OPTIONS.map((option) => (
+                <button
+                  type="button"
+                  key={option.id}
+                  className={libraryStage === option.id ? 'is-active' : ''}
+                  aria-pressed={libraryStage === option.id}
+                  onClick={() => setLibraryStage(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
 
             {premiumLibraryLoading && <NativeSpinner text="Загружаем материалы..." />}
@@ -245,8 +306,13 @@ export default function LibraryPage() {
 
             {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length > 0 && (
               normalizedLibrarySearch ? (
-                librarySearchResults.length > 0 ? (
-                  <div className="native-guide-list">{renderSearchResults()}</div>
+                searchResults.length > 0 ? (
+                  <div className="library-search-results">
+                    <div className="library-guide-section-heading">
+                      <div><h3>Результаты поиска</h3><span>{searchResults.length} совпадений</span></div>
+                    </div>
+                    <div className="library-guide-group">{renderSearchRows()}</div>
+                  </div>
                 ) : (
                   <div className="native-guide-empty" role="status">
                     <Icon name="search" size={30} />
@@ -255,13 +321,16 @@ export default function LibraryPage() {
                   </div>
                 )
               ) : (
-                <div className="native-guide-list">{renderGuides()}</div>
+                <div className="library-guide-groups">
+                  {renderGuideGroup('До подачи заявки', entryGuides, 'ПОДГОТОВКА')}
+                  {renderGuideGroup('После отбора (DS-260 и виза)', selectedGuides, 'ПРОЦЕСС ВИЗЫ')}
+                </div>
               )
             )}
 
             {!premiumLibraryLoading && !premiumLibraryError && premiumLibraryGuides.length === 0 && (
               <div className="native-guide-empty" role="status">
-                <Icon name="book" size={30} />
+                <Icon name="book-open" size={30} />
                 <strong>Материалы пока недоступны</strong>
                 <p>Попробуйте обновить раздел немного позже.</p>
               </div>
@@ -269,7 +338,27 @@ export default function LibraryPage() {
           </>
         )}
       </div>
+
+      {noticeOpen && premiumLibraryNotice && (
+        <div className="library-notice-scrim" role="presentation" onClick={() => setNoticeOpen(false)}>
+          <section className="library-notice-sheet" role="dialog" aria-modal="true" aria-labelledby="library-notice-title" onClick={(event) => event.stopPropagation()}>
+            <div className="library-notice-grabber" />
+            <div className="library-notice-sheet-heading">
+              <span className="library-notice-sheet-icon"><Icon name="info" size={21} /></span>
+              <button type="button" aria-label="Закрыть" onClick={() => setNoticeOpen(false)}>×</button>
+            </div>
+            <h3 id="library-notice-title">{premiumLibraryNotice.title || 'Важное обновление по выдаче DV-виз'}</h3>
+            <p>{premiumLibraryNotice.text}</p>
+            <span className="library-notice-sheet-date">{premiumLibraryNotice.date}</span>
+            {premiumLibraryNotice.sourceUrl && (
+              <a href={premiumLibraryNotice.sourceUrl} target="_blank" rel="noreferrer noopener">
+                {premiumLibraryNotice.sourceLabel || 'Официальное уведомление Госдепартамента'} ↗
+              </a>
+            )}
+            <button type="button" className="library-notice-sheet-close" onClick={() => setNoticeOpen(false)}>Понятно</button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
-

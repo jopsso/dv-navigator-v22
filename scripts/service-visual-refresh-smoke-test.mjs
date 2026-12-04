@@ -21,7 +21,14 @@ const photoVision = read('lib/photo-vision.mjs');
 const legacyCss = read('app/globals.css');
 
 assert.match(library, /guide-reader-toolbar--compact/);
-assert.match(library, /guide-checklist--modern/);
+assert.doesNotMatch(library, /guide-checklist--modern|CHECKLIST_PREFIX|toggleChecklistStep/,
+  'Library guide reader must use shared application checklists rather than a detached article checklist');
+assert.match(library, /guide-reader-current-chapter/);
+assert.match(library, /guide-reader-toc-sheet/);
+assert.match(library, /guide-reader-font-popover/);
+assert.match(library, /guide-reading-progress-top/);
+assert.match(library, /guide-chapter-action/);
+assert.match(library, /guide-reader-next-guide-card/);
 assert.match(library, /guide-reader-finish-actions/);
 assert.match(profile, /native-profile-icon-blue[\s\S]*?<Icon name="shield" size=\{19\} \/>[\s\S]*?<strong>Уровень доступа<\/strong>/);
 assert.match(eligibility, /service-workspace--eligibility/);

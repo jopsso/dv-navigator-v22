@@ -9,23 +9,22 @@ const DARK = {
 
 const ARTICLE_FIXTURE = [
   '<main id="top" class="guide-reader-page" style="--guide-font-size:18px">',
-  '<div class="guide-reading-progress-top"><span style="width:42%"></span></div>',
-  '<header class="guide-reader-toolbar guide-reader-toolbar--compact"><a class="guide-reader-back">← Библиотека</a><div class="guide-reader-toolbar-actions"><div class="guide-font-controls"><button>A−</button><span>18px</span><button>A+</button></div></div></header>',
-  '<article class="guide-reader-article">',
-  '<div class="guide-reader-kicker">DV NAVIGATOR LIBRARY · 01 · ДОКУМЕНТЫ</div>',
+  '<header class="guide-reader-toolbar guide-reader-toolbar--compact">',
+  '<a class="guide-reader-back">‹ Библиотека</a><div class="guide-reader-current-chapter">Сначала определите, какие документы нужны именно вам</div>',
+  '<div class="guide-reader-toolbar-actions"><button class="guide-reader-icon-button">☷</button><button class="guide-reader-icon-button guide-reader-aa-button">Аа</button></div>',
+  '<div class="guide-reading-progress-top"><span style="width:42%"></span></div></header>',
+  '<article class="guide-reader-article"><div class="guide-reader-kicker">DV NAVIGATOR LIBRARY · 05 · ДОКУМЕНТЫ</div>',
   '<h1>Полное руководство по документам DV</h1>',
   '<p class="guide-reader-summary">Как составить персональную папку документов и сверить требования.</p>',
-  '<div class="guide-reader-meta"><span>◷ 12 мин. чтения</span><span>Проверено 27.11.2026</span><span>Руководство 1 из 4</span></div>',
-  '<details open class="guide-reader-notice"><summary class="guide-reader-notice-toggle"><strong>Важное обновление по выдаче DV-виз</strong><span>Подробнее ⌄</span></summary><div class="guide-reader-notice-content"><p>Проверьте официальное уведомление перед расходами.</p><small>Проверено · <a href="https://travel.state.gov">Официальное уведомление ↗</a></small></div></details>',
-  '<div class="guide-reader-actions-row"><button class="guide-toc-trigger">☷ Оглавление <span>1/5</span></button><button class="guide-continue-button">Перейти к закладке ↓</button></div>',
-  '<nav class="guide-reader-toc"><strong>Содержание руководства</strong><button class="active"><span>01</span>Сначала определите, какие документы нужны именно вам</button><button><span>02</span>Свидетельство о рождении</button></nav>',
-  '<section class="guide-checklist guide-checklist--modern"><div class="guide-checklist-heading"><div><span class="guide-reader-kicker">ПЕРСОНАЛЬНАЯ ПОДГОТОВКА</span><h2>Мой чек-лист</h2></div><strong>2/5</strong></div><div class="guide-checklist-track"><span style="width:40%"></span></div><p class="guide-checklist-help">Отмечайте выполненные пункты.</p><div class="guide-checklist-items"><label class="guide-checklist-item is-done"><input type="checkbox" checked><span>Проверьте требования по стране.</span></label><label class="guide-checklist-item"><input type="checkbox"><span>Подготовьте оригиналы документов.</span></label></div></section>',
-  '<div class="guide-reader-chapters"><section class="guide-reader-chapter" data-guide-section><div class="guide-chapter-number">ГЛАВА 01</div><h2>Сначала определите, какие документы нужны именно вам</h2><p>Универсального одинакового набора для всех стран нет. Перечень зависит от вашей семейной истории и требований консульства.</p><p>Откройте <a href="https://travel.state.gov">официальную таблицу Госдепартамента</a> и сверьте требования.</p><ul><li>Сделайте отдельную строку для каждого заявителя.</li><li>Запишите, где документ выдаётся и нужен ли перевод.</li></ul><aside class="guide-reader-callout warning"><strong>Важно о KCC</strong><p>Следуйте конкретным официальным инструкциям.</p></aside><button class="guide-chapter-top">↑ К началу руководства</button></section></div>',
-  '<section class="guide-reader-sources-panel"><span class="guide-reader-kicker">ПЕРВОИСТОЧНИКИ</span><h2>Официальные материалы</h2><p>Сверяйте требования с актуальными инструкциями.</p><a href="https://travel.state.gov">Госдепартамент <span>↗</span></a></section>',
-  '<aside class="guide-reader-disclaimer">Это информационный материал, а не юридическая консультация.</aside>',
-  '<section class="guide-reader-finish"><span class="guide-reader-kicker">ВАШ ПРОГРЕСС</span><h2>Закончили чтение?</h2><p>Отметка сохраняется на этом устройстве.</p><div class="guide-reader-finish-actions"><button class="guide-bookmark-button">Сохранить место</button><button class="guide-print-button">Сохранить PDF</button></div><button class="guide-reader-primary is-complete">✓ Прочитано</button></section>',
-  '<nav class="guide-reader-next-prev"><a><small>← Предыдущее</small><strong>Предыдущее руководство</strong></a><a><small>Следующее →</small><strong>Следующее руководство</strong></a></nav>',
-  '</article><a class="guide-reader-floating-top" href="#top">↑</a></main>',
+  '<div class="guide-reader-meta"><span>12 мин. чтения</span><span>Проверено 04.12.2026</span><span>Руководство 5 из 8</span></div>',
+  '<div class="guide-reader-chapters"><section class="guide-reader-chapter" data-guide-section><div class="guide-chapter-number">ГЛАВА 01</div>',
+  '<h2>Сначала определите, какие документы нужны именно вам</h2><p>Универсального одинакового набора для всех стран нет.</p>',
+  '<aside class="guide-reader-callout warning"><strong>Важно о KCC</strong><p>Следуйте конкретным официальным инструкциям.</p></aside>',
+  '<a class="guide-chapter-action"><span>Отметить собранные документы в «Документах»</span><span>›</span></a></section></div>',
+  '<section class="guide-reader-sources-panel"><h2>Официальные материалы</h2><a>Госдепартамент</a></section>',
+  '<section class="guide-reader-finish"><h2>Закончили чтение?</h2><button class="guide-reader-primary is-complete">✓ Прочитано</button></section>',
+  '<section class="guide-reader-next-guide-card"><small>СЛЕДУЮЩЕЕ РУКОВОДСТВО</small><a><strong>DS-260: подготовка, заполнение и отправка</strong><small>10 мин. чтения</small></a><button class="guide-reader-back-to-top">Наверх ↑</button></section>',
+  '</article></main>',
 ].join('');
 
 async function loadReaderFixture(page, theme) {
@@ -38,25 +37,19 @@ async function loadReaderFixture(page, theme) {
   await expect(page.locator('.guide-reader-article h1')).toBeVisible();
 }
 
-test('Premium article is fully OLED: toolbar, contents, checklist, callouts and finish actions', async ({ page }) => {
+test('Premium reader uses a compact one-row toolbar and OLED article surfaces', async ({ page }) => {
   await loadReaderFixture(page, 'dark');
-
   await expect(page.locator('.guide-reader-page')).toHaveCSS('background-color', DARK.black);
   await expect(page.locator('.guide-reader-toolbar')).toHaveCSS('background-color', 'rgba(28, 28, 30, 0.94)');
   await expect(page.locator('.guide-reader-article')).toHaveCSS('background-color', DARK.surface);
   await expect(page.locator('.guide-reader-article h1')).toHaveCSS('color', DARK.white);
   await expect(page.locator('.guide-reader-chapter p').first()).toHaveCSS('color', 'rgba(235, 235, 245, 0.88)');
-  await expect(page.locator('.guide-toc-trigger')).toHaveCSS('background-color', DARK.input);
-  await expect(page.locator('.guide-reader-toc')).toHaveCSS('background-color', DARK.surface);
-  await expect(page.locator('.guide-checklist--modern')).toHaveCSS('background-color', DARK.surface);
-  await expect(page.locator('.guide-checklist--modern .guide-checklist-item').first()).toHaveCSS('background-color', 'rgba(10, 132, 255, 0.13)');
-  await expect(page.locator('.guide-checklist--modern .guide-checklist-track')).toHaveCSS('background-color', DARK.input);
-  await expect(page.locator('.guide-reader-callout.warning')).toHaveCSS('background-color', 'rgba(255, 159, 10, 0.12)');
-  await expect(page.locator('.guide-chapter-top')).toHaveCSS('background-color', DARK.input);
-  await expect(page.locator('.guide-reader-sources-panel')).toHaveCSS('background-color', DARK.surface);
-  await expect(page.locator('.guide-reader-finish-actions .guide-print-button')).toHaveCSS('background-color', DARK.input);
-  await expect(page.locator('.guide-reader-primary.is-complete')).toHaveCSS('color', 'rgb(50, 215, 75)');
-
+  await expect(page.locator('.guide-reading-progress-top')).toHaveCSS('height', '2px');
+  await expect(page.locator('.guide-reader-next-guide-card')).toHaveCSS('background-color', DARK.surface);
+  await expect(page.locator('.guide-chapter-action')).toHaveCSS('color', 'rgb(90, 169, 255)');
+  await expect(page.locator('.guide-reader-current-chapter')).toBeVisible();
+  await expect(page.locator('.guide-reader-finish')).toBeVisible();
+  await expect(page.locator('.guide-checklist--modern')).toHaveCount(0);
   const layout = await page.evaluate(() => {
     const content = document.querySelector('.native-app-shell .content-wrap');
     const article = document.querySelector('.guide-reader-article');
@@ -64,6 +57,7 @@ test('Premium article is fully OLED: toolbar, contents, checklist, callouts and 
     return {
       articleRight: article.getBoundingClientRect().right,
       toolbarRight: toolbar.getBoundingClientRect().right,
+      toolbarHeight: toolbar.getBoundingClientRect().height,
       viewportWidth: document.documentElement.clientWidth,
       bodyScrollLocked: getComputedStyle(document.body).overflow === 'hidden',
       contentCanScroll: content.scrollHeight > content.clientHeight,
@@ -71,6 +65,7 @@ test('Premium article is fully OLED: toolbar, contents, checklist, callouts and 
   });
   expect(layout.articleRight).toBeLessThanOrEqual(layout.viewportWidth + 1);
   expect(layout.toolbarRight).toBeLessThanOrEqual(layout.viewportWidth + 1);
+  expect(layout.toolbarHeight).toBeLessThanOrEqual(46);
   expect(layout.bodyScrollLocked).toBe(true);
   expect(layout.contentCanScroll).toBe(true);
 });
@@ -79,7 +74,7 @@ test('article keeps the original readable light theme', async ({ page }) => {
   await loadReaderFixture(page, 'light');
   await expect(page.locator('.guide-reader-article')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('.guide-reader-article h1')).toHaveCSS('color', 'rgb(0, 0, 0)');
-  await expect(page.locator('.guide-toc-trigger')).toHaveCSS('background-color', 'rgb(229, 229, 234)');
+  await expect(page.locator('.guide-reader-next-guide-card')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 test('reader state cards stay readable in OLED before access is available', async ({ page }) => {
