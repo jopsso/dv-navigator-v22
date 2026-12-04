@@ -83,8 +83,12 @@ export default function DvAssistantPanel({
   const selectedCycle = selectedCycleProp || cycle;
   const activeQuotaSnapshot = quotaSnapshot || sharedQuotaSnapshot;
   const planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 };
-  const dailyLimit = Number(activeQuotaSnapshot?.dailyLimit) || planQuotaDefaults[currentPlanId] || (hasPremiumAccess ? 20 : 2);
-  const quotaTypeDefault = currentPlanId === 'solo_season' ? 'lifetime_bonus' : hasPremiumAccess ? 'daily' : 'lifetime';
+  const dailyLimit = Number(activeQuotaSnapshot?.dailyLimit) || (isTelegramMiniApp
+    ? planQuotaDefaults[currentPlanId] || (hasPremiumAccess ? 20 : 2)
+    : hasPremiumAccess ? 20 : 2);
+  const quotaTypeDefault = isTelegramMiniApp
+    ? currentPlanId === 'solo_season' ? 'lifetime_bonus' : hasPremiumAccess ? 'daily' : 'lifetime'
+    : hasPremiumAccess ? 'daily' : 'lifetime';
   const [quotaBlocked, setQuotaBlocked] = useState(activeQuotaSnapshot?.remaining === 0);
   const [quotaUpgradeRequired, setQuotaUpgradeRequired] = useState(activeQuotaSnapshot?.remaining === 0 && ['free', 'solo_season'].includes(currentPlanId));
   const [quotaResetAt, setQuotaResetAt] = useState(activeQuotaSnapshot?.resetsAt || null);
@@ -104,7 +108,11 @@ export default function DvAssistantPanel({
 
   const quotaType = activeQuotaSnapshot?.quotaType || quotaTypeDefault;
   const questionWord = (value) => value === 1 ? 'вопрос' : value >= 2 && value <= 4 ? 'вопроса' : 'вопросов';
-  const remainingLabel = quotaRemaining !== null
+  const remainingLabel = !isTelegramMiniApp
+    ? quotaRemaining !== null
+      ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов'
+      : 'До ' + dailyLimit + ' вопросов в сутки'
+    : quotaRemaining !== null
     ? quotaType === 'daily'
       ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов сегодня'
       : quotaType === 'lifetime_bonus'
