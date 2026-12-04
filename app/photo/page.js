@@ -1481,6 +1481,20 @@ export default function PhotoPage() {
       </button>
     </div>
   )}
+  {isTelegramMiniApp && currentPlanId === 'solo_season' && (
+    <div className="dv-photo-profile-slots" aria-label="Место для проверки фото">
+      <div className="dv-photo-profile-slots-heading">
+        <strong>Места для фото</strong>
+        <span>1 из 1 · основной заявитель</span>
+      </div>
+      <div className="dv-photo-profile-slots-list">
+        <button type="button" aria-pressed="true"><span>Заявитель</span></button>
+        <button type="button" className="is-add" onClick={() => openMainPaywall({ trigger: 'photo_export' })}>
+          <span>+ Добавить супруга или ребёнка</span><Icon name="lock" size={12} />
+        </button>
+      </div>
+    </div>
+  )}
   {isTelegramMiniApp && ['family_season', 'winner_60d', 'agency_pack_25'].includes(currentPlanId) && (
     <div className="dv-photo-profile-slots" aria-label="Места для проверки фото">
       <div className="dv-photo-profile-slots-heading">
