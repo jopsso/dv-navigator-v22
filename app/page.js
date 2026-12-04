@@ -276,7 +276,7 @@ export default function HomePage() {
           <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
         </div>
         <h2 id="home-cycle-title" className="home-visually-hidden">Статус регистрации DV-2027</h2>
-        <p className="home-cycle-summary">{cycleStatusSummary}</p>
+        <p className="home-cycle-summary t-callout">{cycleStatusSummary}</p>
         {cycleVerificationFresh && cycleVerifiedAt && (
           <small className="home-cycle-verified">Проверено {cycleVerifiedAt.toLocaleDateString('ru-RU')}</small>
         )}
@@ -318,7 +318,7 @@ export default function HomePage() {
 
       <section className="home-progress-card" aria-labelledby="home-progress-title">
         <div className="home-section-heading">
-          <h2 id="home-progress-title" className="t-title-sm">Сборка заявки {ACTIVE_PROGRAM_CYCLE}</h2>
+          <h2 id="home-progress-title" className="t-title-lg">Сборка заявки {ACTIVE_PROGRAM_CYCLE}</h2>
           <strong className="t-caption t-num">{progress.completedCount} из {progress.total} · {progress.progressPercent}%</strong>
         </div>
         <div className="home-progress-track" role="progressbar" aria-label="Готовность заявки" aria-valuenow={progress.progressPercent} aria-valuemin="0" aria-valuemax="100">
@@ -386,7 +386,7 @@ export default function HomePage() {
               <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
               <h2>Подготовьте всю семью к DV-2027 в одном месте</h2>
               <p>До 8 профилей, 20 вопросов к AI-помощнику в сутки и все руководства по подготовке и этапу после отбора.</p>
-              <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
+              <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small>на сезон · до 8 профилей</small></div>
               <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
             </>
           ) : (
@@ -402,7 +402,7 @@ export default function HomePage() {
 
       <section className="home-news-section" aria-labelledby="home-news-title">
         <div className="home-section-heading">
-          <h2 id="home-news-title">Актуальное по {ACTIVE_PROGRAM_CYCLE}</h2>
+          <h2 id="home-news-title" className="t-title-sm">Актуальное по {ACTIVE_PROGRAM_CYCLE}</h2>
           <button type="button" className="home-news-all" onClick={() => navigate('/news')}>Все <Icon name="chevron-right" size={16} /></button>
         </div>
         <div className="home-news-group">
