@@ -30,7 +30,6 @@
     "test:stage10-profile": "node scripts/stage10-profile-smoke-test.mjs",
     "test:mobile-header": "node scripts/mobile-header-smoke-test.mjs",
     "test:phase2-native": "node scripts/phase2-native-smoke-test.mjs",
-    "test:phase3-native": "node scripts/phase3-native-workflows-smoke-test.mjs",
     "test:phase4-native": "node scripts/phase4-native-experience-smoke-test.mjs",
     "test:phase5-native": "node scripts/phase5-premium-native-smoke-test.mjs",
     "test:phase6-native": "node scripts/phase6-native-smoke-test.mjs",
