@@ -87,7 +87,7 @@ export default function ProfilePage() {
   const [documentProfile, setDocumentProfile] = useState(null);
   const [preparedPhotos, setPreparedPhotos] = useState([]);
   const [remindersEnabled, setRemindersEnabled] = useState(false);
-  const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(false);
+  const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(null);
   const [activeSheet, setActiveSheet] = useState(null);
 
   const greeting = displayName?.trim()
@@ -574,7 +574,7 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      {session && !isTelegramMiniApp && (
+      {session && isTelegramMiniApp === false && (
         <section className="profile-v2-section profile-v2-signout-section" aria-label="Выход из аккаунта">
           <button type="button" className="profile-v2-signout" onClick={signOut} disabled={loading}>
             Выйти из аккаунта
