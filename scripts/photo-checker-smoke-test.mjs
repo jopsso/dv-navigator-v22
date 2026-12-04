@@ -1170,7 +1170,7 @@ assert.match(photoStylesSource, /\.photo-crop-guide-layer \.photo-guide-eye-zone
   'the eye-height guide must not render as a filled horizontal banner');
 assert.match(photoStylesSource, /\.photo-disclosure>summary/,
   'collapsed report sections must have clear tap targets');
-assert.match(photoStylesSource, /\.photo-preview-wrap \{ display:block;/,
+assert.match(photoStylesSource, /\.photo-preview-wrap\s*\{\s*display:\s*block;/,
   'the single-photo preview wrapper must override the legacy thumbnail grid layout');
 assert.match(photoPageSource, /photoPreviewMode === 'crop' \? 'is-draggable' : 'is-original'/,
   'only the square crop preview should enable image dragging');
