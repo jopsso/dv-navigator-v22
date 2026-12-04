@@ -179,7 +179,7 @@ export default function HomePage() {
     ? String(cycleProgram.summary).trim().slice(0, 520)
     : cyclePublished
       ? 'Последняя ручная проверка статуса была ' + cycleVerifiedAt.toLocaleDateString('ru-RU') + '. До повторной сверки не используйте эту запись как актуальное расписание.'
-      : 'Регистрация DV-2027 пока не открыта. Апелляционный суд приостановил действие предыдущего предписания об открытии регистрации; отдельное ходатайство о предварительном запрете в деле Ivannikov v. Rubio назначено к слушанию на 11 декабря 2026 года. Это не дата старта лотереи.';
+      : 'DV-2027 пока не открыта: прежний судебный приказ об открытии регистрации приостановлен. Слушание по делу Ivannikov v. Rubio — 11 декабря 2026 года; это не дата старта.';
 
   const planLabel = getPlanLabel(isAdmin, currentPlanId);
   const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId);
