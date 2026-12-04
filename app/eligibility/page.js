@@ -451,7 +451,7 @@ export default function EligibilityPage() {
                 />
               </div>
 
-              {eligibilityForm.marriedAtEntry === 'yes' && (
+              {isTelegramMiniApp && eligibilityForm.marriedAtEntry === 'yes' && (
                 <>
                   <label className="native-field">
                     <span>Страна рождения супруга / супруги</span>
