@@ -1461,8 +1461,13 @@ export default function PhotoPage() {
     <p>Подготовьте фотографию для заявки DV — свою или всей семьи.</p>
     {isTelegramMiniApp && hasPhotoPassAccess && (
       <div className="dv-photo-slot-summary" role="status">
-        <span>{currentPlanId === 'agency_pack_25' ? 'Использовано ' + photoProfileUsed + ' из 25 мест' : 'Участники: ' + photoProfileUsed + ' из ' + photoProfileLimit}</span>
+        <span>{currentPlanId === 'agency_pack_25' ? 'Использовано ' + photoProfileUsed + ' из ' + photoProfileLimit + ' мест' : 'Участники: ' + photoProfileUsed + ' из ' + photoProfileLimit}</span>
         <small>{currentPlanId === 'solo_season' ? 'Экспорт без ограничений для основного заявителя' : currentPlanId === 'agency_pack_25' ? 'Клиентские профили агентства' : 'Семейные профили на весь сезон'}</small>
+        {currentPlanId === 'agency_pack_25' && photoProfileUsed >= photoProfileLimit && (
+          <button type="button" className="dv-photo-agency-topup" onClick={() => openAgencyPaywall()}>
+            Докупить пакет 25 мест · 2 499 ⭐
+          </button>
+        )}
       </div>
     )}
   </div>
