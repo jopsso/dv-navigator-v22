@@ -43,6 +43,13 @@ export async function POST(request) {
   if (programError) return json({ ok: false, error: 'Unable to verify published program status' }, 500);
   if (!program) return json({ ok: true, skipped: true, reason: 'DV-2027 opening has not been officially confirmed and published' });
 
+  let officialHost = false;
+  try {
+    const source = new URL(String(program.official_url || ''));
+    officialHost = source.protocol === 'https:' && source.hostname.toLowerCase().endsWith('.gov');
+  } catch {}
+  if (!officialHost) return json({ ok: true, skipped: true, reason: 'The published opening does not have a verified HTTPS .gov source' });
+
   const { data: profiles, error: profilesError } = await admin
     .from('user_profiles')
     .select('id')
@@ -96,9 +103,8 @@ export async function POST(request) {
 
   if (deliveryError) return json({ ok: false, error: 'Unable to load queued deliveries' }, 500);
 
-  let sent = 0;
-  let failed = 0;
   let skipped = 0;
+  const claimedDeliveries = [];
 
   for (const delivery of deliveries || []) {
     const { data: stillSubscribed, error: subscriptionError } = await admin
@@ -141,7 +147,10 @@ export async function POST(request) {
       skipped += 1;
       continue;
     }
+    claimedDeliveries.push({ ...claimed, attempt: nextAttempt });
+  }
 
+  const outcomes = await Promise.all(claimedDeliveries.map(async claimed => {
     try {
       await callTelegram('sendMessage', {
         chat_id: claimed.telegram_id,
@@ -149,36 +158,51 @@ export async function POST(request) {
           'Госдепартамент официально подтвердил открытие регистрации DV-2027.',
           'Проверьте условия и подайте анкету только через официальный сайт dvprogram.state.gov.',
           'Не отправляйте паспортные данные посредникам и проверяйте адрес сайта перед оплатой регистрационного сбора.',
-        ].join('\n\n'),
+        ].join('\\n\\n'),
         reply_markup: {
           inline_keyboard: [[
             { text: 'Официальная регистрация', url: 'https://dvprogram.state.gov/' },
             { text: 'Открыть DV Navigator', web_app: { url: 'https://dv-navigator-v22.vercel.app' } },
           ]],
         },
-      }, { timeoutMs: 2500 });
-      await admin.from(DELIVERY_TABLE)
-        .update({ status: 'sent', sent_at: new Date().toISOString(), claimed_at: null, last_error: null, updated_at: new Date().toISOString() })
-        .eq('cycle', ACTIVE_PROGRAM_CYCLE)
-        .eq('user_id', delivery.user_id);
-      sent += 1;
+      }, { timeoutMs: 3500 });
+
+      const timestamp = new Date().toISOString();
+      await Promise.all([
+        admin.from(DELIVERY_TABLE)
+          .update({ status: 'sent', sent_at: timestamp, claimed_at: null, last_error: null, updated_at: timestamp })
+          .eq('cycle', ACTIVE_PROGRAM_CYCLE)
+          .eq('user_id', claimed.user_id),
+        admin.from('user_profiles')
+          .update({ dv_alerts_enabled: false, updated_at: timestamp })
+          .eq('id', claimed.user_id),
+      ]);
+      return 'sent';
     } catch (error) {
       const message = String(error?.message || 'Telegram delivery failed').slice(0, 450);
       const permanentlyUnavailable = /bot was blocked|chat not found|user is deactivated|bot can't initiate/i.test(message);
+      const timestamp = new Date().toISOString();
       await admin.from(DELIVERY_TABLE)
         .update({
           status: 'failed',
           claimed_at: null,
-          attempts: permanentlyUnavailable ? MAX_ATTEMPTS : nextAttempt,
+          attempts: permanentlyUnavailable ? MAX_ATTEMPTS : claimed.attempt,
           last_error: message,
-          updated_at: new Date().toISOString(),
+          updated_at: timestamp,
         })
         .eq('cycle', ACTIVE_PROGRAM_CYCLE)
-        .eq('user_id', delivery.user_id);
-      failed += 1;
+        .eq('user_id', claimed.user_id);
+      if (permanentlyUnavailable) {
+        await admin.from('user_profiles')
+          .update({ dv_alerts_enabled: false, updated_at: timestamp })
+          .eq('id', claimed.user_id);
+      }
+      return 'failed';
     }
-  }
+  }));
 
+  const sent = outcomes.filter(value => value === 'sent').length;
+  const failed = outcomes.filter(value => value === 'failed').length;
   const { count: pendingCount } = await admin.from(DELIVERY_TABLE)
     .select('user_id', { count: 'exact', head: true })
     .eq('cycle', ACTIVE_PROGRAM_CYCLE)
