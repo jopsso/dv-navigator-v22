@@ -619,7 +619,7 @@ export default function EligibilityPage() {
                 <div className="eligibility-spouse-entry-heading">
                   <span className="eligibility-spouse-entry-icon"><Icon name="users" size={19} /></span>
                   <div>
-                    <strong>Удвойте возможность отбора в DV-2027</strong>
+                    <strong>Удвойте шанс на выигрыш в DV-2027</strong>
                     <p>Каждый из супругов может подать собственную анкету, если сам соответствует требованиям программы. В каждой анкете нужно указать второго супруга и всех требуемых детей.</p>
                   </div>
                 </div>
