@@ -354,9 +354,19 @@ begin
     into v_daily_used, v_reset_at
   from public.dv_user_entitlements e
   where e.user_id = p_user_id
-    and e.plan_id = p_plan_id
     and e.starts_at <= now()
     and e.expires_at > now()
+    and (
+      e.plan_id = p_plan_id
+      or (
+        e.plan_id is null
+        and (
+          (p_plan_id = 'legacy_photo_pass' and e.tier = 'photo_pass')
+          or (p_plan_id = 'legacy_premium' and e.tier = 'premium')
+          or (p_plan_id = 'legacy_winner_plus' and e.tier = 'winner_plus')
+        )
+      )
+    )
   for update;
 
   if not found then
@@ -374,7 +384,18 @@ begin
            ai_reset_at = v_reset_at,
            ai_quota_limit = p_quota_limit,
            updated_at = now()
-     where user_id = p_user_id and plan_id = p_plan_id;
+     where user_id = p_user_id
+       and (
+         plan_id = p_plan_id
+         or (
+           plan_id is null
+           and (
+             (p_plan_id = 'legacy_photo_pass' and tier = 'photo_pass')
+             or (p_plan_id = 'legacy_premium' and tier = 'premium')
+             or (p_plan_id = 'legacy_winner_plus' and tier = 'winner_plus')
+           )
+         )
+       );
 
     return query select false, v_daily_used, 0, v_reset_at;
     return;
@@ -386,7 +407,18 @@ begin
          ai_quota_limit = p_quota_limit,
          ai_reset_at = v_reset_at,
          updated_at = now()
-   where user_id = p_user_id and plan_id = p_plan_id;
+   where user_id = p_user_id
+     and (
+       plan_id = p_plan_id
+       or (
+         plan_id is null
+         and (
+           (p_plan_id = 'legacy_photo_pass' and tier = 'photo_pass')
+           or (p_plan_id = 'legacy_premium' and tier = 'premium')
+           or (p_plan_id = 'legacy_winner_plus' and tier = 'winner_plus')
+         )
+       )
+     );
 
   return query select true, v_daily_used, greatest(p_quota_limit - v_daily_used,0), v_reset_at;
 end;
