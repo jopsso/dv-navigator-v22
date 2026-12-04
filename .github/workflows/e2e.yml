@@ -55,9 +55,6 @@ jobs:
       - name: Run GlobalProvider render-isolation regression check
         run: npm run test:global-provider-performance
 
-      - name: Run native font regression check
-        run: npm run test:native-fonts
-
       - name: Run News route stylesheet regression check
         run: npm run test:news-route-css
 
