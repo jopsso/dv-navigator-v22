@@ -1,84 +1,56 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const read = (path) => fs.readFileSync(path, 'utf8');
+const read = path => fs.readFileSync(path, 'utf8');
 const page = read('app/profile/page.js');
-const css = read('app/design-system.css');
-const shell = read('app/components/NativeShell.js');
-const e2e = read('e2e/journey.spec.mjs');
+const css = read('app/profile/profile.css');
+const provider = read('app/GlobalProvider.js');
+const assistantPage = read('app/assistant/page.js');
+const assistant = read('app/components/DvAssistantPanel.js');
+const eligibility = read('app/eligibility/page.js');
 const packageJson = JSON.parse(read('package.json'));
 
 const checks = [
-  ['Profile renders one integrated iOS large title',
-    (page.match(/className="wizard-header-native fade-slide-up"/g) || []).length === 1 &&
-    page.includes('<h2>Мой профиль</h2>') &&
-    !page.includes('className="native-title"')],
-  ['Profile uses semantic Settings sections and grouped list surfaces',
-    page.includes('native-profile-section-label') &&
-    page.includes('native-profile-identity-group') &&
-    page.includes('ПОДПИСКИ И ЛИМИТЫ') &&
-    page.includes('ПОДДЕРЖКА И ИНФОРМАЦИЯ') &&
-    css.includes('.native-profile-page .native-list-group') &&
-    css.includes('border-radius: 20px;') &&
-    css.includes('box-shadow: none;')],
-  ['Account identity keeps Telegram username and a borderless premium avatar',
-    page.includes('telegramUser?.username') &&
-    page.includes('profile-avatar-large') &&
-    css.includes('.native-profile-page .profile-avatar-large') &&
-    css.includes('background: linear-gradient(135deg, #0A84FF 0%, #0058DD 100%);') &&
-    css.includes('box-shadow: none;')],
-  ['Guest Telegram authentication remains available and disabled when unavailable',
-    page.includes('onClick={loginWithTelegram}') &&
-    page.includes('disabled={loading || !supabaseConfigured}') &&
-    page.includes('signInWithTelegram(supabase)')],
-  ['Display-name save flow keeps controlled input, length limit and Supabase update',
-    page.includes('onSubmit={saveProfile}') &&
-    page.includes('value={displayName}') &&
-    page.includes('slice(0, 80)') &&
-    page.includes("supabase.from('user_profiles').upsert")],
-  ['Subscription level and entitlement expiry remain visible',
-    page.includes('latestEntitlementExpiry') &&
-    page.includes('hasWinnerPlusAccess') &&
-    page.includes('hasPremiumAccess') &&
-    page.includes('Действует до')],
-  ['Personal route and accessible progress remain intact',
-    page.includes('personalJourney.stageTitle') &&
-    page.includes('aria-label="Прогресс маршрута"') &&
-    page.includes('aria-valuenow={personalJourney.progress}')],
-  ['AI quota still displays the returned snapshot and daily limit fallback',
-    page.includes('aiQuotaSnapshot?.remaining') &&
-    page.includes('До 15 вопросов в сутки')],
-  ['Reader size control retains bounds, haptics and local persistence',
-    page.includes('adjustReaderScale(-0.1)') &&
-    page.includes('adjustReaderScale(0.1)') &&
-    page.includes("window.localStorage.setItem('dv-navigator-reader-scale', '1')") &&
-    page.includes('readerScale <= 0.9') &&
-    page.includes('readerScale >= 1.25')],
-  ['Admin links remain conditional on verified admin access',
-    page.includes('!accessLoading && isAdmin') &&
-    page.includes('href="/admin"') &&
-    page.includes('href="/admin/payments"')],
-  ['Privacy, terms and manual account deletion support links remain present',
-    page.includes('href="/privacy"') &&
-    page.includes('href="/terms"') &&
-    page.includes('https://t.me/dvn_support')],
-  ['Sign-out remains wired to the real Supabase sign-out action',
-    page.includes('className="native-list-item native-profile-signout"') &&
-    page.includes('onClick={signOut}') &&
-    page.includes('supabase.auth.signOut()')],
-  ['Sign-out uses a restrained red text row rather than a large destructive banner',
-    css.includes('.native-profile-signout > strong') &&
-    css.includes('color: var(--danger);') &&
-    css.includes('background: transparent;') &&
-    css.includes('min-height: 58px;')],
-  ['Profile keeps its tab-dock-only route layout',
-    (() => {
-      const routeList = shell.split("className={'content-wrap ' + (")[1]?.split('].includes(currentRoute)')[0] || '';
-      return Boolean(routeList && !routeList.includes("'profile'") && routeList.includes("'premium'"));
-    })()],
-  ['The Profile UI regression suite runs before the production build',
-    packageJson.scripts.build.includes('npm run test:profile-ui') &&
-    packageJson.scripts['test:profile-ui'] === 'node scripts/profile-page-smoke-test.mjs'],
+  ['Profile uses a single large title and its own responsive stylesheet',
+    page.includes('<h1>Профиль</h1>') && page.includes("import './profile.css'") && css.includes('.profile-v2-header h1')],
+  ['Account identity is one compact card with a 56px avatar and an Admin pill',
+    page.includes('profile-v2-user-card') && page.includes('profile-v2-avatar') && css.includes('width: 56px;') && page.includes('profile-v2-badge is-admin')],
+  ['Name editing is inline and only shows save controls while editing',
+    page.includes('editingName') && page.includes('Изменить имя') && page.includes('onSubmit={saveProfile}') && page.includes('Сохранить')],
+  ['The old technical access row and oversized reader settings are gone',
+    !page.includes('Уровень доступа') && !page.includes('До 15 вопросов') && !page.includes('Размер текста в библиотеке') && !page.includes('readerScale')],
+  ['Tariff card reflects actual entitlement tiers and active expiration',
+    page.includes('getPlanTitle') && page.includes("item?.tier === 'premium'") && page.includes('latestEntitlementExpiry') && page.includes('Управлять тарифом')],
+  ['AI assistant quota uses the current daily limit and a same-day returned snapshot',
+    page.includes('const dailyLimit = hasPremiumAccess ? 20 : 2') && page.includes('aiQuotaSnapshot?.remaining') && page.includes('Осталось ') && page.includes('До ' + "' + dailyLimit")],
+  ['Photo access clearly distinguishes single-user and family access',
+    page.includes('Семейный доступ · до 6 человек') && page.includes('Одиночный режим') && page.includes('Проверка фото')],
+  ['Preparation card mirrors the five real preparation criteria',
+    page.includes('const completion = [eligibilityReady, passportReady, familyReady, photosReady, feeReady]') && page.includes('completion.length') && page.includes('из 5 шагов') && page.includes('Сборка заявки ·')],
+  ['Journey progress reads the same cloud checklist and local photo/document data as My Plan',
+    page.includes("from('user_checklist_items')") && page.includes("from('user_eligibility_checks')") && page.includes('readDocumentVaultProfile()') && page.includes('readPreparedPhotoEntries()')],
+  ['Default DV cycle is persisted centrally and shared by profile, eligibility and AI',
+    provider.includes("dv-navigator-selected-cycle-v1") && provider.includes('selectedCycle,') && assistantPage.includes('onCycleChange={setSelectedCycle}') && assistant.includes('onCycleChange?.(event.target.value)') && eligibility.includes('setSelectedCycle(value)')],
+  ['Cycle selector offers the same supported cycles across the application',
+    page.includes("['DV-2026', 'DV-2027', 'DV-2028']") && eligibility.includes('<option value="DV-2026">DV-2026</option>') && assistant.includes('<option value="DV-2028">DV-2028</option>')],
+  ['Reminder preference is persisted locally without promising Telegram push delivery',
+    page.includes('REMINDERS_STORAGE_KEY') && page.includes('localStorage.setItem(REMINDERS_STORAGE_KEY') && page.includes('не включает push-уведомления Telegram')],
+  ['Local vault cleanup removes private device data but preserves cloud checklist progress',
+    page.includes('DOCUMENT_VAULT_STORAGE_KEY') && page.includes('PREPARATION_CONFIRMATION_KEY') && page.includes('PREPARED_PHOTOS_KEY') && page.includes('clearPreparedPhotos()') && page.includes('Облачный прогресс плана сохранён')],
+  ['Account management sheet separates local cleanup and profile-deletion request',
+    page.includes("setActiveSheet('account')") && page.includes("setActiveSheet('vault')") && page.includes('deletionRequestUrl') && page.includes('https://t.me/dvn_support?text=')],
+  ['Admin management sits after support and before legal information',
+    page.indexOf('aria-label="Поддержка"') < page.indexOf('aria-label="Администрирование"') && page.indexOf('aria-label="Администрирование"') < page.indexOf('aria-label="Правовая информация и аккаунт"')],
+  ['Admin pages remain gated by a verified admin role',
+    page.includes('!accessLoading && isAdmin') && page.includes('href="/admin"') && page.includes('href="/admin/payments"')],
+  ['Sign-out is shown only for standalone web sessions',
+    page.includes('session && !isTelegramMiniApp') && page.includes('window.Telegram?.WebApp?.initData') && page.includes('supabase.auth.signOut()')],
+  ['Legal footer contains the independent-service disclaimer and version',
+    page.includes('не связанный с Госдепартаментом США. Версия 1.0') && page.includes('href="/privacy"') && page.includes('href="/terms"')],
+  ['Grouped-list separators, iOS toggle and dark theme are styled consistently',
+    css.includes('left: 60px;') && css.includes('.profile-v2-switch') && css.includes('html[data-dv-theme="dark"]') && css.includes('@media (max-width: 700px)')],
+  ['The Profile regression suite runs before the production build',
+    packageJson.scripts.build.includes('npm run test:profile-ui') && packageJson.scripts['test:profile-ui'] === 'node scripts/profile-page-smoke-test.mjs'],
 ];
 
 let failed = 0;
@@ -86,5 +58,5 @@ for (const [label, passed] of checks) {
   console.log((passed ? 'PASS ' : 'FAIL ') + label);
   if (!passed) failed += 1;
 }
-console.log((checks.length - failed) + '/15 Profile UI checks passed.');
+console.log((checks.length - failed) + '/' + checks.length + ' Profile UI checks passed.');
 if (failed) process.exit(1);
