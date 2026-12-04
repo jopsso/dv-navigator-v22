@@ -27,9 +27,9 @@ const NEWS_ITEMS = [
   },
   {
     id: 'passport-fee-rules',
-    title: 'Новые требования: паспортные данные, скан страниц и сбор $1',
+    title: 'Новые требования: действующий паспорт и сбор $1',
     meta: 'Правила DV-2027 · Важно',
-    summary: 'Для официальной анкеты требуется действующий паспорт и скан биографической и подписной страниц, если не применяется исключение. Сбор за регистрацию — $1. В DV Navigator сканы не загружаются.',
+    summary: 'Для официальной анкеты требуется действующий паспорт; регистрационный сбор составляет $1. Данные и документы для подготовки заявки в DV Navigator остаются на устройстве и не загружаются в приложение.',
     href: 'https://www.govinfo.gov/content/pkg/FR-2026-03-11/html/2026-04737.htm',
     external: true,
     secondaryHref: 'https://www.govinfo.gov/content/pkg/FR-2025-09-16/html/2025-17851.htm',
@@ -87,6 +87,7 @@ export default function HomePage() {
   const [preparedPhotos, setPreparedPhotos] = useState([]);
   const [checkedTasks, setCheckedTasks] = useState([]);
   const [eligibilityHistory, setEligibilityHistory] = useState([]);
+  const [cycleProgram, setCycleProgram] = useState(null);
   const [loadingProgress, setLoadingProgress] = useState(false);
   const [alertBusy, setAlertBusy] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
@@ -103,6 +104,20 @@ export default function HomePage() {
       unsubscribeDocuments();
       unsubscribePreparation();
     };
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    supabase.from('dv_programs')
+      .select('cycle,status,status_label,summary,official_url,is_published,last_verified_at')
+      .eq('cycle', ACTIVE_PROGRAM_CYCLE)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (active && !error) setCycleProgram(data || null);
+      })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -146,6 +161,25 @@ export default function HomePage() {
     preparedPhotos,
     latestEligibility,
   }), [documentProfile, checkedTasks, preparedPhotos, latestEligibility]);
+
+  const cycleVerifiedAt = cycleProgram?.last_verified_at ? new Date(cycleProgram.last_verified_at) : null;
+  const cycleVerificationAge = cycleVerifiedAt && Number.isFinite(cycleVerifiedAt.getTime())
+    ? Date.now() - cycleVerifiedAt.getTime()
+    : Number.POSITIVE_INFINITY;
+  const cyclePublished = cycleProgram?.is_published === true && Boolean(cycleVerifiedAt);
+  const cycleVerificationFresh = cyclePublished
+    && cycleVerificationAge >= 0
+    && cycleVerificationAge <= 7 * 24 * 60 * 60 * 1000;
+  const cycleStatusLabel = cycleVerificationFresh
+    ? cycleProgram.status_label || 'Статус подтверждён'
+    : cyclePublished
+      ? 'Требуется повторная проверка'
+      : 'Ожидаем окно подачи';
+  const cycleStatusSummary = cycleVerificationFresh && String(cycleProgram.summary || '').trim()
+    ? String(cycleProgram.summary).trim().slice(0, 520)
+    : cyclePublished
+      ? 'Последняя ручная проверка статуса была ' + cycleVerifiedAt.toLocaleDateString('ru-RU') + '. До повторной сверки не используйте эту запись как актуальное расписание.'
+      : 'Регистрация DV-2027 пока не открыта. Апелляционный суд приостановил действие предыдущего предписания об открытии регистрации; отдельное ходатайство о предварительном запрете в деле Ivannikov v. Rubio назначено к слушанию на 11 декабря 2026 года. Это не дата старта лотереи.';
 
   const planLabel = getPlanLabel(isAdmin, currentPlanId);
   const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId);
@@ -222,13 +256,14 @@ export default function HomePage() {
 
       <section className="home-cycle-card" aria-labelledby="home-cycle-title">
         <div className="home-cycle-card-top">
-          <span className="home-cycle-live-label"><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · Ожидаем окно подачи</span>
+          <span className="home-cycle-live-label"><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · {cycleStatusLabel}</span>
           <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
         </div>
         <h2 id="home-cycle-title" className="home-visually-hidden">Статус регистрации DV-2027</h2>
-        <p className="home-cycle-summary">
-          Регистрация DV-2027 пока не открыта. Апелляционный суд приостановил действие предыдущего предписания об открытии регистрации; отдельное ходатайство о предварительном запрете в деле <em>Ivannikov v. Rubio</em> назначено к слушанию на 11 декабря 2026 года. Это не дата старта лотереи.
-        </p>
+        <p className="home-cycle-summary">{cycleStatusSummary}</p>
+        {cycleVerificationFresh && cycleVerifiedAt && (
+          <small className="home-cycle-verified">Проверено {cycleVerifiedAt.toLocaleDateString('ru-RU')}</small>
+        )}
         <div className="home-cycle-alert-row">
           <div className="home-cycle-alert-copy">
             <strong>Уведомить в Telegram после подтверждения старта DV-2027</strong>
@@ -303,7 +338,7 @@ export default function HomePage() {
             <span className="home-tool-accent"><Icon name="file" size={20} /></span>
             <span className="home-tool-copy">
               <strong>Данные паспорта и ФИО</strong>
-              <small>Латиница без отчества и срок действия · Сканы в DV Navigator не загружаются</small>
+              <small>Латиница без отчества и срок действия · Без загрузки паспортных файлов · Сведения локально на устройстве</small>
             </span>
             <Icon name="chevron-right" size={19} />
           </button>
@@ -323,7 +358,7 @@ export default function HomePage() {
           <>
             <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
             <h2>Новые правила DV-2027: паспорт и сбор $1</h2>
-            <p>Для официальной анкеты нужны данные действующего паспорта и скан биографической и подписной страниц, если нет применимого исключения. Этот скан не загружается в DV Navigator.</p>
+            <p>Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
             <button type="button" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
           </>
         )}
