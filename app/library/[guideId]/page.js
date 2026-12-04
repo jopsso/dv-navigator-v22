@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { Icon } from '../../components/AppUi';
+import { useGlobal } from '../../GlobalProvider';
 
 const POSITION_PREFIX = 'dv-navigator-library-position-';
 const READ_KEY = 'dv-navigator-library-read';
@@ -57,6 +58,7 @@ function renderHighlightedText(value) {
 }
 
 function GuideReaderPage() {
+  const { hasPremiumAccess, openMainPaywall } = useGlobal();
   const params = useParams();
   const guideId = typeof params?.guideId === 'string' ? params.guideId : '';
   const [guide, setGuide] = useState(null);
@@ -181,7 +183,7 @@ function GuideReaderPage() {
       active = false;
       controller.abort();
     };
-  }, [guideId, retry]);
+  }, [guideId, retry, hasPremiumAccess]);
 
   useEffect(() => {
     if (status !== 'ready' || !guideId) return undefined;
@@ -275,7 +277,15 @@ function GuideReaderPage() {
         <span className="guide-reader-state-icon">{status === 'loading' ? '…' : status === 'locked' ? '🔒' : '📖'}</span>
         <h1>{title}</h1>
         <p>{error || (status === 'loading' ? 'Проверяем подписку и загружаем материал.' : 'Проверьте доступ и попробуйте ещё раз.')}</p>
-        {status === 'locked' && <a className="guide-reader-primary" href="/?section=premium">Посмотреть тарифы</a>}
+        {status === 'locked' && (
+          <a
+            className="guide-reader-primary"
+            href="/?section=premium"
+            onClick={(event) => {
+              if (openMainPaywall({ trigger: 'library_lock' })) event.preventDefault();
+            }}
+          >Посмотреть тарифы</a>
+        )}
         {status === 'error' && <button className="guide-reader-primary" type="button" onClick={() => setRetry((value) => value + 1)}>Повторить загрузку</button>}
         {status === 'auth' && <a className="guide-reader-primary" href="https://t.me/DVNavigatorAppBot">Открыть DV Navigator в Telegram</a>}
       </div>
