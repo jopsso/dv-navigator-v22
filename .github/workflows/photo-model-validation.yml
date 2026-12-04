@@ -12,8 +12,6 @@ on:
       - 'public/photo-accessory-inference-worker.js'
       - 'scripts/photo-*.mjs'
       - 'playwright.photo-model.config.mjs'
-      - 'package.json'
-      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
