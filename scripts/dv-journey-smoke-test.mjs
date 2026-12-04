@@ -1,117 +1,124 @@
 import assert from 'node:assert/strict';
-import { buildPreparationJourney, buildWinnerJourney } from '../lib/dv-journey.mjs';
-import { WINNER_STAGE_OPTIONS, WINNER_TASK_GROUPS, WINNER_ALL_TASKS } from '../lib/winner-center.mjs';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
+import { derivePreparationProgress } from '../lib/preparation-progress.mjs';
+import { WINNER_ALL_TASKS } from '../lib/winner-center.mjs';
+import { getWinnerProgress } from '../lib/winner-progress.mjs';
 
-const preparationTasks = [
-  { id: 'eligibility', title: 'Проверка участия', detail: 'Проверьте страну и квалификацию.' },
-  { id: 'passport', title: 'Паспортные требования', detail: 'Сверьте требования цикла.' },
-  { id: 'documents', title: 'Документы', detail: 'Соберите supporting documents.' },
-  { id: 'photo', title: 'Фотография', detail: 'Подготовьте корректную фотографию.' },
-  { id: 'family', title: 'Сведения о семье', detail: 'Проверьте данные членов семьи.' },
-  { id: 'official', title: 'Официальные инструкции', detail: 'Сверьте официальный источник.' },
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(resolve(root, path), 'utf8');
+const now = Date.parse('2026-12-04T12:00:00.000Z');
+
+const completeProfile = {
+  applicant: {
+    firstName: 'IVAN',
+    lastName: 'IVANOV',
+    passportExpiry: '2030-12-31',
+    noPassport: false,
+  },
+  originalChecks: [true],
+  family: [],
+};
+const singleMode = ['family_mode_single', 'application_fee_ready'];
+const fullProgress = derivePreparationProgress({
+  documentProfile: completeProfile,
+  checkedIds: singleMode,
+  preparedPhotos: [{ participantId: 'applicant' }],
+  latestEligibility: { overall_status: 'pass', cycle: ACTIVE_PROGRAM_CYCLE },
+  now,
+});
+assert.deepEqual(fullProgress.completion, [true, true, true, true, true]);
+assert.equal(fullProgress.progressPercent, 100);
+assert.equal(fullProgress.completedCount, 5);
+assert.equal(fullProgress.nextStep, null);
+
+// Empty profiles begin with eligibility; an old-cycle result never carries over.
+const emptyProgress = derivePreparationProgress({ now });
+assert.equal(emptyProgress.nextStep.route, '/eligibility');
+const staleCycle = derivePreparationProgress({
+  documentProfile: completeProfile,
+  checkedIds: singleMode,
+  preparedPhotos: [{ participantId: 'applicant' }],
+  latestEligibility: { overall_status: 'pass', cycle: 'DV-2026' },
+  now,
+});
+assert.equal(staleCycle.eligibilityIsReady, false);
+assert.equal(staleCycle.nextStep.route, '/eligibility');
+
+// Passport readiness and family review remain independent checklist milestones.
+const missingPassport = derivePreparationProgress({
+  documentProfile: { ...completeProfile, applicant: { ...completeProfile.applicant, passportExpiry: '2020-01-01' } },
+  checkedIds: [...singleMode],
+  preparedPhotos: [{ participantId: 'applicant' }],
+  latestEligibility: { overall_status: 'pass', cycle: ACTIVE_PROGRAM_CYCLE },
+  now,
+});
+assert.equal(missingPassport.nextStep.route, '/documents');
+
+const familyProfile = {
+  applicant: completeProfile.applicant,
+  originalChecks: [true],
+  family: [
+    { id: 'spouse-1', role: 'spouse', firstName: 'ANNA', lastName: 'IVANOVA' },
+    { id: 'child-1', role: 'child', firstName: 'ALEX', lastName: 'IVANOV' },
+  ],
+};
+const familyChecks = [
+  'family_mode_family',
+  'family_spouse_confirmed',
+  'family_children_confirmed',
+  'family_documents_confirmed',
+  'application_fee_ready',
 ];
-
-const first = buildPreparationJourney(preparationTasks, []);
-assert.equal(first.type, 'preparation');
-assert.equal(first.title, 'Проверка участия');
-assert.equal(first.targetSection, 'eligibility');
-assert.equal(first.progress, 0);
-
-const middle = buildPreparationJourney(preparationTasks, ['eligibility', 'passport']);
-assert.equal(middle.title, 'Документы');
-assert.equal(middle.completed, 2);
-assert.equal(middle.progress, 33);
-assert.equal(middle.targetSection, 'documents');
-
-const savedPass = buildPreparationJourney(preparationTasks, [], {
-  overall_status: 'pass',
-  cycle: 'DV-2027',
-}, 'DV-2027');
-assert.equal(savedPass.completed, 1);
-assert.equal(savedPass.progress, 17);
-assert.equal(savedPass.title, 'Паспортные требования');
-
-const oldCycleFail = buildPreparationJourney(preparationTasks, [], {
-  overall_status: 'fail',
-  cycle: 'DV-2027',
-}, 'DV-2028');
-assert.equal(oldCycleFail.title, 'Проверка участия');
-assert.equal(oldCycleFail.progress, 0);
-
-const review = buildPreparationJourney(preparationTasks, ['eligibility', 'passport', 'photo'], {
-  overall_status: 'review',
-  cycle: 'DV-2028',
+const familyProgress = derivePreparationProgress({
+  documentProfile: familyProfile,
+  checkedIds: familyChecks,
+  preparedPhotos: [
+    { participantId: 'applicant' },
+    { participantId: 'child-1' },
+  ],
+  latestEligibility: { overall_status: 'pass', cycle: ACTIVE_PROGRAM_CYCLE },
+  now,
 });
-assert.equal(review.title, 'Перепроверьте результат участия');
-assert.equal(review.targetSection, 'eligibility');
-assert.match(review.description, /ручной оценки/);
+assert.equal(familyProgress.participantCount, 3);
+assert.equal(familyProgress.familyAuditReady, true);
+assert.equal(familyProgress.preparedPhotoCount, 2);
+assert.equal(familyProgress.nextStep.route, '/photo?participant=spouse-1');
 
-const fail = buildPreparationJourney(preparationTasks, ['eligibility'], { overall_status: 'fail' });
-assert.match(fail.description, /не является решением Госдепартамента/);
-
-const finished = buildPreparationJourney(preparationTasks, preparationTasks.map((task) => task.id), { overall_status: 'pass' });
-assert.equal(finished.progress, 100);
-assert.equal(finished.total, 6);
-assert.equal(finished.title, 'Базовый план пройден');
-assert.equal(finished.targetSection, 'preparation');
-
-const selected = buildWinnerJourney({
-  stage: 'selected',
-  stageOptions: WINNER_STAGE_OPTIONS,
-  groups: WINNER_TASK_GROUPS,
-  completedTaskIds: [],
+const unconfirmedFamily = derivePreparationProgress({
+  documentProfile: familyProfile,
+  checkedIds: ['application_fee_ready'],
+  preparedPhotos: [{ participantId: 'applicant' }],
+  latestEligibility: { overall_status: 'pass', cycle: ACTIVE_PROGRAM_CYCLE },
+  now,
 });
-assert.equal(selected.type, 'winner');
-assert.equal(selected.targetTab, 'overview');
-assert.equal(selected.title, WINNER_TASK_GROUPS.overview.items[0].title);
+assert.equal(unconfirmedFamily.nextStep.route, '/preparation?open=family-audit');
 
-const afterDs260 = buildWinnerJourney({
-  stage: 'ds260_submitted',
-  stageOptions: WINNER_STAGE_OPTIONS,
-  groups: WINNER_TASK_GROUPS,
-  completedTaskIds: [],
-});
-assert.equal(afterDs260.targetTab, 'documents');
-assert.equal(afterDs260.title, WINNER_TASK_GROUPS.documents.items[0].title);
+// Winner Center progress is derived from the same task dictionary used by its UI.
+const emptyWinner = getWinnerProgress([], WINNER_ALL_TASKS);
+assert.equal(emptyWinner.completed, 0);
+assert.equal(emptyWinner.total, WINNER_ALL_TASKS.length);
+assert.equal(emptyWinner.percent, 0);
+const partialWinner = getWinnerProgress(WINNER_ALL_TASKS.slice(0, 2).map((task) => task.id), WINNER_ALL_TASKS);
+assert.equal(partialWinner.completed, 2);
+assert.ok(partialWinner.percent > 0 && partialWinner.percent < 100);
+const finishedWinner = getWinnerProgress(WINNER_ALL_TASKS.map((task) => task.id), WINNER_ALL_TASKS);
+assert.equal(finishedWinner.completed, WINNER_ALL_TASKS.length);
+assert.equal(finishedWinner.percent, 100);
+assert.deepEqual(getWinnerProgress([], []), { completed: 0, total: 0, percent: 0 });
 
-const interviewScheduled = buildWinnerJourney({
-  stage: 'interview_scheduled',
-  stageOptions: WINNER_STAGE_OPTIONS,
-  groups: WINNER_TASK_GROUPS,
-  completedTaskIds: [],
-});
-assert.equal(interviewScheduled.targetTab, 'medical');
-assert.equal(interviewScheduled.title, WINNER_TASK_GROUPS.medical.items[0].title);
+// Guard the actual application wiring, not the retired journey-card implementation.
+const homePage = read('app/page.js');
+const preparationPage = read('app/preparation/page.js');
+const winnerPage = read('app/winner/page.js');
+const packageJson = JSON.parse(read('package.json'));
+assert.match(homePage, /derivePreparationProgress/);
+assert.match(preparationPage, /derivePreparationProgress/);
+assert.match(winnerPage, /getWinnerProgress/);
+assert.doesNotMatch([homePage, preparationPage, winnerPage].join('\n'), /PersonalJourneyCard|buildPreparationJourney|buildWinnerJourney/);
+assert.equal(packageJson.scripts['test:dv-journey'], 'node scripts/dv-journey-smoke-test.mjs');
+assert.ok(packageJson.scripts.build.includes('npm run test:dv-journey'));
 
-const interviewDone = buildWinnerJourney({
-  stage: 'interview_completed',
-  stageOptions: WINNER_STAGE_OPTIONS,
-  groups: WINNER_TASK_GROUPS,
-  completedTaskIds: [],
-});
-assert.equal(interviewDone.targetTab, 'after');
-assert.equal(interviewDone.title, WINNER_TASK_GROUPS.after.items[0].title);
-
-const allRelevantAfter = WINNER_ALL_TASKS.filter((task) => {
-  const targetSections = ['medical', 'interview', 'after'];
-  return targetSections.some((section) => (WINNER_TASK_GROUPS[section]?.items || []).some((entry) => entry.id === task.id));
-}).map((task) => task.id);
-const completedLater = buildWinnerJourney({
-  stage: 'interview_scheduled',
-  stageOptions: WINNER_STAGE_OPTIONS,
-  groups: WINNER_TASK_GROUPS,
-  completedTaskIds: allRelevantAfter,
-});
-assert.equal(completedLater.progress, 100);
-assert.equal(completedLater.targetSection, 'winner');
-
-const unknownStage = buildWinnerJourney({
-  stage: 'not-a-real-stage',
-  stageOptions: WINNER_STAGE_OPTIONS,
-  groups: WINNER_TASK_GROUPS,
-  completedTaskIds: [],
-});
-assert.equal(unknownStage.targetTab, 'overview');
-assert.equal(unknownStage.total, WINNER_ALL_TASKS.length);
-
-console.log('All 13 DV Journey tests passed.');
+console.log('Active DV-2027 preparation progress and Winner Center progress tests passed.');

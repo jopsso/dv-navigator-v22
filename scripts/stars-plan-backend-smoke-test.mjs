@@ -137,6 +137,11 @@ assert.match(webhook,/complete_dv_stars_order/);
 assert.match(webhook,/AbortSignal\.timeout\(3000\)/);
 assert.match(webhook,/timeoutMs: 2500/);
 assert.match(webhook,/telegram_payment_charge_id/);
+assert.match(webhook,/if \(order\.telegram_id !== telegramId\)/, 'successful payment must match the Telegram account on the original order');
+assert.match(webhook,/payment\.currency !== 'XTR' \|\| order\.currency !== 'XTR'/, 'successful payment must use Telegram Stars on both records');
+assert.match(webhook,/Number\(payment\.total_amount\) !== Number\(order\.amount_stars\)/, 'successful payment amount must match the pending order');
+assert.match(webhook,/p_telegram_payment_charge_id: payment\.telegram_payment_charge_id/, 'the Telegram charge ID is passed to the idempotent completion RPC');
+
 assert.match(webhookAlias,/stars\/webhook\/route/);
 assert.match(globalProvider,/fetch\('\/api\/me\/entitlements'/);
 assert.match(assistantRoute,/getAiQuotaConfig/);

@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { signInWithTelegram } from '../lib/telegram-auth';
-import { deriveDvAccess } from '../lib/access-control.mjs';
+import { deriveDvAccess, getNextAccessBoundary } from '../lib/access-control.mjs';
 import { getThemeChromeColors, resolveThemeMode } from '../lib/theme-mode.mjs';
 import { ACTIVE_PROGRAM_CYCLE } from '../lib/dv-program-cycle.mjs';
 
@@ -169,9 +169,48 @@ export function GlobalProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setAccessClock(Date.now()), 30000);
-    return () => window.clearInterval(timer);
-  }, []);
+    let expiryTimer = null;
+
+    const scheduleNextBoundary = () => {
+      if (expiryTimer !== null) {
+        window.clearTimeout(expiryTimer);
+        expiryTimer = null;
+      }
+
+      const now = Date.now();
+      const nextBoundary = getNextAccessBoundary(premiumEntitlements, now);
+      if (nextBoundary === null) return;
+
+      // Browser timers clamp delays above 2^31-1 ms. Re-check and reschedule
+      // when that cap is reached, so long-duration plans remain correct.
+      const delay = Math.min(
+        Math.max(0, nextBoundary - now + 1),
+        2_147_483_647,
+      );
+      expiryTimer = window.setTimeout(syncAccessClock, delay);
+    };
+
+    const syncAccessClock = () => {
+      setAccessClock(Date.now());
+      scheduleNextBoundary();
+    };
+
+    const syncWhenVisible = () => {
+      if (document.visibilityState === 'visible') syncAccessClock();
+    };
+
+    syncAccessClock();
+    window.addEventListener('focus', syncAccessClock);
+    window.addEventListener('pageshow', syncAccessClock);
+    document.addEventListener('visibilitychange', syncWhenVisible);
+
+    return () => {
+      if (expiryTimer !== null) window.clearTimeout(expiryTimer);
+      window.removeEventListener('focus', syncAccessClock);
+      window.removeEventListener('pageshow', syncAccessClock);
+      document.removeEventListener('visibilitychange', syncWhenVisible);
+    };
+  }, [premiumEntitlements]);
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -384,7 +423,6 @@ export function GlobalProvider({ children }) {
       hasPhotoPassAccess: derivedAccess.photoPass,
       hasPremiumAccess: derivedAccess.premium,
       hasWinnerPlusAccess: derivedAccess.winnerPlus,
-      aiQuotaSnapshot,
       setAiQuotaSnapshot,
       selectedCycle,
       setSelectedCycle,

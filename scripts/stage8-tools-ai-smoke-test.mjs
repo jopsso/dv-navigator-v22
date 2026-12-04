@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import { File } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DV_DOCUMENT_MAX_BYTES, inspectDocumentFile, validateDocumentFileMetadata } from '../lib/dv-document-checker.mjs';
 import {
   buildDvAssistantSystemPrompt,
   rankDvAssistantSources,
@@ -16,20 +14,6 @@ import { fetchDvAssistantLiveSources } from '../lib/dv-assistant-live-sources.mj
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(resolve(root, path), 'utf8');
-
-const validPdf = new File([Buffer.from('%PDF-1.7\nsafe test')], 'document.pdf', { type: 'application/pdf' });
-const validJpeg = new File([Uint8Array.from([0xff, 0xd8, 0xff, 0x00])], 'photo.jpg', { type: 'image/jpeg' });
-const invalidPdf = new File([Buffer.from('not a PDF')], 'document.pdf', { type: 'application/pdf' });
-const oversizedPdf = new File([Buffer.alloc(DV_DOCUMENT_MAX_BYTES + 1)], 'large.pdf', { type: 'application/pdf' });
-const mismatchedMime = new File([Buffer.from('%PDF-1.7')], 'document.pdf', { type: 'image/png' });
-
-assert.equal(validateDocumentFileMetadata(validPdf).ok, true);
-assert.equal(validateDocumentFileMetadata(oversizedPdf).code, 'size');
-assert.equal(validateDocumentFileMetadata(mismatchedMime).code, 'mime');
-assert.equal(validateDocumentFileMetadata({ name: 'document.exe', size: 12, type: '' }).code, 'format');
-assert.equal((await inspectDocumentFile(validPdf)).ok, true);
-assert.equal((await inspectDocumentFile(validJpeg)).format, 'JPEG');
-assert.equal((await inspectDocumentFile(invalidPdf)).code, 'signature');
 
 const articles = [
   {
@@ -157,7 +141,6 @@ assert.match(prompt, /приостановление его действия/);
 assert.match(prompt, /\[Источник 1\]/);
 
 const route = read('app/api/ai-assistant/route.js');
-const documentComponent = read('app/components/DocumentReadinessChecker.js');
 const assistantComponent = read('app/components/DvAssistantPanel.js');
 const toolsPage = read('app/tools/page.js');
 const documentsPage = read('app/documents/page.js');
@@ -165,7 +148,6 @@ const documentsVault = read('app/components/DocumentsVault.js');
 const documentVaultLibrary = read('lib/document-vault.mjs');
 const preparationPage = read('app/preparation/page.js');
 const premiumLibraryContent = read('lib/premium-library-content.mjs');
-const passportComponent = read('app/components/PassportReadinessChecker.js');
 const assistantPage = read('app/assistant/page.js');
 const assistantStyles = read('app/assistant/assistant.css');
 const nativeShell = read('app/components/NativeShell.js');
@@ -191,8 +173,6 @@ assert.match(route, /x-vercel-oidc-token/);
 assert.match(route, /Cache-Control/);
 assert.doesNotMatch(route, /Не удалось загрузить проверенные официальные источники/);
 assert.doesNotMatch(route, /console\.(log|info)\([^)]*question/i);
-assert.doesNotMatch(documentComponent, /FormData|fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
-assert.match(documentComponent, /localStorage/);
 assert.match(assistantComponent, /Authorization: 'Bearer '/);
 assert.match(assistantComponent, /sourceFreshness\(source\)/);
 assert.doesNotMatch(assistantComponent, /Осталось сегодня:/);
@@ -221,18 +201,18 @@ assert.doesNotMatch(assistantComponent, /dv-assistant-privacy|Не отправ�
 assert.match(documentsPage, /<DocumentsVault/);
 assert.match(documentsPage, /documents-vault\.css/);
 assert.match(documentsVault, /localStorage|writeDocumentVaultProfile/);
+assert.doesNotMatch(documentsPage, /DocumentReadinessChecker|PassportReadinessChecker/);
 assert.match(documentsVault, /Мы принципиально не запрашиваем номер и скан вашего паспорта/);
 assert.doesNotMatch(documentsVault, /passportScanPrepared|загрузку скана биографической и подписной страниц|готов к загрузке в E-DV/);
-assert.match(preparationPage, /Подготовить актуальные фото и скан паспорта/);
-assert.match(premiumLibraryContent, /С 10 апреля 2026 года действует окончательное правило Госдепартамента/);
+assert.match(preparationPage, /Подготовить актуальные фото и сверить данные паспорта/);
+assert.doesNotMatch(preparationPage, /скан паспорта|загрузку скана/i);
+assert.match(premiumLibraryContent, /31 августа 2026 года Госдепартамент опубликовал обновлённое руководство/);
+assert.match(premiumLibraryContent, /приостановило выдачу всех Diversity Visa/);
 assert.match(documentsVault, /подписанным заявлением переводчика/);
 assert.match(documentsVault, /страна ареста/);
 assert.doesNotMatch(documentsVault, /import\s+[^;]*supabase|supabase\.from|FormData|fetch\(/i);
 assert.match(documentVaultLibrary, /DOCUMENT_VAULT_STORAGE_KEY/);
 assert.match(documentVaultLibrary, /getDocumentVaultPhotoParticipants/);
-assert.match(passportComponent, /inspectDocumentFile/);
-assert.match(passportComponent, /PASSPORT_STORAGE_PREFIX/);
-assert.match(passportComponent, /не подтверждает подлинность документа/);
 assert.match(assistantPage, /<DvAssistantPanel/);
 assert.match(assistantPage, /session=\{session\}/);
 assert.match(assistantPage, /onQuotaUpdate=\{setAiQuotaSnapshot\}/);

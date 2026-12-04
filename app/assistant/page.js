@@ -1,5 +1,6 @@
 'use client';
 
+import './assistant.css';
 import { useGlobal } from '../GlobalProvider';
 import DvAssistantPanel from '../components/DvAssistantPanel';
 import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';

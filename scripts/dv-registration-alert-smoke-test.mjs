@@ -15,7 +15,7 @@ assert.match(route, /\.not\('last_verified_at', 'is', null\)/);
 assert.match(route, /\.eq\('dv_alerts_enabled', true\)/);
 assert.match(route, /\.upsert\(rows, \{ onConflict: 'cycle,user_id', ignoreDuplicates: true \}\)/);
 assert.match(route, /MAX_SENDS_PER_RUN = 25/);
-assert.match(route, /timeoutMs: 2500/);
+assert.match(route, /timeoutMs: 3500/);
 assert.match(route, /MAX_ATTEMPTS = 5/);
 assert.match(route, /status: 'sent'/);
 assert.match(route, /status: 'failed', attempts: MAX_ATTEMPTS/);

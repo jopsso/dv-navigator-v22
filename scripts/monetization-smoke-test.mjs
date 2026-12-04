@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { deriveDvAccess, getPurchaseConflictTiers } from '../lib/access-control.mjs';
-import { hasPhotoPassAccess, hasPremiumAccess, hasWinnerPlusAccess } from '../lib/premium.mjs';
 
 const read = path => readFileSync(resolve(path), 'utf8');
 const now = Date.parse('2026-11-30T12:00:00.000Z');
@@ -14,10 +13,6 @@ assert.deepEqual(deriveDvAccess(photoPass, false, now), { isAdmin: false, photoP
 assert.deepEqual(deriveDvAccess(premium, false, now), { isAdmin: false, photoPass: true, premium: true, winnerPlus: false });
 assert.deepEqual(deriveDvAccess(winner, false, now), { isAdmin: false, photoPass: true, premium: true, winnerPlus: true });
 assert.deepEqual(deriveDvAccess([], true, now), { isAdmin: true, photoPass: true, premium: true, winnerPlus: true });
-assert.equal(hasPhotoPassAccess(photoPass, now), true);
-assert.equal(hasPremiumAccess(photoPass, now), false);
-assert.equal(hasPhotoPassAccess(premium, now), true);
-assert.equal(hasPhotoPassAccess(winner, now), true);
 assert.deepEqual(getPurchaseConflictTiers('photo_pass'), ['photo_pass', 'premium', 'winner_plus']);
 assert.deepEqual(getPurchaseConflictTiers('premium'), ['premium', 'winner_plus']);
 assert.deepEqual(getPurchaseConflictTiers('winner_plus'), ['winner_plus']);

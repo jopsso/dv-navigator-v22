@@ -17,7 +17,8 @@
       "fix/home-news-heading-no-cycle": false,
       "feature/tools-page-information-architecture": false,
       "fix/services-status-badge-layout": false,
-      "feature/eligibility-flow-polish": false
+      "feature/eligibility-flow-polish": false,
+      "maintenance/runtime-performance-cleanup-2026-12-04": false
     }
   },
   "crons": [

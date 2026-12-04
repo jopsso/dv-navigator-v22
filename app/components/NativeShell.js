@@ -1,10 +1,14 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { triggerHaptic, useGlobal } from '../GlobalProvider';
 import { Icon } from './AppUi';
-import PaywallSheetHost from './PaywallSheetHost';
+const PaywallSheetHost = dynamic(() => import('./PaywallSheetHost'), {
+  ssr: false,
+  loading: () => null,
+});
 
 const navItems = [
   { id: '', label: 'Главная', short: 'Главная', icon: 'home' },
@@ -131,7 +135,7 @@ export default function NativeShell({ children }) {
         ))}
       </nav>
     </div>
-    <PaywallSheetHost />
+    {paywallRequest ? <PaywallSheetHost /> : null}
     </>
   );
 }

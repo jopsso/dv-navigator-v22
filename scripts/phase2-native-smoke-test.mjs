@@ -13,7 +13,14 @@ const home = read('app/page.js');
 const tools = read('app/tools/page.js');
 const nextConfig = read('next.config.mjs');
 const shell = read('app/components/NativeShell.js');
+const rootLayout = read('app/layout.js');
+const assistantPage = read('app/assistant/page.js');
+const provider = read('app/GlobalProvider.js');
+const photoModelWorkflow = read('.github/workflows/photo-model-validation.yml');
 const css = read('app/design-system.css');
+const globalCss = read('app/globals.css');
+const photoCss = read('app/photo/photo-workbench.css');
+
 const packageJson = JSON.parse(read('package.json'));
 
 exists('app/eligibility/page.js');
@@ -42,6 +49,25 @@ assert.match(eligibility, /eligibility-result-footer/);
 assert.match(eligibility, /Окончательное решение принимает Госдепартамент США/);
 
 assert.match(photo, /^'use client';/);
+
+assert.match(photo, /import '\.\/photo-workbench\.css';\nimport '\.\/family-photo\.css'/);
+assert.match(photoCss, /\.photo-result-screen/);
+assert.match(photoCss, /\.apple-photo-result-screen/);
+assert.match(photoCss, /\.photo-family-results/);
+assert.doesNotMatch(globalCss, /\.photo-checker-layout\s*\{/);
+assert.doesNotMatch(css, /\.apple-photo-result-screen\s*\{/);
+assert.match(css, /\.native-app-shell \.mobile-nav/);
+assert.doesNotMatch(photoCss, /\.native-app-shell \.mobile-nav/);
+
+assert.doesNotMatch(photoModelWorkflow, /app\/photo\/\*\*/);
+assert.doesNotMatch(photoModelWorkflow, /scripts\/photo-\*\.mjs/);
+assert.doesNotMatch(photoModelWorkflow, /package\.json/);
+assert.match(photoModelWorkflow, /package-lock\.json/);
+assert.match(photoModelWorkflow, /lib\/dv-smart-photo-validator\.mjs/);
+assert.match(photoModelWorkflow, /lib\/photo-\*\.mjs/);
+assert.match(photoModelWorkflow, /public\/photo-accessory-inference-worker\.js/);
+
+assert.equal((photoCss.match(/\{/g) || []).length, (photoCss.match(/\}/g) || []).length);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/photo-checker\.mjs'/);
 assert.match(photo, /from '\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs'/);
 assert.doesNotMatch(photo, /from '\.\.\/\.\.\/lib\/photo-vision\.mjs'/);
@@ -85,6 +111,16 @@ assert.match(tools, /<button[\s\S]*className="native-list-item tools-service-ite
 assert.match(tools, /tools-service-icon--\$\{item\.tone\}/);
 assert.match(tools, /tools-service-note/);
 assert.doesNotMatch(tools, /tools-hub-note|native-info-box/);
+assert.match(shell, /import dynamic from 'next\/dynamic'/);
+assert.match(shell, /dynamic\(\(\) => import\('\.\/PaywallSheetHost'\)/);
+assert.match(shell, /\{paywallRequest \? <PaywallSheetHost \/> : null\}/);
+assert.doesNotMatch(shell, /import PaywallSheetHost from/);
+assert.doesNotMatch(rootLayout, /assistant\/assistant\.css/);
+assert.match(assistantPage, /import '\.\/assistant\.css'/);
+assert.match(provider, /getNextAccessBoundary\(premiumEntitlements, now\)/);
+assert.match(provider, /document\.addEventListener\('visibilitychange', syncWhenVisible\)/);
+assert.match(provider, /window\.addEventListener\('pageshow', syncAccessClock\)/);
+assert.doesNotMatch(provider, /setInterval\(\(\) => setAccessClock\(Date\.now\(\)\), 30000\)/);
 assert.match(shell, /label: 'Сервисы', short: 'Сервисы'/);
 assert.doesNotMatch(shell, /className="topbar"|SECTION_LABELS/);
 assert.match(css, /\.wizard-header-native h2\s*\{[^}]*font-size:\s*32px/);

@@ -7,7 +7,6 @@ const profile = read('app/profile/page.js');
 const eligibility = read('app/eligibility/page.js');
 const photo = read('app/photo/page.js');
 const documents = read('app/documents/page.js');
-const passport = read('app/components/PassportReadinessChecker.js');
 const documentsVault = read('app/components/DocumentsVault.js');
 const documentsVaultStyles = read('app/components/documents-vault.css');
 const assistantPage = read('app/assistant/page.js');
@@ -19,6 +18,7 @@ const tools = read('app/tools/page.js');
 const css = read('app/design-system.css');
 const photoVision = read('lib/photo-vision.mjs');
 const legacyCss = read('app/globals.css');
+const photoRouteCss = read('app/photo/photo-workbench.css');
 
 assert.match(library, /guide-reader-toolbar--compact/);
 assert.doesNotMatch(library, /guide-checklist--modern|CHECKLIST_PREFIX|toggleChecklistStep/,
@@ -61,9 +61,6 @@ assert.match(documentsVault, /Скопировать/);
 assert.match(documentsVault, /getDocumentVaultPhotoParticipants|семейными фотографиями/);
 assert.match(documentsVaultStyles, /\.dv-vault__tabs/);
 assert.match(documentsVaultStyles, /\.dv-vault__sheet/);
-assert.match(passport, /inspectDocumentFile/);
-assert.match(passport, /PASSPORT_STORAGE_PREFIX/);
-assert.match(passport, /не подтверждает подлинность документа/);
 assert.match(assistantPage, /DvAssistantPanel/);
 assert.doesNotMatch(assistantPage, /На главную|Сервисы|bottom-action-bar/);
 assert.match(assistant, /fetch\('\/api\/ai-assistant'/);
@@ -81,6 +78,8 @@ assert.doesNotMatch(assistantPage, /native-assistant-wrapper--edge-to-edge fade-
 assert.match(css, /native-assistant-wrapper--edge-to-edge\s*\{[^}]*animation: none !important;[^}]*transform: none !important;/);
 assert.ok(assistant.includes('rows={1}'));
 assert.match(assistantStyles, /dv-assistant-composer-main textarea \{[\s\S]*?min-height: 40px !important;[\s\S]*?height: 40px;[\s\S]*?max-height: 110px;/);
+assert.doesNotMatch(css, /\.native-document-wrapper|\.document-checker-|\.passport-checker-|\.passport-card-|\.passport-checklist-|\.personal-journey-card|\.bento-journey|\.plan-journey-card|\.home-focus-/);
+assert.doesNotMatch(legacyCss, /\.document-checker-|\.passport-checker-|\.passport-card-|\.passport-checklist-|\.personal-journey-card|\.bento-journey|\.plan-journey-card|\.home-focus-/);
 assert.match(news, /service-workspace--news/);
 assert.doesNotMatch(news, /На главную|bottom-action-bar|useRouter/);
 assert.match(tools, /Личные данные для заявки и трекер документов после отбора/);
@@ -88,7 +87,9 @@ assert.doesNotMatch(shell, /'documents', 'assistant', 'news'/);
 assert.doesNotMatch(photo, /PhotoLiveGuide|DV SMART CAMERA/);
 assert.doesNotMatch(photoVision, /createPhotoVideoDetector|detectForVideo|runningMode:\s*'VIDEO'/);
 assert.doesNotMatch(legacyCss, /photo-live-card|photo-camera-stage/);
-for (const token of ['.passport-checker-layout', '.dv-assistant-panel--modern', '.photo-dropzone', '.guide-reader-toolbar--compact']) {
-  assert.ok(css.includes(token), 'Missing visual styles: ' + token);
+for (const token of ['.dv-assistant-panel--modern', '.guide-reader-toolbar--compact']) {
+  assert.ok(css.includes(token), 'Missing global design-system styles: ' + token);
 }
+assert.ok(photoRouteCss.includes('.photo-dropzone'), 'Photo Checker styles are loaded from its route stylesheet');
+assert.ok(photoRouteCss.includes('.photo-result-screen'), 'Photo result styles remain route-scoped');
 console.log('All Service UI Refresh checks passed.');

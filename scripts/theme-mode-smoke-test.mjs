@@ -51,11 +51,11 @@ assert.match(nativeDarkTokens[1], /--surface:\s*#1C1C1E/);
 assert.match(nativeDarkTokens[1], /--ink:\s*#FFFFFF/);
 assert.match(nativeDarkTokens[1], /--bg:\s*#000000/);
 assert.match(css, /html\[data-dv-theme="dark"\]\s+\.native-app-shell\s+\.mobile-nav\s*\{[\s\S]*?background:\s*rgba\(28, 28, 30, 0\.88\)\s*!important/);
-assert.match(css, /hero-card\.personal-journey-card\s*\{[\s\S]*?background:\s*#1C1C1E\s*!important/);
+assert.doesNotMatch(css, /\.personal-journey-card|\.home-focus-/, 'Removed journey-card selectors must not return to the global stylesheet');
 assert.match(css, /native-check-row\s*\{[\s\S]*?background:\s*#1C1C1E\s*!important/);
 assert.match(css, /native-premium-center\s*\{[\s\S]*?--surface:\s*#1C1C1E/);
 
-console.log('Native OLED override checks passed (shell tokens, grouped surfaces, journey card, glass dock, checklist).');
+console.log('Native OLED override checks passed (shell tokens, grouped surfaces, glass dock, checklist).');
 
 
 // Full-scope regression guard for public sections, legal content and the bundled admin screens.
@@ -64,8 +64,8 @@ const analyticsCss = read('app/admin/analytics/analytics.css');
 const refundsCss = read('app/admin/refunds/refunds.css');
 const paymentsCss = read('app/admin/payments/header-links.css');
 
-assert.ok(css.includes('.home-focus-card.personal-journey-card > button.home-focus-button'));
-assert.ok(css.includes('background-color: #0A84FF !important'));
+
+assert.match(css, /\.home-offer-card > button\s*\{[^}]*background:\s*#0A84FF/);
 assert.ok(css.includes('.terms-page-card'));
 assert.ok(css.includes('native-preparation-reminder .list-icon'));
 assert.ok(css.includes('.native-library-locked-panel .bento-icon'));
