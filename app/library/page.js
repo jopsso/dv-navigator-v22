@@ -211,7 +211,7 @@ export default function LibraryPage() {
             <Icon name={matchedGuide.icon || 'book-open'} size={22} />
           </span>
           <span className="library-guide-copy">
-            <span className="library-guide-meta">{matchedGuide.category || 'Руководство'} · {result.chapterTitle}</span>
+            <span className="library-guide-meta t-caption">{matchedGuide.category || 'Руководство'} · {result.chapterTitle}</span>
             <strong className="t-title-sm">{result.guideTitle}</strong>
             <span className="library-guide-summary">{result.excerpt}</span>
           </span>
