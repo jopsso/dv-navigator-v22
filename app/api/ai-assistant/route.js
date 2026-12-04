@@ -145,27 +145,42 @@ export async function POST(request) {
     : access.premium ? 'premium'
       : access.photoPass ? 'photo_pass' : 'free';
 
-  // Admin accounts retain their existing private 20/day allowance. Every regular
-  // account uses the plan-aware quota ledger (2 lifetime, 5 bonus or tiered daily).
-  const quota = adminResult.data === true
-    ? await admin.rpc('consume_dv_ai_assistant_quota', {
-      p_user_id: userId,
-      p_daily_limit: dailyLimit,
-    })
-    : await admin.rpc('consume_dv_plan_ai_quota', {
-      p_user_id: userId,
-      p_plan_id: quotaConfig.planId,
-      p_quota_type: quotaConfig.quotaType,
-      p_quota_limit: quotaConfig.quotaLimit,
-    });
+  // Reserve atomically before calling the model. The usage counter is committed
+  // only after a complete answer has been generated and validated.
+  const quota = await admin.rpc('reserve_dv_plan_ai_quota', {
+    p_user_id: userId,
+    p_plan_id: quotaConfig.planId,
+    p_quota_type: quotaConfig.quotaType,
+    p_quota_limit: quotaConfig.quotaLimit,
+    p_is_admin: adminResult.data === true,
+  });
   if (quota.error) {
-    console.error('DV assistant quota check failed:', quota.error.message);
+    console.error('DV assistant quota reservation failed:', quota.error.message);
     return jsonError('Не удалось проверить лимит AI-помощника. Попробуйте позже.', 503);
   }
   const quotaRow = Array.isArray(quota.data) ? quota.data[0] : quota.data;
+  const reservationId = quotaRow?.reservation_id || null;
   const remaining = Number.isFinite(Number(quotaRow?.remaining))
     ? Math.max(0, Number(quotaRow.remaining))
     : Math.max(0, dailyLimit - Number(quotaRow?.used || 0));
+
+  async function releaseReservation() {
+    if (!reservationId) return;
+    try {
+      await admin.rpc('release_dv_plan_ai_quota', { p_user_id: userId, p_reservation_id: reservationId });
+    } catch {}
+  }
+
+  async function commitReservation() {
+    if (!reservationId) return false;
+    const result = await admin.rpc('commit_dv_plan_ai_quota', { p_user_id: userId, p_reservation_id: reservationId });
+    if (result.error) {
+      console.error('DV assistant quota commit failed:', result.error.message);
+      return false;
+    }
+    const row = Array.isArray(result.data) ? result.data[0] : result.data;
+    return row?.ok === true;
+  }
   const quotaType = quotaConfig.quotaType;
   const quotaLabel = quotaType === 'daily'
     ? dailyLimit + ' вопросов в сутки'
@@ -175,12 +190,13 @@ export async function POST(request) {
 
   if (!quotaRow?.allowed) {
     const quotaMessage = quotaType === 'daily'
-      ? 'Лимит AI-помощника на сегодня исчерпан. Он обновится по UTC.'
+      ? 'Лимит AI-помощника на сегодня исчерпан. Он обновится через 24 часа после последнего сброса.'
       : quotaType === 'lifetime_bonus'
         ? 'Вы использовали все 7 вопросов: 2 бесплатных и 5 дополнительных по тарифу «1 Заявитель».'
         : 'Вы использовали 2 бесплатных вопроса на весь аккаунт. Выберите платный тариф, чтобы продолжить.';
     return NextResponse.json({
       ok: false,
+      code: 'AI_QUOTA_EXCEEDED',
       error: quotaMessage,
       dailyLimit,
       remaining: 0,
@@ -190,7 +206,7 @@ export async function POST(request) {
       accessTier,
       upgradeRequired: quotaConfig.planId === 'free' || quotaConfig.planId === 'solo_season',
       resetsAt: quotaRow?.resets_at || null,
-    }, { status: 429, headers: noStore });
+    }, { status: 402, headers: noStore });
   }
 
   const currentDate = new Date().toISOString().slice(0, 10);
@@ -199,6 +215,11 @@ export async function POST(request) {
   const newerScheduleFound = statusQuestion && hasDv2027ScheduleAnnouncement(liveSources);
   if (statusQuestion && !newerScheduleFound) {
     const status = buildDv2027StatusAnswer(currentDate);
+    const committed = await commitReservation();
+    if (!committed) {
+      await releaseReservation();
+      return jsonError('Не удалось подтвердить списание вопроса. Попробуйте ещё раз.', 503);
+    }
     return NextResponse.json({
       ok: true,
       answer: status.answer,
@@ -246,6 +267,7 @@ export async function POST(request) {
     || request.headers.get('x-vercel-oidc-token')
     || process.env.VERCEL_OIDC_TOKEN;
   if (!gatewayToken) {
+    await releaseReservation();
     console.error('DV assistant Gateway authentication is unavailable for this deployment.');
     return jsonError('AI-помощник временно не подключён к AI Gateway. Попробуйте позже.', 503);
   }
@@ -270,18 +292,29 @@ export async function POST(request) {
       signal: AbortSignal.timeout(24000),
     });
   } catch (error) {
+    await releaseReservation();
     console.error('DV assistant Gateway request failed:', error?.name || 'NetworkError');
     return jsonError('AI-помощник временно не отвечает. Повторите попытку чуть позже.', 502);
   }
 
   if (!gatewayResponse.ok) {
+    await releaseReservation();
     console.error('DV assistant Gateway returned HTTP', gatewayResponse.status);
     return jsonError('AI Gateway временно отклонил запрос. Попробуйте позже.', gatewayResponse.status === 429 ? 429 : 502);
   }
 
   const gatewayPayload = await gatewayResponse.json().catch(() => null);
   const answer = extractAssistantText(gatewayPayload);
-  if (!answer) return jsonError('Помощник не смог сформировать ответ по доступным источникам. Попробуйте задать вопрос иначе.', 502);
+  if (!answer) {
+    await releaseReservation();
+    return jsonError('Помощник не смог сформировать ответ по доступным источникам. Попробуйте задать вопрос иначе.', 502);
+  }
+
+  const committed = await commitReservation();
+  if (!committed) {
+    await releaseReservation();
+    return jsonError('Не удалось подтвердить использование вопроса. Попробуйте ещё раз.', 503);
+  }
 
   const safeSources = sources.map(source => ({
     citation: source.citation,
