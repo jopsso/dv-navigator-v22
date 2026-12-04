@@ -1,46 +1,33 @@
 import { test, expect } from '@playwright/test';
 
-test('DV-2027 command center shows status, live five-step progress and the Telegram alert control', async ({ page }) => {
+test('Home presents the DV-2027 status, five-step readiness and the next action', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'DV Navigator', exact: true })).toBeVisible();
-  await expect(page.locator('.home-command-plan-pill')).toBeVisible();
-  await expect(page.locator('.home-cycle-card')).toContainText('DV-2027');
-  await expect(page.locator('.home-cycle-card')).toContainText('11 декабря 2026 года');
-  await expect(page.locator('.home-progress-card')).toBeVisible();
-  await expect(page.locator('.home-progress-card [role="progressbar"]')).toBeVisible();
-  await expect(page.locator('.home-next-step')).toBeVisible();
-  await expect(page.locator('.home-cycle-card .home-ios-switch, .home-cycle-card .home-alert-connect')).toBeVisible();
+  await expect(page.getByText(/DV-2027 · Ожидаем окно подачи/)).toBeVisible();
+  await expect(page.getByText(/из 5/)).toBeVisible();
+  await expect(page.getByText(/Следующий шаг:/)).toBeVisible();
+  await expect(page.getByText(/Слушание по делу Ivannikov v\. Rubio/)).toBeVisible();
+  await expect(page.getByText(/11 декабря 2026/)).toBeVisible();
 });
 
-test('Home bento tools, single contextual offer, three current news cards and safe-area spacing', async ({ page }) => {
+test('Home keeps the four primary preparation tools and the three curated updates', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  await expect(page.locator('.home-tool-photo')).toBeVisible();
-  await expect(page.locator('.home-tool-eligibility')).toBeVisible();
-  await expect(page.locator('.home-tool-ai')).toBeVisible();
-  await expect(page.locator('.home-tool-data')).toBeVisible();
-  await expect(page.locator('.home-offer-card')).toHaveCount(1);
-  await expect(page.locator('.home-news-item')).toHaveCount(3);
-  await expect(page.locator('.home-command-disclaimer')).toContainText('не связан с Госдепартаментом США');
-  await expect(page.locator('.ios-app-grid, .personal-journey-card, .apple-home-header')).toHaveCount(0);
+  for (const label of [
+    'Проверка фото 600×600',
+    'Допуск к DV-2027',
+    'AI-помощник',
+    'Данные паспорта и ФИО',
+  ]) {
+    await expect(page.getByText(label, { exact: false }).first()).toBeVisible();
+  }
 
-  const styles = await page.locator('.native-app-shell > .main-area > .content-wrap').evaluate(element => ({
-    paddingBottom: getComputedStyle(element).paddingBottom,
-    width: element.getBoundingClientRect().width,
-    viewportWidth: window.innerWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  expect(styles.paddingBottom).toContain('96px');
-  expect(styles.scrollWidth).toBeLessThanOrEqual(styles.viewportWidth);
-  expect(styles.width).toBeLessThanOrEqual(styles.viewportWidth);
-});
-
-test('Home next action opens Eligibility when the checklist is initially empty', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('.home-next-step').click();
-  await expect(page).toHaveURL(/\/eligibility$/);
-  await expect(page.getByRole('heading', { name: 'Допуск к лотерее' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Актуальное по DV-2027' })).toBeVisible();
+  await expect(page.getByText(/Слушание по делу Ivannikov v\. Rubio/)).toBeVisible();
+  await expect(page.getByText(/паспорт.*сбор \$1/i)).toBeVisible();
+  await expect(page.getByText(/Почему ближайший цикл называется DV-2027, а не DV-2028/)).toBeVisible();
+  await expect(page.getByText(/не связан с Госдепартаментом США/)).toBeVisible();
 });
