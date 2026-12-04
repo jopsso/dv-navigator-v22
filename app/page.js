@@ -184,7 +184,6 @@ export default function HomePage() {
   const planLabel = getPlanLabel(isAdmin, currentPlanId);
   const quotaLabel = getAiQuotaLabel(aiQuotaSnapshot, currentPlanId);
   const isFree = !isAdmin && (!currentPlanId || currentPlanId === 'free');
-  const married = latestEligibility?.answers?.marriedAtEntry === 'yes';
   const preparationReady = progress.completedCount === progress.total;
   const nextStepLabel = preparationReady
     ? 'Пакет готов · Открыть шпаргалку для подачи'
@@ -349,7 +348,7 @@ export default function HomePage() {
         {isFree ? (
           <>
             <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
-            <h2>{married ? 'Подготовьте две отдельные анкеты супругов' : 'Подготовьте заявку всей семьи'}</h2>
+            <h2>Удвойте шанс на выигрыш в DV-2027</h2>
             <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
             <div className="home-offer-price"><strong>Семья + AI</strong><b>399 ⭐</b><small>на сезон · до 8 профилей</small></div>
             <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
@@ -357,7 +356,7 @@ export default function HomePage() {
         ) : (
           <>
             <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
-            <h2>Новые правила DV-2027: паспорт и сбор $1</h2>
+            <h2>Новые правила DV-2027: оплата сбора $1</h2>
             <p>Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
             <button type="button" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
           </>
