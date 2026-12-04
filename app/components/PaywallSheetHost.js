@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useGlobal, triggerHaptic } from '../GlobalProvider';
+import { useGlobal, usePaywall, triggerHaptic } from '../GlobalProvider';
 import { cancelPendingStarsOrder } from '../../lib/stars-payments-client.mjs';
 import './paywall-sheet.css';
 
@@ -215,8 +215,9 @@ function WinnerPaywallSheet({
 }
 
 export default function PaywallSheetHost() {
+  const { paywallRequest } = usePaywall();
   const {
-    paywallRequest, closePaywall, session, refreshAccessData, currentPlanId,
+    closePaywall, session, refreshAccessData, currentPlanId,
     isAdmin, hasPremiumAccess, hasWinnerPlusAccess, premiumEntitlements, premiumTermsAccepted,
     setPremiumTermsAccepted, accessLoading,
   } = useGlobal();
