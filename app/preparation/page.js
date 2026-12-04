@@ -203,7 +203,6 @@ export default function PreparationPage() {
   const passportReady = passportNamesReady
     && passportExpiryValid
     && !applicant.noPassport
-    && Boolean(applicant.passportScanPrepared)
     && Boolean(documentProfile?.originalChecks?.[0]);
 
   const participants = useMemo(() => {
@@ -473,11 +472,10 @@ export default function PreparationPage() {
                   </span>
                 </span>
                 <button type="button" className="pp-step-open" onClick={() => openTool('/documents?from=preparation')}>
-                  <span className="pp-step-copy"><strong>Паспорт, латиница ФИО и скан разворота</strong><small>{passportNamesReady
+                  <span className="pp-step-copy"><strong>Паспорт и написание ФИО латиницей</strong><small>{passportNamesReady
                     ? [applicant.lastName, applicant.firstName].filter(Boolean).join(' ') + (applicant.passportExpiry ? ' · Паспорт до ' + formatDate(applicant.passportExpiry) : ' · Укажите срок действия')
                     : 'Добавьте фамилию и имя латиницей в разделе «Документы»'}
-                    {!passportReady ? ' · ' + (applicant.noPassport ? 'Проверьте применимость официального исключения' : !passportExpiryValid ? 'Проверьте срок действия' : !applicant.passportScanPrepared ? 'Отметьте готовность JPEG-скана' : 'Сверьте ФИО по MRZ') : ''}
-                    {' · Скан: JPEG/JFIF до 5 МБ, PDF не принимается'}
+                    {!passportReady ? ' · ' + (applicant.noPassport ? 'Проверьте применимость официального исключения' : !passportExpiryValid ? 'Проверьте срок действия' : 'Сверьте ФИО по MRZ') : ''}
                   </small></span>
                   <Icon name="chevron-right" size={17} />
                 </button>
@@ -520,14 +518,13 @@ export default function PreparationPage() {
                     <span className="pp-step-copy"><strong>Подготовить карту для официального сбора $1</strong><small>Сбор $1 за регистрацию невозвратный и оплачивается через официальный портал. Это отдельный сбор, не визовый сбор $330, который оплачивается после отбора.</small></span>
                     <Icon name="chevron-right" size={17} />
                   </button>
-                  <div className="pp-step-followup">
-                    <button
-                      type="button"
-                      onClick={() => openTool('/assistant?prompt=' + encodeURIComponent('Какие способы оплаты доступны для официального регистрационного сбора $1 за участие в DV и как безопасно оплатить его на официальном сайте?'))}
-                    >
-                      Спросить AI об оплате <span aria-hidden="true">›</span>
+                  <div className="pp-step-followup pp-step-payment-actions">
+                    <button type="button" disabled aria-describedby="pp-payment-guide-status">
+                      Как оплатить $1 из РФ и СНГ <span aria-hidden="true">›</span>
                     </button>
+                    <a href={E_DV_URL} target="_blank" rel="noreferrer noopener">Официальный сайт E-DV ↗</a>
                   </div>
+                  <p className="pp-payment-guide-status" id="pp-payment-guide-status">Памятка готовится. Ссылка появится после публикации гайда.</p>
                 </div>
               </div>
             </div>
