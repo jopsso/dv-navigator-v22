@@ -177,7 +177,6 @@ export default function ProfilePage() {
       .sort((a, b) => (priority[b.tier] || 0) - (priority[a.tier] || 0))[0] || null;
   }, [premiumEntitlements, accessClock]);
 
-  const latestEntitlementExpiry = activeEntitlement?.expires_at || null;
   const planTitle = getPlanTitle(activeEntitlement, isAdmin);
   const dailyLimit = hasPremiumAccess ? 20 : 2;
   const quotaCheckedAt = Date.parse(aiQuotaSnapshot?.checkedAt || '');
@@ -200,7 +199,6 @@ export default function ProfilePage() {
       && String(applicant.firstName || '').trim()
       && isDateInFuture(applicant.passportExpiry)
       && !applicant.noPassport
-      && applicant.passportScanPrepared
       && documentProfile?.originalChecks?.[0]
     );
 
@@ -248,11 +246,9 @@ export default function ProfilePage() {
   }, [documentProfile, eligibilityHistory, checkedIds, preparedPhotos]);
 
   const cycleValue = VALID_CYCLES.includes(selectedCycle) ? selectedCycle : 'DV-2027';
-  const familyAccessLabel = hasPremiumAccess
-    ? 'Семейный доступ · до 6 человек'
-    : hasPhotoPassAccess
-      ? 'Одиночная проверка фото · доступ активен'
-      : 'Одиночный режим';
+  const familyAccessLabel = hasPhotoPassAccess
+    ? 'Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)'
+    : 'Одиночный режим';
 
   const deletionRequestText = 'Здравствуйте! Прошу удалить мой профиль в DV Navigator. ' + (
     telegramUser?.username ? 'Мой Telegram: @' + telegramUser.username + '.' : 'Я обращаюсь со своего аккаунта Telegram.'
@@ -439,7 +435,7 @@ export default function ProfilePage() {
               {isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}
             </span>
           </div>
-          {latestEntitlementExpiry && <p className="profile-v2-expiry">Действует до {new Date(latestEntitlementExpiry).toLocaleDateString('ru-RU')}</p>}
+          {activeEntitlement && <p className="profile-v2-expiry">Сезон DV-2027 · Активен</p>}
 
           <div className="profile-v2-plan-metrics">
             <div className="profile-v2-metric">
