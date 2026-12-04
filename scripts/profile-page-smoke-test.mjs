@@ -35,7 +35,7 @@ const checks = [
   ['Support row uses a message icon and a neutral white title in dark mode',
     page.includes('profile-v2-support-link') && supportSection.includes('Icon name="message-circle"') && !supportSection.includes('Icon name="spark"') && css.includes('color: #ffffff;')],
   ['AI assistant quota uses the current daily limit and a same-day returned snapshot',
-    page.includes('const dailyLimit = hasPremiumAccess ? 20 : 2') && page.includes('aiQuotaSnapshot?.remaining') && page.includes('Осталось ') && page.includes("'До ' + dailyLimit")],
+    page.includes('planQuotaDefaults = { free: 2, solo_season: 7, family_season: 20, winner_60d: 30, agency_pack_25: 50 }') && page.includes('aiQuotaSnapshot?.remaining') && page.includes('quotaType') && page.includes('Осталось ') && page.includes("'До ' + quotaLimit")],
   ['Photo access clearly distinguishes single-user and family access',
     page.includes('Безлимитный экспорт 600×600 (1 чел. / до 8 чел.)') && page.includes('Одиночный режим') && page.includes('Проверка фото')],
   ['Preparation card mirrors the five real preparation criteria',
