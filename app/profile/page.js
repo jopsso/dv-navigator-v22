@@ -211,13 +211,15 @@ export default function ProfilePage() {
     ? hasFreshQuota ? 'Осталось ' + quotaRemaining + ' из ' + quotaDisplayLimit + ' сегодня' : 'До ' + quotaDisplayLimit + ' вопросов в сутки'
     : currentPlanId === 'free'
       ? quotaRemaining === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + (quotaRemaining ?? 2) + ' бесплатных вопросов'
-      : currentPlanId === 'solo_season'
-        ? Number(aiQuotaSnapshot?.freeRemaining) > 0
-          ? Number(aiQuotaSnapshot.freeRemaining) === 1
-            ? 'Остался 1 бесплатный вопрос · пакет из 5'
-            : 'Осталось ' + Number(aiQuotaSnapshot.freeRemaining) + ' бесплатных вопроса · пакет из 5'
-          : 'Осталось ' + (Number(aiQuotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
-        : 'Осталось ' + (quotaRemaining ?? quotaDisplayLimit) + ' из ' + quotaDisplayLimit + ' вопросов сегодня';
+      : currentPlanId === 'solo_season' && aiQuotaSnapshot?.quotaType === 'daily'
+        ? 'Осталось ' + (quotaRemaining ?? quotaDisplayLimit) + ' из ' + quotaDisplayLimit + ' вопросов сегодня'
+        : currentPlanId === 'solo_season'
+          ? Number(aiQuotaSnapshot?.freeRemaining) > 0
+            ? Number(aiQuotaSnapshot.freeRemaining) === 1
+              ? 'Остался 1 бесплатный вопрос · пакет из 5'
+              : 'Осталось ' + Number(aiQuotaSnapshot.freeRemaining) + ' бесплатных вопроса · пакет из 5'
+            : 'Осталось ' + (Number(aiQuotaSnapshot?.packageRemaining ?? quotaRemaining ?? 5)) + ' из 5 вопросов пакета'
+          : 'Осталось ' + (quotaRemaining ?? quotaDisplayLimit) + ' из ' + quotaDisplayLimit + ' вопросов сегодня';
 
 
   const journeyProgress = useMemo(() => {
