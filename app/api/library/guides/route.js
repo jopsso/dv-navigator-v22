@@ -37,7 +37,7 @@ export async function GET(request) {
     return NextResponse.json({ ok: false, error: 'Не удалось проверить доступ к библиотеке.' }, { status: 503, headers: noStore });
   }
 
-  const active = getActiveEntitlements(entitlementsResult.data || []).filter((item) => item?.status === 'active');
+  const active = getActiveEntitlements(entitlementsResult.data || []);
   const planId = active.length
     ? resolveEntitlementPlanId(active.slice().sort((a, b) =>
         (getDvPlan(resolveEntitlementPlanId(b))?.purchaseRank || 0)
