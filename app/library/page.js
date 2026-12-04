@@ -163,7 +163,7 @@ export default function LibraryPage() {
     return (
       <Link className="library-guide-row" key={guide.id} href={target}>
         <span className={'guide-icon-wrap guide-icon-wrap--' + (guide.accent || 'blue') + (isRead ? ' is-read' : '')}>
-          <Icon name={guide.icon || 'book-open'} size={22} />
+          <Icon name={guide.icon || 'book'} size={22} />
         </span>
         <span className="library-guide-copy">
           <span className="library-guide-meta">{guide.readingMinutes || 8} мин. чтения</span>
