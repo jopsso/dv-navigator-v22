@@ -15,7 +15,7 @@ const serviceGroups = [
     items: [
       {
         id: 'eligibility',
-        title: 'Допуск к лотерее',
+        title: 'Проверка допуска',
         description: 'Оценка страны рождения и образования',
         icon: 'check',
         tone: 'eligibility',

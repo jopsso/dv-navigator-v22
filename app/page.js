@@ -195,7 +195,7 @@ export default function HomePage() {
   const preparationReady = progress.completedCount === progress.total;
   const nextStepLabel = preparationReady
     ? 'Пакет готов · Открыть шпаргалку для подачи'
-    : 'Следующий шаг: ' + (progress.nextStep?.label || 'Продолжить подготовку') + ' ›';
+    : 'Следующий шаг: ' + (progress.nextStep?.label || 'Продолжить подготовку');
   const nextStepRoute = preparationReady
     ? '/preparation#pp-cheat-sheet'
     : progress.nextStep?.route || '/preparation';
@@ -205,8 +205,8 @@ export default function HomePage() {
   const eligibilityStatusLabel = progress.eligibilityIsReady
     ? 'Допущен ✓'
     : ['fail', 'review', 'manual_review'].includes(latestEligibility?.overall_status)
-      ? 'Проверить результат ›'
-      : 'Пройти за 1 мин ›';
+      ? 'Проверить результат'
+      : 'Пройти за 1 мин';
 
   function navigate(path) {
     triggerHaptic();
