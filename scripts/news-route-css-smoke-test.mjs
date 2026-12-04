@@ -7,6 +7,7 @@ const globalCss = read('app/design-system.css');
 const routeCss = read('app/news/news.css');
 const packageJson = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/e2e.yml');
+const performanceSpec = read('e2e/performance-baseline.spec.mjs');
 
 const checks = [
   ['News imports its own route stylesheet', page.includes("import './news.css';")],
@@ -24,6 +25,11 @@ const checks = [
     globalCss.includes('.native-source-item {') &&
     globalCss.includes('.native-source-item .list-body') &&
     globalCss.includes('.native-source-item:hover')],
+  ['Performance baseline records CSS transfer and decoded bytes as well as JavaScript',
+    performanceSpec.includes('const stylesheets = resources.filter') &&
+    performanceSpec.includes('cssTransferBytes: stylesheets.reduce') &&
+    performanceSpec.includes('cssDecodedBytes: stylesheets.reduce') &&
+    performanceSpec.includes('cssResourceCount: stylesheets.length')],
   ['News keeps responsive and reduced-motion behavior',
     routeCss.includes('@media (max-width:700px)') &&
     routeCss.includes('@media (prefers-reduced-motion:reduce)')],
