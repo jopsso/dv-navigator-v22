@@ -6,6 +6,7 @@ import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import { useChecklistProgress } from '../hooks/use-checklist-progress';
 import { Icon } from '../components/AppUi';
+import { derivePreparationProgress } from '../../lib/preparation-progress.mjs';
 import {
   readDocumentVaultProfile,
   readEligibilityBirthCountry,
@@ -162,6 +163,7 @@ export default function PreparationPage() {
       supabase.from('user_eligibility_checks')
         .select('cycle,answers,overall_status,result,created_at')
         .eq('user_id', session.user.id)
+        .eq('cycle', ACTIVE_PROGRAM_CYCLE)
         .order('created_at', { ascending: false })
         .limit(1),
     ]).then(([checklistResult, eligibilityResult]) => {
@@ -187,7 +189,6 @@ export default function PreparationPage() {
   const family = Array.isArray(documentProfile?.family) ? documentProfile.family : [];
   const latestEligibility = eligibilityHistory[0] || null;
   const eligibilityStatus = latestEligibility?.overall_status || '';
-  const eligibilityIsReady = eligibilityStatus === 'pass';
   const eligibilityReviewNeeded = eligibilityStatus === 'review';
   const eligibilityCountryPath = latestEligibility?.result?.country || {};
   const eligibilityCountryLabel = getCountryLabel(
@@ -201,64 +202,37 @@ export default function PreparationPage() {
   const eligibilityRoute = eligibilityCountryPath?.route || 'Страна рождения';
   const passportExpiryValid = isDateInFuture(applicant.passportExpiry);
   const passportNamesReady = Boolean(String(applicant.lastName || '').trim() && String(applicant.firstName || '').trim());
-  const passportReady = passportNamesReady
-    && passportExpiryValid
-    && !applicant.noPassport
-    && Boolean(documentProfile?.originalChecks?.[0]);
 
-  const participants = useMemo(() => {
-    const result = [{
-      id: 'applicant',
-      role: 'Заявитель',
-      displayName: [applicant.firstName, applicant.lastName].filter(Boolean).join(' ').trim(),
-    }];
-    const spouse = family.find(person => person.role === 'spouse');
-    const children = family.filter(person => person.role === 'child');
-    if (spouse) result.push({
-      id: String(spouse.id || 'spouse'),
-      role: 'Супруг(а)',
-      displayName: [spouse.firstName, spouse.lastName].filter(Boolean).join(' ').trim(),
-    });
-    children.forEach((child, index) => result.push({
-      id: String(child.id || 'child-' + index),
-      role: 'Ребёнок',
-      displayName: [child.firstName, child.lastName].filter(Boolean).join(' ').trim(),
-    }));
-    return result;
-  }, [applicant.firstName, applicant.lastName, family]);
-
+  const sharedProgress = useMemo(() => derivePreparationProgress({
+    documentProfile,
+    checkedIds,
+    preparedPhotos,
+    latestEligibility,
+  }), [documentProfile, checkedIds, preparedPhotos, latestEligibility]);
+  const eligibilityIsReady = sharedProgress.eligibilityIsReady;
+  const passportReady = sharedProgress.passportReady;
+  const participants = sharedProgress.participants;
   const preparedPhotoIds = useMemo(
     () => new Set(preparedPhotos.map(item => item.participantId)),
     [preparedPhotos],
   );
-  const preparedPhotoCount = participants.filter(person => preparedPhotoIds.has(person.id)).length;
-  const allPhotosReady = participants.length > 0 && preparedPhotoCount === participants.length;
+  const preparedPhotoCount = sharedProgress.preparedPhotoCount;
+  const allPhotosReady = sharedProgress.allPhotosReady;
   const missingPhotoParticipant = participants.find(person => !preparedPhotoIds.has(person.id)) || participants[0];
 
   const familyMode = checkedIds.includes('family_mode_single')
     ? 'single'
-    : checkedIds.includes('family_mode_family')
-      ? 'family'
-      : '';
+    : checkedIds.includes('family_mode_family') ? 'family' : '';
   const familyChecksComplete = checkedIds.includes('family_spouse_confirmed')
     && checkedIds.includes('family_children_confirmed')
     && checkedIds.includes('family_documents_confirmed')
     && family.length > 0;
-  const familyAuditReady = familyMode === 'single'
-    ? family.length === 0
-    : familyMode === 'family' && familyChecksComplete;
-  const feeReady = checkedIds.includes('application_fee_ready');
-
-  const taskCompletion = [
-    eligibilityIsReady,
-    passportReady,
-    familyAuditReady,
-    allPhotosReady,
-    feeReady,
-  ];
-  const completedCount = taskCompletion.filter(Boolean).length;
-  const progressPercent = Math.round(completedCount / taskCompletion.length * 100);
-  const nextIncomplete = taskCompletion.indexOf(false);
+  const familyAuditReady = sharedProgress.familyAuditReady;
+  const feeReady = sharedProgress.feeReady;
+  const taskCompletion = sharedProgress.completion;
+  const completedCount = sharedProgress.completedCount;
+  const progressPercent = sharedProgress.progressPercent;
+  const nextIncomplete = sharedProgress.nextIncomplete;
   const progressSummary = nextIncomplete < 0
     ? 'Основные данные собраны. Перед отправкой ещё раз сверьте инструкции выбранного цикла.'
     : [
@@ -282,6 +256,13 @@ export default function PreparationPage() {
   useEffect(() => {
     if (eligibilityIsReady && passportReady) setCheatSheetOpen(true);
   }, [eligibilityIsReady, passportReady]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.hash === '#pp-cheat-sheet') setCheatSheetOpen(true);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('open') === 'family-audit') setFamilySheetOpen(true);
+  }, []);
 
   async function setChecklistItem(taskKey, shouldBeChecked, useHaptic = true) {
     if (useHaptic) triggerHaptic();
@@ -542,6 +523,7 @@ export default function PreparationPage() {
 
           <section className="pp-cheat-section">
             <button
+              id="pp-cheat-sheet"
               type="button"
               className="pp-cheat-trigger"
               aria-expanded={cheatSheetOpen}

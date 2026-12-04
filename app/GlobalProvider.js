@@ -21,6 +21,8 @@ export function GlobalProvider({ children }) {
   const [session, setSession] = useState(null);
   const [telegramUser, setTelegramUser] = useState(null);
   const [displayName, setDisplayName] = useState('');
+  const [dvAlertsEnabled, setDvAlertsEnabled] = useState(false);
+  const [hasLinkedTelegramAccount, setHasLinkedTelegramAccount] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [premiumEntitlements, setPremiumEntitlements] = useState([]);
   const [currentPlanId, setCurrentPlanId] = useState('free');
@@ -233,7 +235,7 @@ export function GlobalProvider({ children }) {
 
     setAccessLoading(true);
     try {
-      const [accessResponse, profileResult] = await Promise.all([
+      const [accessResponse, profileResult, telegramAccountResult] = await Promise.all([
         fetch('/api/me/entitlements', {
           method: 'GET',
           headers: { Authorization: 'Bearer ' + session.access_token },
@@ -243,8 +245,12 @@ export function GlobalProvider({ children }) {
           payload: await response.json().catch(() => ({})),
         })),
         supabase.from('user_profiles')
-          .select('display_name')
+          .select('display_name,dv_alerts_enabled')
           .eq('id', userId)
+          .maybeSingle(),
+        supabase.from('telegram_accounts')
+          .select('telegram_id')
+          .eq('user_id', userId)
           .maybeSingle(),
       ]);
 
@@ -255,6 +261,8 @@ export function GlobalProvider({ children }) {
         setPremiumEntitlements([]);
         setAiQuotaSnapshot(null);
         setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
+        setDvAlertsEnabled(!profileResult.error && profileResult.data?.dv_alerts_enabled === true);
+        setHasLinkedTelegramAccount(!telegramAccountResult.error && Boolean(telegramAccountResult.data?.telegram_id));
         return { ok: false };
       }
 
@@ -262,6 +270,8 @@ export function GlobalProvider({ children }) {
       setCurrentPlanId(accessResponse.payload.planId || 'free');
       setAiQuotaSnapshot(accessResponse.payload.aiQuotaSnapshot || null);
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
+      setDvAlertsEnabled(!profileResult.error && profileResult.data?.dv_alerts_enabled === true);
+      setHasLinkedTelegramAccount(!telegramAccountResult.error && Boolean(telegramAccountResult.data?.telegram_id));
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
       return { ok: true, planId: accessResponse.payload.planId || 'free' };
     } catch {
@@ -281,6 +291,8 @@ export function GlobalProvider({ children }) {
     setCurrentPlanId('free');
     setPremiumEntitlements([]);
     setDisplayName('');
+    setDvAlertsEnabled(false);
+    setHasLinkedTelegramAccount(false);
 
     if (!supabase || !session?.user?.id) {
       setAccessLoading(false);
@@ -350,6 +362,9 @@ export function GlobalProvider({ children }) {
       telegramUser,
       displayName,
       setDisplayName,
+      dvAlertsEnabled,
+      setDvAlertsEnabled,
+      hasLinkedTelegramAccount,
       isAdmin,
       premiumEntitlements,
       currentPlanId,

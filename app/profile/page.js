@@ -555,7 +555,7 @@ export default function ProfilePage() {
             <ChevronIcon />
           </button>
         </div>
-        <p className="profile-v2-settings-note">Настройки цикла и напоминаний хранятся на этом устройстве. Переключатель напоминаний сохраняет предпочтение, но не включает push-уведомления Telegram.</p>
+        <p className="profile-v2-settings-note">Цикл и это напоминание сохраняются на устройстве. Подписка на сообщение от @DVNavigatorAppBot при официальном старте DV-2027 включается на Главной.</p>
       </section>
 
       <section className="profile-v2-section" aria-label="Поддержка">
