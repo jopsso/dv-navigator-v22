@@ -36,14 +36,13 @@ globalThis.window = {
 
 const empty = createEmptyDocumentVaultProfile();
 assert.equal(empty.applicant.middleMode, 'none');
-assert.equal(empty.applicant.passportScanPrepared, false);
 assert.equal(empty.originalChecks.length, 4);
 assert.equal(empty.afterSelectionChecks.length, 8);
 assert.equal(transliterateToLatin('Иванов-Петров'), 'IVANOV-PETROV');
 assert.equal(transliterateToLatin('Ёлкин'), 'YOLKIN');
 
 const normalized = normalizeDocumentVaultProfile({
-  applicant: { firstName: 'IVAN', lastName: 'IVANOV', passportExpiry: '2028-12-30', passportScanPrepared: true },
+  applicant: { firstName: 'IVAN', lastName: 'IVANOV', passportExpiry: '2028-12-30' },
   family: [
     { id: 'spouse-1', role: 'spouse', firstName: 'ANNA', lastName: 'IVANOVA' },
     { id: 'child-1', role: 'child', firstName: 'PETR', lastName: 'IVANOV' },
@@ -52,7 +51,6 @@ const normalized = normalizeDocumentVaultProfile({
   afterSelectionChecks: [true, true, false],
 });
 assert.equal(normalized.family.length, 2);
-assert.equal(normalized.applicant.passportScanPrepared, true);
 assert.equal(normalized.originalChecks.length, 4);
 assert.equal(normalized.afterSelectionChecks.length, 8);
 assert.equal(normalized.afterSelectionChecks[0], true);
@@ -104,12 +102,13 @@ assert.match(component, /Указано в паспорте/);
 assert.match(component, /P<RUS/);
 assert.match(component, /страница подтверждения DS-260 \(Confirmation Page\)/);
 assert.doesNotMatch(component, /DS-260 confirmation page/);
+assert.doesNotMatch(component, /не загружает сюда паспортные сканы/);
 assert.match(component, /срока действия паспорта/);
-assert.match(component, /10 апреля 2026 года/);
-assert.match(component, /загрузку скана биографической и подписной страниц/);
-assert.ok(component.includes('JPEG/JFIF-скан биографической и подписной страниц (до 5 МБ) подготовлен на устройстве'));
-assert.match(component, /PDF не принимается/);
-assert.match(component, /passportScanPrepared/);
+assert.ok(component.includes('Мы принципиально не запрашиваем номер и скан вашего паспорта. Вся подготовка данных проходит локально на вашем устройстве.'));
+assert.ok(component.includes('Как самому сделать JPEG-скан паспорта ≤ 5 МБ за 10 секунд'));
+assert.match(component, /Quick Actions[\s\S]*Convert Image[\s\S]*JPEG/);
+assert.match(component, /High efficiency pictures|HEIF/);
+assert.doesNotMatch(component, /passportScanPrepared|загрузку скана биографической и подписной страниц|готов к загрузке в E-DV/);
 assert.match(component, /params\.get\('tab'\) === 'after-selection'/);
 assert.match(component, /подписанным заявлением переводчика/);
 assert.match(component, /ДД\.ММ\.ГГГГ/);

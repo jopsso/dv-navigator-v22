@@ -148,6 +148,9 @@ test('mobile preparation pipeline keeps each step label in a flexible column', a
   await expect(row).toBeVisible();
   await expect(copy.locator('strong')).toContainText('Право на участие и страна приписки');
   await expect(indicator).toBeVisible();
+  const passportStep = page.locator('.preparation-plan .pp-step-row').nth(1);
+  await expect(passportStep.locator('.pp-step-copy strong')).toHaveText('Паспорт и написание ФИО латиницей');
+  await expect(passportStep.locator('.pp-step-copy')).not.toContainText(/скан/i);
 
   const layout = await row.evaluate(element => {
     const action = element.querySelector('.pp-step-open');
@@ -167,6 +170,16 @@ test('mobile preparation pipeline keeps each step label in a flexible column', a
   expect(layout.copyWidth).toBeGreaterThan(170);
   expect(layout.actionMinWidth).toBe('0px');
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+});
+
+test('regional $1 payment guide stays disabled until a real destination is configured', async ({ page }) => {
+  await page.goto('/preparation');
+  const paymentStep = page.locator('.preparation-plan .pp-step-row').nth(4);
+  const guideButton = paymentStep.getByRole('button', { name: /Как оплатить \$1 из РФ и СНГ/ });
+  await expect(guideButton).toBeDisabled();
+  await expect(guideButton).not.toHaveAttribute('href', /.+/);
+  await expect(paymentStep.getByRole('link', { name: 'Официальный сайт E-DV ↗' })).toHaveAttribute('href', 'https://dvprogram.state.gov/');
+  await expect(page.locator('#pp-payment-guide-status')).toContainText('Памятка готовится');
 });
 
 test('preparation family audit updates the five-step readiness tracker', async ({ page }) => {

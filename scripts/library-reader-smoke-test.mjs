@@ -17,6 +17,14 @@ assert.deepEqual(content.PREMIUM_GUIDES.map((guide) => guide.id), [
 ]);
 assert.equal(content.PREMIUM_GUIDES.filter((guide) => guide.stage === 'entry').length, 4);
 assert.equal(content.PREMIUM_GUIDES.filter((guide) => guide.stage === 'selected').length, 4);
+const entryRulesGuide = content.PREMIUM_GUIDES.find((guide) => guide.id === 'entry-rules');
+const passportConversionAdvice = entryRulesGuide.sections.find((section) => section.note?.tone === 'info');
+assert.ok(passportConversionAdvice, 'Guide #3 must contain a separate informational advice callout');
+assert.match(passportConversionAdvice.note.title, /HEIC.*JPEG/);
+assert.match(passportConversionAdvice.note.text, /iPhone[\s\S]*Quick Actions[\s\S]*JPEG/);
+assert.match(passportConversionAdvice.note.text, /Android[\s\S]*High efficiency pictures|Android[\s\S]*Галерею/);
+assert.match(passportConversionAdvice.note.text, /5 МБ/);
+assert.match(passportConversionAdvice.note.text, /переименование/);
 assert.ok(content.PREMIUM_GUIDES.every((guide) => !guide.steps), 'Independent per-guide checklists must be removed');
 assert.ok(content.PREMIUM_GUIDES.every((guide) => guide.lastReviewed === '04.12.2026'));
 assert.ok(content.PREMIUM_GUIDES.every((guide) => guide.sections?.length > 0 && guide.sources?.length > 0));

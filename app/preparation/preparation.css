@@ -266,7 +266,10 @@
 }
 .preparation-plan .pp-step-followup {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-start;
+  gap: 4px 12px;
   margin-top: 10px;
   padding: 0;
 }
@@ -285,6 +288,26 @@
 .preparation-plan .pp-step-followup button span {
   font-size: 18px;
   line-height: 1;
+}
+.preparation-plan .pp-step-followup button:disabled {
+  color: var(--pp-muted);
+  opacity: .72;
+  cursor: not-allowed;
+}
+.preparation-plan .pp-step-followup a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: #0A84FF;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.preparation-plan .pp-payment-guide-status {
+  margin: 2px 0 0 8px;
+  color: var(--pp-muted);
+  font-size: 10px;
+  line-height: 1.4;
 }
 .preparation-plan .pp-step-toggle:focus-visible,
 .preparation-plan .pp-step-open:focus-visible,
