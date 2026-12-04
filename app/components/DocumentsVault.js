@@ -234,11 +234,19 @@ export default function DocumentsVault() {
     }));
   }
 
-  function updateSelectionCheck(index, value) {
+  function applySelectionCheck(index, value) {
     setProfile(current => ({
       ...current,
       afterSelectionChecks: current.afterSelectionChecks.map((checked, currentIndex) => currentIndex === index ? value : checked),
     }));
+  }
+
+  function updateSelectionCheck(index, value) {
+    if (!hasWinnerPlusAccess && isTelegramMiniApp) {
+      openWinnerPaywall({ onPaid: () => applySelectionCheck(index, value) });
+      return;
+    }
+    applySelectionCheck(index, value);
   }
 
   function openFamilyMember(role, person) {
@@ -349,7 +357,7 @@ export default function DocumentsVault() {
             </label>
             <div className="dv-vault__rule-callout">
               <strong>Безопасность паспортных данных</strong>
-              <p>Мы принципиально не запрашиваем номер и скан вашего паспорта. Вся подготовка данных проходит локально на вашем устройстве.</p>
+              <p>Мы принципиально не запрашиваем номер и скан вашего паспорта — все данные сохраняются только на вашем устройстве.</p>
             </div>
           </div>
           <div className="dv-vault__subsection">
@@ -419,7 +427,7 @@ export default function DocumentsVault() {
               <a href={DOS_COUNTRY_DOCS_URL} target="_blank" rel="noreferrer noopener">Открыть официальный справочник по странам ↗</a>
             </div>}
             <button type="button" className="dv-vault__reference-row" onClick={() => setReferenceOpen(referenceOpen === 'passport-jpeg' ? '' : 'passport-jpeg')} aria-expanded={referenceOpen === 'passport-jpeg'}>
-              <span>Как самому сделать JPEG-скан паспорта ≤ 5 МБ за 10 секунд</span><b>{referenceOpen === 'passport-jpeg' ? '⌄' : '›'}</b>
+              <span>Как самому сделать JPEG-скан паспорта ≤ 5 МБ</span><b>{referenceOpen === 'passport-jpeg' ? '⌄' : '›'}</b>
             </button>
             {referenceOpen === 'passport-jpeg' && <div className="dv-vault__reference-body">
               <p><strong>Сначала сделайте чёткий снимок.</strong> Положите паспорт ровно при дневном свете, держите камеру параллельно странице. Отключите вспышку, уберите блики и тени; все края и строки должны быть в фокусе. Не ретушируйте и не меняйте содержание изображения.</p>
