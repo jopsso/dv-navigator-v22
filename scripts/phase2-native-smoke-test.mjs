@@ -13,6 +13,9 @@ const home = read('app/page.js');
 const tools = read('app/tools/page.js');
 const nextConfig = read('next.config.mjs');
 const shell = read('app/components/NativeShell.js');
+const rootLayout = read('app/layout.js');
+const assistantPage = read('app/assistant/page.js');
+const provider = read('app/GlobalProvider.js');
 const css = read('app/design-system.css');
 const packageJson = JSON.parse(read('package.json'));
 
@@ -85,6 +88,16 @@ assert.match(tools, /<button[\s\S]*className="native-list-item tools-service-ite
 assert.match(tools, /tools-service-icon--\$\{item\.tone\}/);
 assert.match(tools, /tools-service-note/);
 assert.doesNotMatch(tools, /tools-hub-note|native-info-box/);
+assert.match(shell, /import dynamic from 'next\/dynamic'/);
+assert.match(shell, /dynamic\(\(\) => import\('\.\/PaywallSheetHost'\)/);
+assert.match(shell, /\{paywallRequest \? <PaywallSheetHost \/> : null\}/);
+assert.doesNotMatch(shell, /import PaywallSheetHost from/);
+assert.doesNotMatch(rootLayout, /assistant\/assistant\.css/);
+assert.match(assistantPage, /import '\.\/assistant\.css'/);
+assert.match(provider, /getNextAccessBoundary\(premiumEntitlements, now\)/);
+assert.match(provider, /document\.addEventListener\('visibilitychange', syncWhenVisible\)/);
+assert.match(provider, /window\.addEventListener\('pageshow', syncAccessClock\)/);
+assert.doesNotMatch(provider, /setInterval\(\(\) => setAccessClock\(Date\.now\(\)\), 30000\)/);
 assert.match(shell, /label: 'Сервисы', short: 'Сервисы'/);
 assert.doesNotMatch(shell, /className="topbar"|SECTION_LABELS/);
 assert.match(css, /\.wizard-header-native h2\s*\{[^}]*font-size:\s*32px/);
