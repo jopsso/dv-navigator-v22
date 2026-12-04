@@ -14,7 +14,7 @@ const supportSection = page.slice(page.indexOf('aria-label="Поддержка"'
 
 const checks = [
   ['Profile uses a single large title and its own responsive stylesheet',
-    page.includes('<h1>Профиль</h1>') && page.includes("import './profile.css'") && css.includes('.profile-v2-header h1')],
+    page.includes('<h1 className="t-display">Профиль</h1>') && page.includes("import './profile.css'") && css.includes('.profile-v2-header h1')],
   ['Account identity is one compact card with a 56px avatar and an Admin pill',
     page.includes('<span className="profile-v2-badge is-admin">Admin</span>') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
   ['Name editing is inline and only shows save controls while editing',

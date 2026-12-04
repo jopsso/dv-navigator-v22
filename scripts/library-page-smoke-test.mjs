@@ -18,7 +18,7 @@ const libraryRoute = read('app/api/library/guides/route.js');
 const checks = [
   ['Library has the large native title and concise knowledge-base subtitle',
     (page.match(/className="wizard-header-native fade-slide-up"/g) || []).length === 1 &&
-    page.includes('<h2>Библиотека</h2>') &&
+    page.includes('<h2 className="t-display">Библиотека</h2>') &&
     page.includes('Проверенные руководства и правила DV')],
   ['Premium access gate, navigation CTA and loading state are preserved',
     page.includes('!hasPremiumAccess') &&
