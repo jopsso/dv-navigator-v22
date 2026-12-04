@@ -17,9 +17,9 @@ assert.ok(WINNER_TASK_GROUPS.documents.items.some(item => item.id === 'doc_polic
 assert.ok(WINNER_TASK_GROUPS.medical.items.some(item => item.id === 'medical_find_panel'));
 assert.ok(WINNER_TASK_GROUPS.interview.items.some(item => item.id === 'interview_photos'));
 assert.ok(WINNER_TASK_GROUPS.after.items.some(item => item.id === 'after_travel_wait'));
-assert.equal(getWinnerProgress([]).completed, 0);
-assert.equal(getWinnerProgress(WINNER_ALL_TASKS.map(item => item.id)).percent, 100);
-const partial = getWinnerProgress(['winner_verify_esc', 'ds260_principal']);
+assert.equal(getWinnerProgress([], WINNER_ALL_TASKS).completed, 0);
+assert.equal(getWinnerProgress(WINNER_ALL_TASKS.map(item => item.id), WINNER_ALL_TASKS).percent, 100);
+const partial = getWinnerProgress(['winner_verify_esc', 'ds260_principal'], WINNER_ALL_TASKS);
 assert.equal(partial.completed, 2);
 assert.ok(partial.percent > 0 && partial.percent < 100);
 assert.ok(!WINNER_ALL_TASKS.some(item => /upload your passport|enter your case number|enter your confirmation number/i.test(item.title)));
