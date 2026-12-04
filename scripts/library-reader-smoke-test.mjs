@@ -70,12 +70,12 @@ assert.match(designStyles, /guide-chapter-action/);
 assert.match(designStyles, /html\[data-dv-theme="dark"\] \.guide-reader-toc-sheet/);
 
 
-assert.doesNotMatch(libraryPage, /library-guide-meta.*мин\\. чтения/, 'Reading time must not be duplicated above the guide title');
+assert.doesNotMatch(libraryPage, /library-guide-meta.*мин\. чтения/, 'Reading time must not be duplicated above the guide title');
 assert.match(libraryPage, /ПОСЛЕ ОТБОРА/);
-assert.match(libraryPage, /Math\\.round\\(readingProgress\\) \\+ '% ›'/);
+assert.match(libraryPage, /Math\.round\(readingProgress\) \+ '% ›'/);
 assert.match(readerPage, /guide-reader-meta-line/);
-assert.doesNotMatch(readerPage, /DV NAVIGATOR LIBRARY ·|Руководство \\{Math\\.max/);
-assert.match(readerPage, /Глава \\{index \\+ 1\\}/);
+assert.doesNotMatch(readerPage, /DV NAVIGATOR LIBRARY ·|Руководство \{Math\.max/);
+assert.match(readerPage, /Глава \{index \+ 1\}/);
 assert.match(readerPage, /renderHighlightedText/);
 assert.match(readerPage, /Прогресс чтения сохраняется автоматически/);
 assert.doesNotMatch(readerPage, /Сохранить место|toggleBookmark|guide-reader-bookmark-resume/);
@@ -85,9 +85,9 @@ assert.match(readerPage, /alert-triangle.*lightbulb|lightbulb/);
 assert.match(designStyles, /text-overflow:ellipsis/);
 assert.match(designStyles, /white-space:nowrap/);
 assert.match(designStyles, /guide-reader-intro-divider/);
-assert.match(designStyles, /rgba\\(255,159,10,.10\\)/);
+assert.match(designStyles, /rgba\(255,159,10,.10\)/);
 assert.match(designStyles, /guide-reader-section-label/);
-assert.match(designStyles, /grid-template-columns:minmax\\(0,1fr\\) minmax\\(0,1fr\\)/);
+assert.match(designStyles, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
 
 console.log('PASS: eight Premium guides and no duplicated article checklists');
 console.log('PASS: grouped catalog, stage filters, search and urgent notice sheet');
