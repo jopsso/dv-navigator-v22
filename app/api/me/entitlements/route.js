@@ -64,7 +64,7 @@ export async function GET(request) {
   const [adminResult, entitlementsResult] = await Promise.all([
     userClient.rpc('is_dv_admin'),
     admin.from('dv_user_entitlements')
-      .select('plan_id,tier,status,starts_at,expires_at,max_profiles,used_profiles_count,ai_quota_type,ai_quota_limit,ai_used_count,ai_reset_at,profile_slots')
+      .select('id,plan_id,tier,status,starts_at,expires_at,max_profiles,used_profiles_count,ai_quota_type,ai_quota_limit,ai_used_count,ai_reset_at,profile_slots')
       .eq('user_id', user.id),
   ]);
   if (adminResult.error || entitlementsResult.error) {
