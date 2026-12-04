@@ -103,11 +103,11 @@
   display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px;
 }
 .dv-paywall-agency-title-row h2,.dv-paywall-winner-title-row h2 {
-  margin:0; color:#1c1c1e; font-size:22px; font-weight:750; line-height:1.15; letter-spacing:-.5px;
+  margin:0; color:#1c1c1e;
 }
 .dv-paywall-agency-title-row p,.dv-paywall-winner-title-row p { margin:4px 0 0; color:#8e8e93; font-size:12px; }
 .dv-paywall-agency-title-row > strong,.dv-paywall-winner-title-row > strong {
-  color:#1c1c1e; font-size:30px; font-weight:800; white-space:nowrap; letter-spacing:-.8px;
+  color:#1c1c1e; white-space:nowrap;
 }
 .dv-paywall-included-card {
   padding:15px; border:1px solid rgba(60,60,67,.12); border-radius:18px;
