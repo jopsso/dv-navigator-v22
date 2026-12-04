@@ -115,15 +115,11 @@ export async function POST(request) {
 
   let agencyTopUpAllowed = false;
   if (planId === 'agency_pack_25' && currentHighest?.resolvedPlanId === 'agency_pack_25') {
-    const agencyPacks = await admin.from('dv_agency_profile_packs')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', authUser.id)
-      .eq('status', 'active')
-      .eq('expires_at', currentHighest.expires_at)
-      .gt('expires_at', new Date(now).toISOString());
-    if (agencyPacks.error) return fail('Не удалось проверить остаток агентских мест. Попробуйте позже.', 500);
-    const currentCapacity = Number(currentHighest.max_profiles || 25) + Number(agencyPacks.count || 0) * 25;
-    agencyTopUpAllowed = Number(currentHighest.used_profiles_count || 0) >= currentCapacity;
+    const capacityResult = await admin.rpc('get_dv_agency_profile_capacity', { p_user_id: authUser.id });
+    if (capacityResult.error) return fail('Не удалось проверить остаток агентских мест. Попробуйте позже.', 500);
+    const capacity = Array.isArray(capacityResult.data) ? capacityResult.data[0] : capacityResult.data;
+    agencyTopUpAllowed = Boolean(capacity)
+      && Number(capacity.used_profiles_count || 0) >= Number(capacity.max_profiles || 25);
   }
 
   if (!canPurchaseDvPlan(planId, currentEntitlements || [], now) && !agencyTopUpAllowed) {
