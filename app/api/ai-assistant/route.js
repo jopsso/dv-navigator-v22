@@ -139,8 +139,11 @@ export async function POST(request) {
   const quotaConfig = adminResult.data === true
     ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20 }
     : getAiQuotaConfig(entitlementsResult.data || []);
-  const dailyLimit = quotaConfig.quotaLimit;
-  const accessTier = access.winnerPlus ? 'winner_plus' : access.premium ? 'premium' : 'free';
+  const quotaLimit = quotaConfig.quotaLimit;
+  const dailyLimit = quotaConfig.quotaType === 'lifetime_bonus' ? quotaLimit + 2 : quotaLimit;
+  const accessTier = access.winnerPlus ? 'winner_plus'
+    : access.premium ? 'premium'
+      : access.photoPass ? 'photo_pass' : 'free';
 
   // Admin accounts retain their existing private 20/day allowance. Every regular
   // account uses the plan-aware quota ledger (2 lifetime, 5 bonus or tiered daily).
@@ -167,7 +170,7 @@ export async function POST(request) {
   const quotaLabel = quotaType === 'daily'
     ? dailyLimit + ' вопросов в сутки'
     : quotaType === 'lifetime_bonus'
-      ? dailyLimit + ' вопросов суммарно: бесплатные + разовый пакет'
+      ? dailyLimit + ' вопросов всего: 2 бесплатных + 5 дополнительных'
       : dailyLimit + ' бесплатных вопросов на весь аккаунт';
 
   if (!quotaRow?.allowed) {
