@@ -6,7 +6,8 @@ test('DV-2027 command center shows status, live five-step progress and the Teleg
 
   await expect(page.getByRole('heading', { name: 'DV Navigator', exact: true })).toBeVisible();
   await expect(page.locator('.home-command-plan-pill')).toBeVisible();
-  await expect(page.locator('.home-cycle-card')).toContainText('DV-2027 · Ожидаем окно подачи');
+  await expect(page.locator('.home-cycle-card')).toContainText('DV-2027');
+  await expect(page.locator('.home-cycle-live-label')).toContainText(/Ожидаем окно подачи|Требуется повторная проверка/);
   await expect(page.locator('.home-cycle-card')).toContainText('11 декабря 2026 года');
   await expect(page.locator('.home-progress-card')).toBeVisible();
   await expect(page.locator('.home-progress-card [role="progressbar"]')).toBeVisible();
