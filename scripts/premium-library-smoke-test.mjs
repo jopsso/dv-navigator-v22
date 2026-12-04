@@ -49,12 +49,13 @@ const medicalText = medical.sections.map((section) => [section.heading, ...secti
 assert.match(medicalText, /panel physician/i, 'Approved physician requirement must be covered');
 assert.match(medicalText, /не вскрывайте/i, 'Sealed envelope instruction must be covered');
 
-const pageSource = fs.readFileSync(new URL('../app/page.js', import.meta.url), 'utf8');
+const pageSource = fs.readFileSync(new URL('../app/library/page.js', import.meta.url), 'utf8');
+const readerSource = fs.readFileSync(new URL('../app/library/[guideId]/page.js', import.meta.url), 'utf8');
 const routeSource = fs.readFileSync(new URL('../app/api/premium/library/route.js', import.meta.url), 'utf8');
-const cssSource = fs.readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
-assert.match(pageSource, /premiumLibraryNotice/, 'Library page must display the current notice');
+const cssSource = fs.readFileSync(new URL('../app/design-system.css', import.meta.url), 'utf8');
+assert.match(pageSource, /CURRENT_DV_NOTICE|premiumLibraryNotice/, 'Library catalogue must display the current notice');
 assert.match(pageSource, /libraryReadIds/, 'Library page must preserve reading markers');
-assert.match(pageSource, /library-reader-section/, 'Library page must render long-form guide sections');
+assert.match(readerSource, /guide-reader-article|library-reader-section/, 'Dedicated reader route must render long-form guide sections');
 assert.match(routeSource, /deriveDvAccess/, 'API route must retain server-side entitlement checks');
 assert.match(routeSource, /CURRENT_DV_NOTICE/, 'API route must return the current notice');
 assert.match(cssSource, /library-reader-section p/, 'Reader typography styles must exist');
