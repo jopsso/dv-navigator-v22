@@ -48,6 +48,14 @@ function scrollReaderTo(top, behavior = 'smooth') {
   }
 }
 
+function renderHighlightedText(value) {
+  const pattern = /(600\\s*[×x]\\s*600\\s*px|от\\s*54\\s*до\\s*240\\s*КБ|не ранее чем за 6 месяцев|не менее шести месяцев)/gi;
+  const emphasis = /^(600\\s*[×x]\\s*600\\s*px|от\\s*54\\s*до\\s*240\\s*КБ|не ранее чем за 6 месяцев|не менее шести месяцев)$/i;
+  return String(value).split(pattern).map((part, index) => (
+    emphasis.test(part) ? <strong key={index}>{part}</strong> : part
+  ));
+}
+
 function GuideReaderPage() {
   const params = useParams();
   const guideId = typeof params?.guideId === 'string' ? params.guideId : '';
@@ -307,7 +315,7 @@ function GuideReaderPage() {
         {sections.map((section, index) => <section className="guide-reader-chapter" id={`guide-chapter-${index}`} data-guide-section key={`${guide.id}-chapter-${index}`}>
           <div className="guide-chapter-number">Глава {index + 1}</div>
           <h2>{section.heading}</h2>
-          {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${index}-p-${paragraphIndex}`}>{paragraph}</p>)}
+          {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={`${index}-p-${paragraphIndex}`}>{renderHighlightedText(paragraph)}</p>)}
           {section.bullets?.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={`${index}-b-${bulletIndex}`}>{bullet}</li>)}</ul>}
           {section.note && <aside className={`guide-reader-callout ${section.note.tone === 'warning' ? 'warning' : 'info'}`}><strong><Icon name={section.note.tone === 'warning' ? 'alert-triangle' : 'lightbulb'} size={16} />{section.note.tone === 'warning' ? 'Важно · ' : 'Совет · '}{section.note.title}</strong><p>{section.note.text}</p></aside>}
           {section.action && (
