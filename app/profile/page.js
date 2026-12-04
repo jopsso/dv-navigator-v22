@@ -91,7 +91,6 @@ export default function ProfilePage() {
   const [documentProfile, setDocumentProfile] = useState(null);
   const [preparedPhotos, setPreparedPhotos] = useState([]);
   const [remindersEnabled, setRemindersEnabled] = useState(false);
-  const [isTelegramMiniApp, setIsTelegramMiniApp] = useState(null);
   const [activeSheet, setActiveSheet] = useState(null);
 
   const greeting = displayName?.trim()
@@ -104,7 +103,6 @@ export default function ProfilePage() {
     : 'Аккаунт Telegram';
 
   useEffect(() => {
-    setIsTelegramMiniApp(Boolean(window.Telegram?.WebApp?.initData));
     try {
       setRemindersEnabled(window.localStorage.getItem(REMINDERS_STORAGE_KEY) === 'true');
     } catch {
