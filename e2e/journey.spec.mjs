@@ -270,13 +270,12 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   await vaultDialog.getByRole('button', { name: 'Отмена' }).click({ force: true });
 
   await expect(page.locator('.profile-v2-sheet')).toHaveCount(0);
-  const layout = await page.evaluate(() => ({
+  await expect(page.locator('.profile-v2-header h1')).toHaveCSS('font-size', '28px');
+  const widths = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     viewportWidth: window.innerWidth,
-    titleSize: getComputedStyle(document.querySelector('.profile-v2-header h1')).fontSize,
   }));
-  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
-  expect(layout.titleSize).toBe('28px');
+  expect(widths.scrollWidth).toBeLessThanOrEqual(widths.viewportWidth);
 });
 
 
