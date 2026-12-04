@@ -381,7 +381,7 @@ export default function DocumentsVault() {
           <div className="dv-vault__section-title">
             <h3>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Клиентские профили' : 'Данные семьи'}</h3>
             <p>{isTelegramMiniApp && currentPlanId === 'agency_pack_25'
-              ? 'До 25 отдельных клиентских мест. Имена и документы остаются на этом устройстве.'
+              ? 'До ' + agencyProfileLimit + ' отдельных клиентских мест. Имена и документы остаются на этом устройстве.'
               : 'Сведения будут доступны для сверки с семейными фотографиями и планом подготовки на этом устройстве.'}</p>
           </div>
           <div className="dv-vault__group">
