@@ -76,6 +76,8 @@ export default function ProfilePage() {
     selectedCycle,
     setSelectedCycle,
     openMainPaywall,
+    openWinnerPaywall,
+    openAgencyPaywall,
     currentPlanId,
     entitlementSummary,
   } = useGlobal();
@@ -497,6 +499,14 @@ export default function ProfilePage() {
           </div>
 
           <button type="button" className="profile-v2-plan-action" onClick={() => {
+            if (isTelegramMiniApp && currentPlanId === 'winner_60d') {
+              openWinnerPaywall();
+              return;
+            }
+            if (isTelegramMiniApp && currentPlanId === 'agency_pack_25') {
+              openAgencyPaywall();
+              return;
+            }
             if (!openMainPaywall({ trigger: 'profile' })) handleNav('/premium');
           }}>
             {isTelegramMiniApp
