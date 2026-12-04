@@ -545,7 +545,10 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
 export default function PhotoPage() {
   const { session, currentPlanId, premiumEntitlements, refreshAccessData, hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall, openAgencyPaywall } = useGlobal();
   const router = useRouter();
-  const maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 25 : 8;
+  const agencyEntitlement = premiumEntitlements.find((item) => item?.plan_id === 'agency_pack_25' && item?.status === 'active') || null;
+  const maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'
+    ? Math.min(100, Math.max(25, Number(agencyEntitlement?.max_profiles) || 25))
+    : 8;
 
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
@@ -1580,7 +1583,7 @@ export default function PhotoPage() {
                         <span><Icon name="user" size={22}/></span><span><Icon name="user" size={22}/></span><span><Icon name="user" size={22}/></span>
                       </div>
                       <div className="photo-family-hero-copy">
-                        <span className="photo-family-hero-eyebrow">ДО 8 ФОТОГРАФИЙ</span>
+                        <span className="photo-family-hero-eyebrow">{currentPlanId === 'agency_pack_25' ? 'ДО ' + maxPhotoBatchSize + ' КЛИЕНТОВ' : 'ДО 8 ФОТОГРАФИЙ'}</span>
                         <h3>Проверка всей семьи</h3>
                       </div>
                       <ul className="photo-family-benefits">
