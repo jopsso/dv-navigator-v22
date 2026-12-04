@@ -5,6 +5,7 @@ const route = read('app/api/cron/dv-registration-alert/route.js');
 const provider = read('app/GlobalProvider.js');
 const home = read('app/page.js');
 const migration = read('supabase/migrations/20261204140104_dv_2027_telegram_registration_alerts.sql');
+const schedule = read('supabase/migrations/20261204141000_schedule_dv_2027_registration_alerts.sql');
 
 assert.match(route, /safeEqual\(authorization, 'Bearer ' \+ expected\)/);
 assert.match(route, /\.eq\('cycle', ACTIVE_PROGRAM_CYCLE\)/);
@@ -16,6 +17,7 @@ assert.match(route, /\.upsert\(rows, \{ onConflict: 'cycle,user_id', ignoreDupli
 assert.match(route, /MAX_SENDS_PER_RUN = 50/);
 assert.match(route, /MAX_ATTEMPTS = 5/);
 assert.match(route, /status: 'sent'/);
+assert.match(route, /status: 'failed', attempts: MAX_ATTEMPTS/);
 assert.match(route, /web_app: \{ url: 'https:\/\/dv-navigator-v22\.vercel\.app' \}/);
 assert.match(provider, /select\('display_name,dv_alerts_enabled'\)/);
 assert.match(provider, /select\('telegram_id'\)/);
@@ -25,4 +27,7 @@ assert.match(migration, /dv_alerts_enabled boolean NOT NULL DEFAULT false/);
 assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.dv_cycle_alert_deliveries/);
 assert.match(migration, /ENABLE ROW LEVEL SECURITY/);
 assert.match(migration, /REVOKE ALL ON TABLE public\.dv_cycle_alert_deliveries FROM anon, authenticated/);
+assert.match(schedule, /cron\.schedule\(/);
+assert.match(schedule, /\* \* \* \* \*/);
+assert.match(schedule, /vault\.decrypted_secrets/);
 console.log('DV-2027 Telegram alert opt-in, queue, deduplication and security smoke tests passed.');
