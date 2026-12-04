@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdmin, createSupabaseUserClient, readBearerToken } from '../../../lib/telegram-stars-server';
 import { deriveDvAccess } from '../../../lib/access-control.mjs';
-import { getAiQuotaConfig } from '../../../lib/dv-plans.mjs';
+import { getAiQuotaConfig, resolveEntitlementPlanId } from '../../../lib/dv-plans.mjs';
 import {
   buildDvAssistantSystemPrompt,
   rankDvAssistantSources,
@@ -138,8 +138,15 @@ export async function POST(request) {
 
   const access = deriveDvAccess(entitlementsResult.data || [], adminResult.data === true);
   const quotaConfig = adminResult.data === true
-    ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20 }
+    ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20, entitlement: null }
     : getAiQuotaConfig(entitlementsResult.data || []);
+  // RPC quota buckets can be legacy_*; the client-facing plan stays normalized
+  // to the current plan ID so the real 20/day historical allowance is displayed.
+  const entitlementUiPlanId = adminResult.data === true
+    ? 'admin'
+    : quotaConfig.entitlement
+      ? resolveEntitlementPlanId(quotaConfig.entitlement)
+      : quotaConfig.planId;
   const quotaLimit = quotaConfig.quotaLimit;
   const dailyLimit = quotaConfig.quotaType === 'lifetime_bonus' ? quotaLimit + 2 : quotaLimit;
   const accessTier = access.winnerPlus ? 'winner_plus'
@@ -234,7 +241,7 @@ export async function POST(request) {
       remaining: 0,
       quotaType,
       quotaLabel,
-      planId: quotaConfig.planId,
+      planId: entitlementUiPlanId,
       accessTier,
       upgradeRequired: quotaConfig.planId === 'free' || quotaConfig.planId === 'solo_season',
       packageRemaining: 0,
@@ -265,7 +272,7 @@ export async function POST(request) {
       freeRemaining: snapshot.freeRemaining,
       quotaType,
       quotaLabel,
-      planId: quotaConfig.planId,
+      planId: entitlementUiPlanId,
       accessTier,
       resetsAt: snapshot.resetsAt,
     }, { headers: noStore });
@@ -373,7 +380,7 @@ export async function POST(request) {
     freeRemaining: snapshot.freeRemaining,
     quotaType,
     quotaLabel,
-    planId: quotaConfig.planId,
+    planId: entitlementUiPlanId,
     accessTier,
     resetsAt: snapshot.resetsAt,
   }, { headers: noStore });
