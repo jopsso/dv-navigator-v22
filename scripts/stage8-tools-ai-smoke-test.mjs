@@ -173,7 +173,10 @@ const nextConfig = read('next.config.mjs');
 
 assert.match(route, /readBearerToken\(request\)/);
 assert.match(route, /auth\.getUser\(token\)/);
-assert.match(route, /consume_dv_ai_assistant_quota/);
+assert.match(route, /reserve_dv_plan_ai_quota/);
+assert.match(route, /commit_dv_plan_ai_quota/);
+assert.match(route, /release_dv_plan_ai_quota/);
+assert.doesNotMatch(route, /consume_dv_ai_assistant_quota/);
 assert.match(route, /\.eq\('status', 'published'\)/);
 assert.match(route, /\.eq\('editorial_status', 'published'\)/);
 assert.match(route, /fetchDvAssistantLiveSources/);
