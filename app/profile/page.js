@@ -401,7 +401,7 @@ export default function ProfilePage() {
             <div className="profile-v2-avatar" aria-hidden="true">{greeting.slice(0, 1).toUpperCase()}</div>
             <div className="profile-v2-user-copy">
               <div className="profile-v2-user-name">
-                <strong>{greeting}</strong>
+                <strong className="t-title-lg">{greeting}</strong>
                 {isAdmin && <span className="profile-v2-badge is-admin">Admin</span>}
               </div>
               <span>{telegramHandle}</span>
@@ -633,7 +633,7 @@ export default function ProfilePage() {
           >
             <div className="profile-v2-sheet-grabber" />
             <header>
-              <h2 id="profile-v2-sheet-title">
+              <h2 id="profile-v2-sheet-title" className="t-h1">
                 {activeSheet === 'vault' ? 'Очистить локальный сейф?' : 'Управление аккаунтом и данными'}
               </h2>
               <button type="button" aria-label="Закрыть" onClick={() => setActiveSheet(null)}>×</button>
@@ -641,7 +641,7 @@ export default function ProfilePage() {
 
             {activeSheet === 'vault' ? (
               <>
-                <p>Удалить сохранённые данные паспорта и Confirmation Number с этого устройства? Также будут очищены сведения о составе семьи и отметки о подготовленных фото. Облачный прогресс плана сохранится. Локальные записи хранятся в браузере без шифрования; уже скачанные JPEG-файлы эта команда не удаляет.</p>
+                <p className="t-callout">Удалить сохранённые данные паспорта и Confirmation Number с этого устройства? Также будут очищены сведения о составе семьи и отметки о подготовленных фото. Облачный прогресс плана сохранится. Локальные записи хранятся в браузере без шифрования; уже скачанные JPEG-файлы эта команда не удаляет.</p>
                 <div className="profile-v2-sheet-actions">
                   <button type="button" className="profile-v2-secondary-button" onClick={() => setActiveSheet(null)}>Отмена</button>
                   <button type="button" className="profile-v2-danger-button" onClick={clearLocalVault}>Очистить данные</button>
@@ -651,12 +651,12 @@ export default function ProfilePage() {
               <>
                 <div className="profile-v2-account-option">
                   <strong>Локальные данные на устройстве</strong>
-                  <p>Можно сразу удалить данные паспорта, семейный состав, фотоотметки и Confirmation Number. Облачные отметки плана останутся.</p>
+                  <p className="t-callout">Можно сразу удалить данные паспорта, семейный состав, фотоотметки и Confirmation Number. Облачные отметки плана останутся.</p>
                   <button type="button" className="profile-v2-secondary-button" onClick={() => setActiveSheet('vault')}>Очистить локальный сейф</button>
                 </div>
                 <div className="profile-v2-account-option">
                   <strong>Полное удаление профиля</strong>
-                  <p>Откроется чат поддержки с подготовленным запросом. Для подтверждения отправьте сообщение в Telegram.</p>
+                  <p className="t-callout">Откроется чат поддержки с подготовленным запросом. Для подтверждения отправьте сообщение в Telegram.</p>
                   <a className="profile-v2-danger-link" href={deletionRequestUrl} target="_blank" rel="noreferrer noopener">
                     Подготовить запрос на удаление
                     <ChevronIcon />
