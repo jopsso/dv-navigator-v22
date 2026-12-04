@@ -62,8 +62,9 @@ check('TMA photo exports are protected by profile-slot claims', () => {
   assert.match(photo, /Скачать готовое фото 600×600 JPEG/);
   assert.match(photo, /selectedParticipantIndex/);
 });
-check('Agency photo batching and add-on entry point match the 25-slot package', () => {
-  assert.match(photo, /maxPhotoBatchSize = .*25 : 8/);
+check('Agency photo batching scales to the current purchased profile capacity', () => {
+  assert.match(photo, /maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'/);
+  assert.match(photo, /agencyEntitlement\?\.max_profiles/);
   assert.match(photo, /openAgencyPaywall/);
   assert.match(photo, /Докупить пакет 25 мест · 2 499 ⭐/);
 });
@@ -97,6 +98,13 @@ check('AI chat reflects server quota state and handles 402 without losing web fa
 });
 
 const documents = read('app/components/DocumentsVault.js');
+const documentVaultStorage = read('lib/document-vault.mjs');
+check('Agency local client list and photo participant mapping support purchased add-on packs', () => {
+  assert.match(documentVaultStorage, /family\.slice\(0, 99\)/);
+  assert.match(documentVaultStorage, /participants\.slice\(0, 100\)/);
+  assert.match(documents, /agencyProfileLimit = Math\.min\(100/);
+  assert.match(documents, /maxAdditionalProfiles/);
+});
 check('passport privacy is explicit and post-selection checklist is paywalled in TMA', () => {
   assert.match(documents, /не запрашиваем номер и скан вашего паспорта/);
   assert.match(documents, /openWinnerPaywall/);
