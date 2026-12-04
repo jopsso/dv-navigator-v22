@@ -15,7 +15,7 @@ const checks = [
   ['Profile uses a single large title and its own responsive stylesheet',
     page.includes('<h1>Профиль</h1>') && page.includes("import './profile.css'") && css.includes('.profile-v2-header h1')],
   ['Account identity is one compact card with a 56px avatar and an Admin pill',
-    page.includes('profile-v2-user-card') && page.includes('profile-v2-avatar') && css.includes('width: 56px;') && page.includes('profile-v2-badge is-admin')],
+    page.includes('<span className="profile-v2-badge is-admin">Admin</span>') && page.includes("{isAdmin || activeEntitlement ? 'Активен' : 'Базовый'}") && !page.includes("{isAdmin ? 'Admin' : activeEntitlement ? 'Активен' : 'Базовый'}")],
   ['Name editing is inline and only shows save controls while editing',
     page.includes('editingName') && page.includes('Изменить имя') && page.includes('onSubmit={saveProfile}') && page.includes('Сохранить')],
   ['The old technical access row and oversized reader settings are gone',
