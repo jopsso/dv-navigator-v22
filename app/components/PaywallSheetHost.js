@@ -228,7 +228,7 @@ export default function PaywallSheetHost() {
       completionRef.current = false;
       return;
     }
-    setSheetMode(paywallRequest.kind === 'winner' ? 'winner' : 'main');
+    setSheetMode(paywallRequest.kind === 'winner' ? 'winner' : paywallRequest.kind === 'agency' ? 'agency' : 'main');
     setSelectedPlanId('family_season');
     setBusyPlan('');
     setFeedback('');
