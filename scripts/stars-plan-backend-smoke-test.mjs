@@ -97,6 +97,7 @@ const globalProvider = read('app/GlobalProvider.js');
 const assistantRoute = read('app/api/ai-assistant/route.js');
 const migration = read('supabase/migrations/20261204033638_dv_plan_catalog_stars_entitlements.sql');
 const seasonSyncGuardMigration = read('supabase/migrations/20261204033907_dv_plan_season_sync_guard.sql');
+const seasonSyncAfterExpiryMigration = read('supabase/migrations/20261204034656_dv_plan_season_sync_after_expiry.sql');
 const telegramAuthRoute = read('app/api/auth/telegram/route.js');
 
 assert.match(invoiceRoute,/validateTelegramWebAppInitData/);
@@ -153,5 +154,8 @@ assert.match(migration,/telegram_payment_charge_id/);
 assert.match(seasonSyncGuardMigration,/o\.status = 'paid'/);
 assert.match(seasonSyncGuardMigration,/a\.action = 'revoke'/);
 assert.match(seasonSyncGuardMigration,/a\.created_at > o\.paid_at/);
+assert.match(seasonSyncAfterExpiryMigration,/if p_season_end_at is null then/);
+assert.doesNotMatch(seasonSyncAfterExpiryMigration,/p_season_end_at <= now\(\)/);
+assert.match(seasonSyncAfterExpiryMigration,/season_active/);
 
 console.log('Five-plan catalog, Telegram initData verification, Stars invoice and webhook, access refresh and plan-specific AI quota tests passed.');
