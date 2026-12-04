@@ -44,6 +44,6 @@ const obsoleteWinnerClasses = ["winner-overview-card","winner-next-card","winner
 const winnerClassNames = new Set([...winnerPage.matchAll(/className=["']([^"']+)["']/g)].flatMap((match) => match[1].split(/\s+/)));
 for (const className of obsoleteWinnerClasses) {
   assert.ok(!winnerClassNames.has(className), 'obsolete Winner markup is absent: ' + className);
-  assert.doesNotMatch(designSystem, new RegExp('\\\\.' + className + '(?![A-Za-z0-9_-])'), 'obsolete Winner CSS is removed: ' + className);
+  assert.doesNotMatch(designSystem, new RegExp('\\.' + className + '(?![A-Za-z0-9_-])'), 'obsolete Winner CSS is removed: ' + className);
 }
 console.log(`Winner Center checks passed (${WINNER_ALL_TASKS.length} tasks, ${WINNER_SECTIONS.length} sections, ${COUNTRIES.length} country/area options).`);
