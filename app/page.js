@@ -391,7 +391,7 @@ export default function HomePage() {
             </>
           ) : (
             <>
-              <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
+              <span className="home-offer-kicker t-overline">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
               <h2 className="t-h2">Новые правила DV-2027: оплата сбора $1</h2>
               <p className="t-sub t-num">Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
               <button type="button" className="t-title-lg" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
