@@ -896,3 +896,49 @@ html[data-dv-theme="dark"] .apple-family-sheet-layer > .apple-family-person-body
   line-height: 1.45;
 }
 .photo-plan-target-note strong { font-weight: 750; }
+
+
+/* Compact horizontal participant slots for family and Agency photo workflows. */
+.dv-photo-family-slot-rail {
+  display:flex; align-items:stretch; gap:8px; width:100%; min-width:0;
+  margin:11px 0 14px; padding:1px 1px 5px; overflow-x:auto;
+  overscroll-behavior-x:contain; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+}
+.dv-photo-family-slot-rail::-webkit-scrollbar { display:none; }
+.dv-photo-family-slot {
+  min-width:104px; max-width:148px; min-height:54px; flex:0 0 auto;
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px;
+  padding:8px 11px; border:1px solid var(--line,rgba(60,60,67,.14));
+  border-radius:13px; background:var(--surface,#fff); color:var(--ink,#1c1c1e);
+  text-align:left; scroll-snap-align:start;
+}
+.dv-photo-family-slot strong {
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:11px; line-height:1.25; font-weight:800;
+}
+.dv-photo-family-slot small { color:var(--muted,#8e8e93); font-size:9px; line-height:1.2; }
+.dv-photo-family-slot.is-active {
+  border-color:#0a84ff; background:rgba(10,132,255,.08);
+  box-shadow:inset 0 0 0 1px rgba(10,132,255,.14);
+}
+.dv-photo-family-slot--add {
+  min-width:112px; cursor:pointer; border-style:dashed; border-color:rgba(10,132,255,.45);
+  background:rgba(10,132,255,.045); color:#0a84ff;
+}
+.dv-photo-family-slot--add input {
+  position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;
+}
+.dv-photo-family-slot--add[aria-disabled="true"] { opacity:.48; cursor:not-allowed; }
+html[data-dv-theme="dark"] .dv-photo-family-slot {
+  border-color:rgba(84,84,88,.65); background:#2c2c2e; color:#f2f2f7;
+}
+html[data-dv-theme="dark"] .dv-photo-family-slot.is-active {
+  border-color:#0a84ff; background:rgba(10,132,255,.17);
+}
+html[data-dv-theme="dark"] .dv-photo-family-slot--add {
+  border-color:rgba(10,132,255,.48); background:rgba(10,132,255,.12); color:#64afff;
+}
+@media (max-width:420px) {
+  .dv-photo-family-slot { min-width:96px; padding:8px 9px; }
+}
