@@ -355,6 +355,11 @@ export function GlobalProvider({ children }) {
   }, []);
 
   const closePaywall = useCallback(() => setPaywallRequest(null), []);
+  const updateAiQuotaSnapshot = useCallback((snapshot) => {
+    if (!snapshot || typeof snapshot !== 'object') return;
+    setAiQuotaSnapshot((current) => ({ ...(current || {}), ...snapshot }));
+  }, []);
+
 
   return (
     <GlobalContext.Provider value={{
@@ -365,6 +370,7 @@ export function GlobalProvider({ children }) {
       isAdmin,
       premiumEntitlements,
       currentPlanId,
+      aiQuotaSnapshot,
       paywallRequest,
       isTelegramMiniApp,
       openMainPaywall,
@@ -374,6 +380,7 @@ export function GlobalProvider({ children }) {
       accessClock,
       accessLoading,
       refreshAccessData,
+      updateAiQuotaSnapshot,
       premiumTermsAccepted,
       setPremiumTermsAccepted,
       hasPhotoPassAccess: derivedAccess.photoPass,
