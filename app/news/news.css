@@ -1,0 +1,108 @@
+/* DV News — route-scoped native editorial layout and official source links. */
+/* DV News — native editorial cards and iOS-style official links */
+.native-news-list { display:flex; flex-direction:column; gap:16px; }
+.native-news-card {
+  min-width:0;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  background:var(--surface);
+  box-shadow:var(--shadow-sm);
+}
+.native-news-card .news-card-header {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:8px; margin-bottom:12px;
+}
+.native-news-card .news-category-tag {
+  display:inline-flex; align-items:center; padding:4px 8px;
+  border-radius:6px; background:rgba(0,88,221,.1); color:var(--brand-blue);
+  font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+}
+.native-news-card .news-date { color:var(--muted); font-size:12px; }
+.native-news-card .news-title {
+  margin:0 0 8px; color:var(--ink); font-size:20px; font-weight:700;
+  line-height:1.3; letter-spacing:-.01em;
+}
+.native-news-card .news-summary { margin:0 0 16px; color:var(--ink-soft); font-size:15px; line-height:1.5; }
+.news-details-native { padding-top:16px; border-top:1px solid var(--line); }
+.news-details-native summary {
+  display:flex; align-items:center; gap:6px; color:var(--brand-blue);
+  font-size:14px; font-weight:600; cursor:pointer; list-style:none; outline:none;
+}
+.news-details-native summary::-webkit-details-marker { display:none; }
+.news-details-native summary:focus-visible {
+  outline:3px solid var(--focus-ring); outline-offset:4px; border-radius:5px;
+}
+.native-news-card .news-body-content { margin-top:16px; color:var(--ink); font-size:15px; line-height:1.6; }
+.native-news-card .news-body-content h3 { margin:24px 0 8px; color:var(--ink); font-size:17px; }
+.native-news-card .news-body-content p { margin:0 0 12px; }
+.native-news-card .news-source-inline-link { color:var(--brand-blue); font-weight:650; }
+.news-verification-footer {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px;
+  margin-top:16px; padding-top:14px; border-top:1px dashed var(--line-strong);
+  color:var(--muted); font-size:12px;
+}
+.news-verification-footer > svg { flex:0 0 auto; color:var(--success); }
+.news-verification-footer a {
+  display:inline-flex; align-items:center; gap:4px; margin-left:auto;
+  color:var(--brand-blue); font-weight:650; text-decoration:none;
+}
+.news-verification-footer a:hover { text-decoration:underline; }
+.native-news-empty {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; padding:40px 20px; color:var(--muted); text-align:center;
+}
+.native-news-empty > svg { color:var(--line-strong); }
+.native-news-empty h3 { margin:0; color:var(--ink); font-size:18px; }
+.native-news-empty p { margin:0; font-size:13px; }
+.phase4-news-notice { margin-top:0; }
+.phase4-news-notice strong { display:block; margin-bottom:4px; color:inherit; font-size:15px; }
+.phase4-news-filter { margin-bottom:22px; }
+
+.native-news-card .news-body {
+  margin-top:16px;
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.6;
+}
+.native-news-card .news-body-section h3 {
+  margin:24px 0 8px;
+  color:var(--ink);
+  font-size:17px;
+}
+.native-news-card .news-body-section p,
+.native-news-card .news-body-paragraph { margin:0 0 12px; }
+
+/* News is a content destination with no redundant bottom Home shortcut. */
+.native-app-shell .service-workspace--news .wizard-step-container { display:grid; gap:14px; }
+.native-app-shell .service-workspace--news .phase4-official-links { margin:0 !important; overflow:hidden; border:1px solid var(--line); border-radius:15px; background:#fff; }
+.native-app-shell .service-workspace--news .native-news-card { border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:var(--shadow-sm); }
+.native-app-shell .service-workspace--news .news-title { color:var(--ink); letter-spacing:-.02em; }
+.native-app-shell .service-workspace--news .news-summary,
+.native-app-shell .service-workspace--news .news-body { color:var(--ink-soft); }
+.native-app-shell .service-workspace--news .news-details-native summary { display:flex; min-height:40px; align-items:center; justify-content:space-between; border-top:1px solid var(--line); color:var(--brand-blue); font-size:11px; font-weight:750; }
+.native-app-shell .service-workspace--news .news-verification-footer { gap:7px; border-top-color:var(--line); color:var(--muted); }
+.native-app-shell .service-workspace--news .news-verification-footer a { color:var(--brand-blue); }
+@media (prefers-reduced-motion:reduce) {
+  .native-app-shell .dv-assistant-panel--modern *{ transition:none !important; }
+}
+
+@media (max-width:700px) {
+  .native-news-card { padding:16px; border-radius:16px; }
+  .native-news-card .news-title { font-size:18px; }
+  .news-verification-footer a { margin-left:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .native-news-card,.news-details-native summary { transition:none !important; }
+}
+
+/* Keep the dedicated route's surfaces aligned with OLED dark mode. */
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--news .native-news-card {
+  color:var(--ink);
+  background:var(--surface);
+  border-color:var(--line);
+  box-shadow:var(--shadow-sm);
+}
+html[data-dv-theme="dark"] .native-app-shell .service-workspace--news .news-details-native {
+  border-color:var(--line);
+}

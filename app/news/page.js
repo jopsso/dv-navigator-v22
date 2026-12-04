@@ -1,5 +1,7 @@
 'use client';
 
+import './news.css';
+
 import { useEffect, useState } from 'react';
 import { ACTIVE_PROGRAM_CYCLE } from '../../lib/dv-program-cycle.mjs';
 import { supabase } from '../../lib/supabase';

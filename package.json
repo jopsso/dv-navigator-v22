@@ -66,7 +66,8 @@
     "test:global-provider-performance": "node scripts/global-provider-performance-smoke-test.mjs",
     "test:dv-registration-alert": "node scripts/dv-registration-alert-smoke-test.mjs",
     "test:premium-library": "node scripts/premium-library-smoke-test.mjs",
-    "test:preparation-progress": "node scripts/preparation-progress-smoke-test.mjs"
+    "test:preparation-progress": "node scripts/preparation-progress-smoke-test.mjs",
+    "test:news-route-css": "node scripts/news-route-css-smoke-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
