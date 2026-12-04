@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { cancelPendingStarsOrder } from '../../lib/stars-payments-client.mjs';
+import './paywall-sheet.css';
 
 const TRIGGER_COPY = {
   photo_export: { title: 'Скачайте готовое фото 600×600', subtitle: 'Без загрузки паспорта · Доступ действует весь сезон DV-2027' },
