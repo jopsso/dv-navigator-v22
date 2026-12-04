@@ -12032,3 +12032,5 @@ html[data-dv-theme="dark"] .guide-reader-toc button.active { background: rgba(10
   .guide-reader-font-popover,
   .guide-reading-progress-top span { transition: none !important; }
 }
+
+html[data-dv-theme="dark"] .guide-chapter-action { color: #5AA9FF; }
