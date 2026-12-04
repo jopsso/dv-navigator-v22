@@ -12,9 +12,9 @@ function check(name, callback) {
 
 const entitlements = read('app/api/me/entitlements/route.js');
 check('entitlements query matches the composite primary key and detects admins without selecting a nonexistent id', () => {
-  assert.doesNotMatch(entitlements, /\\.select\\('id,plan_id,tier/);
-  assert.match(entitlements, /\\.select\\('user_id,plan_id,tier/);
-  assert.match(entitlements, /active\\.map\\(\\(item\\) => item\\.tier === current\\?\\.tier/);
+  assert.equal(entitlements.includes(".select('id,plan_id,tier"), false);
+  assert.ok(entitlements.includes(".select('user_id,plan_id,tier"));
+  assert.ok(entitlements.includes("active.map((item) => item.tier === current?.tier"));
 });
 check('entitlements transitions expired records', () => {
   assert.match(entitlements, /status:\s*'expired'/);
