@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseUserClient, readBearerToken } from '../../../../lib/telegram-stars-server';
-import { deriveDvAccess } from '../../../../lib/access-control.mjs';
+import { getActiveEntitlements, resolveEntitlementPlanId, getDvPlan } from '../../../../lib/dv-plans.mjs';
+import { getGuidesForPlan } from '../../../../lib/dv-library-access.mjs';
 import { PREMIUM_GUIDES, CURRENT_DV_NOTICE } from '../../../../lib/premium-library-content.mjs';
 
 export const runtime = 'nodejs';
@@ -28,34 +29,42 @@ export async function GET(request) {
     return NextResponse.json({ ok: false, error: 'Сессия недействительна. Откройте Mini App заново.' }, { status: 401, headers: noStore });
   }
 
-  // Read the caller's own entitlements through RLS and check admin membership
-  // through the existing SECURITY DEFINER RPC. Never query admin_users directly.
+  // Read all current entitlements via RLS; the service never accepts a plan
+  // supplied by the client as proof of payment.
   const now = new Date().toISOString();
   const [adminResult, entitlementResult] = await Promise.all([
     userClient.rpc('is_dv_admin'),
     userClient.from('dv_user_entitlements')
-      .select('tier,starts_at,expires_at')
+      .select('plan_id,tier,status,starts_at,expires_at')
       .eq('user_id', userId)
+      .eq('status', 'active')
+      .lte('starts_at', now)
       .gt('expires_at', now),
   ]);
 
   if (adminResult.error || entitlementResult.error) {
     console.error('Premium library access lookup failed:', adminResult.error?.message || entitlementResult.error?.message);
     return NextResponse.json(
-      { ok: false, error: 'Не удалось проверить тариф. Проверьте миграцию PREMIUM_STARS.sql и функцию is_dv_admin.' },
+      { ok: false, error: 'Не удалось проверить доступ к руководствам.' },
       { status: 503, headers: noStore },
     );
   }
 
-  const access = deriveDvAccess(entitlementResult.data || [], adminResult.data === true, Date.now());
-  if (!access.premium) {
-    return NextResponse.json({ ok: false, error: 'Материалы доступны с активным Premium или Winner Plus.' }, { status: 403, headers: noStore });
-  }
+  const isAdmin = adminResult.data === true;
+  const active = getActiveEntitlements(entitlementResult.data || []);
+  const current = active
+    .map(item => ({ ...item, planId: resolveEntitlementPlanId(item) }))
+    .sort((a,b) => (getDvPlan(b.planId)?.purchaseRank || 0) - (getDvPlan(a.planId)?.purchaseRank || 0))[0] || null;
+  const planId = isAdmin ? 'admin' : current?.planId || 'free';
 
   return NextResponse.json({
     ok: true,
+    planId,
+    unlockedGuideIds: isAdmin
+      ? PREMIUM_GUIDES.map(guide => guide.id)
+      : getGuidesForPlan(PREMIUM_GUIDES, planId, false).filter(guide => !guide.locked).map(guide => guide.id),
     currentNotice: CURRENT_DV_NOTICE,
     lastVerified: '2026-12-04',
-    guides: PREMIUM_GUIDES,
+    guides: getGuidesForPlan(PREMIUM_GUIDES, planId, isAdmin),
   }, { headers: noStore });
 }
