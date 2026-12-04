@@ -222,12 +222,22 @@ export function GlobalProvider({ children }) {
       if (event === 'SIGNED_OUT') setTelegramUser(null);
     });
 
+    const sessionPromise = supabase.auth.getSession();
+
+    sessionPromise
+      .then(({ data }) => {
+        if (active && data?.session?.user?.user_metadata?.auth_provider === 'telegram') {
+          setSession(data.session);
+        }
+      })
+      .catch(() => {});
+
     async function bootTelegramAuth() {
       const telegramApp = window.Telegram?.WebApp;
       const initData = telegramApp?.initData || '';
 
       if (!initData) {
-        const { data } = await supabase.auth.getSession();
+        const { data } = await sessionPromise;
         if (active && data?.session && data.session.user?.user_metadata?.auth_provider !== 'telegram') {
           await supabase.auth.signOut();
         }
@@ -241,14 +251,6 @@ export function GlobalProvider({ children }) {
         setSession(result.session);
       }
     }
-
-    supabase.auth.getSession()
-      .then(({ data }) => {
-        if (active && data?.session?.user?.user_metadata?.auth_provider === 'telegram') {
-          setSession(data.session);
-        }
-      })
-      .catch(() => {});
 
     bootTelegramAuth().catch(() => {});
 
