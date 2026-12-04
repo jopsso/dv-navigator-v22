@@ -169,7 +169,7 @@ export default function LibraryPage() {
         </span>
         <span className="library-guide-copy">
           <strong>{guide.title}</strong>
-          <span className="library-guide-summary">{guide.summary}</span>
+          <span className="library-guide-summary t-sub">{guide.summary}</span>
         </span>
         <span className={'library-guide-status' + (guide.locked ? ' is-locked' : isRead ? ' is-read' : hasProgress ? ' is-progress' : '')}>
           {guide.locked ? <Icon name="lock" size={13} /> : guideProgressLabel(guide)}
@@ -184,10 +184,10 @@ export default function LibraryPage() {
       <section className="library-guide-section" aria-label={title}>
         <div className="library-guide-section-heading">
           <div>
-            <h3>{title}</h3>
-            <span>{guides.length} {guides.length === 1 ? 'руководство' : 'руководства'}</span>
+            <h3 className="t-title-sm">{title}</h3>
+            <span className="t-caption t-num">{guides.length} {guides.length === 1 ? 'руководство' : 'руководства'}</span>
           </div>
-          {stageLabel && <span className="library-guide-stage-label">{stageLabel}</span>}
+          {stageLabel && <span className="library-guide-stage-label t-overline">{stageLabel}</span>}
         </div>
         <div className="library-guide-group">
           {guides.map(renderGuideCard)}
@@ -226,7 +226,7 @@ export default function LibraryPage() {
   return (
     <div className="native-library-page library-hub">
       <div className="wizard-header-native fade-slide-up">
-        <h2>Библиотека</h2>
+        <h2 className="t-display">Библиотека</h2>
         <p>Проверенные руководства и правила DV</p>
       </div>
 
