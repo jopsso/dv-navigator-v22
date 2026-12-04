@@ -27,7 +27,7 @@ test('Home bento tools, single contextual offer, three current news cards and sa
   await expect(page.locator('.home-command-disclaimer')).toContainText('не связан с Госдепартаментом США');
   await expect(page.locator('.ios-app-grid, .personal-journey-card, .apple-home-header')).toHaveCount(0);
 
-  const styles = await page.locator('.home-command').evaluate(element => ({
+  const styles = await page.locator('.native-app-shell > .main-area > .content-wrap').evaluate(element => ({
     paddingBottom: getComputedStyle(element).paddingBottom,
     width: element.getBoundingClientRect().width,
     viewportWidth: window.innerWidth,
