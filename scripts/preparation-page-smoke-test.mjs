@@ -119,7 +119,7 @@ assert.match(photo, /requestedPhotoParticipant/);
 assert.match(photo, /setActiveFamilySheetIndex\(requestedPhotoParticipant\.index\)/);
 assert.doesNotMatch(documentVault, /passportScanPrepared/);
 assert.match(documentVault, /id: 'applicant'/);
-assert.ok(documents.includes('Мы принципиально не запрашиваем номер и скан вашего паспорта. Вся подготовка данных проходит локально на вашем устройстве.'));
+assert.ok(documents.includes('Мы принципиально не запрашиваем номер и скан вашего паспорта — все данные сохраняются только на вашем устройстве.'));
 assert.doesNotMatch(documents, /passportScanPrepared/);
 assert.match(documents, /params\.get\('tab'\) === 'after-selection'/);
 assert.match(winner, /winnerTab/);
