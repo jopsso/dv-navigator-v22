@@ -3,6 +3,9 @@
 CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
 CREATE EXTENSION IF NOT EXISTS pg_net;
 
+GRANT USAGE ON SCHEMA cron TO postgres;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
+
 DO $$
 DECLARE
   existing_job bigint;
@@ -36,7 +39,8 @@ SELECT cron.schedule(
            WHERE name = 'dv_registration_alert_secret'
         )
       ),
-      body := '{}'::jsonb
+      body := '{}'::jsonb,
+      timeout_milliseconds := 25000
     );
   $job$
 );
