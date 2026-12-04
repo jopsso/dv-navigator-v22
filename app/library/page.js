@@ -227,7 +227,7 @@ export default function LibraryPage() {
     <div className="native-library-page library-hub">
       <div className="wizard-header-native fade-slide-up">
         <h2 className="t-display">Библиотека</h2>
-        <p>Проверенные руководства и правила DV</p>
+        <p className="t-sub">Проверенные руководства и правила DV</p>
       </div>
 
       <div className="wizard-step-container native-library-content fade-slide-up" style={{ animationDelay: '0.05s' }}>
@@ -238,7 +238,7 @@ export default function LibraryPage() {
             <div className="bento-icon"><Icon name="lock" size={28} /></div>
             <h3 className="t-h2">Библиотека Premium</h3>
             <p>Полная база знаний по подаче заявки, документам и этапам получения DV-визы. Доступно по подписке Premium или Winner Plus.</p>
-            <button type="button" className="btn-primary" onClick={() => {
+            <button type="button" className="btn-primary t-title-lg" onClick={() => {
               if (!openMainPaywall({ trigger: 'library_lock' })) handleNav('premium');
             }}>
               Посмотреть тарифы
@@ -367,7 +367,7 @@ export default function LibraryPage() {
                 {premiumLibraryNotice.sourceLabel || 'Официальное уведомление Госдепартамента'} ↗
               </a>
             )}
-            <button type="button" className="library-notice-sheet-close" onClick={() => setNoticeOpen(false)}>Понятно</button>
+            <button type="button" className="library-notice-sheet-close t-title-lg" onClick={() => setNoticeOpen(false)}>Понятно</button>
           </section>
         </div>
       )}
