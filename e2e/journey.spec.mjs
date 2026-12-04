@@ -263,7 +263,7 @@ test('Profile uses the new tariff hub, shared cycle settings and account control
   await expect(settings).toContainText('Сейф и кэш');
 
   await expect(page.locator('.profile-v2-support-link')).toContainText('Написать в поддержку');
-  await expect(page.locator('.profile-v2-support-link svg')).toBeVisible();
+  await expect(page.locator('.profile-v2-support-link .profile-v2-row-icon svg')).toBeVisible();
   await expect(page.locator('.profile-v2-row[href="/privacy"]')).toBeVisible();
   await expect(page.locator('.profile-v2-row[href="/terms"]')).toBeVisible();
   await expect(page.locator('.profile-v2-signout')).toHaveCount(0);
