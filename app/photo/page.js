@@ -1480,7 +1480,7 @@ export default function PhotoPage() {
         }
         setPhotoMode('family');
       }}>
-        <Icon name="users" size={17}/><span>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Клиенты до 25' : 'Семья до 8'}</span>
+        <Icon name="users" size={17}/><span>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Клиенты до ' + maxPhotoBatchSize : 'Семья до 8'}</span>
       </button>
     </div>
   )}
