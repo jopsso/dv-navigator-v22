@@ -13,7 +13,6 @@ import {
 const DOS_COUNTRY_DOCS_URL = 'https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country.html';
 const DOS_SUPPORTING_DOCS_URL = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-if-you-are-selected/diversity-visa-prepare-supporting-documents.html';
 const DOS_INTERVIEW_URL = 'https://travel.state.gov/content/travel/en/us-visas/immigrate/diversity-visa-program-entry/diversity-visa-interview/diversity-visa-applicant-interview.html';
-const DV_PASSPORT_RULE_URL = 'https://www.govinfo.gov/content/pkg/FR-2026-03-11/html/2026-04737.htm';
 
 const ORIGINAL_CHECKS = [
   {
@@ -100,7 +99,7 @@ function passportExpiryMessage(expiry, noPassport) {
     return {
       tone: 'warning',
       title: 'Пока нет действующего паспорта',
-      detail: 'Можно подготовить остальные сведения, но для обычной подачи основной заявки DV требуется действующий паспорт и скан его биографической и подписной страниц. Исключения ограничены и должны прямо подходить под официальные правила.',
+      detail: 'Можно подготовить остальные сведения, но для обычной подачи основной заявки DV требуется действующий паспорт. Исключения ограничены и должны прямо подходить под официальные правила.',
     };
   }
   if (!expiry) return null;
@@ -345,15 +344,9 @@ export default function DocumentsVault() {
               <span>Пока нет действующего паспорта</span>
             </label>
             <div className="dv-vault__rule-callout">
-              <strong>Важно для подачи DV</strong>
-              <p>С 10 апреля 2026 года для основной заявки требуется действующий паспорт; электронная форма предусматривает ввод паспортных данных и загрузку скана биографической и подписной страниц. Требуемый формат скана — JPEG/JFIF до 5 МБ; PDF не принимается. В приложении не вводите номер паспорта и не загружайте файл.</p>
-              <a href={DV_PASSPORT_RULE_URL} target="_blank" rel="noreferrer noopener">Официальное правило в Federal Register ↗</a>
+              <strong>Безопасность паспортных данных</strong>
+              <p>Мы принципиально не запрашиваем номер и скан вашего паспорта. Вся подготовка данных проходит локально на вашем устройстве.</p>
             </div>
-            <label className="dv-vault__inline-check dv-vault__scan-ready-check">
-              <input type="checkbox" checked={Boolean(profile.applicant.passportScanPrepared)} onChange={event => updateApplicant('passportScanPrepared', event.target.checked)} />
-              <span>JPEG/JFIF-скан биографической и подписной страниц (до 5 МБ) подготовлен на устройстве</span>
-            </label>
-            <small className="dv-vault__hint">Отметка означает, что JPEG/JFIF-файл размером до 5 МБ готов к загрузке в E-DV; PDF не принимается. Сам паспортный скан не загружается в DV Navigator и не передаётся в приложение.</small>
           </div>
           <div className="dv-vault__subsection">
             <div className="dv-vault__subheading">Место рождения</div>
@@ -420,6 +413,15 @@ export default function DocumentsVault() {
             {referenceOpen === 'country' && <div className="dv-vault__reference-body">
               <p>Формы документов, доступность справок и дополнительные требования различаются по странам. Выбирайте страну выдачи документа и страну консульского оформления отдельно.</p>
               <a href={DOS_COUNTRY_DOCS_URL} target="_blank" rel="noreferrer noopener">Открыть официальный справочник по странам ↗</a>
+            </div>}
+            <button type="button" className="dv-vault__reference-row" onClick={() => setReferenceOpen(referenceOpen === 'passport-jpeg' ? '' : 'passport-jpeg')} aria-expanded={referenceOpen === 'passport-jpeg'}>
+              <span>Как самому сделать JPEG-скан паспорта ≤ 5 МБ за 10 секунд</span><b>{referenceOpen === 'passport-jpeg' ? '⌄' : '›'}</b>
+            </button>
+            {referenceOpen === 'passport-jpeg' && <div className="dv-vault__reference-body">
+              <p><strong>Сначала сделайте чёткий снимок.</strong> Положите паспорт ровно при дневном свете, держите камеру параллельно странице. Отключите вспышку, уберите блики и тени; все края и строки должны быть в фокусе. Не ретушируйте и не меняйте содержание изображения.</p>
+              <p><strong>iPhone — преобразование в JPEG.</strong> В приложении «Фото» нажмите «Поделиться» → «Сохранить в Файлы». Затем откройте «Файлы», удерживайте изображение → «Быстрые команды» (Quick Actions) → «Преобразовать изображение» (Convert Image) → JPEG. Выберите Large или Original и сохраните. Для новых снимков: Настройки → Камера → Форматы → Наиболее совместимый.</p>
+              <p><strong>Android.</strong> Меню зависят от производителя и модели. На Samsung отключите «Высокоэффективные изображения» (High efficiency pictures) в настройках камеры для будущих снимков; на некоторых версиях Gallery есть опция «Конвертировать HEIF при отправке». На других телефонах проверьте встроенную Галерею: ⋮ → «Сохранить копию» или «Экспорт» → JPEG. Если такого пункта нет, отключите HEIF/HEIC в настройках камеры и сделайте снимок заново.</p>
+              <p><strong>Проверьте результат.</strong> В сведениях о файле должны быть формат JPG/JPEG и размер не более 5 МБ; откройте файл и убедитесь, что текст читается. Простое переименование .heic в .jpg не преобразует изображение.</p>
             </div>}
           </div>
         </section>
@@ -498,7 +500,7 @@ export default function DocumentsVault() {
             <button type="button" className="dv-vault__modal-close" aria-label="Закрыть" onClick={() => setPrivacyOpen(false)}>×</button>
             <span className="dv-vault__modal-icon">⌑</span>
             <h3 id="dv-vault-privacy-title">Локальное хранение</h3>
-            <p>Имя, дата рождения, страна рождения и отметки хранятся в локальном хранилище браузера на этом устройстве. Приложение не отправляет эти поля в Supabase и не загружает сюда паспортные сканы.</p>
+            <p>Имя, дата рождения, страна рождения и отметки хранятся в локальном хранилище браузера на этом устройстве. DV Navigator не передаёт эти поля в Supabase.</p>
             <p>Это не зашифрованный менеджер паролей: человек с доступом к разблокированному устройству и браузеру может увидеть сохранённые записи. При очистке данных сайта или браузера они могут быть удалены.</p>
             <button type="button" className="dv-vault__modal-primary" onClick={() => setPrivacyOpen(false)}>Понятно</button>
           </div>
