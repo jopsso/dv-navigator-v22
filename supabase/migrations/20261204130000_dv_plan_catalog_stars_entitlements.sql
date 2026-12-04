@@ -221,15 +221,20 @@ begin
   update public.dv_plan_catalog
      set season_end_at = p_season_end_at, updated_at = now()
    where plan_id in ('solo_season','family_season')
-     and duration_type = 'season';
+     and duration_type = 'season'
+     and season_end_at is distinct from p_season_end_at;
   get diagnostics v_plans_updated = row_count;
 
-  update public.dv_user_entitlements
+  update public.dv_user_entitlements e
      set expires_at = p_season_end_at,
          status = case when p_season_end_at > now() then 'active' else 'expired' end,
          updated_at = now()
-   where plan_id in ('solo_season','family_season')
-     and last_order_id is not null;
+   where e.plan_id in ('solo_season','family_season')
+     and e.last_order_id is not null
+     and (
+       e.expires_at is distinct from p_season_end_at
+       or e.status is distinct from case when p_season_end_at > now() then 'active' else 'expired' end
+     );
   get diagnostics v_entitlements_updated = row_count;
 
   return jsonb_build_object(
@@ -490,7 +495,8 @@ begin
     where plan_id = v_order.plan_id and active = true;
     if not found or v_plan.plan_id = 'free'
        or v_plan.price_stars <> v_order.amount_stars
-       or v_plan.access_tier <> v_order.tier then
+       or v_plan.access_tier <> v_order.tier
+       or (v_plan.duration_type = 'season' and v_plan.season_end_at <= now()) then
       return jsonb_build_object('ok',false,'reason','plan_catalog_mismatch');
     end if;
 
