@@ -305,7 +305,7 @@ function GuideReaderPage() {
   return <main id="top" className="guide-reader-page" style={{ '--guide-font-size': `${fontSize}px`, '--guide-line-height': fontSize === 15 ? 1.52 : fontSize === 18 ? 1.58 : 1.55 }}>
     <header className="guide-reader-toolbar guide-reader-toolbar--compact">
       <a className="guide-reader-back" href="/?section=library"><span aria-hidden="true">‹</span><span>Библиотека</span></a>
-      <div className="guide-reader-current-chapter" title={formattedChapterTitle}>{formattedChapterTitle}</div>
+      <div className="guide-reader-current-chapter t-caption t-num" title={formattedChapterTitle}>{formattedChapterTitle}</div>
       <div className="guide-reader-toolbar-actions">
         <button type="button" className="guide-reader-icon-button" aria-label="Оглавление" aria-expanded={tocOpen} onClick={() => { setTocOpen(true); setFontPopoverOpen(false); }}>
           <Icon name="clipboard" size={19} />
