@@ -182,7 +182,7 @@ function NameField({ label, value, placeholder, onChange, copyLabel, onCopied })
 
 export default function DocumentsVault() {
   const router = useRouter();
-  const { hasWinnerPlusAccess, openWinnerPaywall, isTelegramMiniApp, currentPlanId } = useGlobal();
+  const { hasWinnerPlusAccess, openWinnerPaywall, isTelegramMiniApp, currentPlanId, premiumEntitlements } = useGlobal();
   const [profile, setProfile] = useState(createEmptyDocumentVaultProfile);
   const [loaded, setLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState('entry');
@@ -192,6 +192,9 @@ export default function DocumentsVault() {
   const [familySheet, setFamilySheet] = useState(null);
   const [familyDraft, setFamilyDraft] = useState(null);
   const [copied, setCopied] = useState('');
+  const agencyEntitlement = premiumEntitlements.find((item) => item?.plan_id === 'agency_pack_25' && item?.status === 'active') || null;
+  const agencyProfileLimit = Math.min(100, Math.max(25, Number(agencyEntitlement?.max_profiles) || 25));
+  const maxAdditionalProfiles = isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? agencyProfileLimit - 1 : 7;
 
   useEffect(() => {
     const initial = readDocumentVaultProfile();
@@ -270,7 +273,7 @@ export default function DocumentsVault() {
     setProfile(current => {
       let family = current.family.filter(item => item.id !== normalized.id);
       if (normalized.role === 'spouse') family = family.filter(item => item.role !== 'spouse');
-      if (family.length >= (isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 24 : 7)) return current;
+      if (family.length >= maxAdditionalProfiles) return current;
       return { ...current, family: [...family, normalized] };
     });
     setFamilySheet(null);
@@ -285,7 +288,7 @@ export default function DocumentsVault() {
   }
 
   function addFamilyMember() {
-    if (profile.family.length >= (isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 24 : 7)) return;
+    if (profile.family.length >= maxAdditionalProfiles) return;
     openFamilyMember(isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'child' : spouse ? 'child' : 'spouse');
   }
 
@@ -405,7 +408,7 @@ export default function DocumentsVault() {
                 ))}
               </>
             )}
-            <button type="button" className="dv-vault__add-family" onClick={addFamilyMember} disabled={profile.family.length >= (isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 24 : 7)}>
+            <button type="button" className="dv-vault__add-family" onClick={addFamilyMember} disabled={profile.family.length >= maxAdditionalProfiles}>
               ＋ {isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Добавить клиента' : 'Добавить члена семьи'}
             </button>
           </div>
