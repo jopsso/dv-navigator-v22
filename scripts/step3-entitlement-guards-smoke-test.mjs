@@ -44,6 +44,8 @@ check('photo profile slots are claimed through the secure server RPC', () => {
   assert.match(claim, /claim_dv_profile_slot/);
   assert.match(claim, /PHOTO_EXPORT_NOT_ALLOWED/);
   assert.match(claim, /SLOTS_LIMIT_REACHED/);
+  assert.match(claim, /userClient\.rpc\('is_dv_admin'\)/);
+  assert.match(claim, /admin_bypass: true/);
 });
 
 const guideCatalog = read('app/api/library/guides/route.js');
