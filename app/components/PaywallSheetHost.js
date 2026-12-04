@@ -302,14 +302,19 @@ export default function PaywallSheetHost() {
         try { telegramApp.HapticFeedback?.notificationOccurred?.('success'); } catch {}
         setFeedback('Telegram подтвердил оплату. Активируем доступ…');
 
+        const isAgencyTopUp = planId === 'agency_pack_25' && currentPlanId === 'agency_pack_25';
+        const requiredAgencyCapacity = Number(entitlementSummary?.max_profiles || 25) + 25;
         let accessResult = { ok: false };
         for (let attempt = 0; attempt < 14; attempt += 1) {
           try { accessResult = await refreshAccessData?.() || { ok: false }; } catch {}
-          if (accessResult.ok && accessResult.planId === planId) break;
+          const planSynced = accessResult.ok && accessResult.planId === planId;
+          const capacitySynced = !isAgencyTopUp || Number(accessResult.maxProfiles || 0) >= requiredAgencyCapacity;
+          if (planSynced && capacitySynced) break;
           await new Promise((resolve) => window.setTimeout(resolve, 600));
         }
 
-        if (!accessResult.ok || accessResult.planId !== planId) {
+        if (!accessResult.ok || accessResult.planId !== planId
+          || (isAgencyTopUp && Number(accessResult.maxProfiles || 0) < requiredAgencyCapacity)) {
           setBusyPlan('');
           setFeedback('Платёж подтверждён. Доступ ещё синхронизируется — повторите обновление через несколько секунд.');
           completionRef.current = false;
