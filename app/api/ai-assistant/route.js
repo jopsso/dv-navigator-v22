@@ -126,7 +126,7 @@ export async function POST(request) {
     admin.from('dv_user_entitlements')
       .select('plan_id,tier,status,starts_at,expires_at')
       .eq('user_id', userId)
-      .eq('status', 'active')
+      .or('status.eq.active,status.is.null')
       .lte('starts_at', new Date().toISOString())
       .gt('expires_at', new Date().toISOString()),
     userClient.rpc('is_dv_admin'),
