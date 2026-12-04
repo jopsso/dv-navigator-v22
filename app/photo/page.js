@@ -545,6 +545,7 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
 export default function PhotoPage() {
   const { session, currentPlanId, premiumEntitlements, refreshAccessData, hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall, openAgencyPaywall } = useGlobal();
   const router = useRouter();
+  const maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 25 : 8;
 
   const [photoResult, setPhotoResult] = useState(null);
   const [photoMeta, setPhotoMeta] = useState(null);
@@ -724,7 +725,7 @@ export default function PhotoPage() {
     if (!hasPremiumAccess || photoBatchRunRef.current || familyExportBusy) return;
     const selectedFiles = Array.from(files || []);
     if (!selectedFiles.length) return;
-    const limitedFiles = selectedFiles.slice(0, 8);
+    const limitedFiles = selectedFiles.slice(0, maxPhotoBatchSize);
     photoBatchResults.forEach(item => { if (item.thumbnailUrl) URL.revokeObjectURL(item.thumbnailUrl); if (item.finalUrl) URL.revokeObjectURL(item.finalUrl); });
     photoBatchRunRef.current = true;
     photoBatchCancelRef.current = false;
@@ -804,9 +805,9 @@ export default function PhotoPage() {
     // keep only completed files so participant indexes stay aligned.
     const existingResults = [...photoBatchResults];
     const existingFiles = photoBatchFilesRef.current.slice(0, existingResults.length);
-    const availableSlots = Math.max(0, 8 - existingResults.length);
+    const availableSlots = Math.max(0, maxPhotoBatchSize - existingResults.length);
     if (!availableSlots) {
-      setPhotoBatchMessage('Уже добавлены все 8 фотографий.');
+      setPhotoBatchMessage('Уже добавлены все ' + maxPhotoBatchSize + ' фотографий.');
       return;
     }
     const limitedFiles = selectedFiles.slice(0, availableSlots);
@@ -1476,7 +1477,7 @@ export default function PhotoPage() {
         }
         setPhotoMode('family');
       }}>
-        <Icon name="users" size={17}/><span>Семья до 8</span>
+        <Icon name="users" size={17}/><span>{currentPlanId === 'agency_pack_25' ? 'Клиенты до 25' : 'Семья до 8'}</span>
       </button>
     </div>
   )}
@@ -1569,7 +1570,7 @@ export default function PhotoPage() {
                         <h3>Проверка всей семьи</h3>
                       </div>
                       <ul className="photo-family-benefits">
-                        <li><Icon name="check" size={16}/> До 8 фото в одной очереди</li>
+                        <li><Icon name="check" size={16}/> {maxPhotoBatchSize === 25 ? 'До 25 клиентов в одной очереди' : 'До 8 фото в одной очереди'}</li>
                         <li><Icon name="check" size={16}/> Отдельный результат для каждого</li>
                         <li><Icon name="check" size={16}/> Общий семейный архив JPEG</li>
                       </ul>
@@ -1585,9 +1586,9 @@ export default function PhotoPage() {
                       <div className="photo-family-unlocked-toolbar">
                         <div>
                           <strong>Фотографии семьи</strong>
-                          <small>{photoBatchResults.length} из 8 · можно добавить ещё {Math.max(0, 8 - photoBatchResults.length)}</small>
+                          <small>{photoBatchResults.length} из {maxPhotoBatchSize} · можно добавить ещё {Math.max(0, maxPhotoBatchSize - photoBatchResults.length)}</small>
                         </div>
-                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8}>
+                        <label className="photo-family-add-compact" aria-disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= maxPhotoBatchSize}>
                           <Icon name="plus" size={16}/>
                           <span>{photoBatchResults.length >= 8 ? 'Лимит достигнут' : 'Добавить фото'}</span>
                           <input type="file" accept="image/*" multiple disabled={photoBatchBusy || familyExportBusy || photoBatchResults.length >= 8} onChange={event => { const files = event.target.files; if (photoBatchResults.length > 0) appendFamilyPhotos(files); else inspectPhotoBatch(files); event.target.value = ''; }}/>
