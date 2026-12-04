@@ -355,7 +355,7 @@ function GuideReaderPage() {
           <section className="guide-reader-unlock-card" aria-labelledby="guide-reader-unlock-title">
             <span className="guide-reader-unlock-icon"><Icon name="lock" size={18} /></span>
             <div>
-              <strong id="guide-reader-unlock-title">Откройте полное руководство</strong>
+              <strong id="guide-reader-unlock-title" className="t-title-sm">Откройте полное руководство</strong>
               <p>{guide.requiredPlan === 'family_season'
                 ? 'Полная версия доступна в тарифе «Семья + AI» и старше.'
                 : 'Полная версия доступна начиная с тарифа «1 Заявитель».'}</p>
@@ -374,7 +374,7 @@ function GuideReaderPage() {
       <section className="guide-reader-sources-section">
         <span className="guide-reader-section-label">ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ</span>
         <div className="guide-reader-sources-panel">
-          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong>{source.label}</strong><small>{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
+          {(guide.sources || []).map((source, index) => <a key={`source-${index}`} href={source.url} target="_blank" rel="noreferrer noopener"><span className="guide-reader-source-copy"><strong className="t-title-sm">{source.label}</strong><small>{(() => { try { return new URL(source.url).hostname.replace(/^www\./, ''); } catch { return 'Официальный источник'; } })()}</small></span><span className="guide-reader-source-arrow">↗</span></a>)}
         </div>
       </section>
 
@@ -413,7 +413,7 @@ function GuideReaderPage() {
         <section className="guide-reader-toc-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-reader-toc-title" onClick={(event) => event.stopPropagation()}>
           <div className="guide-reader-sheet-grabber" />
           <div className="guide-reader-toc-sheet-heading">
-            <div><span className="guide-reader-kicker">РУКОВОДСТВО</span><h2 id="guide-reader-toc-title">Оглавление</h2></div>
+            <div><span className="guide-reader-kicker">РУКОВОДСТВО</span><h2 id="guide-reader-toc-title" className="t-h1">Оглавление</h2></div>
             <button type="button" aria-label="Закрыть оглавление" onClick={() => setTocOpen(false)}>×</button>
           </div>
           <nav className="guide-reader-toc" aria-label="Быстрый переход к главе">
