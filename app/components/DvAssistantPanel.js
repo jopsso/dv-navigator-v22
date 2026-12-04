@@ -109,7 +109,7 @@ export default function DvAssistantPanel({
       ? 'Осталось ' + quotaRemaining + ' из ' + quotaDailyLimit + ' вопросов сегодня'
       : quotaType === 'lifetime_bonus'
         ? 'Пакет: ' + (quotaPackageRemaining ?? Math.max(0, quotaRemaining - 2)) + ' из 5 вопросов · ещё 2 бесплатных'
-        : 'Осталось ' + quotaRemaining + ' бесплатных ' + questionWord(quotaRemaining)
+        : quotaRemaining === 1 ? 'Остался 1 бесплатный вопрос' : 'Осталось ' + quotaRemaining + ' бесплатных ' + questionWord(quotaRemaining)
     : quotaType === 'daily'
       ? 'До ' + dailyLimit + ' вопросов в сутки'
       : quotaType === 'lifetime_bonus'
@@ -122,7 +122,7 @@ export default function DvAssistantPanel({
   }, []);
 
   useEffect(() => {
-    const snapshotLimit = Number(quotaSnapshot?.dailyLimit);
+    const snapshotLimit = Number(activeQuotaSnapshot?.dailyLimit);
     if (
       typeof activeQuotaSnapshot?.remaining === 'number' &&
       snapshotLimit === dailyLimit
