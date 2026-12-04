@@ -359,3 +359,48 @@ html[data-dv-theme="dark"] .profile-v2-edit-form input { color: #f2f2f7; }
   .profile-v2-switch > span,
   .profile-v2-switch > span::after { transition: none; }
 }
+
+
+/* Distinct service identities inside the tariff card. */
+.profile-v2-page .profile-v2-metric-icon--ai {
+  background: rgba(10, 132, 255, .12);
+  color: #0a84ff;
+}
+.profile-v2-page .profile-v2-metric-icon--photo {
+  background: rgba(191, 90, 242, .13);
+  color: #bf5af2;
+}
+
+/* Preparation is blue while in progress and green only when every stage is complete. */
+.profile-v2-page .profile-v2-journey-icon {
+  background: rgba(10, 132, 255, .12);
+  color: #0a84ff;
+}
+.profile-v2-page .profile-v2-journey-icon.is-complete {
+  background: rgba(48, 209, 88, .14);
+  color: #30d158;
+}
+
+/* Support is a regular list destination, not an accent CTA. */
+.profile-v2-page .profile-v2-support-link .profile-v2-row-copy strong {
+  color: #1c1c1e;
+}
+html[data-dv-theme="dark"] .profile-v2-page .profile-v2-support-link .profile-v2-row-copy strong {
+  color: #ffffff;
+}
+html[data-dv-theme="dark"] .profile-v2-page .profile-v2-metric-icon--ai {
+  background: rgba(10, 132, 255, .16);
+  color: #0a84ff;
+}
+html[data-dv-theme="dark"] .profile-v2-page .profile-v2-metric-icon--photo {
+  background: rgba(191, 90, 242, .17);
+  color: #bf5af2;
+}
+html[data-dv-theme="dark"] .profile-v2-page .profile-v2-journey-icon {
+  background: rgba(10, 132, 255, .16);
+  color: #0a84ff;
+}
+html[data-dv-theme="dark"] .profile-v2-page .profile-v2-journey-icon.is-complete {
+  background: rgba(48, 209, 88, .17);
+  color: #30d158;
+}
