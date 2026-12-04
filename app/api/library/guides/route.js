@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdmin, createSupabaseUserClient, readBearerToken } from '../../../../lib/telegram-stars-server';
-import { getActiveEntitlements, resolveEntitlementPlanId } from '../../../../lib/dv-plans.mjs';
+import { getActiveEntitlements, resolveEntitlementPlanId, getDvPlan } from '../../../../lib/dv-plans.mjs';
 import { getGuideCatalogForPlan, getUnlockedGuideIds } from '../../../../lib/dv-library-access.mjs';
 import { PREMIUM_GUIDES, CURRENT_DV_NOTICE } from '../../../../lib/premium-library-content.mjs';
 
@@ -39,7 +39,10 @@ export async function GET(request) {
 
   const active = getActiveEntitlements(entitlementsResult.data || []).filter((item) => item?.status === 'active');
   const planId = active.length
-    ? resolveEntitlementPlanId(active.slice().sort((a, b) => Date.parse(b.expires_at || 0) - Date.parse(a.expires_at || 0))[0])
+    ? resolveEntitlementPlanId(active.slice().sort((a, b) =>
+        (getDvPlan(resolveEntitlementPlanId(b))?.purchaseRank || 0)
+        - (getDvPlan(resolveEntitlementPlanId(a))?.purchaseRank || 0)
+      )[0])
     : 'free';
   const isAdmin = adminResult.data === true;
   return NextResponse.json({
