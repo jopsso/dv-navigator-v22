@@ -76,7 +76,7 @@ assert.match(library, /\/api\/premium\/library/);
 assert.match(library, /Authorization: 'Bearer '/);
 assert.match(library, /cache: 'no-store'/);
 assert.match(library, /hasPremiumAccess/);
-assert.match(library, /<Link className="library-guide-search-row"/);
+assert.match(library, /<Link className="library-guide-row library-guide-search-row"/);
 assert.match(library, /<Link className="library-guide-row"/);
 assert.match(library, /library-stage-filter/);
 assert.match(library, /library-notice-sheet/);
