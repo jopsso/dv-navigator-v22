@@ -1488,7 +1488,7 @@ export default function PhotoPage() {
           {(() => {
             const active = premiumEntitlements.find((item) => item?.plan_id === currentPlanId) || {};
             const max = Number(active.max_profiles) || (currentPlanId === 'agency_pack_25' ? 25 : 8);
-            const used = Math.max(Number(active.used_profiles_count) || 0, getDocumentVaultPhotoParticipants().length);
+            const used = Number(active.used_profiles_count) || 0;
             return currentPlanId === 'agency_pack_25' ? 'Использовано ' + used + ' из ' + max + ' мест' : used + ' из ' + max + ' мест';
           })()}
         </span>
