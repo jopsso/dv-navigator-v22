@@ -114,7 +114,7 @@
   background: rgba(10, 132, 255, .10);
   color: #0a84ff;
 }
-.profile-v2-chevron { display: block; flex: 0 0 14px; color: rgba(142, 142, 147, .72); }
+.profile-v2-chevron { display: block; flex: 0 0 14px; color: rgba(60, 60, 67, .35); }
 .profile-v2-edit-form {
   display: grid;
   gap: 9px;
@@ -269,7 +269,7 @@
 .profile-v2-settings-note { margin: -3px 1px 0; color: #8e8e93; font-size: 10px; line-height: 1.5; }
 .profile-v2-signout-section { margin-top: -8px; }
 .profile-v2-signout { border: 0; padding: 8px 0; background: transparent; color: #ff453a; font-size: 12px; font-weight: 750; }
-.profile-v2-footer { margin-top: -3px; color: #8e8e93; font-size: 10px; line-height: 1.55; }
+.profile-v2-footer { margin-top: -3px; color: #8e8e93; font-size: 12px; font-weight: 400; line-height: 1.55; }
 .profile-v2-sheet-scrim {
   position: fixed;
   z-index: 300;
@@ -332,6 +332,7 @@ html[data-dv-theme="dark"] .profile-v2-badge.is-active { color: #57d18c; }
 html[data-dv-theme="dark"] .profile-v2-badge.is-free { color: #b2b2b7; }
 html[data-dv-theme="dark"] .profile-v2-settings-note,
 html[data-dv-theme="dark"] .profile-v2-footer { color: #8e8e93; }
+html[data-dv-theme="dark"] .profile-v2-chevron { color: rgba(235, 235, 245, .35); }
 html[data-dv-theme="dark"] .profile-v2-sheet { border-color: rgba(84,84,88,.6); background: #1c1c1e; color: #f2f2f7; }
 html[data-dv-theme="dark"] .profile-v2-sheet > p,
 html[data-dv-theme="dark"] .profile-v2-account-option p { color: #a1a1a8; }
