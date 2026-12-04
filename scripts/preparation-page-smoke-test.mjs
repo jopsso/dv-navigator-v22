@@ -72,7 +72,7 @@ assert.match(page, /disabled aria-describedby="pp-payment-guide-status"/);
 assert.match(page, /Официальный сайт E-DV/);
 assert.match(page, /isTelegramMiniApp \? \(/);
 assert.match(page, /openTool\('\/library\/entry-rules'\)/);
-assert.match(page, /Памятка доступна в Telegram Mini App/);
+assert.match(page, /Памятка готовится/);
 assert.doesNotMatch(page, /applicant\.passportScanPrepared/);
 assert.match(page, /pp-step-open--payment/);
 assert.match(page, /pp-step-payment-main/);
