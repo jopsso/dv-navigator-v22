@@ -22,7 +22,6 @@ export async function POST(request) {
   }
 
   const profileSlotId = typeof body?.profile_slot_id === 'string' ? body.profile_slot_id.trim() : '';
-  const displayName = typeof body?.display_name === 'string' ? body.display_name.trim().slice(0, 120) : '';
   const role = typeof body?.role === 'string' ? body.role.trim().toLowerCase() : 'applicant';
   if (!profileSlotId || profileSlotId.length > 128 || !['applicant', 'spouse', 'child', 'client'].includes(role)) {
     return NextResponse.json({ ok: false, code: 'INVALID_PROFILE_SLOT', error: 'Проверьте идентификатор и роль участника.' }, { status: 400, headers: noStore });
@@ -68,7 +67,7 @@ export async function POST(request) {
   const result = await admin.rpc('claim_dv_profile_slot', {
     p_user_id: userId,
     p_profile_slot_id: profileSlotId,
-    p_display_name: displayName,
+    p_display_name: '',
     p_role: role,
   });
   if (result.error) {
