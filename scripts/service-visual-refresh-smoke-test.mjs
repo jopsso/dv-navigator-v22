@@ -18,6 +18,7 @@ const tools = read('app/tools/page.js');
 const css = read('app/design-system.css');
 const photoVision = read('lib/photo-vision.mjs');
 const legacyCss = read('app/globals.css');
+const photoRouteCss = read('app/photo/photo-workbench.css');
 
 assert.match(library, /guide-reader-toolbar--compact/);
 assert.doesNotMatch(library, /guide-checklist--modern|CHECKLIST_PREFIX|toggleChecklistStep/,
@@ -86,7 +87,9 @@ assert.doesNotMatch(shell, /'documents', 'assistant', 'news'/);
 assert.doesNotMatch(photo, /PhotoLiveGuide|DV SMART CAMERA/);
 assert.doesNotMatch(photoVision, /createPhotoVideoDetector|detectForVideo|runningMode:\s*'VIDEO'/);
 assert.doesNotMatch(legacyCss, /photo-live-card|photo-camera-stage/);
-for (const token of ['.dv-assistant-panel--modern', '.photo-dropzone', '.guide-reader-toolbar--compact']) {
-  assert.ok(css.includes(token), 'Missing visual styles: ' + token);
+for (const token of ['.dv-assistant-panel--modern', '.guide-reader-toolbar--compact']) {
+  assert.ok(css.includes(token), 'Missing global design-system styles: ' + token);
 }
+assert.ok(photoRouteCss.includes('.photo-dropzone'), 'Photo Checker styles are loaded from its route stylesheet');
+assert.ok(photoRouteCss.includes('.photo-result-screen'), 'Photo result styles remain route-scoped');
 console.log('All Service UI Refresh checks passed.');
