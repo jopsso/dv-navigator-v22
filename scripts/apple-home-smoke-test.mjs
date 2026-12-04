@@ -90,7 +90,7 @@ assert.match(alertRoute, /Promise\.all\(claimedDeliveries\.map/);
 assert.match(alertRoute, /dv_alerts_enabled: false/);
 assert.match(alertRoute, /\.eq\('dv_alerts_enabled', true\)/);
 assert.match(alertRoute, /\.upsert\(rows, \{ onConflict: 'cycle,user_id', ignoreDuplicates: true \}\)/);
-assert.match(alertRoute, /MAX_SENDS_PER_RUN = 8/);
+assert.match(alertRoute, /MAX_SENDS_PER_RUN = 25/);
 assert.match(alertMigration, /CREATE TABLE IF NOT EXISTS public\.dv_cycle_alert_deliveries/);
 assert.match(alertMigration, /ENABLE ROW LEVEL SECURITY/);
 assert.match(alertSchedule, /cron\.schedule\(/);
