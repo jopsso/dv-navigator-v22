@@ -141,7 +141,6 @@ export async function POST(request) {
     ? { planId: 'admin', quotaType: 'daily', quotaLimit: 20 }
     : getAiQuotaConfig(entitlementsResult.data || []);
   const quotaLimit = quotaConfig.quotaLimit;
-  const dailyLimit = quotaConfig.quotaType === 'lifetime_bonus' ? quotaLimit + 2 : quotaLimit;
   const accessTier = access.winnerPlus ? 'winner_plus'
     : access.premium ? 'premium'
       : access.photoPass ? 'photo_pass' : 'free';
@@ -228,8 +227,6 @@ export async function POST(request) {
       resetsAt: quotaRow?.resets_at || null,
     }, { status: 402, headers: noStore });
   }
-
-  const remaining = Math.max(0, Number(quotaRow.remaining) || 0);
 
   const currentDate = new Date().toISOString().slice(0, 10);
   const liveSources = await fetchDvAssistantLiveSources({ question, cycle }).catch(() => []);
