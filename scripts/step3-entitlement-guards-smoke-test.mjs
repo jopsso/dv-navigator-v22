@@ -105,6 +105,7 @@ assert.match(profileCss,/profile-v2-journey-icon\.is-complete[\s\S]*?#30d158/);
 assert.match(profile,/Icon name="message-circle"/);
 assert.match(profileCss,/profile-v2-support-link \.profile-v2-row-copy strong/);
 assert.doesNotMatch(photoModelWorkflow,/app\/photo\/\*\*/);
+assert.doesNotMatch(photoModelWorkflow,/package(?:-lock)?\.json/);
 assert.match(agencyAddon,/dv_agency_profile_packs/);
 assert.match(agencyAddon,/agency_pack_not_exhausted/);
 assert.match(agencyAddon,/addon_pack/);
