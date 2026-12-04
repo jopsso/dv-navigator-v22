@@ -78,7 +78,7 @@ function MainPaywallSheet({
           <span className="dv-paywall-plan-caption">Весь сезон DV-2027 · 1 человек</span>
           <BenefitList>
             <Benefit>Безлимитный экспорт JPEG-фото 600×600 px для 1 человека</Benefit>
-            <Benefit><strong>5 вопросов</strong> к AI-помощнику</Benefit>
+            <Benefit><strong>5 дополнительных вопросов</strong> к AI-помощнику</Benefit>
             <Benefit>Все 4 гайда по подаче, включая оплату сбора $1</Benefit>
           </BenefitList>
         </button>
@@ -141,7 +141,7 @@ function AgencyPaywallSheet({
           <Benefit><strong>25 заявителей на 30 дней</strong> — мультипрофильная проверка и экспорт фото 600×600 px без привязки к семье (≈100 ⭐ за клиента)</Benefit>
           <Benefit><strong>50 вопросов в сутки</strong> к AI-помощнику с агентской квотой</Benefit>
           <Benefit><strong>Полная Библиотека</strong> — все 8 руководств и правил цикла DV-2027</Benefit>
-          <Benefit><strong>Пополнение в 1 клик:</strong> при исчерпании 25 мест можно докупить следующий пакет в любой момент</Benefit>
+          <Benefit><strong>Следующий пакет:</strong> повторную покупку можно оформить после завершения текущего 30-дневного доступа</Benefit>
         </BenefitList>
       </div>
       <div className="dv-paywall-actions">
