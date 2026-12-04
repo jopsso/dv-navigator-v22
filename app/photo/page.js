@@ -543,7 +543,7 @@ function getFamilyVisibleIssueDetail(check, fallback = '') {
 
 
 export default function PhotoPage() {
-  const { session, currentPlanId, premiumEntitlements, refreshAccessData, hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall } = useGlobal();
+  const { session, currentPlanId, premiumEntitlements, refreshAccessData, hasPhotoPassAccess, hasPremiumAccess, isTelegramMiniApp, openMainPaywall, openAgencyPaywall } = useGlobal();
   const router = useRouter();
 
   const [photoResult, setPhotoResult] = useState(null);
@@ -1501,10 +1501,29 @@ export default function PhotoPage() {
             <span>{currentPlanId === 'agency_pack_25' ? 'Клиент ' + (index + 1) : index === 0 ? 'Заявитель' : person.role.includes('Супруг') ? 'Супруг(а)' : 'Ребёнок ' + index}</span>
           </button>
         ))}
-        <button type="button" className="is-add" onClick={() => router.push('/documents')}>
-          <span>+ Добавить</span>
-        </button>
+        {(() => {
+          const active = premiumEntitlements.find((item) => item?.plan_id === currentPlanId) || {};
+          const max = Number(active.max_profiles) || (currentPlanId === 'agency_pack_25' ? 25 : 8);
+          const used = Number(active.used_profiles_count) || 0;
+          return used < max ? (
+            <button type="button" className="is-add" onClick={() => router.push('/documents')}>
+              <span>+ Добавить</span>
+            </button>
+          ) : null;
+        })()}
       </div>
+      {currentPlanId === 'agency_pack_25' && (() => {
+        const active = premiumEntitlements.find((item) => item?.plan_id === currentPlanId) || {};
+        const max = Number(active.max_profiles) || 25;
+        const used = Number(active.used_profiles_count) || 0;
+        return used >= max ? (
+          <button type="button" className="dv-photo-profile-slots-addpack" onClick={() => {
+            openAgencyPaywall({ onPaid: () => refreshAccessData?.() });
+          }}>
+            Докупить пакет 25 мест · 2 499 ⭐
+          </button>
+        ) : null;
+      })()}
     </div>
   )}
   <div key={photoMeta ? "photo-review" : "photo-upload"} className="wizard-step-container fade-slide-up">
