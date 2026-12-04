@@ -871,126 +871,6 @@ body {
 }
 
 
-/* Stage 10 — Profile as a personal DV control center */
-.profile-page .page-heading { margin-bottom: 22px; }
-.profile-hero { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:148px; margin-bottom:16px; padding:27px 30px; border:1px solid rgba(219,237,219,.16); border-radius:26px; background:radial-gradient(circle at 88% 0%,rgba(138,190,137,.24),transparent 29%),linear-gradient(125deg,#102c25 0%,#174a36 58%,#286044 100%); color:#f4f8f2; box-shadow:0 20px 48px rgba(14,49,33,.16); }
-.profile-hero-identity { display:flex; align-items:center; gap:18px; min-width:0; }
-.profile-hero-avatar { width:70px; height:70px; flex:0 0 70px; display:grid; place-items:center; border:1px solid rgba(237,247,235,.35); border-radius:22px; background:linear-gradient(145deg,#f0dfbb,#d8bd86); color:#153a2b; font-size:30px; font-weight:850; letter-spacing:-1px; box-shadow:0 10px 24px rgba(0,0,0,.16); }
-.profile-hero-eyebrow { color:#bcd2c0; font-size:9px; font-weight:900; letter-spacing:1.35px; }
-.profile-hero h2 { margin:5px 0 4px; color:#fff; font-size:clamp(23px,3vw,31px); line-height:1.15; letter-spacing:-1px; }
-.profile-hero p { margin:0; color:#cadbce; font-size:12px; }
-.profile-connection-pill { display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; padding:9px 13px; border:1px solid rgba(241,248,240,.17); border-radius:999px; background:rgba(255,255,255,.08); color:#e9f2e8; font-size:10px; font-weight:800; }
-.profile-connection-pill > span { width:7px; height:7px; border-radius:50%; background:#d8bd86; }
-.profile-connection-pill.is-connected > span { background:#8ad19b; box-shadow:0 0 0 4px rgba(138,209,155,.13); }
-.profile-connection-pill.is-guest > span { background:#e3c58c; }
-.profile-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:16px; }
-.profile-summary-card { display:grid; gap:6px; min-width:0; padding:17px 19px; border:1px solid #e0e9e1; border-radius:17px; background:linear-gradient(145deg,#fff,#f9fcf8); box-shadow:0 5px 16px rgba(18,48,34,.035); }
-.profile-summary-card > span { color:#8b9a8e; font-size:8px; font-weight:900; letter-spacing:1.15px; }
-.profile-summary-card > strong { overflow-wrap:anywhere; color:#204a34; font-size:20px; line-height:1.2; letter-spacing:-.5px; }
-.profile-summary-card > small { overflow-wrap:anywhere; color:#7f8d82; font-size:10px; line-height:1.45; }
-.profile-next-step { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(230px,.65fr); align-items:center; gap:28px; margin-bottom:17px; padding:25px 28px; border:1px solid #d8e6d9; border-radius:22px; background:radial-gradient(circle at 85% 0%,rgba(217,234,214,.45),transparent 34%),linear-gradient(120deg,#fff 0%,#f5faf4 100%); box-shadow:0 10px 27px rgba(18,48,34,.05); }
-.profile-section-eyebrow { display:inline-flex; align-items:center; gap:7px; color:#718b77; font-size:9px; font-weight:900; letter-spacing:1px; }
-.profile-next-step h2 { margin:8px 0 5px; color:#213d2e; font-size:20px; line-height:1.25; letter-spacing:-.6px; }
-.profile-next-step-copy > strong { display:block; margin:0 0 6px; color:#29553b; font-size:14px; line-height:1.4; }
-.profile-next-step-copy > p { max-width:720px; margin:0 0 15px; color:#78867c; font-size:11px; line-height:1.7; }
-.profile-next-step .button-primary { min-height:43px; padding:0 15px; font-size:11px; }
-.profile-progress-card { display:grid; justify-items:center; gap:11px; min-width:0; padding:19px 20px; border:1px solid #e1eae0; border-radius:18px; background:rgba(255,255,255,.82); }
-.profile-progress-ring { width:104px; height:104px; display:grid; place-items:center; border-radius:50%; background:conic-gradient(#2d7951 var(--profile-progress),#e5ede4 0); }
-.profile-progress-ring > div { width:84px; height:84px; display:grid; align-content:center; justify-items:center; border-radius:50%; background:#fff; }
-.profile-progress-ring strong { color:#1e5036; font-size:25px; line-height:1.05; letter-spacing:-1px; }
-.profile-progress-ring small { margin-top:3px; color:#8b998e; font-size:9px; font-weight:700; }
-.profile-progress-caption { display:grid; justify-items:center; gap:2px; }
-.profile-progress-caption strong { color:#304c39; font-size:12px; }
-.profile-progress-caption span { color:#8a968d; font-size:9px; }
-.profile-progress-track { overflow:hidden; width:100%; height:6px; border-radius:999px; background:#e8eee7; }
-.profile-progress-track > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#3e9160,#8dbd83); }
-.profile-content-grid { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(290px,.92fr); align-items:start; gap:16px; }
-.profile-account-card, .profile-side-column > .profile-card { min-width:0; padding:23px; border:1px solid #e0e9e0; border-radius:20px; background:#fff; box-shadow:0 7px 23px rgba(18,48,34,.045); }
-.profile-section-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
-.profile-section-heading > div { min-width:0; }
-.profile-section-heading h2 { margin:4px 0 0; color:#213d2e; font-size:17px; line-height:1.3; letter-spacing:-.45px; }
-.profile-account-status { display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; padding:7px 10px; border:1px solid #e4e9e3; border-radius:999px; background:#f6f8f5; color:#7d8a80; font-size:9px; font-weight:800; }
-.profile-account-status.is-connected { border-color:#d4e8d7; background:#eff7ef; color:#34754b; }
-.profile-telegram-identity { display:flex; align-items:center; gap:12px; padding:15px; border:1px solid #e2ebe2; border-radius:15px; background:#f7faf6; }
-.profile-telegram-avatar { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border-radius:13px; background:#e2eee5; color:#2e7450; }
-.profile-telegram-identity > div { display:grid; gap:3px; min-width:0; flex:1; }
-.profile-telegram-identity strong { overflow:hidden; color:#2e4635; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
-.profile-telegram-identity small { overflow:hidden; color:#839086; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
-.profile-verified-label { display:inline-flex; align-items:center; gap:5px; color:#3d8255; font-size:9px; font-weight:850; white-space:nowrap; }
-.profile-form { gap:12px; padding-top:18px; }
-.profile-form label { gap:7px; font-size:11px; }
-.profile-form input { min-height:47px; border-radius:11px; font-size:13px; }
-.profile-form .button-primary { min-height:43px; }
-.profile-account-footer { display:grid; gap:12px; margin-top:17px; padding-top:15px; border-top:1px solid #edf1ec; }
-.profile-account-footer .profile-admin-entry { margin:0; }
-.profile-signout-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:fit-content; min-height:37px; padding:0 12px; border:1px solid #f0dddd; border-radius:10px; background:#fff9f8; color:#9c514b; font-size:10px; font-weight:850; }
-.profile-login-panel { display:grid; justify-items:start; gap:12px; padding:20px; border:1px solid #e0e9e0; border-radius:15px; background:#f8fbf7; }
-.profile-login-icon { width:46px; height:46px; display:grid; place-items:center; border-radius:14px; background:#e7f1e6; color:#2f744d; }
-.profile-login-panel > div { display:grid; gap:4px; }
-.profile-login-panel strong { color:#274331; font-size:14px; }
-.profile-login-panel p { margin:0; color:#78867d; font-size:11px; line-height:1.65; }
-.profile-login-panel .button-primary { min-height:43px; font-size:11px; }
-.profile-inline-message { margin:0; padding:10px 12px; border:1px solid #e1ebe1; border-radius:10px; background:#f1f7f1; color:#477454; font-size:10px; line-height:1.55; }
-.profile-side-column { display:grid; gap:13px; }
-.profile-side-column > .profile-card { padding:19px 20px; }
-.profile-side-column .profile-section-heading { margin-bottom:12px; }
-.profile-ai-icon, .profile-reading-icon, .profile-privacy-icon { width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; border-radius:12px; background:#edf5ed; color:#377a50; }
-.profile-quota-value { display:flex; align-items:baseline; gap:11px; margin:2px 0 8px; }
-.profile-quota-value strong { color:#1d5235; font-size:35px; line-height:1; letter-spacing:-1.4px; }
-.profile-quota-value span { color:#76867a; font-size:10px; line-height:1.4; }
-.profile-ai-quota > p, .profile-reading-card > p, .profile-privacy-card > p { margin:0; color:#7b897e; font-size:10px; line-height:1.7; }
-.profile-card-link { display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:0; border:0; background:none; color:#246746; font-size:10px; font-weight:900; }
-.profile-card-link:hover { color:#174b38; text-decoration:underline; }
-.profile-reading-card .profile-section-heading { margin-bottom:8px; }
-.profile-reading-card .reader-setting-controls { margin-top:13px; }
-.profile-privacy-card .profile-section-heading { margin-bottom:9px; }
-.profile-legal-links { display:grid; gap:8px; margin-top:13px; }
-.profile-legal-links a { display:inline-flex; align-items:center; gap:6px; color:#326d49; font-size:10px; font-weight:800; }
-.profile-delete-request { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:15px; padding:12px 13px; border:1px solid #eee5d7; border-radius:12px; background:#fcfaf5; }
-.profile-delete-request > span { display:grid; gap:3px; min-width:0; }
-.profile-delete-request strong { color:#65563a; font-size:10px; }
-.profile-delete-request small { color:#8c816d; font-size:9px; line-height:1.45; }
-.profile-delete-request a { width:31px; height:31px; display:grid; place-items:center; flex:0 0 31px; border-radius:9px; background:#f2eadb; color:#8c7041; }
-@media (max-width: 960px) { .profile-content-grid { grid-template-columns:minmax(0,1fr) minmax(270px,.85fr); gap:13px; } .profile-next-step { gap:19px; padding:22px; } }
-@media (max-width: 700px) {
-  .profile-page .page-heading { margin-bottom:16px; }
-  .profile-hero { display:grid; justify-content:stretch; gap:14px; min-height:0; margin-bottom:11px; padding:19px; border-radius:21px; }
-  .profile-hero-identity { gap:13px; }
-  .profile-hero-avatar { width:57px; height:57px; flex-basis:57px; border-radius:18px; font-size:24px; }
-  .profile-hero h2 { font-size:22px; }
-  .profile-hero p { font-size:10px; }
-  .profile-connection-pill { justify-self:start; padding:7px 10px; font-size:9px; }
-  .profile-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:11px; }
-  .profile-summary-card { gap:5px; padding:13px; border-radius:14px; }
-  .profile-summary-card:last-child { grid-column:span 2; }
-  .profile-summary-card > span { font-size:7px; }
-  .profile-summary-card > strong { font-size:17px; }
-  .profile-summary-card > small { font-size:9px; }
-  .profile-next-step { grid-template-columns:minmax(0,1fr); gap:14px; margin-bottom:11px; padding:17px; border-radius:18px; }
-  .profile-next-step h2 { font-size:18px; }
-  .profile-next-step-copy > strong { font-size:13px; }
-  .profile-next-step-copy > p { font-size:10px; }
-  .profile-next-step .button-primary { width:100%; }
-  .profile-progress-card { display:grid; grid-template-columns:68px minmax(0,1fr); justify-items:start; align-items:center; gap:8px 12px; padding:13px; border-radius:14px; }
-  .profile-progress-ring { grid-row:span 2; width:65px; height:65px; }
-  .profile-progress-ring > div { width:53px; height:53px; }
-  .profile-progress-ring strong { font-size:17px; }
-  .profile-progress-ring small { font-size:7px; }
-  .profile-progress-caption { justify-items:start; }
-  .profile-progress-caption strong { font-size:11px; }
-  .profile-progress-caption span { font-size:8px; }
-  .profile-progress-track { grid-column:2; }
-  .profile-content-grid { grid-template-columns:minmax(0,1fr); gap:11px; }
-  .profile-account-card, .profile-side-column > .profile-card { padding:17px; border-radius:17px; }
-  .profile-section-heading h2 { font-size:15px; }
-  .profile-telegram-identity { padding:12px; gap:9px; }
-  .profile-verified-label { font-size:8px; }
-  .profile-quota-value strong { font-size:31px; }
-  .profile-side-column { gap:10px; }
-}
-@media (prefers-reduced-motion: reduce) { .profile-card-link, .profile-signout-button { transition:none; } }
-
-
 /* Admin workspace entry: rendered only after the verified admin RPC returns true. */
 .profile-admin-panel {
   display:flex; align-items:center; gap:15px; margin:0 0 17px; padding:17px 20px;
@@ -2102,26 +1982,6 @@ button, a, input, select, textarea {
 .tx-badge.refunded{background:rgba(255,59,48,.15);color:var(--danger)}
 .tx-badge.failed{background:rgba(142,142,147,.15);color:var(--muted)}
 .native-transactions-empty{display:flex;align-items:center;gap:10px;padding:18px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--muted);font-size:13px}
-.native-profile-page{padding-top:16px}
-.native-profile-page .native-title{margin-bottom:22px}
-.native-profile-page .native-list-item{width:100%;text-align:left}
-.native-profile-page button.native-list-item{border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;cursor:pointer}.native-profile-page .native-list-group>button.native-list-item:last-child{border-bottom:0}
-.native-profile-page button.native-list-item:disabled{cursor:default;opacity:.6}
-.native-profile-page a.native-list-item{color:inherit;text-decoration:none}
-.native-profile-page .native-list-item .list-body{min-width:0}
-.native-profile-login{min-height:68px}
-.native-profile-name-group{padding:16px}
-.native-profile-name-form .native-field{margin-bottom:14px}
-.native-profile-name-form .btn-primary{width:100%;min-height:48px;border:0;border-radius:12px}
-.native-profile-message{margin:0;padding:0 16px 14px;color:var(--brand-blue);font-size:13px;font-weight:600;text-align:center}
-.native-profile-journey{min-height:78px}
-.native-profile-progress{display:block;width:100%;height:5px;overflow:hidden;border-radius:6px;margin-top:7px;background:rgba(0,0,0,.07)}
-.native-profile-progress>span{display:block;height:100%;border-radius:6px;background:var(--brand-blue)}
-.native-profile-reader-row{cursor:default}
-.native-profile-reader-row:active{background:var(--surface)}
-.native-profile-reader-row .reader-setting-controls{margin-top:8px}
-.native-profile-admin{margin-top:0}
-.native-profile-disclaimer{margin:8px 12px 20px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
 @media(max-width:700px){
  .native-guide-card{gap:12px;padding:14px;border-radius:16px}
  .guide-icon-wrap{flex-basis:44px;width:44px;height:44px;border-radius:13px}
@@ -2131,7 +1991,6 @@ button, a, input, select, textarea {
  .transaction-list-item{gap:9px;padding:13px 12px}
  .transaction-details strong{font-size:14px}
  .native-transactions-heading{align-items:flex-start;flex-direction:column;gap:4px}
- .native-profile-page{padding-top:8px}
 }
 @media(prefers-reduced-motion:reduce){.native-guide-card,.native-search-clear{transition:none!important}}
 
@@ -2780,54 +2639,6 @@ body.tma-scroll-locked {
   border-color: var(--brand-blue);
 }
 
-/* The display-name editor is a separate iOS-style list group. */
-.native-app-shell .native-profile-name-group {
-  display: block;
-  margin: 0 0 16px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.native-app-shell .native-profile-name-form {
-  display: grid;
-  gap: 0;
-  min-width: 0;
-}
-.native-app-shell .native-profile-name-form .native-field {
-  display: block;
-  min-width: 0;
-  margin: 0 0 14px;
-}
-.native-app-shell .native-profile-name-form .native-field > span {
-  display: block;
-  margin: 0 0 8px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-}
-.native-app-shell .native-profile-name-form .native-input {
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-}
-.native-app-shell .native-profile-name-form .btn-primary {
-  width: 100%;
-  min-height: 48px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--brand-blue);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 650;
-}
-
 /* Premium library notice as a neutral native list group, not a green alert. */
 .native-app-shell .native-library-notice {
   display: grid !important;
@@ -3212,45 +3023,6 @@ body.tma-scroll-locked {
   font-size: 13px;
   font-weight: 650;
   text-decoration: none;
-}
-
-/* Profile reader controls use one predictable four-column row. */
-.native-app-shell .native-profile-reader-row .reader-setting-controls.compact {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 36px minmax(72px, auto);
-  width: 100%;
-  min-width: 0;
-  gap: 8px;
-  margin-top: 8px;
-  align-items: center;
-  overflow: visible;
-}
-.native-app-shell .native-profile-reader-row .reader-setting-controls.compact > button:not(.reader-reset) {
-  width: 36px;
-  min-width: 0;
-  height: 36px;
-  padding: 0;
-  justify-self: stretch;
-}
-.native-app-shell .native-profile-reader-row .reader-setting-controls.compact > span {
-  min-width: 0;
-  overflow: visible;
-  text-align: center;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.native-app-shell .native-profile-reader-row .reader-setting-controls.compact .reader-reset {
-  grid-column: 4;
-  width: 100%;
-  min-width: 72px;
-  height: 36px;
-  margin: 0;
-  padding: 0 6px;
-  border: 0;
-  background: transparent;
-  color: var(--brand-blue);
-  font-size: 13px;
-  white-space: nowrap;
 }
 
 
@@ -4759,321 +4531,6 @@ body.tma-scroll-locked {
 }
 
 
-/* Apple Profile — iOS Settings groups, quiet identity and a restrained sign-out row. */
-.native-app-shell .native-profile-page {
-  width: 100%;
-  min-height: 100%;
-  padding: 0 0 calc(104px + env(safe-area-inset-bottom));
-}
-.native-app-shell .native-profile-page .wizard-header-native {
-  padding: 5px 20px 24px;
-  margin: 0;
-}
-.native-app-shell .native-profile-page .wizard-header-native h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: clamp(34px, 7vw, 40px);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -.045em;
-}
-.native-app-shell .native-profile-content {
-  min-width: 0;
-  padding: 0 20px;
-}
-.native-app-shell .native-profile-section {
-  min-width: 0;
-  margin: 0 0 22px;
-}
-.native-app-shell .native-profile-section-label {
-  display: block;
-  margin: 0 0 8px 16px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 750;
-  line-height: 1.3;
-  letter-spacing: .065em;
-  text-transform: uppercase;
-}
-.native-app-shell .native-profile-page .native-list-group {
-  overflow: hidden;
-  margin: 0;
-  border: 1px solid rgba(60, 60, 67, .10);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: none;
-}
-.native-app-shell .native-profile-page .native-list-item {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  min-height: 64px;
-  align-items: center;
-  gap: 13px;
-  padding: 14px 16px;
-  border: 0;
-  border-bottom: 1px solid rgba(60, 60, 67, .085);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  text-decoration: none;
-  font: inherit;
-}
-.native-app-shell .native-profile-page .native-list-group > :last-child,
-.native-app-shell .native-profile-page .native-list-group > .native-list-item:last-child {
-  border-bottom: 0;
-}
-.native-app-shell .native-profile-page button.native-list-item {
-  cursor: pointer;
-}
-.native-app-shell .native-profile-page button.native-list-item:active,
-.native-app-shell .native-profile-page a.native-list-item:active {
-  background: rgba(118, 118, 128, .075);
-}
-.native-app-shell .native-profile-page button.native-list-item:disabled {
-  cursor: default;
-  opacity: .58;
-}
-.native-app-shell .native-profile-page .native-list-item .list-body {
-  min-width: 0;
-}
-.native-app-shell .native-profile-page .list-body > strong {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.35;
-}
-.native-app-shell .native-profile-page .list-body > span {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.native-app-shell .native-profile-page .list-icon.native-profile-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  place-items: center;
-  margin: 0;
-  border: 0;
-  border-radius: 12px;
-}
-.native-app-shell .native-profile-page .native-profile-icon-blue {
-  background: rgba(0, 122, 255, .11);
-  color: var(--brand-blue);
-}
-.native-app-shell .native-profile-page .native-profile-icon-gold {
-  background: rgba(255, 149, 0, .13);
-  color: #C77700;
-}
-.native-app-shell .native-profile-page .native-profile-icon-neutral {
-  background: rgba(118, 118, 128, .11);
-  color: #63636A;
-}
-.native-app-shell .native-profile-page .native-profile-identity-group {
-  padding: 20px;
-}
-.native-app-shell .native-profile-page .profile-identity {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: default;
-}
-.native-app-shell .native-profile-page .profile-identity:active {
-  background: transparent;
-}
-.native-app-shell .native-profile-page .profile-avatar-large {
-  display: flex;
-  width: 62px;
-  height: 62px;
-  flex: 0 0 62px;
-  align-items: center;
-  justify-content: center;
-  margin: 0 15px 0 0;
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0A84FF 0%, #0058DD 100%);
-  box-shadow: none;
-  color: #fff;
-  font-size: 25px;
-  font-weight: 700;
-}
-.native-app-shell .native-profile-page .profile-info {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-}
-.native-app-shell .native-profile-page .profile-info strong {
-  max-width: 100%;
-  margin: 0;
-  overflow: hidden;
-  color: var(--ink);
-  font-size: 22px;
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -.025em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.native-app-shell .native-profile-page .profile-info span {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-.native-app-shell .native-profile-page .native-profile-login {
-  min-height: 72px;
-}
-.native-app-shell .native-profile-page .native-profile-name-group {
-  display: block;
-  padding: 16px;
-}
-.native-app-shell .native-profile-page .native-profile-name-form {
-  display: grid;
-  min-width: 0;
-  gap: 0;
-}
-.native-app-shell .native-profile-page .native-profile-name-form .native-field {
-  display: block;
-  min-width: 0;
-  margin: 0 0 14px;
-}
-.native-app-shell .native-profile-page .native-profile-name-form .native-field > span {
-  display: block;
-  margin: 0 0 8px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-}
-.native-app-shell .native-profile-page .native-profile-name-form .native-input {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 13px;
-  background: rgba(118, 118, 128, .10);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  box-shadow: none;
-}
-.native-app-shell .native-profile-page .native-profile-name-form .native-input:focus {
-  outline: 3px solid rgba(0, 122, 255, .14);
-  box-shadow: none;
-}
-.native-app-shell .native-profile-page .native-profile-name-form .btn-primary {
-  width: 100%;
-  min-height: 48px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--brand-blue);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 650;
-}
-.native-app-shell .native-profile-page .native-profile-message {
-  margin: 12px 0 0;
-  padding: 0 4px;
-  color: var(--brand-blue);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: center;
-}
-.native-app-shell .native-profile-page .native-profile-journey {
-  min-height: 78px;
-}
-.native-app-shell .native-profile-page .native-profile-progress {
-  display: block;
-  width: 100%;
-  height: 5px;
-  overflow: hidden;
-  margin-top: 8px;
-  border-radius: 6px;
-  background: rgba(118, 118, 128, .14);
-}
-.native-app-shell .native-profile-page .native-profile-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--brand-blue);
-}
-.native-app-shell .native-profile-page .native-profile-reader-row {
-  align-items: flex-start;
-  cursor: default;
-}
-.native-app-shell .native-profile-page .native-profile-reader-row:active {
-  background: transparent;
-}
-.native-app-shell .native-profile-page .native-profile-reader-row .list-body {
-  flex: 1 1 auto;
-}
-.native-app-shell .native-profile-page .native-profile-reader-row .reader-setting-controls.compact {
-  margin-top: 12px;
-}
-.native-app-shell .native-profile-page .native-profile-admin {
-  margin: 0;
-}
-.native-app-shell .native-profile-page .native-profile-signout-group {
-  border-color: rgba(255, 59, 48, .07);
-}
-.native-app-shell .native-profile-page .native-profile-signout {
-  min-height: 58px;
-  justify-content: center;
-  padding: 14px 18px;
-  border: 0;
-  background: transparent;
-  color: var(--danger);
-  text-align: center;
-}
-.native-app-shell .native-profile-page .native-profile-signout:active {
-  background: rgba(255, 59, 48, .045);
-}
-.native-app-shell .native-profile-page .native-profile-signout > strong {
-  color: var(--danger);
-  font-size: 15px;
-  font-weight: 600;
-}
-.native-app-shell .native-profile-page .native-profile-disclaimer {
-  margin: 14px 10px 20px;
-  padding: 0 12px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-}
-@media (max-width: 520px) {
-  .native-app-shell .native-profile-page .wizard-header-native {
-    padding: 4px 20px 22px;
-  }
-  .native-app-shell .native-profile-content {
-    padding: 0 20px;
-  }
-  .native-app-shell .native-profile-page .profile-info strong {
-    font-size: 21px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .native-app-shell .native-profile-page .native-list-item,
-  .native-app-shell .native-profile-page .native-profile-signout {
-    transition: none !important;
-  }
-}
-
-
-@media (max-width: 360px) {
-  .native-app-shell .native-profile-page .native-profile-reader-row {
-    gap: 10px;
-    padding-inline: 12px;
-  }
-}
-
-
 /* Quiet Premium — contextual paywalls and monetization surfaces */
 .quick-purchase-panel {
   display: grid;
@@ -5941,31 +5398,12 @@ html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
   background: rgba(10, 132, 255, 0.14);
 }
 
-
-
-
-
-
-
-
-
-html[data-dv-theme="dark"] .native-app-shell :is(.cycle-card, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .news-card, .journey-card, .bento-item, .native-list-group, .native-guide-card, .native-news-card, .native-assistant-wrapper .dv-assistant-panel, .native-profile-page .native-list-group, .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group, .native-app-shell .native-tools-list-item, .service-step-panel, .service-workspace .native-info-box, .service-workspace .native-source-links, .passport-official-links, .dv-assistant-panel--modern, .profile-subscription-card, .reader-settings-card, .telegram-connection-card, .profile-side-note, .library-access-banner, .updates-official-panel, .tools-hub-card, .quick-purchase, .quick-purchase-products, .native-premium-center .native-product-card, .winner-profile-card, .winner-task-list, .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources, .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card){
-  color: var(--ink);
-  background: var(--surface);
-  border-color: var(--line);
-  box-shadow: var(--shadow-sm);
-}
-
 html[data-dv-theme="dark"] .native-app-shell :is(.cycle-main h2, .section-title-row h2, .page-heading h1, .page-heading h2, .panel-head h2, .tool-card > strong, .journey-card strong, .native-list-group strong, .native-guide-card strong, .native-tools-list-item strong, .native-news-card strong, .profile-subscription-main strong, .quick-purchase-heading h3, .quick-purchase-product-copy strong, .native-product-card strong, .guide-reader-article h1, .guide-reader-article h2, .guide-reader-article h3, .guide-reader-article strong, .native-app-shell .service-workspace h1, .native-app-shell .service-workspace h2, .native-app-shell .service-workspace h3, .native-app-shell .service-workspace strong, .native-app-shell .service-workspace label){
   color: var(--ink);
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(.cycle-main p, .tool-card > p, .page-heading p, .section-title-row p, .panel-description, .news-row-meta, .news-row small, .news-empty, .passport-file-limit, .passport-local-note, .passport-security-note, .dv-assistant-panel--modern .dv-assistant-welcome > p, .native-app-shell .service-workspace p, .native-app-shell .service-workspace small, .native-app-shell .service-workspace .field-hint, .native-app-shell .service-workspace .helper-text){
   color: var(--muted);
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(.cycle-card, .tool-card, .panel-card, .form-card, .profile-card, .news-card, .native-list-group, .native-guide-card, .service-step-panel, .native-info-box, .passport-expiry-result, .passport-file-result, .passport-security-note, .passport-official-links, .dv-assistant-welcome, .dv-assistant-message, .dv-assistant-composer, .dv-assistant-starters button, .native-source-item, .news-details-native, .native-tools-list-item, .native-checklist-group, .native-check-row, .native-profile-page .native-list-group, .native-preparation-page .native-checklist-group, .native-app-shell .service-workspace .native-input, .native-app-shell .service-workspace .native-select){
-  border-color: var(--line);
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(.status-badge, .profile-account-status, .profile-connection-pill, .native-task-tag, .passport-local-badge, .dv-assistant-source-badge, .dv-assistant-remaining, .profile-progress-card){
@@ -5980,21 +5418,8 @@ html[data-dv-theme="dark"] .native-app-shell :is(.status-badge.positive, .profil
   color: var(--success);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(.native-checklist-group, .native-check-row, .guide-checklist--modern .guide-checklist-item, .winner-task-list, .winner-profile-form, .quick-purchase-product, .native-profile-name-group, .native-profile-reader-row, .native-app-shell .service-workspace .native-list-item){
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-}
-
 html[data-dv-theme="dark"] .native-app-shell :is(.progress-track, .progress-bar, .native-checklist-progress, .guide-checklist--modern .guide-checklist-track, .profile-progress-track, .journey-progress-ring > div){
   background-color: #2C2C2E;
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(.native-list-group, .native-checklist-group, .tools-service-list, .tools-service-item, .native-list-group > .native-list-item, .native-tools-list-item, .native-guide-card, .native-check-row, .native-profile-page .native-list-group, .native-profile-name-group, .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group, .native-news-card, .news-card, .apple-home-info, .native-info-box, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .passport-official-links, .service-step-panel, .updates-official-panel, .profile-subscription-card, .reader-settings-card, .telegram-connection-card, .profile-side-note, .library-access-banner, .tools-hub-card, .quick-purchase-panel, .quick-purchase-products, .quick-purchase-product, .native-premium-center .native-product-card, .winner-profile-card, .winner-task-list, .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources, .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card){
-  background: var(--surface) !important;
-  border-color: var(--line) !important;
-  color: var(--ink) !important;
-  box-shadow: var(--shadow-sm);
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(
@@ -6067,15 +5492,6 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   background: rgba(255, 69, 58, 0.12);
   border-color: rgba(255, 69, 58, 0.28);
   color: var(--danger);
-}
-
-
-
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-check-row:active, .native-list-item:active, .native-tools-list-item:active,
-  .native-guide-card:active, .native-profile-reader-row:active, .quick-purchase-product:hover
-) {
-  background: #242426;
 }
 
 
@@ -6212,14 +5628,6 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   color: var(--ink);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .news-row-meta, .news-row small, .news-empty p, .home-next-step-card p,
-  .native-library-page .native-guide-card p, .native-profile-page .native-list-group small,
-  .service-workspace .field-hint
-) {
-  color: var(--muted);
-}
-
 
 /* OLED correction — the native shell owns a second, light token scope.
    Rebind the full palette on the shell itself so nested components inherit
@@ -6290,25 +5698,6 @@ html[data-dv-theme="dark"] .native-app-shell :is(
   .native-tools-list-item .list-body strong, .apple-info-copy strong
 ) {
   color: var(--ink);
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .wizard-header-native p, .apple-home-subtitle, .tools-service-note,
-  .tools-service-item .list-body span, .native-check-copy small,
-  .native-info-box p, .apple-info-copy small, .native-profile-page p,
-  .native-preparation-reminder .list-body span, .native-task-tag
-) {
-  color: var(--muted);
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(
-  .native-task-tag, .native-preparation-reminder .list-icon,
-  .native-profile-page .native-profile-section-label,
-  .native-list-item .list-icon
-) {
-  background-color: #2C2C2E;
-  border-color: var(--line);
-  color: var(--ink-soft);
 }
 
 /* The actionable journey card stays a compact dark surface, not a white card
@@ -6407,22 +5796,6 @@ html[data-dv-theme="dark"] .native-app-shell .native-library-locked-panel .bento
   background: #2C2C2E !important;
   border-color: var(--line) !important;
   color: var(--warning) !important;
-}
-
-
-
-html[data-dv-theme="dark"] .native-app-shell :is(.native-profile-identity-group, .native-profile-name-group, .native-profile-reader-row, .native-library-locked-panel, .native-guide-empty, .native-transactions-empty, .native-transactions-section, .native-premium-center .native-product-card, .native-premium-center .native-product-list, .winner-profile-form, .winner-task-list, .winner-message){
-  background: #1C1C1E !important;
-  border-color: var(--line) !important;
-  color: var(--ink) !important;
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(.native-profile-identity-group strong, .native-profile-name-group strong, .native-transactions-heading h3, .native-premium-center .native-product-title, .native-premium-center .native-product-price strong, .winner-profile-form label, .winner-section-heading h2){
-  color: var(--ink) !important;
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(.native-profile-identity-group small, .native-profile-name-group p, .native-transactions-empty, .native-premium-center .native-product-desc, .native-premium-center .native-product-duration, .winner-profile-form small, .winner-section-heading p){
-  color: var(--muted) !important;
 }
 
 html[data-dv-theme="dark"] .native-app-shell :is(.native-inline-message, .native-preparation-feedback, .winner-message){
@@ -6627,19 +6000,6 @@ html[data-dv-theme="dark"] .native-app-shell .guide-reader-article table {
 html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(img, video, iframe) {
   max-width: 100%;
 }
-
-
-/* 2026-12 reader/profile/photo polish */
-.native-app-shell .native-profile-page .native-profile-section-label {
-  display: block;
-  width: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--muted);
-}
 .guide-reader-page,
 .guide-reader-state {
   padding-right: 5px !important;
@@ -6660,11 +6020,6 @@ html[data-dv-theme="dark"] .native-app-shell .guide-reader-article :is(img, vide
   margin: 10px auto 0;
   padding: clamp(16px, 3.2vw, 28px);
   border-radius: 20px;
-}
-html[data-dv-theme="dark"] .native-app-shell .native-profile-page .native-profile-section-label {
-  background: transparent !important;
-  color: var(--muted) !important;
-  box-shadow: none !important;
 }
 @media (max-width: 420px) {
   .guide-reader-page,
