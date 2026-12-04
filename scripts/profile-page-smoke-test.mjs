@@ -44,7 +44,7 @@ const checks = [
   ['Admin pages remain gated by a verified admin role',
     page.includes('!accessLoading && isAdmin') && page.includes('href="/admin"') && page.includes('href="/admin/payments"')],
   ['Sign-out is shown only for standalone web sessions',
-    page.includes('session && !isTelegramMiniApp') && page.includes('window.Telegram?.WebApp?.initData') && page.includes('supabase.auth.signOut()')],
+    page.includes('session && isTelegramMiniApp === false') && page.includes('window.Telegram?.WebApp?.initData') && page.includes('supabase.auth.signOut()')],
   ['Legal footer contains the independent-service disclaimer and version',
     page.includes('не связанный с Госдепартаментом США. Версия 1.0') && page.includes('href="/privacy"') && page.includes('href="/terms"')],
   ['Grouped-list separators, iOS toggle and dark theme are styled consistently',
