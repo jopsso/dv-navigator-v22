@@ -4648,3 +4648,38 @@ html[data-dv-theme="dark"] .photo-result-sticky-action-bar{
 .content-wrap.has-fixed-action-bar:has(#photo-export-success){
   padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;
 }
+
+/* Restored OLED overrides for active Photo Checker surfaces. */
+html[data-dv-theme="dark"] .native-app-shell :is(.photo-batch-card){
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.photo-batch-card){
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.photo-dropzone, .photo-manual-review, .photo-export-audit, .photo-batch-card, .batch-item-native, .photo-before-after-grid){
+  background: #1C1C1E !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.photo-dropzone strong, .photo-batch-card-heading strong, .batch-item-native strong){
+  color: var(--ink) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.photo-dropzone p, .photo-batch-card-heading small, .batch-check-line){
+  color: var(--muted) !important;
+}
+
+html[data-dv-theme="dark"] .native-app-shell :is(.photo-export-audit .audit-status, .batch-status-badge){
+  background: #2C2C2E !important;
+  border-color: var(--line) !important;
+  color: var(--ink-soft) !important;
+}
