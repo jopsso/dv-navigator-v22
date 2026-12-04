@@ -444,7 +444,7 @@ export default function DvAssistantPanel({
               description="20 вопросов AI-помощнику в сутки, семейная проверка фото и полная Библиотека руководств."
               products={[{ productKey: 'premium_30d', title: 'Семейный и полный доступ', price: 399, buttonLabel: 'Открыть Premium · 399 ⭐', featured: true }]}
             />
-          )}
+          ) : null}
         </div>
       )}
 
