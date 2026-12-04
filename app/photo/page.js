@@ -632,6 +632,14 @@ export default function PhotoPage() {
   const photoProfileUsed = Number(entitlementSummary?.used_profiles_count || 0);
   const supportsFamilyPhotoSlots = isAdmin || ['family_season','winner_60d','agency_pack_25'].includes(currentPlanId);
 
+  function getAgencyClientNumber(index) {
+    const claimedInCurrentQueue = photoBatchResults.filter((item, itemIndex) => {
+      const slotId = familySlotIds[itemIndex];
+      return Boolean(slotId && familyClaimedSlots[slotId]);
+    }).length;
+    return Math.max(0, photoProfileUsed - claimedInCurrentQueue) + index + 1;
+  }
+
   async function claimPhotoProfileSlot(profileSlotId, displayName, role) {
     if (!isTelegramMiniApp) return { ok: true, already_claimed: true };
     if (!session?.access_token) throw new Error('Сессия Telegram истекла. Откройте Mini App заново.');
@@ -776,7 +784,7 @@ export default function PhotoPage() {
       const vaultParticipants = getDocumentVaultPhotoParticipants();
       const suggestedNames = Object.fromEntries(limitedFiles
         .map((file, index) => [index, currentPlanId === 'agency_pack_25'
-          ? (vaultParticipants[index]?.displayName || 'Клиент ' + (index + 1))
+          ? (vaultParticipants[index]?.displayName || 'Клиент ' + (photoProfileUsed + index + 1))
           : vaultParticipants[index]?.displayName || ''])
         .filter(([, name]) => Boolean(name)));
       setFamilyNames(suggestedNames);
@@ -873,7 +881,7 @@ export default function PhotoPage() {
       ...current,
       ...Object.fromEntries(limitedFiles
         .map((file, offset) => [baseIndex + offset, currentPlanId === 'agency_pack_25'
-          ? (vaultParticipants[baseIndex + offset]?.displayName || 'Клиент ' + (baseIndex + offset + 1))
+          ? (vaultParticipants[baseIndex + offset]?.displayName || 'Клиент ' + (Math.max(0, photoProfileUsed - existingResults.filter((item, itemIndex) => Boolean(familySlotIds[itemIndex] && familyClaimedSlots[familySlotIds[itemIndex]])).length) + baseIndex + offset + 1))
           : vaultParticipants[baseIndex + offset]?.displayName || ''])
         .filter(([, name]) => Boolean(name))),
     }));
