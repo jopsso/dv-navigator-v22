@@ -188,7 +188,6 @@ export default function PreparationPage() {
   const family = Array.isArray(documentProfile?.family) ? documentProfile.family : [];
   const latestEligibility = eligibilityHistory[0] || null;
   const eligibilityStatus = latestEligibility?.overall_status || '';
-  const eligibilityIsReady = sharedProgress.eligibilityIsReady;
   const eligibilityReviewNeeded = eligibilityStatus === 'review';
   const eligibilityCountryPath = latestEligibility?.result?.country || {};
   const eligibilityCountryLabel = getCountryLabel(
@@ -202,7 +201,6 @@ export default function PreparationPage() {
   const eligibilityRoute = eligibilityCountryPath?.route || 'Страна рождения';
   const passportExpiryValid = isDateInFuture(applicant.passportExpiry);
   const passportNamesReady = Boolean(String(applicant.lastName || '').trim() && String(applicant.firstName || '').trim());
-  const passportReady = sharedProgress.passportReady;
 
   const sharedProgress = useMemo(() => derivePreparationProgress({
     documentProfile,
@@ -210,6 +208,8 @@ export default function PreparationPage() {
     preparedPhotos,
     latestEligibility,
   }), [documentProfile, checkedIds, preparedPhotos, latestEligibility]);
+  const eligibilityIsReady = sharedProgress.eligibilityIsReady;
+  const passportReady = sharedProgress.passportReady;
   const participants = sharedProgress.participants;
   const preparedPhotoIds = useMemo(
     () => new Set(preparedPhotos.map(item => item.participantId)),
