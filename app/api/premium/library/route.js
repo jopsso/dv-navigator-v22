@@ -36,7 +36,7 @@ export async function GET(request) {
     userClient.from('dv_user_entitlements')
       .select('tier,status,starts_at,expires_at')
       .eq('user_id', userId)
-      .eq('status', 'active')
+      .or('status.eq.active,status.is.null')
       .gt('expires_at', now),
   ]);
 
