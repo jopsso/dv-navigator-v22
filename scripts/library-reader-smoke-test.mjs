@@ -59,7 +59,8 @@ assert.match(readerPage, /window\.print\(\)/);
 assert.ok(readerPage.includes('Authorization: ' + String.fromCharCode(96) + 'Bearer ' + String.fromCharCode(36) + '{token}' + String.fromCharCode(96)));
 
 assert.match(apiRoute, /deriveDvAccess/);
-assert.match(apiRoute, /if \(!access\.premium\)/);
+assert.match(apiRoute, /if \(!legacyAccess\.premium\)/);
+assert.match(apiRoute, /getGuideCatalogForPlan/);
 assert.match(apiRoute, /lastVerified: '2026-12-04'/);
 assert.match(readerPage, /function getReaderScrollRoot\(\)/);
 assert.ok(readerPage.includes("document.querySelector('.native-app-shell .content-wrap')"));
