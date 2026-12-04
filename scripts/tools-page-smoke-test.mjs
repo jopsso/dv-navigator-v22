@@ -24,7 +24,7 @@ assert.match(page, /getDocumentVaultIndicator/);
 assert.match(page, /subscribeDocumentVault/);
 assert.match(page, /photo: null/);
 assert.match(page, /className="tools-service-heading-row"/);
-assert.match(page, /className="tools-service-description(?:\\s|")/);
+assert.match(page, /className="tools-service-description t-sub"/);
 assert.match(documents, /<DocumentsVault/);
 assert.match(vault, /writeDocumentVaultProfile/);
 assert.match(vault, /Хранится только на устройстве/);
