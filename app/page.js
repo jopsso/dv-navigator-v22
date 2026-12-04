@@ -257,7 +257,7 @@ export default function HomePage() {
       <header className="home-command-header">
         <div className="home-command-brand">
           <h1 className="t-display">DV Navigator</h1>
-          <p>Ваш командный центр подготовки</p>
+          <p className="t-caption">Ваш командный центр подготовки</p>
         </div>
         <button
           type="button"
@@ -273,12 +273,12 @@ export default function HomePage() {
       <section className="home-cycle-card" aria-labelledby="home-cycle-title">
         <div className="home-cycle-card-top">
           <span className={'home-cycle-live-label t-callout t-num' + (registrationOpen ? ' is-open' : '')}><i aria-hidden="true" />{ACTIVE_PROGRAM_CYCLE} · {cycleStatusLabel}</span>
-          <a href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
+          <a className="t-caption" href="https://travel.state.gov/en/newsroom/visas/2025/changes-to-2027-dv-program-entry-period.html" target="_blank" rel="noreferrer noopener">Госдепартамент ↗</a>
         </div>
         <h2 id="home-cycle-title" className="home-visually-hidden">Статус регистрации DV-2027</h2>
         <p className="home-cycle-summary t-callout">{cycleStatusSummary}</p>
         {cycleVerificationFresh && cycleVerifiedAt && (
-          <small className="home-cycle-verified">Проверено {cycleVerifiedAt.toLocaleDateString('ru-RU')}</small>
+          <small className="home-cycle-verified t-caption t-num">Проверено {cycleVerifiedAt.toLocaleDateString('ru-RU')}</small>
         )}
         <div className="home-cycle-alert-row">
           {registrationOpen ? (
@@ -290,8 +290,8 @@ export default function HomePage() {
           ) : (
             <>
               <div className="home-cycle-alert-copy">
-                <strong>Уведомить в минуту старта DV-2027</strong>
-                <small>{hasLinkedTelegramAccount
+                <strong className="t-callout">Уведомить в минуту старта DV-2027</strong>
+                <small className="t-caption">{hasLinkedTelegramAccount
                   ? dvAlertsEnabled ? 'Подписка включена' : 'После официальной сверки и публикации статуса'
                   : 'Откройте @DVNavigatorAppBot, нажмите Start и затем кнопку «Открыть DV Navigator»'}</small>
               </div>
@@ -308,12 +308,12 @@ export default function HomePage() {
                   <span />
                 </button>
               ) : (
-                <a className="home-alert-connect" href="https://t.me/DVNavigatorAppBot?start=dv_alerts" target="_blank" rel="noreferrer noopener">Подключить ↗</a>
+                <a className="home-alert-connect t-title-sm" href="https://t.me/DVNavigatorAppBot?start=dv_alerts" target="_blank" rel="noreferrer noopener">Подключить ↗</a>
               )}
             </>
           )}
         </div>
-        {alertMessage && <p className="home-inline-feedback" role="status">{alertMessage}</p>}
+        {alertMessage && <p className="home-inline-feedback t-caption" role="status">{alertMessage}</p>}
       </section>
 
       <section className="home-progress-card" aria-labelledby="home-progress-title">
@@ -328,7 +328,7 @@ export default function HomePage() {
           <span>{nextStepLabel}</span>
           <Icon name="chevron-right" size={20} />
         </button>
-        {loadingProgress && <small className="home-sync-note">Синхронизируем прогресс…</small>}
+        {loadingProgress && <small className="home-sync-note t-caption">Синхронизируем прогресс…</small>}
       </section>
 
       <section className="home-tools-section" aria-labelledby="home-tools-title">
@@ -375,26 +375,26 @@ export default function HomePage() {
         <section className="home-offer-card" aria-label="Рекомендованное действие">
           {offerKind === 'family-spouse' ? (
             <>
-              <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
-              <h2>Удвойте шанс на выигрыш в DV-2027</h2>
-              <p>Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
-              <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small>на сезон · до 8 профилей</small></div>
-              <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
+              <span className="home-offer-kicker t-overline">СЕМЕЙНАЯ ПОДГОТОВКА</span>
+              <h2 className="t-h2">Удвойте шанс на выигрыш в DV-2027</h2>
+              <p className="t-sub">Каждый супруг, если самостоятельно соответствует условиям программы, может подать собственную анкету. В каждой анкете нужно правильно указать супруга и детей.</p>
+              <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small className="t-caption t-num">на сезон · до 8 профилей</small></div>
+              <button type="button" className="t-title-lg" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
             </>
           ) : offerKind === 'family-general' ? (
             <>
               <span className="home-offer-kicker">СЕМЕЙНАЯ ПОДГОТОВКА</span>
-              <h2>Подготовьте всю семью к DV-2027 в одном месте</h2>
-              <p>До 8 профилей, 20 вопросов к AI-помощнику в сутки и все руководства по подготовке и этапу после отбора.</p>
+              <h2 className="t-h2">Подготовьте всю семью к DV-2027 в одном месте</h2>
+              <p className="t-sub t-num">До 8 профилей, 20 вопросов к AI-помощнику в сутки и все руководства по подготовке и этапу после отбора.</p>
               <div className="home-offer-price"><strong>Семья + AI</strong><b className="t-title-lg t-num">399 ⭐</b><small>на сезон · до 8 профилей</small></div>
               <button type="button" onClick={openOffer}>Посмотреть семейный доступ <Icon name="arrow" size={16} /></button>
             </>
           ) : (
             <>
               <span className="home-offer-kicker">ВАЖНО ПЕРЕД ПОДАЧЕЙ</span>
-              <h2>Новые правила DV-2027: оплата сбора $1</h2>
-              <p>Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
-              <button type="button" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
+              <h2 className="t-h2">Новые правила DV-2027: оплата сбора $1</h2>
+              <p className="t-sub t-num">Сверьте требования к действующему паспорту и подготовьте регистрационный сбор $1. Данные и документы в DV Navigator остаются на устройстве; приложение не принимает паспортные файлы.</p>
+              <button type="button" className="t-title-lg" onClick={() => navigate('/library/entry-rules')}>Открыть памятку по правилам <Icon name="arrow" size={16} /></button>
             </>
           )}
         </section>
@@ -403,7 +403,7 @@ export default function HomePage() {
       <section className="home-news-section" aria-labelledby="home-news-title">
         <div className="home-section-heading">
           <h2 id="home-news-title" className="t-title-sm">Актуальное по {ACTIVE_PROGRAM_CYCLE}</h2>
-          <button type="button" className="home-news-all" onClick={() => navigate('/news')}>Все <Icon name="chevron-right" size={16} /></button>
+          <button type="button" className="home-news-all t-title-sm" onClick={() => navigate('/news')}>Все <Icon name="chevron-right" size={16} /></button>
         </div>
         <div className="home-news-group">
           {NEWS_ITEMS.map(item => (
@@ -428,7 +428,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <p className="home-command-disclaimer">DV Navigator — независимый сервис подготовки к лотерее и не связан с Госдепартаментом США.</p>
+      <p className="home-command-disclaimer t-caption">DV Navigator — независимый сервис подготовки к лотерее и не связан с Госдепартаментом США.</p>
     </div>
   );
 }
