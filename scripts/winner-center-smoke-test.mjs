@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COUNTRIES } from '../lib/countries.mjs';
-import { WINNER_SECTIONS, WINNER_TASK_GROUPS, WINNER_ALL_TASKS, WINNER_STAGE_OPTIONS, getWinnerProgress } from '../lib/winner-center.mjs';
+import { WINNER_SECTIONS, WINNER_TASK_GROUPS, WINNER_ALL_TASKS, WINNER_STAGE_OPTIONS } from '../lib/winner-center.mjs';
+import { getWinnerProgress } from '../lib/winner-progress.mjs';
+
+const winnerCenterModule = readFileSync(new URL('../lib/winner-center.mjs', import.meta.url), 'utf8');
+assert.doesNotMatch(winnerCenterModule, /export function getWinnerProgress/, 'progress calculation has one canonical implementation');
 
 assert.equal(WINNER_SECTIONS.length, 6, 'six Winner Center sections exist');
 assert.deepEqual(WINNER_SECTIONS.map(item => item.id), ['overview', 'ds260', 'documents', 'medical', 'interview', 'after']);
