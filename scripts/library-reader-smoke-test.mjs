@@ -23,7 +23,7 @@ assert.ok(content.PREMIUM_GUIDES.every((guide) => guide.sections?.length > 0 && 
 assert.ok(content.PREMIUM_GUIDES.every((guide) => guide.sections.some((section) => section.action) || guide.stage === 'entry'));
 
 assert.match(libraryPage, /className="native-guide-row|className="library-guide-row/, 'Library cards must link to standalone guides');
-assert.match(libraryPage, /libraryStageFilter/);
+assert.ok(libraryPage.includes('libraryStage') && libraryPage.includes('library-stage-filter'), 'Stage selector must expose the current selected stage and segmented filter');
 assert.match(libraryPage, /Подача заявки/);
 assert.match(libraryPage, /После отбора/);
 assert.match(libraryPage, /Важное обновление по выдаче DV-виз/);
