@@ -5,7 +5,7 @@ const read = path => readFileSync(path, 'utf8');
 assert.equal(ACTIVE_PROGRAM_CYCLE, 'DV-2027');
 const provider=read('app/GlobalProvider.js'), profile=read('app/profile/page.js'), eligibility=read('app/eligibility/page.js');
 const assistantPage=read('app/assistant/page.js'), assistant=read('app/components/DvAssistantPanel.js'), api=read('app/api/ai-assistant/route.js');
-const home=read('app/page.js'), plan=read('app/preparation/page.js'), library=read('app/library/page.js'), css=read('app/design-system.css');
+const home=read('app/page.js'), plan=read('app/preparation/page.js'), library=read('app/library/page.js'), news=read('app/news/page.js'), css=read('app/design-system.css');
 assert.match(provider,/ACTIVE_PROGRAM_CYCLE/); assert.doesNotMatch(provider,/dv-navigator-selected-cycle-v1|DV-2026|DV-2028/);
 assert.doesNotMatch(profile,/Программный цикл по умолчанию|DV-2026|DV-2028/);
 assert.doesNotMatch(eligibility,/Программный цикл DV|DV-2026|DV-2028|setSelectedCycle/); assert.match(eligibility,/cycle: ACTIVE_PROGRAM_CYCLE/);
@@ -16,4 +16,6 @@ assert.match(home,/Ожидаем официальное окно подачи/)
 assert.match(plan,/pp-cycle-status/); assert.match(library,/Почему сейчас DV-2027, а не DV-2028\?/);
 assert.match(library,/Нельзя гарантировать, что DV-2027 откроется следующим|нельзя гарантировать, что DV-2027 откроется следующим/i);
 assert.match(library,/travel\.state\.gov/);
+assert.doesNotMatch(news,/newsCycleFilter|newsCycles|Фильтр по циклам|DV-2026|DV-2028/);
+assert.match(news,/ACTIVE_PROGRAM_CYCLE/);
 console.log('Active DV cycle and FAQ smoke tests passed.');
