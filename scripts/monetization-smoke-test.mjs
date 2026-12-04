@@ -30,6 +30,10 @@ const webhookRoute = read('app/api/telegram/stars/webhook/route.js');
 const eligibilityPage = read('app/eligibility/page.js');
 const premiumPage = read('app/premium/page.js');
 const globalProvider = read('app/GlobalProvider.js');
+const paywallHost = read('app/components/PaywallSheetHost.js');
+const paywallCss = read('app/components/paywall-sheet.css');
+const monetizationCss = read('app/monetization-native.css');
+
 
 for (const key of ['photo_pass_7d', 'premium_30d', 'winner_plus_30d']) {
   assert.ok(premiumSetup.includes(key), 'bootstrap catalog includes ' + key);
@@ -118,5 +122,15 @@ assert.match(globalProvider, /hasPhotoPassAccess: derivedAccess\.photoPass/);
 assert.match(premiumPage, /hasPhotoPassAccess/);
 assert.match(eligibilityPage, /eligibility-spouse-tip/);
 assert.match(eligibilityPage, /handleNav\('photo'\)/);
+
+assert.match(paywallHost, /import '\.\/paywall-sheet\.css'/,
+  'the contextual paywall loads its styles with the lazy paywall component');
+assert.match(paywallCss, /\.dv-paywall-overlay/);
+assert.match(paywallCss, /\.dv-paywall-plan-card/);
+assert.match(monetizationCss, /\.native-app-shell\.is-paywall-open \.mobile-nav/,
+  'the mobile navigation hides immediately without waiting for the lazy paywall stylesheet');
+assert.doesNotMatch(monetizationCss, /\.dv-paywall-overlay/,
+  'paywall-only styles are not part of the initial global stylesheet');
+
 
 console.log('All three-tier monetization, access, photo funnel, AI quota and contextual checkout tests passed.');
