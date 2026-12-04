@@ -181,7 +181,7 @@ export default function DvAssistantPanel({
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok || !payload?.ok) {
-        if (response.status === 402 || response.status === 429) {
+        if (response.status === 402 && payload?.code === 'AI_QUOTA_EXCEEDED') {
           const receivedLimit = Number(payload?.dailyLimit) || dailyLimit;
           const upgradeRequired = Boolean(payload?.upgradeRequired) && !hasPremiumAccess;
           if (upgradeRequired && isTelegramMiniApp) {
