@@ -297,7 +297,13 @@ export function GlobalProvider({ children }) {
       }
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
-      return { ok: true, planId: accessResponse.payload.planId || 'free' };
+      return {
+        ok: true,
+        planId: accessResponse.payload.planId || 'free',
+        maxProfiles: Number(accessResponse.payload.max_profiles || 0),
+        usedProfilesCount: Number(accessResponse.payload.used_profiles_count || 0),
+        summary: accessResponse.payload,
+      };
     } catch {
       if (requestId === accessRequestRef.current) {
         setIsAdmin(false);
