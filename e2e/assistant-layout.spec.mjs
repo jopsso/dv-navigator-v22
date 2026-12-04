@@ -6,7 +6,8 @@ test('AI assistant keeps the first-screen chat layout compact and readable', asy
 
   await expect(page.getByRole('link', { name: 'Сервисы' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'AI-помощник', exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Цикл программы' })).toHaveValue('DV-2027');
+  await expect(page.locator('.dv-assistant-cycle-control')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Почему сейчас DV-2027, а не DV-2028/ })).toBeVisible();
   await expect(page.locator('.dv-assistant-trust')).toBeVisible();
   await expect(page.locator('.dv-assistant-starters button')).toHaveCount(3);
   await expect(page.locator('.dv-assistant-composer textarea')).toHaveAttribute('placeholder', 'Задайте вопрос по DV...');
