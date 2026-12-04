@@ -282,7 +282,7 @@ export function GlobalProvider({ children }) {
 
     setAccessLoading(true);
     try {
-      const [accessResponse, profileResult, telegramAccountResult] = await Promise.all([
+      const [accessResponse, profileResult] = await Promise.all([
         fetch('/api/me/entitlements', {
           method: 'GET',
           headers: { Authorization: 'Bearer ' + session.access_token },
@@ -295,10 +295,6 @@ export function GlobalProvider({ children }) {
           .select('display_name,dv_alerts_enabled')
           .eq('id', userId)
           .maybeSingle(),
-        supabase.from('telegram_accounts')
-          .select('telegram_id')
-          .eq('user_id', userId)
-          .maybeSingle(),
       ]);
 
       if (requestId !== accessRequestRef.current) return { ok: false, stale: true };
@@ -309,7 +305,7 @@ export function GlobalProvider({ children }) {
         setAiQuotaSnapshot(null);
         setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
         setDvAlertsEnabled(!profileResult.error && profileResult.data?.dv_alerts_enabled === true);
-        setHasLinkedTelegramAccount(!telegramAccountResult.error && Boolean(telegramAccountResult.data?.telegram_id));
+        setHasLinkedTelegramAccount(false);
         return { ok: false };
       }
 
@@ -318,7 +314,7 @@ export function GlobalProvider({ children }) {
       setAiQuotaSnapshot(accessResponse.payload.aiQuotaSnapshot || null);
       setDisplayName(!profileResult.error ? profileResult.data?.display_name || '' : '');
       setDvAlertsEnabled(!profileResult.error && profileResult.data?.dv_alerts_enabled === true);
-      setHasLinkedTelegramAccount(!telegramAccountResult.error && Boolean(telegramAccountResult.data?.telegram_id));
+      setHasLinkedTelegramAccount(Boolean(accessResponse.payload.telegramId));
       setPremiumEntitlements(Array.isArray(accessResponse.payload.entitlements) ? accessResponse.payload.entitlements : []);
       return { ok: true, planId: accessResponse.payload.planId || 'free' };
     } catch {
