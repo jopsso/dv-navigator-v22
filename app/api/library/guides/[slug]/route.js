@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createSupabaseUserClient, readBearerToken } from '../../../../../lib/telegram-stars-server';
 import { getActiveEntitlements, resolveEntitlementPlanId, getDvPlan } from '../../../../../lib/dv-plans.mjs';
 import { getGuideForPlan } from '../../../../../lib/dv-library-access.mjs';
+import { deriveDvAccess } from '../../../../../lib/access-control.mjs';
 import { PREMIUM_GUIDES } from '../../../../../lib/premium-library-content.mjs';
 
 export const runtime = 'nodejs';
@@ -46,6 +47,17 @@ export async function GET(request, context) {
 
   const isAdmin = adminResult.data === true;
   const active = getActiveEntitlements(entitlementResult.data || []);
+  if (request.headers.get('x-dv-client') !== 'telegram-mini-app') {
+    const legacyAccess = deriveDvAccess(entitlementResult.data || [], isAdmin, Date.now());
+    if (!legacyAccess.premium) return NextResponse.json({ ok: false, error: 'Материалы доступны с активным Premium или Winner Plus.' }, { status: 403, headers: noStore });
+    return NextResponse.json({
+      ok: true,
+      planId: isAdmin ? 'admin' : 'legacy_premium',
+      guide: { ...guide, preview: false, locked: false },
+      preview: false,
+      unlocked: true,
+    }, { headers: noStore });
+  }
   const current = active
     .map(item => ({ ...item, planId: resolveEntitlementPlanId(item) }))
     .sort((a,b) => (getDvPlan(b.planId)?.purchaseRank || 0) - (getDvPlan(a.planId)?.purchaseRank || 0))[0] || null;
