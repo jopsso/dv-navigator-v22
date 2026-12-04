@@ -87,7 +87,7 @@ function formatDate(value) {
 
 export default function EligibilityPage() {
   const router = useRouter();
-  const { session, selectedCycle, setSelectedCycle } = useGlobal();
+  const { session, selectedCycle, setSelectedCycle, isTelegramMiniApp, currentPlanId, openMainPaywall } = useGlobal();
 
   const [eligibilityForm, setEligibilityForm] = useState({ ...EMPTY_ELIGIBILITY_FORM, cycle: selectedCycle || EMPTY_ELIGIBILITY_FORM.cycle });
   const [eligibilityStep, setEligibilityStep] = useState(0);
@@ -613,6 +613,28 @@ export default function EligibilityPage() {
                 <p>{eligibilityResult.summary}</p>
               </div>
             </div>
+
+            {eligibilityForm.marriedAtEntry === 'yes' && (
+              <section className="eligibility-spouse-entry-card">
+                <div className="eligibility-spouse-entry-heading">
+                  <span className="eligibility-spouse-entry-icon"><Icon name="users" size={19} /></span>
+                  <div>
+                    <strong>Удвойте возможность отбора в DV-2027</strong>
+                    <p>Каждый из супругов может подать собственную анкету, если сам соответствует требованиям программы. В каждой анкете нужно указать второго супруга и всех требуемых детей.</p>
+                  </div>
+                </div>
+                <small>Это две независимые заявки, а не гарантия выигрыша или выдачи визы. Сведения о семье должны быть полными и одинаково корректными в обеих анкетах.</small>
+                <button type="button" onClick={() => {
+                  if (isTelegramMiniApp && ['free', 'solo_season'].includes(currentPlanId)) {
+                    openMainPaywall({ trigger: 'photo_export', onPaid: () => handleNav('photo') });
+                    return;
+                  }
+                  handleNav('photo');
+                }}>
+                  Подготовить фото для двоих <span aria-hidden="true">›</span>
+                </button>
+              </section>
+            )}
 
             <div className="native-list-group eligibility-criteria-list">
               <div className="native-list-item eligibility-criteria-row">
