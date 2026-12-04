@@ -346,7 +346,6 @@ function GuideReaderPage() {
           <button className="guide-print-button" type="button" onClick={() => window.print()}>Сохранить PDF</button>
         </div>
       </div>
-      <aside className="guide-reader-disclaimer">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
 
       <section className="guide-reader-next-guide-card" aria-label="Следующее руководство">
         {nextGuide ? (
@@ -365,6 +364,8 @@ function GuideReaderPage() {
         )}
         <button type="button" className="guide-reader-back-to-top" onClick={() => scrollReaderTo(0, 'smooth')}>Наверх ↑</button>
       </section>
+
+      <aside className="guide-reader-disclaimer">Материал носит информационный характер и не является юридической консультацией. Правила могут меняться; перед принятием решений сверяйтесь с официальными источниками.</aside>
     </article>
 
     {tocOpen && (
