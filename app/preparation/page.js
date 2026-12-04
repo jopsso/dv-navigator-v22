@@ -163,6 +163,7 @@ export default function PreparationPage() {
       supabase.from('user_eligibility_checks')
         .select('cycle,answers,overall_status,result,created_at')
         .eq('user_id', session.user.id)
+        .eq('cycle', ACTIVE_PROGRAM_CYCLE)
         .order('created_at', { ascending: false })
         .limit(1),
     ]).then(([checklistResult, eligibilityResult]) => {
