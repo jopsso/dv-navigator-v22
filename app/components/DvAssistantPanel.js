@@ -378,7 +378,7 @@ export default function DvAssistantPanel({
             {message.role === 'assistant' && (
               <span className="dv-assistant-message-role">DV NAVIGATOR AI</span>
             )}
-            <p>{message.text}</p>
+            <p className="t-body">{message.text}</p>
             {message.sources?.length > 0 && (
               <div className="dv-assistant-sources">
                 <strong>Источники ответа</strong>
