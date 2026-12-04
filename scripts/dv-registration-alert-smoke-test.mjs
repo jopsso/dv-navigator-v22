@@ -23,7 +23,7 @@ assert.match(route, /web_app: \{ url: 'https:\/\/dv-navigator-v22\.vercel\.app' 
 assert.match(provider, /select\('display_name,dv_alerts_enabled'\)/);
 assert.match(provider, /select\('telegram_id'\)/);
 assert.match(home, /dv_alerts_enabled: Boolean\(nextValue\)/);
-assert.match(home, /Уведомить в Telegram после подтверждения старта DV-2027/);
+assert.match(home, /Уведомить в минуту старта DV-2027/);
 assert.match(migration, /dv_alerts_enabled boolean NOT NULL DEFAULT false/);
 assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.dv_cycle_alert_deliveries/);
 assert.match(migration, /ENABLE ROW LEVEL SECURITY/);
