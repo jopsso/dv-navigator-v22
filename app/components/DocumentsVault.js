@@ -299,7 +299,10 @@ export default function DocumentsVault() {
       <>
         <section className="dv-vault__card">
           <div className="dv-vault__section-heading">
-            <div><span className="dv-vault__eyebrow">ОСНОВНОЙ ЗАЯВИТЕЛЬ</span><h3>Паспорт и написание ФИО</h3></div>
+            <div>
+              <span className="dv-vault__eyebrow">{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'КЛИЕНТ 1 ИЗ 25' : 'ОСНОВНОЙ ЗАЯВИТЕЛЬ'}</span>
+              <h3>{isTelegramMiniApp && currentPlanId === 'agency_pack_25' ? 'Данные первого клиента' : 'Паспорт и написание ФИО'}</h3>
+            </div>
             <span className="dv-vault__section-icon">ID</span>
           </div>
           <div className="dv-vault__fields">
@@ -384,7 +387,7 @@ export default function DocumentsVault() {
                 <button type="button" className="dv-vault__family-row" key={person.id} onClick={() => openFamilyMember(person.role === 'spouse' ? 'spouse' : 'child', person)}>
                   <span className="dv-vault__avatar">{index + 1}</span>
                   <span className="dv-vault__family-copy">
-                    <strong>Клиент {index + 1}</strong>
+                    <strong>Клиент {index + 2}</strong>
                     <small>{[person.firstName, person.lastName].filter(Boolean).join(' ') || 'Данные не заполнены'}</small>
                   </span>
                   <span className={person.firstName || person.lastName ? 'dv-vault__status is-done' : 'dv-vault__status'}>{person.firstName || person.lastName ? 'Заполнено' : 'Добавить ›'}</span>
