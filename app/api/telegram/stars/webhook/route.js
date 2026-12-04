@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { callTelegram, createSupabaseAdmin, safeEqual } from '../../../../../lib/telegram-stars-server';
 import { getPurchaseConflictTiers } from '../../../../../lib/access-control.mjs';
+import { canPurchaseDvPlan, getDvPlan } from '../../../../../lib/dv-plans.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ async function processPreCheckout(admin, query) {
   let order = null;
   if (!reason) {
     const { data, error } = await admin.from('dv_payment_orders')
-      .select('id,telegram_id,amount_stars,status,user_id,tier')
+      .select('id,telegram_id,amount_stars,status,user_id,tier,plan_id')
       .eq('invoice_payload', payload)
       .maybeSingle();
     if (error || !data) reason = 'Заказ не найден. Создайте новый счёт в DV Navigator.';
@@ -30,7 +31,30 @@ async function processPreCheckout(admin, query) {
   if (!reason && order.telegram_id !== telegramId) reason = 'Этот счёт создан для другого Telegram-аккаунта.';
   if (!reason && order.status !== 'pending') reason = 'Этот заказ уже обработан или больше не активен.';
   if (!reason && Number(query.total_amount) !== Number(order.amount_stars)) reason = 'Сумма счёта не совпадает. Создайте новый заказ.';
-  if (!reason) {
+  if (!reason && order.plan_id) {
+    const plan = getDvPlan(order.plan_id);
+    const { data: configuredPlan, error: planError } = await admin
+      .from('dv_plan_catalog')
+      .select('plan_id,price_stars,access_tier,active')
+      .eq('plan_id', order.plan_id)
+      .maybeSingle();
+    if (!plan || !configuredPlan || planError || !configuredPlan.active
+      || Number(configuredPlan.price_stars) !== Number(order.amount_stars)
+      || configuredPlan.access_tier !== order.tier
+      || Number(plan.priceStars) !== Number(order.amount_stars)) {
+      reason = 'Тариф или сумма заказа больше не соответствуют каталогу. Создайте новый счёт.';
+    } else {
+      const now = new Date().toISOString();
+      const { data: current, error } = await admin.from('dv_user_entitlements')
+        .select('plan_id,tier,starts_at,expires_at')
+        .eq('user_id', order.user_id)
+        .lte('starts_at', now)
+        .gt('expires_at', now);
+      if (error || !canPurchaseDvPlan(order.plan_id, current || [], Date.now())) {
+        reason = 'Этот тариф нельзя приобрести поверх текущего доступа.';
+      }
+    }
+  } else if (!reason) {
     const tiersToCheck = getPurchaseConflictTiers(order.tier);
     const now = new Date().toISOString();
     const { data: current, error } = await admin.from('dv_user_entitlements')
@@ -66,7 +90,7 @@ async function processSuccessfulPayment(admin, message) {
   if (!payment || !telegramId) throw new Error('Successful payment update is incomplete');
 
   const { data: order, error: orderError } = await admin.from('dv_payment_orders')
-    .select('id,telegram_id,status,amount_stars,currency')
+    .select('id,telegram_id,status,amount_stars,currency,plan_id')
     .eq('invoice_payload', payment.invoice_payload)
     .maybeSingle();
   if (orderError || !order) throw new Error('Payment order not found for successful_payment');
