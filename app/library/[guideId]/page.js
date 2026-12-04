@@ -73,7 +73,9 @@ function GuideReaderPage() {
     try {
       const storedSize = Number(window.localStorage.getItem(FONT_KEY));
       if (Number.isFinite(storedSize) && storedSize >= 16 && storedSize <= 24) {
-        setFontSize(storedSize);
+        const normalizedSize = [16, 18, 20].reduce((closest, size) => Math.abs(size - storedSize) < Math.abs(closest - storedSize) ? size : closest, 18);
+        setFontSize(normalizedSize);
+        if (normalizedSize !== storedSize) window.localStorage.setItem(FONT_KEY, String(normalizedSize));
       } else {
         const oldScale = Number(window.localStorage.getItem('dv-navigator-reader-scale'));
         if (Number.isFinite(oldScale) && oldScale >= 0.9 && oldScale <= 1.25) {
