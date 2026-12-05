@@ -70,6 +70,7 @@ export default function PhotoCheckSheet({
   const initialPropsRef = useRef({ initialFile, initialInspection });
   const runInspectionRef = useRef(null);
   const paidCallbackRef = useRef(false);
+  const prepareRunRef = useRef(false);
 
   initialPropsRef.current = { initialFile, initialInspection };
 
@@ -219,11 +220,12 @@ export default function PhotoCheckSheet({
   }
 
   async function preparePhoto({ paidPurchase = false, orderId = '' } = {}) {
-    if (busy) return;
+    if (prepareRunRef.current) return;
     if (!inspection || !file) {
       setError('Сначала загрузите фотографию и завершите проверку.');
       return;
     }
+    prepareRunRef.current = true;
     setBusy(true);
     setError('');
     setNotice('');
@@ -254,6 +256,7 @@ export default function PhotoCheckSheet({
       setStep('review');
     } finally {
       setBusy(false);
+      prepareRunRef.current = false;
     }
   }
 
@@ -366,7 +369,7 @@ export default function PhotoCheckSheet({
     setError('');
     try {
       let orderId = reservedOrderId;
-      if (creditRequired && !orderId) orderId = await reserveCredit(availableCreditOrderId);
+      if (creditRequired) orderId = await reserveCredit(reservedOrderId || availableCreditOrderId);
       const delivered = await onDeliver?.(outputBlob, true);
       if (delivered !== true) {
         if (orderId) {
