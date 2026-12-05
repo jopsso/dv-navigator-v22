@@ -118,3 +118,9 @@ html[data-dv-theme="dark"] .photo-check-file-stats,html[data-dv-theme="dark"] .p
   .photo-check-scan-orbit { animation:none; }
   .photo-check-progress span.is-indeterminate { animation:none; width:100%; }
 }
+
+.photo-check-open-trigger { display:inline-flex; min-height:34px; align-items:center; justify-content:center; padding:0 11px; border:1px solid rgba(10,132,255,.2); border-radius:999px; background:rgba(10,132,255,.09); color:var(--brand-blue,#0a84ff); font-size:10px; font-weight:820; letter-spacing:-.05px; white-space:nowrap; }
+.photo-check-open-trigger:active { transform:scale(.97); }
+@media (max-width:430px) {
+  .photo-check-open-trigger { min-height:32px; padding:0 9px; font-size:9px; }
+}
