@@ -21,7 +21,7 @@ export async function POST(request) {
 
   const { data: authData, error: authError } = await admin.auth.getUser(token);
   const user = authData?.user;
-  if (authError || !user?.id || user.user_metadata?.auth_provider !== 'telegram') {
+  if (authError || !user?.id) {
     return fail('Откройте DV Navigator через Telegram.', 401);
   }
 
