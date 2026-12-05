@@ -375,23 +375,31 @@ export default function PhotoCheckSheet({
         if (orderId) {
           await releaseCredit(orderId);
           setReservedOrderId('');
-          setCreditRequired(false);
           setAvailableCreditOrderId(orderId);
         }
         throw new Error('Сохранение не завершилось. Разовый экспорт не списан — повторите попытку.');
       }
 
       if (creditRequired && orderId) {
-        try {
-          await postCreditAction(accessToken, { action: 'consume', orderId });
-          setAvailableCreditOrderId('');
-          setReservedOrderId('');
-        } catch {
-          setNotice('Файл передан. Не закрывайте приложение до синхронизации покупки; при необходимости откройте этот экран ещё раз.');
+        let consumed = false;
+        for (let attempt = 0; attempt < 3 && !consumed; attempt += 1) {
+          try {
+            await postCreditAction(accessToken, { action: 'consume', orderId });
+            consumed = true;
+          } catch {
+            if (attempt < 2) await sleep(350 * (attempt + 1));
+          }
         }
+        if (!consumed) {
+          setError('Файл уже передан, но сервер пока не подтвердил списание экспорта. Нажмите «Сохранить готовое фото» ещё раз, чтобы завершить синхронизацию.');
+          setStep('ready');
+          return;
+        }
+        setAvailableCreditOrderId('');
+        setReservedOrderId('');
       }
       setStep('done');
-      setNotice('Готово. JPEG 600×600 до 240 КБ передан в меню сохранения устройства.');
+      setNotice('Готово. JPEG 600×600 до 240 000 байт передан в меню сохранения устройства.');
     } catch (reason) {
       setError(reason?.message || 'Не удалось сохранить файл.');
     } finally {
@@ -449,9 +457,9 @@ export default function PhotoCheckSheet({
               <h3>{SCAN_MESSAGES[scanMessageIndex]}</h3>
               <p>{analysisProgress?.label || 'Анализируем фотографию в браузере…'}</p>
               <div className="photo-check-progress">
-                <span style={{ width: Number.isFinite(analysisProgress?.percent) ? Math.max(2, Math.min(100, analysisProgress.percent)) + '%' : '32%' }} />
+                <span className={Number.isFinite(analysisProgress?.percent) ? '' : 'is-indeterminate'} style={Number.isFinite(analysisProgress?.percent) ? { width: Math.max(2, Math.min(100, analysisProgress.percent)) + '%' } : undefined} />
               </div>
-              <small>Результат появится после завершения реального анализа. Искусственная задержка — не менее 2,8 секунды.</small>
+              <small>Проверка занимает несколько секунд. Результат появится после завершения анализа.</small>
             </div>
           )}
 
@@ -492,7 +500,7 @@ export default function PhotoCheckSheet({
                 )}
               </div>
 
-              <p className="photo-check-disclaimer">Подготовка включает только кадрирование, JPEG-конвертацию и сжатие до 240 КБ. Ретушь лица и замена фона не выполняются. Автоматический отчёт не гарантирует принятие фото Госдепартаментом США.</p>
+              <p className="photo-check-disclaimer">Подготовка включает только кадрирование, JPEG-конвертацию и сжатие строго до 240 000 байт. Ретушь лица и замена фона не выполняются. Автоматический отчёт не гарантирует принятие фото Госдепартаментом США.</p>
 
               {hasExistingAccess ? (
                 <button type="button" className="photo-check-primary" disabled={!canExport || busy} onClick={() => void preparePhoto({ paidPurchase: false })}>
