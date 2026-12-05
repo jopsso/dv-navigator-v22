@@ -22,7 +22,7 @@ export async function POST(request) {
   if (reason.length < 5 || reason.length > 500) return NextResponse.json({ ok: false, error: 'Причина возврата должна содержать от 5 до 500 символов.' }, { status: 400, headers: noStore });
 
   const { data: order, error: orderError } = await admin.from('dv_payment_orders')
-    .select('id,user_id,telegram_id,tier,status,telegram_payment_charge_id')
+    .select('id,user_id,telegram_id,tier,status,telegram_payment_charge_id,product_key')
     .eq('id', orderId)
     .maybeSingle();
   if (orderError || !order) return NextResponse.json({ ok: false, error: 'Заказ не найден.' }, { status: 404, headers: noStore });
@@ -32,6 +32,17 @@ export async function POST(request) {
   }
   if (!canRefundStarsOrder(order)) {
     return NextResponse.json({ ok: false, error: 'Невозможно проверить Telegram ID или идентификатор платежа для возврата.' }, { status: 409, headers: noStore });
+  }
+
+  if (order.product_key === 'photo_export_149') {
+    const { data: credit, error: creditError } = await admin.from('dv_photo_export_credits')
+      .select('status')
+      .eq('order_id', order.id)
+      .maybeSingle();
+    if (creditError) return NextResponse.json({ ok: false, error: 'Не удалось проверить статус разового экспорта.' }, { status: 500, headers: noStore });
+    if (!credit || credit.status === 'consumed' || credit.status === 'revoked') {
+      return NextResponse.json({ ok: false, error: 'Разовый экспорт уже использован или отозван. Автоматический возврат недоступен.' }, { status: 409, headers: noStore });
+    }
   }
 
   const telegramUserId = Number(order.telegram_id);
@@ -49,6 +60,11 @@ export async function POST(request) {
   }
 
   const { error: revokeError } = await admin.rpc('refund_dv_stars_order', { p_order_id: order.id });
+  if (revokeError && order.product_key === 'photo_export_149') {
+    console.error('Telegram photo export refund succeeded but the one-time credit was not revoked:', revokeError.message);
+    return NextResponse.json({ ok: false, refundedAtTelegram: true, error: 'Telegram выполнил возврат, но локальный статус экспорта требует ручной сверки. Обратитесь в поддержку.' }, { status: 500, headers: noStore });
+  }
+
   if (revokeError) {
     console.error('Telegram refund succeeded but RPC reconciliation failed; using direct service-role updates:', revokeError.message);
     const now = new Date().toISOString();
