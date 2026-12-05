@@ -794,6 +794,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
+const photoCheckSheetSource = readFileSync(new URL('../app/components/PhotoCheckSheet.jsx', import.meta.url), 'utf8');
 // Keep the expensive MediaPipe/accessory validator out of the initial photo-route bundle.
 assert.match(photoPageSource, /import\(['"]\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs['"]\)/,
   'advanced photo AI is loaded only when a photo analysis is requested');
@@ -1420,7 +1421,8 @@ assert.ok(photoPageSource.includes('Уровень глаз от нижнего 
 assert.ok(photoPageSource.includes('Проверено автоматически'));
 assert.ok(photoPageSource.includes('Подробный отчёт AI'));
 assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
-assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
+assert.ok(photoPageSource.includes('Photo Check · 149 ⭐'));
+assert.ok(photoCheckSheetSource.includes('Разблокировать экспорт · 149 ⭐'));
 assert.ok(photoPageSource.includes('Все требования к внешнему виду ('));
 assert.ok(photoPageSource.includes('photo-result-disclosure-indicator'));
 assert.ok(photoDesignSystemSource.includes('.photo-result-automated-checks[open] .photo-result-disclosure-indicator::before'));
