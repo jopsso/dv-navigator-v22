@@ -340,12 +340,30 @@ begin
     if v_credit.status = 'consumed' then
       raise exception 'Photo export was already consumed and cannot be automatically refunded';
     end if;
+    if v_credit.status = 'revoked' then
+      raise exception 'Photo export credit was already revoked';
+    end if;
     update public.dv_photo_export_credits
        set status = 'revoked', revoked_at = now(), reserved_until = null, updated_at = now()
      where order_id = p_order_id;
   else
+    -- Preserve the existing Agency add-on refund guard.
+    if v_order.plan_id = 'agency_pack_25' then
+      if exists (
+        select 1 from private.dv_agency_profile_packs p
+        where p.order_id = v_order.id and p.profiles_used_count > 0
+      ) then
+        raise exception 'An Agency add-on pack cannot be refunded after any of its profile slots have been used';
+      end if;
+      update private.dv_agency_profile_packs
+         set status = 'refunded', updated_at = now()
+       where order_id = v_order.id and status = 'active';
+    end if;
+
     update public.dv_user_entitlements
-       set expires_at = least(expires_at, now()), updated_at = now()
+       set expires_at = least(expires_at, now()),
+           status = 'expired',
+           updated_at = now()
      where user_id = v_order.user_id
        and tier = v_order.tier
        and last_order_id = v_order.id;
