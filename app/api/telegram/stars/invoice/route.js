@@ -50,18 +50,33 @@ export async function POST(request) {
     .maybeSingle();
   if (productError || !product) return fail('Этот тариф сейчас недоступен.', 404);
 
-  const tiersToCheck = getPurchaseConflictTiers(product.tier);
-  if (!tiersToCheck.length) return fail('Неизвестный уровень доступа продукта.', 409);
-  const now = new Date().toISOString();
-  const { data: existingEntitlements, error: entitlementError } = await admin
-    .from('dv_user_entitlements')
-    .select('tier,starts_at,expires_at')
-    .eq('user_id', user.id)
-    .in('tier', tiersToCheck)
-    .lte('starts_at', now)
-    .gt('expires_at', now);
-  if (entitlementError) return fail('Не удалось проверить действующий доступ. Попробуйте позже.', 500);
-  if (existingEntitlements?.length) return fail('Этот уровень доступа уже активен. Повторную покупку можно сделать после окончания срока.', 409);
+  if (productKey === 'photo_export_149') {
+    if (Number(product.price_stars) !== 149 || product.tier !== 'photo_pass') {
+      return fail('Одноразовый экспорт временно недоступен. Обновите приложение позже.', 409);
+    }
+    const { data: existingCredit, error: creditError } = await admin
+      .from('dv_photo_export_credits')
+      .select('order_id,status')
+      .eq('user_id', user.id)
+      .in('status', ['available', 'reserved'])
+      .limit(1)
+      .maybeSingle();
+    if (creditError) return fail('Не удалось проверить оплаченный экспорт. Попробуйте позже.', 500);
+    if (existingCredit) return fail('У вас уже есть оплаченный экспорт. Завершите его без повторной оплаты.', 409);
+  } else {
+    const tiersToCheck = getPurchaseConflictTiers(product.tier);
+    if (!tiersToCheck.length) return fail('Неизвестный уровень доступа продукта.', 409);
+    const now = new Date().toISOString();
+    const { data: existingEntitlements, error: entitlementError } = await admin
+      .from('dv_user_entitlements')
+      .select('tier,starts_at,expires_at')
+      .eq('user_id', user.id)
+      .in('tier', tiersToCheck)
+      .lte('starts_at', now)
+      .gt('expires_at', now);
+    if (entitlementError) return fail('Не удалось проверить действующий доступ. Попробуйте позже.', 500);
+    if (existingEntitlements?.length) return fail('Этот уровень доступа уже активен. Повторную покупку можно сделать после окончания срока.', 409);
+  }
 
   // Limit repeated pending invoices for one account. A canceled invoice can be recreated after 15 minutes.
   const pendingSince = new Date(Date.now() - 15 * 60 * 1000).toISOString();
