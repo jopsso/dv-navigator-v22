@@ -65,6 +65,7 @@ begin
   for update;
 
   if not found then return jsonb_build_object('ok', false, 'reason', 'order_not_found'); end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_order.user_id::text, 701));
   if v_order.status <> 'pending' then return jsonb_build_object('ok', false, 'reason', 'order_not_pending'); end if;
   if v_order.product_key <> 'photo_export_149' then return jsonb_build_object('ok', false, 'reason', 'wrong_product'); end if;
   if v_order.telegram_id <> p_telegram_id then return jsonb_build_object('ok', false, 'reason', 'telegram_user_mismatch'); end if;
@@ -134,6 +135,7 @@ begin
   for update;
 
   if not found then raise exception 'Photo export payment order not found'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_order.user_id::text, 701));
 
   if v_order.status = 'paid' then
     select id into v_credit_id from public.dv_photo_export_credits where order_id = v_order.id;
