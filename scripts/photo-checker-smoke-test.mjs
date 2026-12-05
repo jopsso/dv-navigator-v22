@@ -877,7 +877,7 @@ assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}Системн�
   'unsupported mobile WebViews never fall back to opening the blob URL as a page');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
-assert.match(photoPageSource, /async function inspectPhoto\(file, enableAdvancedModels = photoAdvancedAiEnabled\)/,
+assert.match(photoPageSource, /async function inspectPhoto\(file, enableAdvancedModels = photoAdvancedAiEnabled, progressOverride = null\)/,
   'single-photo inspection accepts the newly selected consent state immediately');
 assert.match(photoPageSource, /async function inspectPhotoBatch\(files, enableAdvancedModels = photoAdvancedAiEnabled, preserveFamilyMetadata = false\)/,
   'family-photo inspection accepts the newly selected consent state immediately');
