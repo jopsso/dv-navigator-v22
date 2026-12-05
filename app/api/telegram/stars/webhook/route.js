@@ -19,27 +19,41 @@ async function processPreCheckout(admin, query) {
     reason = 'Данные платежа неполные или неверные.';
   } else {
     try {
-      const { data, error } = await admin.rpc('validate_dv_stars_precheckout', {
-        p_invoice_payload: payload,
-        p_telegram_id: telegramId,
-        p_currency: query.currency,
-        p_total_amount: Number(query.total_amount),
-      }).abortSignal(AbortSignal.timeout(3000));
-      if (error || !data?.ok) {
-        const reasonMap = {
-          order_not_found: 'Заказ не найден. Создайте новый счёт в DV Navigator.',
-          order_not_pending: 'Этот заказ уже обработан или больше не активен.',
-          telegram_user_mismatch: 'Этот счёт создан для другого Telegram-аккаунта.',
-          currency_mismatch: 'Неверная валюта платежа.',
-          amount_mismatch: 'Сумма счёта не совпадает. Создайте новый заказ.',
-          another_invoice_in_checkout: 'У вас уже открыта оплата другого счёта. Завершите её или вернитесь позже.',
-          plan_catalog_mismatch: 'Тариф обновился. Создайте новый счёт.',
-          plan_conflict: 'Этот тариф нельзя приобрести поверх текущего доступа.',
-          legacy_tier_conflict: 'Этот уровень доступа уже активен.',
-        };
-        reason = error
-          ? 'Не удалось быстро проверить заказ. Создайте новый счёт и попробуйте ещё раз.'
-          : reasonMap[data?.reason] || 'Не удалось подтвердить этот заказ.';
+      const { data: order, error: orderError } = await admin
+        .from('dv_payment_orders')
+        .select('product_key')
+        .eq('invoice_payload', payload)
+        .maybeSingle();
+      if (orderError || !order) {
+        reason = 'Заказ не найден. Создайте новый счёт в DV Navigator.';
+      } else {
+        const validator = order.product_key === 'photo_export_149'
+          ? 'validate_dv_photo_export_precheckout'
+          : 'validate_dv_stars_precheckout';
+        const { data, error } = await admin.rpc(validator, {
+          p_invoice_payload: payload,
+          p_telegram_id: telegramId,
+          p_currency: query.currency,
+          p_total_amount: Number(query.total_amount),
+        }).abortSignal(AbortSignal.timeout(3000));
+        if (error || !data?.ok) {
+          const reasonMap = {
+            order_not_found: 'Заказ не найден. Создайте новый счёт в DV Navigator.',
+            order_not_pending: 'Этот заказ уже обработан или больше не активен.',
+            telegram_user_mismatch: 'Этот счёт создан для другого Telegram-аккаунта.',
+            currency_mismatch: 'Неверная валюта платежа.',
+            amount_mismatch: 'Сумма счёта не совпадает. Создайте новый заказ.',
+            another_invoice_in_checkout: 'У вас уже открыта оплата другого счёта. Завершите её или вернитесь позже.',
+            plan_catalog_mismatch: 'Тариф обновился. Создайте новый счёт.',
+            product_catalog_mismatch: 'Продукт обновился. Создайте новый счёт.',
+            plan_conflict: 'Этот тариф нельзя приобрести поверх текущего доступа.',
+            legacy_tier_conflict: 'Этот уровень доступа уже активен.',
+            photo_credit_exists: 'У вас уже есть оплаченный экспорт. Завершите его без повторной оплаты.',
+          };
+          reason = error
+            ? 'Не удалось быстро проверить заказ. Создайте новый счёт и попробуйте ещё раз.'
+            : reasonMap[data?.reason] || 'Не удалось подтвердить этот заказ.';
+        }
       }
     } catch (error) {
       console.error('Telegram pre-checkout validation failed:', error?.name || 'DatabaseError');
@@ -63,7 +77,7 @@ async function processSuccessfulPayment(admin, message) {
   if (!payment || !telegramId) throw new Error('Successful payment update is incomplete');
 
   const { data: order, error: orderError } = await admin.from('dv_payment_orders')
-    .select('id,telegram_id,status,amount_stars,currency,plan_id')
+    .select('id,telegram_id,status,amount_stars,currency,plan_id,product_key')
     .eq('invoice_payload', payment.invoice_payload)
     .maybeSingle();
   if (orderError || !order) throw new Error('Payment order not found for successful_payment');
@@ -71,16 +85,23 @@ async function processSuccessfulPayment(admin, message) {
   if (payment.currency !== 'XTR' || order.currency !== 'XTR') throw new Error('Unexpected Stars currency');
   if (Number(payment.total_amount) !== Number(order.amount_stars)) throw new Error('Telegram payment amount mismatch');
 
-  const { data, error } = await admin.rpc('complete_dv_stars_order', {
+  const completionRpc = order.product_key === 'photo_export_149'
+    ? 'complete_dv_photo_export_order'
+    : 'complete_dv_stars_order';
+  const { data, error } = await admin.rpc(completionRpc, {
     p_invoice_payload: payment.invoice_payload,
     p_telegram_payment_charge_id: payment.telegram_payment_charge_id,
     p_telegram_id: telegramId,
     p_currency: payment.currency,
     p_total_amount: Number(payment.total_amount),
   });
-  if (error || !data?.ok) throw new Error(error?.message || 'Could not grant payment entitlement');
+  if (error || !data?.ok) throw new Error(error?.message || 'Could not complete Telegram Stars order');
 
-  await reply(message.chat?.id, 'Оплата подтверждена Telegram. Доступ DV Navigator активирован. Откройте Mini App → Premium, чтобы увидеть срок действия.');
+  if (order.product_key === 'photo_export_149') {
+    await reply(message.chat?.id, 'Оплата подтверждена. Вам доступен один экспорт фото для DV. Вернитесь в DV Navigator → Photo Check и сохраните готовый JPEG.');
+  } else {
+    await reply(message.chat?.id, 'Оплата подтверждена Telegram. Доступ DV Navigator активирован. Откройте Mini App → Premium, чтобы увидеть срок действия.');
+  }
 }
 
 async function processTextCommand(message) {
