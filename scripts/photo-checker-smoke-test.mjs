@@ -1144,8 +1144,8 @@ assert.ok(
 );
 assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
-assert.match(photoPageSource, /target\?\.scrollIntoView\(\{behavior:reduceMotion \? "auto" : "smooth",block:"center"\}\)/,
-  'the sticky action brings the user to the purchase card while respecting reduced-motion preferences');
+assert.match(photoPageSource, /!photoPurchaseInView && <button className="btn-primary" type="button" onClick=\{\(\) => setPhotoQuickSheetOpen\(true\)\}/,
+  'the sticky action opens the new Photo Check Sheet directly instead of scrolling to the retired purchase card');
 assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
   && photoPageSource.includes('const reportChecks = Array.isArray(reportVisual.checks)')
   && photoPageSource.includes('const issueChecks = reportChecks'),
