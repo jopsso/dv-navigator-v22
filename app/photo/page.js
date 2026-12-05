@@ -1481,7 +1481,7 @@ export default function PhotoPage() {
   <div className="wizard-header-native service-page-heading photo-page-heading">
     <div className="photo-page-title-row">
       <h2>Проверка фото</h2>
-      <button type="button" className="photo-check-open-trigger" onClick={() => setPhotoQuickSheetOpen(true)}>Photo Check · 149 ⭐</button>
+      <button type="button" className="photo-check-open-trigger" onClick={() => setPhotoQuickSheetOpen(true)}>{hasPhotoPassAccess ? 'Photo Check' : 'Photo Check · 149 ⭐'}</button>
       <details className="photo-result-settings photo-page-settings">
         <summary
           className="photo-result-settings-trigger"
