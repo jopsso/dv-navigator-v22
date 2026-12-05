@@ -84,6 +84,7 @@ export default function PhotoCheckSheet({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [availableCreditOrderId, setAvailableCreditOrderId] = useState('');
+  const [pendingPaymentOrderId, setPendingPaymentOrderId] = useState('');
   const [reservedOrderId, setReservedOrderId] = useState('');
   const [creditRequired, setCreditRequired] = useState(false);
   const [outputBlob, setOutputBlob] = useState(null);
@@ -164,6 +165,7 @@ export default function PhotoCheckSheet({
       const credit = result.credit;
       if (credit?.orderId && ['available', 'reserved'].includes(credit.status)) {
         setAvailableCreditOrderId(credit.orderId);
+        setPendingPaymentOrderId('');
         setNotice('У вас уже есть оплаченный экспорт. Повторно платить не нужно.');
       }
     }).catch(() => {
@@ -268,13 +270,14 @@ export default function PhotoCheckSheet({
       const result = await postCreditAction(accessToken, { action: 'status' });
       if (result.credit?.orderId === orderId && ['available', 'reserved'].includes(result.credit.status)) {
         setAvailableCreditOrderId(orderId);
+        setPendingPaymentOrderId('');
         await preparePhoto({ paidPurchase: true, orderId });
         return true;
       }
       await sleep(850);
     }
-    setAvailableCreditOrderId(orderId);
-    setError('Telegram подтвердил оплату. Сервер ещё завершает выдачу экспорта. Нажмите «Проверить оплату» чуть позже — повторная оплата не потребуется.');
+    setPendingPaymentOrderId(orderId);
+    setError('Telegram ещё не завершил выдачу экспорта. Проверьте статус чуть позже — повторно оплачивать заказ не нужно.');
     setStep('review');
     return false;
   }
@@ -317,27 +320,38 @@ export default function PhotoCheckSheet({
       window.Telegram.WebApp.openInvoice(payload.invoiceUrl, async (status) => {
         if (paidCallbackRef.current) return;
         paidCallbackRef.current = true;
-        if (status === 'paid') {
-          setNotice('Оплата подтверждена. Проверяем выдачу разового экспорта…');
+        if (status === 'paid' || status === 'pending') {
+          setNotice(status === 'paid'
+            ? 'Оплата подтверждена. Проверяем выдачу разового экспорта…'
+            : 'Telegram ещё обрабатывает платёж. Проверяем статус заказа…');
           setBusy(true);
           try {
             await pollPaidCredit(orderId);
           } catch (reason) {
-            setAvailableCreditOrderId(orderId);
+            setPendingPaymentOrderId(orderId);
             setStep('review');
-            setError(reason?.message || 'Оплата прошла, но статус экспорта пока не обновился.');
+            setError(reason?.message || 'Статус платежа пока не обновился. Проверьте его чуть позже.');
           } finally {
             setBusy(false);
             paidCallbackRef.current = false;
           }
           return;
         }
-        await cancelPendingStarsOrder(orderId, session.access_token);
+        if (status === 'cancelled' || status === 'failed') {
+          await cancelPendingStarsOrder(orderId, session.access_token);
+          setPendingPaymentOrderId('');
+          setBusy(false);
+          paidCallbackRef.current = false;
+          setError(status === 'cancelled'
+            ? 'Оплата отменена. Счёт закрыт, повторная покупка не списывает средства.'
+            : 'Telegram не завершил платёж. Повторите попытку, когда будете готовы.');
+          return;
+        }
+        setPendingPaymentOrderId(orderId);
+        setStep('review');
         setBusy(false);
         paidCallbackRef.current = false;
-        setError(status === 'cancelled'
-          ? 'Оплата отменена. Счёт закрыт, повторная покупка не списывает средства.'
-          : 'Платёж не завершён. Повторите попытку, когда будете готовы.');
+        setError('Telegram пока не подтвердил результат платежа. Проверьте его позже — новый счёт пока не создавайте.');
       });
     } catch (reason) {
       if (orderId) await cancelPendingStarsOrder(orderId, session.access_token);
@@ -354,9 +368,10 @@ export default function PhotoCheckSheet({
       const result = await postCreditAction(accessToken, { action: 'status' });
       if (!result.credit?.orderId) {
         setAvailableCreditOrderId('');
-        throw new Error('Оплаченный экспорт пока не найден. Повторно оплачивать заказ не нужно — обновите страницу и проверьте статус ещё раз.');
+        throw new Error('Экспорт ещё не появился в аккаунте. Проверьте статус позже — повторно оплачивать заказ не нужно.');
       }
       setAvailableCreditOrderId(result.credit.orderId);
+      setPendingPaymentOrderId('');
       await preparePhoto({ paidPurchase: true, orderId: result.credit.orderId });
     } catch (reason) {
       setError(reason?.message || 'Не удалось проверить оплату.');
@@ -512,6 +527,13 @@ export default function PhotoCheckSheet({
                 <button type="button" className="photo-check-primary" disabled={!canExport || busy} onClick={() => void preparePhoto({ paidPurchase: true, orderId: availableCreditOrderId })}>
                   {busy ? 'Проверяем оплату…' : 'Использовать оплаченный экспорт'}
                 </button>
+              ) : pendingPaymentOrderId ? (
+                <>
+                  <p className="photo-check-validation-note">Платёж ожидает подтверждения Telegram. Новый счёт пока не создавайте.</p>
+                  <button type="button" className="photo-check-primary" disabled={busy} onClick={() => void checkExistingCredit()}>
+                    {busy ? 'Проверяем…' : 'Проверить оплату'}
+                  </button>
+                </>
               ) : (
                 <>
                   {!canExport && <p className="photo-check-validation-note">Экспорт доступен, когда система распознала лицо и исходник имеет размер не менее 600 × 600 px.</p>}
@@ -527,7 +549,7 @@ export default function PhotoCheckSheet({
               )}
               {availableCreditOrderId && !hasExistingAccess && (
                 <button type="button" className="photo-check-link-button" disabled={!canExport || busy} onClick={() => void checkExistingCredit()}>
-                  Проверить оплату
+                  Проверить статус экспорта
                 </button>
               )}
               <button type="button" className="photo-check-secondary" disabled={busy} onClick={() => fileInputRef.current?.click()}>Выбрать другое фото</button>
