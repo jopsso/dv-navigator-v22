@@ -90,20 +90,8 @@ export default function PhotoCheckSheet({
   const [outputUrl, setOutputUrl] = useState('');
 
   const accessToken = session?.access_token || '';
-
-  async function refreshCredit() {
-    if (!accessToken) return;
-    try {
-      const result = await postCreditAction(accessToken, { action: 'status' });
-      const credit = result.credit;
-      if (credit?.orderId && ['available', 'reserved'].includes(credit.status)) {
-        setAvailableCreditOrderId(credit.orderId);
-        setNotice('У вас уже есть оплаченный экспорт. Повторно платить не нужно.');
-      }
-    } catch {
-      // The upload and free-access paths remain available when the status lookup is temporarily unavailable.
-    }
-  }
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
 
   async function runInspection(selectedFile) {
     if (!selectedFile || typeof onAnalyze !== 'function') return;
@@ -150,7 +138,6 @@ export default function PhotoCheckSheet({
     if (!isOpen) return undefined;
     setError('');
     setTermsAccepted(false);
-    void refreshCredit();
     const seed = initialPropsRef.current;
     if (seed.initialFile && seed.initialInspection) {
       setFile(seed.initialFile);
@@ -161,13 +148,29 @@ export default function PhotoCheckSheet({
       void runInspectionRef.current?.(seed.initialFile);
     }
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !busy) handleClose();
+      if (event.key === 'Escape' && !busyRef.current) handleClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   // Re-open behavior is intentionally tied to the sheet visibility; latest input data is read from initialPropsRef.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !accessToken) return undefined;
+    let active = true;
+    postCreditAction(accessToken, { action: 'status' }).then((result) => {
+      if (!active) return;
+      const credit = result.credit;
+      if (credit?.orderId && ['available', 'reserved'].includes(credit.status)) {
+        setAvailableCreditOrderId(credit.orderId);
+        setNotice('У вас уже есть оплаченный экспорт. Повторно платить не нужно.');
+      }
+    }).catch(() => {
+      // The upload path remains available if status lookup is temporarily unavailable.
+    });
+    return () => { active = false; };
+  }, [isOpen, accessToken]);
 
   useEffect(() => {
     if (step !== 'scanning') return undefined;
@@ -336,7 +339,6 @@ export default function PhotoCheckSheet({
           ? 'Оплата отменена. Счёт закрыт, повторная покупка не списывает средства.'
           : 'Платёж не завершён. Повторите попытку, когда будете готовы.');
       });
-      setBusy(false);
     } catch (reason) {
       if (orderId) await cancelPendingStarsOrder(orderId, session.access_token);
       setBusy(false);
