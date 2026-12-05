@@ -1477,6 +1477,7 @@ export default function PhotoPage() {
             : 'Исходный файл соответствует основным техническим параметрам.';
 
   return (
+<>
 <div className="fullscreen-wizard service-workspace service-workspace--photo photo-workspace">
   <div className="wizard-header-native service-page-heading photo-page-heading">
     <div className="photo-page-title-row">
@@ -2250,5 +2251,6 @@ export default function PhotoPage() {
             onDeliver={(blob, purchaseConfirmed) => downloadDvPhoto({ blobOverride: blob, purchaseConfirmed })}
             hasExistingAccess={hasPhotoPassAccess}
           />
+</>
   );
 }
