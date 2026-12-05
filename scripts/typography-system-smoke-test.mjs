@@ -45,11 +45,11 @@ assert.ok(tokens.includes('font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, 
 assert.ok(tokens.includes('grid-template-rows: 40px auto auto minmax(18px, auto) !important;'), 'Home half-width status row must expand for wrapped quota labels');
 assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
 
-assert.ok(home.includes('<h1 className="t-display">DV Navigator</h1>'));
-assert.ok(home.includes('<strong className="t-title-sm">Допуск к DV-2027</strong>'));
-assert.ok(home.includes('home-tool-half home-tool-eligibility'), 'Home eligibility tile must retain the half-width bento layout');
-assert.ok(home.includes('home-tool-status t-badge t-num'));
-assert.ok(home.includes('<b className="t-title-lg t-num">399 ⭐</b>'));
+assert.ok(home.includes('<h1 className="lg-title">DV Navigator</h1>'));
+assert.ok(home.includes('<strong>Допуск к лотерее</strong>'));
+assert.ok(home.includes('lg-bento-dock'), 'Home eligibility and AI tiles must retain the 50/50 dual dock layout');
+assert.ok(home.includes('lg-bento-quota'));
+assert.ok(home.includes('<span>399 ⭐</span>'));
 assert.ok(profile.includes('<h1 className="t-display">Профиль</h1>'));
 assert.ok(profile.includes('className="t-title-sm">Сейф и кэш</strong>'));
 assert.ok(profile.includes('className="t-h2">'));

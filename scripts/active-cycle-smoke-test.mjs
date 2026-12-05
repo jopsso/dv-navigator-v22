@@ -12,7 +12,7 @@ assert.doesNotMatch(eligibility,/Программный цикл DV|DV-2026|DV-2
 assert.doesNotMatch(assistantPage,/selectedCycle|setSelectedCycle|onCycleChange/);
 assert.doesNotMatch(assistant,/option value="DV-2026"|option value="DV-2028"|dv-assistant-cycle-control/); assert.match(assistant,/Почему сейчас DV-2027, а не DV-2028\?/);
 assert.match(api,/const cycle = ACTIVE_PROGRAM_CYCLE/); assert.doesNotMatch(api,/VALID_CYCLES/);
-assert.match(home,/Ожидаем окно подачи/); assert.match(home,/11 декабря 2026/); assert.match(home,/home-cycle-live-label/); assert.match(css,/\.home-cycle-card/); assert.doesNotMatch(home,/apple-home-cycle-status/);
+assert.match(home,/Пауза до суда 11 дек/); assert.match(home,/11 декабря 2026/); assert.match(home,/lg-island-dot/); assert.match(css,/\.lg-island/); assert.doesNotMatch(home,/apple-home-cycle-status/);
 assert.match(plan,/pp-cycle-status/); assert.match(library,/Почему сейчас DV-2027, а не DV-2028\?/);
 assert.match(library,/Нельзя гарантировать, что DV-2027 откроется следующим|нельзя гарантировать, что DV-2027 откроется следующим/i);
 assert.match(library,/travel\.state\.gov/);
