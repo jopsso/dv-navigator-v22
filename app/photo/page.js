@@ -1238,7 +1238,7 @@ export default function PhotoPage() {
   }
 
   async function downloadDvPhoto({ share = false, blobOverride = null, purchaseConfirmed = false } = {}) {
-    if (!hasPhotoPassAccess && !purchaseConfirmed && !photoExportMeta?.oneTimeExport) { setPhotoDownloadMessage('Экспорт доступен после оплаты одного фото или в действующем тарифе.'); return false; }
+    if (!hasPhotoPassAccess && !purchaseConfirmed) { setPhotoDownloadMessage('Экспорт доступен после оплаты одного фото или в действующем тарифе.'); return false; }
     const blob = blobOverride || photoExportBlob;
     if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return false; }
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
@@ -1371,9 +1371,26 @@ export default function PhotoPage() {
       }
       const compressionRatio = outputAnalysis.technicalReport.compressionRatio
         || (outputAnalysis.decodedWidth * outputAnalysis.decodedHeight * 3) / outputBlob.size;
-      const nextPreviewUrl = URL.createObjectURL(outputBlob);
-      setPhotoExportBlob(outputBlob);
-      setPhotoExportUrl(nextPreviewUrl);
+      const oneTimeExport = Boolean(purchaseConfirmed && skipProfileSlotClaim);
+      if (!oneTimeExport) {
+        const nextPreviewUrl = URL.createObjectURL(outputBlob);
+        setPhotoExportBlob(outputBlob);
+        setPhotoExportUrl(nextPreviewUrl);
+        setPhotoExportMeta({
+          size: outputBlob.size,
+          quality: outputQuality,
+          width: 600,
+          height: 600,
+          compressionRatio,
+          technicalReport: outputAnalysis.technicalReport,
+          visualReport: outputAnalysis.visualReport,
+          analysisMode: outputAnalysis.analysisMode,
+          cropMetrics: getPreparedPhotoCropMetrics(outputAnalysis.visualReport),
+          colorSpaceObserved,
+          requirementsVersion: PHOTO_DV_REQUIREMENTS.version,
+          requirementsVerifiedOn: PHOTO_DV_REQUIREMENTS.verifiedOn,
+        });
+      }
       markPreparedPhoto({
         participantId: 'applicant',
         displayName: '',
@@ -1382,21 +1399,6 @@ export default function PhotoPage() {
         height: 600,
         sizeBytes: outputBlob.size,
         preparedAt: Date.now(),
-      });
-      setPhotoExportMeta({
-        oneTimeExport: Boolean(purchaseConfirmed && skipProfileSlotClaim),
-        size: outputBlob.size,
-        quality: outputQuality,
-        width: 600,
-        height: 600,
-        compressionRatio,
-        technicalReport: outputAnalysis.technicalReport,
-        visualReport: outputAnalysis.visualReport,
-        analysisMode: outputAnalysis.analysisMode,
-        cropMetrics: getPreparedPhotoCropMetrics(outputAnalysis.visualReport),
-        colorSpaceObserved,
-        requirementsVersion: PHOTO_DV_REQUIREMENTS.version,
-        requirementsVerifiedOn: PHOTO_DV_REQUIREMENTS.verifiedOn,
       });
       setPhotoExportMessage('');
       return outputBlob;
