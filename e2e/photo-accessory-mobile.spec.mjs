@@ -8,7 +8,7 @@ test.skip(
 
 test('FaceAttribNet runs locally in the mobile browser profile', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
-  await page.goto('/photo', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 
   const result = await page.evaluate(() => new Promise((resolve, reject) => {
     const startedAt = performance.now();
