@@ -58,7 +58,7 @@ test('Legacy /photo URL redirects to the dashboard and opens the same Photo Chec
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/photo');
 
-  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('readiness-dashboard')).toBeVisible({ timeout: 10_000 });
   const dialog = page.getByRole('dialog', { name: 'Photo Check' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Выбрать фотографию' })).toBeVisible();
