@@ -65,7 +65,9 @@ assert.match(engine, /exportDvPhoto\(\{ purchaseConfirmed, skipProfileSlotClaim 
 assert.match(engine, /downloadDvPhoto\(\{ blobOverride: blob, purchaseConfirmed \}\)/);
 assert.match(photoSheet, /onAnalyze/);
 assert.match(photoSheet, /onExport/);
-assert.match(shell, /hideNavigation = false/);
+assert.match(shell, /LEGACY_SECTION_ROUTES/);
+assert.match(shell, /single-page-shell/);
+assert.doesNotMatch(shell, /PremiumNavIcon|navItems|mobile-nav|sidebar|topbar/);
 assert.match(shell, /single-page-shell/);
 assert.match(shellCss, /\.single-page-shell \.mobile-nav/);
 assert.match(shellCss, /\.single-page-shell \.sidebar/);
