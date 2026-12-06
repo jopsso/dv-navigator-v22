@@ -10,6 +10,16 @@ test('Single-page entry shows Splash-Onboarding, then the Readiness Dashboard wi
   await expect(page.locator('.lg-readiness-dock')).toBeVisible();
 });
 
+test('Internal legacy workflow routes provide one compact return to the dashboard', async ({ page }) => {
+  await page.goto('/eligibility');
+  await expect(page.getByRole('heading', { name: 'Допуск к лотерее' })).toBeVisible();
+  const back = page.getByRole('button', { name: 'Вернуться на Readiness Dashboard' });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
+});
+
 test('Dashboard card opens Photo Check as an in-place sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
