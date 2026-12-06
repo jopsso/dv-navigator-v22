@@ -61,12 +61,19 @@ export default function NativeShell({ children, hideNavigation = false }) {
     + (currentRoute === 'assistant' ? ' assistant-app-shell' : '')
     + (currentRoute === 'documents' ? ' documents-app-shell' : '');
 
+  const singlePageContentClassName = 'content-wrap single-page-content '
+    + (!currentRoute
+      ? 'single-page-home-content'
+      : ['eligibility', 'photo', 'winner'].includes(currentRoute)
+        ? 'has-fixed-action-bar'
+        : 'single-page-standard-content');
+
   if (hideNavigation) {
     return (
       <>
         <div className={shellClassName + ' single-page-shell'}>
           <main className="main-area single-page-main">
-            <div className="content-wrap single-page-content">{children}</div>
+            <div className={singlePageContentClassName}>{children}</div>
           </main>
         </div>
         {paywallRequest ? <PaywallSheetHost /> : null}
