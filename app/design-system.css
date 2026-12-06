@@ -1696,7 +1696,7 @@ body.tma-scroll-locked {
     padding-bottom: calc(150px + env(safe-area-inset-bottom));
   }
   .native-app-shell .bottom-action-bar {
-    bottom: calc(56px + env(safe-area-inset-bottom));
+    bottom: env(safe-area-inset-bottom);
   }
 }
 
@@ -1855,7 +1855,7 @@ body.tma-scroll-locked {
 .native-app-shell .bottom-action-bar {
   position: fixed;
   right: 0;
-  bottom: calc(56px + env(safe-area-inset-bottom));
+  bottom: env(safe-area-inset-bottom);
   left: 0;
   z-index: 95;
   display: flex;
@@ -2060,7 +2060,7 @@ body.tma-scroll-locked {
     padding: 16px 15px calc(164px + env(safe-area-inset-bottom));
   }
   .native-app-shell .bottom-action-bar {
-    bottom: calc(56px + env(safe-area-inset-bottom));
+    bottom: env(safe-area-inset-bottom);
     padding: 10px 12px;
   }
   .native-app-shell .bottom-action-bar .btn-primary,
@@ -2102,11 +2102,7 @@ body.tma-scroll-locked {
   display: none !important;
 }
 
-/* Dynamic bottom space: Home and ordinary sections need only the Telegram
-   tab bar clearance; pages with a fixed wizard action bar reserve both layers. */
-.native-app-shell > .main-area > .content-wrap.has-mobile-nav-only {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
-}
+/* Fixed action-bar spacing for wizard routes. */
 .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar {
   padding-bottom: calc(160px + env(safe-area-inset-bottom)) !important;
 }
@@ -2114,15 +2110,11 @@ body.tma-scroll-locked {
   padding-bottom: 0 !important;
 }
 @media (min-width: 701px) {
-  .native-app-shell > .main-area > .content-wrap.has-mobile-nav-only,
   .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar {
     padding-bottom: 48px !important;
   }
 }
 @media (max-width: 700px) {
-  .native-app-shell > .main-area > .content-wrap.has-mobile-nav-only {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
-  }
   .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar {
     padding-bottom: calc(160px + env(safe-area-inset-bottom)) !important;
   }
@@ -2441,7 +2433,7 @@ body.tma-scroll-locked {
 /* Keep the fixed wizard action bar fully above the 65px native tab bar. */
 @media (max-width: 700px) {
   .native-app-shell .bottom-action-bar {
-    bottom: calc(66px + env(safe-area-inset-bottom));
+    bottom: env(safe-area-inset-bottom);
   }
 }
 
@@ -3362,15 +3354,7 @@ body.tma-scroll-locked {
   font-size: 14px;
   line-height: 1.5;
 }
-.apple-avatar-btn {
-  display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center;
-  border: 0; border-radius: 50%; background: var(--accent-soft);
-  color: var(--brand-blue); font-size: 17px; font-weight: 800;
-  box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .2s ease;
-}
-.apple-avatar-btn:active { transform: scale(.92); }
-
-:is(.apple-home, .native-preparation-page) .hero-card {
+.native-preparation-page .hero-card {
   position: relative; display: flex; width: 100%; min-width: 0;
   flex-direction: column; align-items: flex-start; gap: 0;
   margin: 0 0 29px; padding: 24px; overflow: hidden;
@@ -3379,7 +3363,7 @@ body.tma-scroll-locked {
   box-shadow: 0 17px 36px rgba(0, 88, 221, .23);
   transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
 }
-:is(.apple-home, .native-preparation-page) .hero-card:active { transform: scale(.985); }
+.native-preparation-page .hero-card:active { transform: scale(.985); }
 .hero-card-copy, .hero-card-progress, .hero-card-action { position: relative; z-index: 1; display: flex; }
 .hero-card-copy { max-width: min(100%, 520px); flex-direction: column; gap: 7px; }
 .hero-card-copy strong { color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
@@ -3391,17 +3375,14 @@ body.tma-scroll-locked {
 .hero-card-progress-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
 .hero-card-action { align-items: center; gap: 8px; margin-top: 20px; color: #fff; font-size: 12px; font-weight: 750; }
 .hero-card-art { position: absolute; right: 4px; bottom: -28px; color: rgba(255,255,255,.11); transform: rotate(-13deg); pointer-events: none; }
-.ios-app-label { max-width: 100%; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
-.apple-news-mark { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 10px; background: #fff0f3; color: #df3157; }
-
 @media (max-width: 700px) {
   body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .native-app-shell > .main-area > .content-wrap { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
-  .native-app-shell .bottom-action-bar { bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
-  :is(.apple-home, .native-preparation-page) .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
+  .native-app-shell .bottom-action-bar { bottom: env(safe-area-inset-bottom) !important; }
+  .native-preparation-page .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
 }
-@media (prefers-reduced-motion: reduce) {.apple-avatar-btn,
-:is(.apple-home, .native-preparation-page) .hero-card{ transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .native-preparation-page .hero-card { transition: none !important; transform: none !important; }
 }
 
 /* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
@@ -3410,16 +3391,16 @@ body.tma-scroll-locked {
 
 
 
-:is(.apple-home, .native-preparation-page) .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
-:is(.apple-home, .native-preparation-page) .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
+.native-preparation-page .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
+.native-preparation-page .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
 
 
 
-:is(.apple-home, .native-preparation-page) .hero-card h2 {
+.native-preparation-page .hero-card h2 {
   font-size: clamp(23px, 4.8vw, 29px);
   line-height: 1.2;
 }
-:is(.apple-home, .native-preparation-page) .hero-card > p {
+.native-preparation-page .hero-card > p {
   font-size: 15px;
   line-height: 1.55;
 }
@@ -4756,7 +4737,7 @@ html[data-dv-theme="dark"] .native-app-shell :is(.progress-track, .progress-bar,
   background-color: #2C2C2E;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(.native-list-group, .native-checklist-group, .tools-service-list, .tools-service-item, .native-list-group > .native-list-item, .native-tools-list-item, .native-guide-card, .native-check-row, .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group, .news-card, .apple-home-info, .native-info-box, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .passport-official-links, .service-step-panel, .updates-official-panel, .profile-subscription-card, .reader-settings-card, .telegram-connection-card, .profile-side-note, .library-access-banner, .tools-hub-card, .quick-purchase-panel, .quick-purchase-products, .quick-purchase-product, .native-premium-center .native-product-card, .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources, .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card){
+html[data-dv-theme="dark"] .native-app-shell :is(.native-list-group, .native-checklist-group, .tools-service-list, .tools-service-item, .native-list-group > .native-list-item, .native-tools-list-item, .native-guide-card, .native-check-row, .native-library-page .native-guide-card, .native-preparation-page .native-checklist-group, .news-card, .native-info-box, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .passport-official-links, .service-step-panel, .updates-official-panel, .profile-subscription-card, .reader-settings-card, .telegram-connection-card, .profile-side-note, .library-access-banner, .tools-hub-card, .quick-purchase-panel, .quick-purchase-products, .quick-purchase-product, .native-premium-center .native-product-card, .privacy-contact-card, .library-current-notice, .library-reader-note, .library-reader-sources, .guide-reader-article, .guide-reader-toc, .guide-reader-sources-panel, .guide-reader-state-card){
   background: var(--surface) !important;
   border-color: var(--line) !important;
   color: var(--ink) !important;
@@ -5341,132 +5322,3 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong { color:#FFF
 @media (prefers-reduced-motion: reduce) {
   .quick-purchase-terms.is-attention { animation: none !important; }
 }
-@media (max-width: 700px) {
-  html[data-dv-theme="dark"] body::after {
-    background: linear-gradient(to top, #000000 75%, rgba(0, 0, 0, 0) 100%);
-  }
-}
-
-
-/* GLOBAL NATIVE MOBILE NAV — one full-width Apple Glass dock on every app tab. */
-@media (max-width: 700px) {
-  .native-app-shell .bottom-action-bar { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
-}
-
-
-/* ==========================================================================
-   iOS 26 LIQUID GLASS DESIGN SYSTEM (2026)
-   Apple Wallet / Halide Camera / Revolut Ultra material physics
-   ========================================================================== */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-:root {
-  --lg-canvas-bg: #F4F6FA;
-  --lg-canvas-glow: radial-gradient(100% 45% at 50% 0%, rgba(10, 132, 255, 0.09) 0%, rgba(244, 246, 250, 0) 100%);
-  --lg-surface-bg: rgba(255, 255, 255, 0.74);
-  --lg-surface-border: rgba(255, 255, 255, 0.92);
-  --lg-surface-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 1), 0 12px 32px rgba(15, 23, 42, 0.045);
-  --lg-obsidian-bg: linear-gradient(160deg, #171920 0%, #0B0D12 100%);
-  --lg-obsidian-border: rgba(255, 255, 255, 0.14);
-  --lg-obsidian-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px rgba(11, 13, 18, 0.22);
-  --lg-blur: blur(26px) saturate(190%);
-  --lg-ink: #0F172A;
-  --lg-muted: #64748B;
-  --lg-subtle: #94A3B8;
-  --lg-accent: #007AFF;
-  --lg-accent-bright: #0A84FF;
-  --lg-radius-outer: 30px;
-  --lg-radius-card: 26px;
-  --lg-radius-inner: 20px;
-  --lg-radius-pill: 999px;
-  --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html[data-dv-theme="dark"] {
-  --lg-canvas-bg: #090B10;
-  --lg-canvas-glow: radial-gradient(100% 45% at 50% 0%, rgba(10, 132, 255, 0.15) 0%, rgba(9, 11, 16, 0) 100%);
-  --lg-surface-bg: rgba(28, 31, 41, 0.72);
-  --lg-surface-border: rgba(255, 255, 255, 0.12);
-  --lg-surface-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.16), 0 14px 36px rgba(0, 0, 0, 0.36);
-  --lg-obsidian-bg: linear-gradient(160deg, #1B1E28 0%, #0B0D13 100%);
-  --lg-obsidian-border: rgba(255, 255, 255, 0.16);
-  --lg-obsidian-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 20px 44px rgba(0, 0, 0, 0.48);
-  --lg-ink: #F8FAFC;
-  --lg-muted: #94A3B8;
-  --lg-subtle: #64748B;
-}
-
-/* Home route Liquid Glass canvas atmosphere & zero visual scrollbars */
-html:has(.lg-home),
-body:has(.lg-home),
-.native-app-shell:has(.lg-home),
-.native-app-shell:has(.lg-home) > .main-area,
-.native-app-shell:has(.lg-home) > .main-area > .content-wrap {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-html:has(.lg-home)::-webkit-scrollbar,
-body:has(.lg-home)::-webkit-scrollbar,
-.native-app-shell:has(.lg-home)::-webkit-scrollbar,
-.native-app-shell:has(.lg-home) > .main-area::-webkit-scrollbar,
-.native-app-shell:has(.lg-home) > .main-area > .content-wrap::-webkit-scrollbar {
-  display: none;
-}
-
-body:has(.lg-home),
-.native-app-shell:has(.lg-home),
-.native-app-shell:has(.lg-home) > .main-area,
-.native-app-shell:has(.lg-home) > .main-area > .content-wrap {
-  background: var(--lg-canvas-glow), var(--lg-canvas-bg) !important;
-  background-attachment: fixed;
-}
-
-.lg-glass-material {
-  background: var(--lg-surface-bg);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  border: 1px solid var(--lg-surface-border);
-  box-shadow: var(--lg-surface-shadow);
-}
-
-.lg-obsidian-material {
-  background: var(--lg-obsidian-bg);
-  border: 1px solid var(--lg-obsidian-border);
-  box-shadow: var(--lg-obsidian-shadow);
-}
-
-.lg-tactile {
-  transition: transform 0.2s var(--lg-spring), box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
-  will-change: transform;
-}
-.lg-tactile:active {
-  transform: scale(0.972);
-}
-
-/* Floating iOS 26 Liquid Glass Tabbar & Zero-Clip Viewport on Home */
-@media (max-width: 700px) {
-  .native-app-shell:has(.lg-home) > .main-area > .content-wrap {
-    width: 100% !important;
-    max-width: 100vw !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lg-tactile,
-  .lg-tactile:active {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
