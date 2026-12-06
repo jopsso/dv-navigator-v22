@@ -102,7 +102,7 @@ export default function ReadinessDashboard({
   };
 
   return (
-    <main className="relative min-h-[100svh] overflow-hidden bg-[#081426] px-4 pb-[calc(34px+env(safe-area-inset-bottom))] pt-5 text-slate-950 sm:px-6 sm:pt-8">
+    <main data-testid="readiness-dashboard" className="relative min-h-[100svh] overflow-hidden bg-[#081426] px-4 pb-[calc(34px+env(safe-area-inset-bottom))] pt-5 text-slate-950 sm:px-6 sm:pt-8">
       <div className="pointer-events-none absolute -left-36 top-8 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl" />
       <div className="pointer-events-none absolute -right-36 top-[34rem] h-96 w-96 rounded-full bg-violet-500/15 blur-3xl" />
 
@@ -155,7 +155,7 @@ export default function ReadinessDashboard({
                 <div><p className="text-lg font-semibold tracking-tight text-slate-900 tabular-nums">{progress?.participantCount || 1}</p><p className="mt-1 text-[10px] text-slate-400">Участник</p></div>
               </div>
 
-              <button type="button" onClick={() => openRoute(nextStepRoute)} className="mt-5 flex w-full items-center justify-between gap-3 rounded-2xl bg-[#1769E0] px-4 py-3.5 text-left text-white shadow-[0_10px_24px_rgba(23,105,224,.22)] transition hover:bg-[#0D5CCB] active:scale-[.99]">
+              <button type="button" data-testid="dashboard-next-step" onClick={() => openRoute(nextStepRoute)} className="mt-5 flex w-full items-center justify-between gap-3 rounded-2xl bg-[#1769E0] px-4 py-3.5 text-left text-white shadow-[0_10px_24px_rgba(23,105,224,.22)] transition hover:bg-[#0D5CCB] active:scale-[.99]">
                 <span><span className="block text-[10px] font-semibold uppercase tracking-[.13em] text-blue-100">Следующий шаг</span><span className="mt-0.5 block text-sm font-semibold">{preparationReady ? "Открыть шпаргалку для подачи" : nextStepShort}</span></span>
                 <ArrowRight className="h-5 w-5 shrink-0" />
               </button>
@@ -215,7 +215,7 @@ export default function ReadinessDashboard({
               </div>
               <div className="relative mt-5 flex items-center justify-between gap-3">
                 <span className="text-[10px] font-medium text-blue-100/75">{progress?.preparedPhotoCount ? `Подготовлено фото: ${progress.preparedPhotoCount}` : "Проверьте фото до заполнения анкеты"}</span>
-                <button type="button" onClick={() => openRoute("/photo")} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-white px-3.5 text-xs font-bold text-blue-800 transition hover:bg-blue-50 active:scale-[.98]">Открыть <ArrowRight className="h-4 w-4" /></button>
+                <button type="button" data-testid="photo-check-open" onClick={() => openRoute("/photo")} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-white px-3.5 text-xs font-bold text-blue-800 transition hover:bg-blue-50 active:scale-[.98]">Открыть <ArrowRight className="h-4 w-4" /></button>
               </div>
             </section>
 
