@@ -67,7 +67,7 @@ const photoSheet = read('app/components/PhotoCheckSheet.jsx');
 check('Photo Check uses the new one-time export entry while existing plan exports keep profile-slot claims', () => {
   assert.match(photo, /claimPhotoProfileSlot/);
   assert.match(photo, /\/api\/profiles\/claim-slot/);
-  assert.match(photo, /Photo Check/);
+  assert.match(photoSheet, /Photo Check/);
   assert.match(photo, /PhotoCheckSheet/);
   assert.match(photoSheet, /Разблокировать экспорт · 149 ⭐/);
   assert.match(photo, /if \(!skipProfileSlotClaim\)/);
