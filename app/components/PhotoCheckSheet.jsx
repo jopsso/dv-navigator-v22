@@ -387,7 +387,7 @@ export default function PhotoCheckSheet({
     try {
       let orderId = reservedOrderId;
       if (creditRequired) orderId = await reserveCredit(reservedOrderId || availableCreditOrderId);
-      const delivered = await onDeliver?.(outputBlob, true);
+      const delivered = await onDeliver?.(outputBlob, Boolean(creditRequired));
       if (delivered !== true) {
         if (orderId) {
           await releaseCredit(orderId);
