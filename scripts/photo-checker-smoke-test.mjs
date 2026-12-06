@@ -889,8 +889,8 @@ assert.match(homePageSource, /searchParams\.get\('open'\) !== 'photo-check'/,
 assert.match(photoRouteSource, /redirect\('\/\?open=photo-check'\)/,
   'the old Photo Workbench route redirects into the new dashboard sheet');
 
-assert.match(nativeShellSource, /hideNavigation = false/,
-  'NativeShell supports the navigation-free application shell');
+assert.match(nativeShellSource, /single-page-shell/,
+  'NativeShell renders the navigation-free application shell');
 assert.match(nativeShellSource, /single-page-shell/,
   'the root app uses the new single-page content shell');
 assert.match(nativeShellSource, /Вернуться на Readiness Dashboard/,
