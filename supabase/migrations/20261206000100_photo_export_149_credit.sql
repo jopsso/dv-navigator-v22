@@ -28,7 +28,7 @@ create table if not exists public.dv_photo_export_credits (
   user_id uuid not null references auth.users(id) on delete cascade,
   order_id uuid not null unique references public.dv_payment_orders(id) on delete cascade,
   status text not null default 'available'
-    check (status in ('available', 'reserved', 'consumed', 'revoked')),
+    check (status in ('available', 'reserved', 'consumed', 'revoked', 'refund_pending')),
   reserved_at timestamptz,
   reserved_until timestamptz,
   consumed_at timestamptz,
@@ -310,6 +310,106 @@ begin
 end;
 $$;
 
+create or replace function public.begin_dv_photo_export_refund(
+  p_user_id uuid,
+  p_order_id uuid,
+  p_telegram_id text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_order public.dv_payment_orders%rowtype;
+  v_credit public.dv_photo_export_credits%rowtype;
+begin
+  select * into v_order
+  from public.dv_payment_orders
+  where id = p_order_id;
+  if not found or v_order.user_id <> p_user_id then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_found');
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 701));
+  select * into v_order
+  from public.dv_payment_orders
+  where id = p_order_id
+  for update;
+
+  if v_order.status <> 'paid' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_paid');
+  end if;
+  if v_order.product_key <> 'photo_export_149' then
+    return jsonb_build_object('ok', false, 'reason', 'wrong_product');
+  end if;
+  if v_order.telegram_id <> p_telegram_id then
+    return jsonb_build_object('ok', false, 'reason', 'telegram_user_mismatch');
+  end if;
+
+  select * into v_credit
+  from public.dv_photo_export_credits
+  where order_id = p_order_id and user_id = p_user_id
+  for update;
+
+  if not found then return jsonb_build_object('ok', false, 'reason', 'credit_not_found'); end if;
+  if v_credit.status = 'consumed' then return jsonb_build_object('ok', false, 'reason', 'credit_consumed'); end if;
+  if v_credit.status = 'revoked' then return jsonb_build_object('ok', false, 'reason', 'credit_revoked'); end if;
+  if v_credit.status = 'reserved' then return jsonb_build_object('ok', false, 'reason', 'credit_in_use'); end if;
+  if v_credit.status = 'refund_pending' then return jsonb_build_object('ok', false, 'reason', 'refund_pending'); end if;
+  if v_credit.status <> 'available' then return jsonb_build_object('ok', false, 'reason', 'credit_not_available'); end if;
+
+  update public.dv_photo_export_credits
+     set status = 'refund_pending', reserved_at = null, reserved_until = null, updated_at = now()
+   where id = v_credit.id;
+
+  return jsonb_build_object('ok', true, 'order_id', p_order_id, 'status', 'refund_pending');
+end;
+$$;
+
+create or replace function public.cancel_dv_photo_export_refund(
+  p_user_id uuid,
+  p_order_id uuid,
+  p_telegram_id text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_order public.dv_payment_orders%rowtype;
+  v_credit public.dv_photo_export_credits%rowtype;
+begin
+  select * into v_order
+  from public.dv_payment_orders
+  where id = p_order_id;
+  if not found or v_order.user_id <> p_user_id then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_found');
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 701));
+  select * into v_order
+  from public.dv_payment_orders
+  where id = p_order_id
+  for update;
+
+  if v_order.status <> 'paid' or v_order.telegram_id <> p_telegram_id then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_paid');
+  end if;
+
+  update public.dv_photo_export_credits
+     set status = 'available', reserved_at = null, reserved_until = null, updated_at = now()
+   where user_id = p_user_id
+     and order_id = p_order_id
+     and status = 'refund_pending'
+  returning * into v_credit;
+
+  if not found then return jsonb_build_object('ok', false, 'reason', 'refund_not_pending'); end if;
+  return jsonb_build_object('ok', true, 'order_id', p_order_id, 'status', 'available');
+end;
+$$;
+
 create or replace function public.refund_dv_stars_order(p_order_id uuid)
 returns jsonb
 language plpgsql
@@ -322,10 +422,15 @@ declare
 begin
   select * into v_order
   from public.dv_payment_orders
+  where id = p_order_id;
+  if not found then raise exception 'Payment order not found'; end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_order.user_id::text, 701));
+  select * into v_order
+  from public.dv_payment_orders
   where id = p_order_id
   for update;
 
-  if not found then raise exception 'Payment order not found'; end if;
   if v_order.status = 'refunded' then
     return jsonb_build_object('ok', true, 'already_refunded', true);
   end if;
@@ -340,8 +445,8 @@ begin
     if v_credit.status = 'consumed' then
       raise exception 'Photo export was already consumed and cannot be automatically refunded';
     end if;
-    if v_credit.status = 'revoked' then
-      raise exception 'Photo export credit was already revoked';
+    if v_credit.status <> 'refund_pending' then
+      raise exception 'Photo export refund was not atomically reserved';
     end if;
     update public.dv_photo_export_credits
        set status = 'revoked', revoked_at = now(), reserved_until = null, updated_at = now()
@@ -382,6 +487,8 @@ revoke all on function public.complete_dv_photo_export_order(text,text,text,text
 revoke all on function public.reserve_dv_photo_export_credit(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.release_dv_photo_export_credit(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.consume_dv_photo_export_credit(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function public.begin_dv_photo_export_refund(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function public.cancel_dv_photo_export_refund(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.refund_dv_stars_order(uuid) from public, anon, authenticated;
 
 grant execute on function public.validate_dv_photo_export_precheckout(text,text,text,integer) to service_role;
@@ -389,6 +496,8 @@ grant execute on function public.complete_dv_photo_export_order(text,text,text,t
 grant execute on function public.reserve_dv_photo_export_credit(uuid,uuid,text) to service_role;
 grant execute on function public.release_dv_photo_export_credit(uuid,uuid,text) to service_role;
 grant execute on function public.consume_dv_photo_export_credit(uuid,uuid,text) to service_role;
+grant execute on function public.begin_dv_photo_export_refund(uuid,uuid,text) to service_role;
+grant execute on function public.cancel_dv_photo_export_refund(uuid,uuid,text) to service_role;
 grant execute on function public.refund_dv_stars_order(uuid) to service_role;
 
 comment on table public.dv_photo_export_credits is 'One-time 149 Telegram Stars credits for a single prepared DV JPEG; no plan entitlement is created.';
