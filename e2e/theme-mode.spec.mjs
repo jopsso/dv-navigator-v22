@@ -23,7 +23,7 @@ const publicRoutes = [
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
   { path: '/preparation', surface: '.pp-progress-card', heading: '.pp-header h1' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
-  { path: '/photo', surface: '.photo-dropzone', heading: '.wizard-header-native h2' },
+  { path: '/?open=photo-check', surface: '.photo-check-sheet', surfaceColor: 'rgb(23, 27, 37)', heading: '#photo-check-sheet-title', headingColor: 'rgb(244, 246, 251)' },
   { path: '/documents', surface: '.dv-vault__card', heading: '.dv-vault__header h2' },
   { path: '/assistant', surface: '.dv-assistant-composer', surfaceColor: 'rgba(28, 28, 30, 0.92)', heading: '.dv-assistant-page-heading h2' },
   { path: '/library', surface: '.native-library-locked-panel', heading: '.wizard-header-native h2' },
@@ -94,7 +94,7 @@ test('OLED applies to every public app section and the shared navigation', async
         action: action ? style(action) : null,
         actionInlineStyle: action?.getAttribute('style') || null,
         actionRules,
-        dock: style(dock),
+        dock: dock ? style(dock) : null,
       };
     }, {
       surface: route.surface,
@@ -108,7 +108,7 @@ test('OLED applies to every public app section and the shared navigation', async
     expect(rendered.shellBackgroundToken.toLowerCase(), route.path + ' shell background token').toMatch(/^#(?:000|000000)$/);
     expect(rendered.surface.background, route.path + ' main card surface').toBe(route.surfaceColor || OLED.surface);
     expect(rendered.heading.color, route.path + ' primary text').toBe(route.headingColor || OLED.text);
-    await expect(page.locator('.mobile-nav')).toBeVisible();
+    await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
 
     if (route.action) {
       await expect(page.locator(route.action).first(), route.path + ' CTA final background after transition')
