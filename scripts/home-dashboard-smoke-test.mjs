@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = path => readFileSync(path, 'utf8');
 const page = read('app/page.js');
@@ -15,6 +15,8 @@ const engine = read('app/components/PhotoCheckEngine.jsx');
 const photoSheet = read('app/components/PhotoCheckSheet.jsx');
 const shell = read('app/components/NativeShell.js');
 const shellCss = read('app/components/single-page-shell.css');
+const globalCss = read('app/globals.css');
+const designSystemCss = read('app/design-system.css');
 
 assert.match(page, /import ReadinessDashboard from '\.\/components\/ReadinessDashboard'/);
 assert.match(page, /<ReadinessDashboard/);
@@ -69,7 +71,18 @@ assert.match(shell, /LEGACY_SECTION_ROUTES/);
 assert.match(shell, /single-page-shell/);
 assert.doesNotMatch(shell, /PremiumNavIcon|navItems|mobile-nav|sidebar|topbar/);
 assert.match(shell, /single-page-shell/);
-assert.match(shellCss, /\.single-page-shell \.mobile-nav/);
-assert.match(shellCss, /\.single-page-shell \.sidebar/);
+assert.match(shellCss, /\.single-page-shell \.single-page-backbar/);
+assert.match(shellCss, /\.single-page-shell \.single-page-content/);
+assert.doesNotMatch(shellCss, /\.mobile-nav|\.sidebar|\.topbar/);
+assert.doesNotMatch(globalCss, /\.home-dashboard|\.home-next-step|\.apple-home|\.mobile-nav|\.sidebar|\.topbar/);
+assert.doesNotMatch(designSystemCss, /\.home-dashboard|\.mobile-nav|\.sidebar|\.topbar/);
+assert.equal(existsSync('app/photo/photo-workbench.css'), false);
+assert.equal(existsSync('app/photo/family-photo.css'), false);
+assert.equal(existsSync('app/hooks/use-section-navigation.js'), false);
+assert.equal(existsSync('lib/section-navigation.mjs'), false);
+assert.equal(existsSync('scripts/apple-home-smoke-test.mjs'), false);
+assert.equal(existsSync('scripts/navigation-smoke-test.mjs'), false);
+assert.equal(Object.hasOwn(packageJson.scripts, 'test:apple-home'), false);
+assert.equal(Object.hasOwn(packageJson.scripts, 'test:navigation'), false);
 
 console.log('Tailwind dashboard, persistent onboarding, live readiness progress and production Photo Check integration passed.');
