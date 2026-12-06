@@ -1,9 +1,0 @@
-/* Admin Analytics shortcut for the existing payments page */
-.admin-payments-header-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.admin-payments-header-links a{color:#236448;text-decoration:none;font-weight:750;font-size:13px}
-.admin-payments-header-links a:hover{text-decoration:underline}
-@media(max-width:640px){.admin-payments-header-links{gap:10px}}
-
-html[data-dv-theme="dark"] .native-app-shell .admin-payments-header-links a {
-  color:#0A84FF !important;
-}
