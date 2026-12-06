@@ -5,6 +5,7 @@ const read = path => readFileSync(path, 'utf8');
 const tokens = read('app/typography.css');
 const layout = read('app/layout.js');
 const home = read('app/page.js');
+const homeDashboard = read('app/components/ReadinessDashboard.jsx');
 const profile = read('app/profile/page.js');
 const library = read('app/library/page.js');
 const reader = read('app/library/[guideId]/page.js');
@@ -45,11 +46,13 @@ assert.ok(tokens.includes('font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, 
 assert.ok(tokens.includes('grid-template-rows: 40px auto auto minmax(18px, auto) !important;'), 'Home half-width status row must expand for wrapped quota labels');
 assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
 
-assert.ok(home.includes('<h1 className="lg-title">DV Navigator</h1>'));
-assert.ok(home.includes('<strong>Допуск к лотерее</strong>'));
-assert.ok(home.includes('lg-bento-dock'), 'Home eligibility and AI tiles must retain the 50/50 dual dock layout');
-assert.ok(home.includes('lg-bento-quota'));
-assert.ok(home.includes('<span>399 ⭐</span>'));
+assert.ok(home.includes("import ReadinessDashboard from './components/ReadinessDashboard'"));
+assert.ok(home.includes('<ReadinessDashboard'));
+assert.ok(homeDashboard.includes('DV Navigator'));
+assert.ok(homeDashboard.includes('Проверка допуска'));
+assert.ok(homeDashboard.includes('Photo Check'));
+assert.ok(homeDashboard.includes('aiBadge || "AI"'));
+assert.ok(!/lg-home|lg-island|lg-bento-dock|lg-bento-quota/.test(home + homeDashboard), 'The former Liquid Glass homepage must stay removed');
 assert.ok(profile.includes('<h1 className="t-display">Профиль</h1>'));
 assert.ok(profile.includes('className="t-title-sm">Сейф и кэш</strong>'));
 assert.ok(profile.includes('className="t-h2">'));
