@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
-import PhotoCheckSheet from '../components/PhotoCheckSheet';
+import PhotoCheckSheet from './PhotoCheckSheet';
 import {
   PHOTO_MAX_BYTES,
   PHOTO_DV_REQUIREMENTS,
@@ -11,7 +11,7 @@ import {
 import { createDvJpegBlob } from '../../lib/photo-jpeg-export.mjs';
 import { getDocumentVaultPhotoParticipants } from '../../lib/document-vault.mjs';
 import { clearPreparedPhotos, markPreparedPhoto, removePreparedPhoto } from '../../lib/preparation-plan.mjs';
-import './photo-check-sheet.css';
+import '../photo/photo-check-sheet.css';
 
 let photoCheckerModulePromise = null;
 let photoCheckerModule = null;
