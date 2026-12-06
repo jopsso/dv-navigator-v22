@@ -36,7 +36,7 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
   await expect(page.locator('.topbar')).toHaveCount(0);
   await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
   await rows.filter({ hasText: 'Проверка фото' }).click();
-  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('readiness-dashboard')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('dialog', { name: 'Photo Check' })).toBeVisible();
   await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
 });
