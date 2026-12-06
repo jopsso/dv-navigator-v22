@@ -97,6 +97,18 @@ function getCompactAiBadge(snapshot, planId, isAdmin) {
   return '2 free';
 }
 
+function getShortNextStepLabel(nextStep, preparationReady) {
+  if (preparationReady) return 'Шпаргалка';
+  switch (nextStep?.id) {
+    case 'eligibility': return 'Допуск';
+    case 'passport': return 'Паспорт';
+    case 'family': return 'Семья';
+    case 'photo': return 'Фото';
+    case 'fee': return 'Сбор $1';
+    default: return 'Допуск';
+  }
+}
+
 export default function HomePage() {
   const router = useRouter();
   const {
