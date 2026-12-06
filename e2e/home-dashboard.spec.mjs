@@ -5,7 +5,7 @@ test('Dashboard renders the new Tailwind design using live readiness data', asyn
   await page.goto('/');
   const dashboard = page.getByTestId('readiness-dashboard');
   await expect(dashboard).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText('DV Navigator', { exact: true })).toBeVisible();
+  await expect(page.locator('header').getByText('DV Navigator', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Подготовка к DV-2027' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ваши этапы' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Быстрый доступ' })).toBeVisible();
