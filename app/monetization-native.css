@@ -187,7 +187,3 @@ html[data-dv-theme="dark"] .native-app-shell .native-premium-center :is(
 ) {
   color: #0A84FF !important;
 }
-
-
-/* Telegram Mini App: three contextual Telegram Stars bottom sheets. */
-.native-app-shell.is-paywall-open .mobile-nav { display: none !important; }
