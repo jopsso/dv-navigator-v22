@@ -2110,9 +2110,7 @@ body.tma-scroll-locked {
   padding-bottom: 0 !important;
 }
 @media (min-width: 701px) {
-  .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar {
-    padding-bottom: 48px !important;
-  }
+  .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar { padding-bottom: 48px !important; }
 }
 @media (max-width: 700px) {
   .native-app-shell > .main-area > .content-wrap.has-fixed-action-bar {
@@ -3354,62 +3352,6 @@ body.tma-scroll-locked {
   font-size: 14px;
   line-height: 1.5;
 }
-.native-preparation-page .hero-card {
-  position: relative; display: flex; width: 100%; min-width: 0;
-  flex-direction: column; align-items: flex-start; gap: 0;
-  margin: 0 0 29px; padding: 24px; overflow: hidden;
-  border: 0; border-radius: 26px; background: linear-gradient(135deg, #0878ed 0%, #0058c9 58%, #073c91 100%);
-  color: #fff; text-align: left; cursor: pointer;
-  box-shadow: 0 17px 36px rgba(0, 88, 221, .23);
-  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
-}
-.native-preparation-page .hero-card:active { transform: scale(.985); }
-.hero-card-copy, .hero-card-progress, .hero-card-action { position: relative; z-index: 1; display: flex; }
-.hero-card-copy { max-width: min(100%, 520px); flex-direction: column; gap: 7px; }
-.hero-card-copy strong { color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
-.hero-card-copy > span { max-width: 470px; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
-.hero-card-progress { width: min(100%, 420px); flex-direction: column; gap: 8px; margin-top: 21px; }
-.hero-card-progress-meta { display: flex; justify-content: space-between; gap: 12px; color: rgba(255,255,255,.85); font-size: 11px; }
-.hero-card-progress-meta strong { color: #fff; font-size: 12px; }
-.hero-card-progress-track { display: block; height: 5px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.23); }
-.hero-card-progress-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
-.hero-card-action { align-items: center; gap: 8px; margin-top: 20px; color: #fff; font-size: 12px; font-weight: 750; }
-.hero-card-art { position: absolute; right: 4px; bottom: -28px; color: rgba(255,255,255,.11); transform: rotate(-13deg); pointer-events: none; }
-@media (max-width: 700px) {
-  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .native-app-shell > .main-area > .content-wrap { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
-  .native-app-shell .bottom-action-bar { bottom: env(safe-area-inset-bottom) !important; }
-  .native-preparation-page .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .native-preparation-page .hero-card { transition: none !important; transform: none !important; }
-}
-
-/* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
-
-
-
-
-
-.native-preparation-page .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
-.native-preparation-page .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
-
-
-
-.native-preparation-page .hero-card h2 {
-  font-size: clamp(23px, 4.8vw, 29px);
-  line-height: 1.2;
-}
-.native-preparation-page .hero-card > p {
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-
-
-
-
-
 /* Services hub — semantic list rows with the same gradient icon language as Home. */
 .native-app-shell .tools-service-content {
   min-width: 0;
