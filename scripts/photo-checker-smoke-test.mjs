@@ -796,6 +796,7 @@ const photoEngineSource = readFileSync(new URL('../app/components/PhotoCheckEngi
 const photoSheetSource = readFileSync(new URL('../app/components/PhotoCheckSheet.jsx', import.meta.url), 'utf8');
 const photoRouteSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
 const homePageSource = readFileSync(new URL('../app/page.js', import.meta.url), 'utf8');
+const homeDashboardSource = readFileSync(new URL('../app/components/ReadinessDashboard.jsx', import.meta.url), 'utf8');
 const nativeShellSource = readFileSync(new URL('../app/components/NativeShell.js', import.meta.url), 'utf8');
 const singlePageShellCss = readFileSync(new URL('../app/components/single-page-shell.css', import.meta.url), 'utf8');
 const photoCreditRouteSource = readFileSync(new URL('../app/api/photo-export-credit/route.js', import.meta.url), 'utf8');
@@ -877,8 +878,12 @@ assert.match(homePageSource, /PhotoCheckEngine onClose=/,
   'the root dashboard mounts the real Photo Check engine in place');
 assert.match(homePageSource, /function openPhotoCheck\(\)/,
   'the dashboard exposes an in-place Photo Check action');
-assert.match(homePageSource, /lg-studio-cta/,
-  'the visible Photo Check hero card is the entry point');
+assert.match(homePageSource, /import ReadinessDashboard/,
+  'the root renders the new Tailwind readiness dashboard');
+assert.match(homeDashboardSource, /data-testid="photo-check-open"/,
+  'the new dashboard exposes the Photo Check entry point');
+assert.ok(homeDashboardSource.includes('openRoute("/photo")'),
+  'the dashboard routes the Photo Check CTA through the live engine');
 assert.match(homePageSource, /searchParams\.get\('open'\) !== 'photo-check'/,
   'legacy deep links can open Photo Check after the splash completes');
 assert.match(photoRouteSource, /redirect\('\/\?open=photo-check'\)/,

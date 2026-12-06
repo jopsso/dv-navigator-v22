@@ -23,9 +23,9 @@ test('Photo Check Sheet runs local analysis and shows the one-time 149 Stars exp
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://storage.googleapis.com/**', route => route.abort());
   await page.goto('/');
-  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('readiness-dashboard')).toBeVisible({ timeout: 10_000 });
 
-  await page.locator('.lg-studio-cta').click();
+  await page.getByTestId('photo-check-open').click();
   const dialog = page.getByRole('dialog', { name: 'Photo Check' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Проверка и подготовка одного фото для анкеты DV');
@@ -58,7 +58,7 @@ test('Legacy /photo URL redirects to the dashboard and opens the same Photo Chec
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/photo');
 
-  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('readiness-dashboard')).toBeVisible({ timeout: 10_000 });
   const dialog = page.getByRole('dialog', { name: 'Photo Check' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Выбрать фотографию' })).toBeVisible();

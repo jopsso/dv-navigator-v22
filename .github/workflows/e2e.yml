@@ -34,8 +34,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install locked app dependencies
-        run: npm ci
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
 
       - name: Install pinned Playwright without changing project manifests
         run: npm install --no-save --no-audit --no-fund @playwright/test@1.65.1
