@@ -5,6 +5,7 @@ import './globals.css';
 import './design-system.css';
 import './monetization-native.css';
 import './typography.css';
+import './tailwind.css';
 
 export const metadata = {
   title: 'DV Navigator — ваш помощник по Diversity Visa',
