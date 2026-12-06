@@ -100,7 +100,7 @@ test('Photo Check Sheet runs a real local scan and displays the one-time 149 Sta
   await expect(dialog.getByRole('heading', { name: 'Результаты анализа' })).toBeVisible({ timeout: 25_000 });
   await expect(dialog).toContainText('Разблокировать экспорт · 149 ⭐');
   await expect(dialog).toContainText('Один готовый JPEG');
-  await expect(dialog).toContainText('Без ретуши лица и замены фона');
+  await expect(dialog).toContainText('Ретушь лица и замена фона не выполняются');
   await expect(dialog).toContainText('240 000 байт');
 });
 
