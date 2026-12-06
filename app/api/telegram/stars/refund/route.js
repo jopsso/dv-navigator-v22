@@ -34,15 +34,27 @@ export async function POST(request) {
     return NextResponse.json({ ok: false, error: 'Невозможно проверить Telegram ID или идентификатор платежа для возврата.' }, { status: 409, headers: noStore });
   }
 
+  let photoRefundClaimed = false;
   if (order.product_key === 'photo_export_149') {
-    const { data: credit, error: creditError } = await admin.from('dv_photo_export_credits')
-      .select('status')
-      .eq('order_id', order.id)
-      .maybeSingle();
-    if (creditError) return NextResponse.json({ ok: false, error: 'Не удалось проверить статус разового экспорта.' }, { status: 500, headers: noStore });
-    if (!credit || credit.status === 'consumed' || credit.status === 'revoked') {
-      return NextResponse.json({ ok: false, error: 'Разовый экспорт уже использован или отозван. Автоматический возврат недоступен.' }, { status: 409, headers: noStore });
+    const { data: claim, error: claimError } = await admin.rpc('begin_dv_photo_export_refund', {
+      p_user_id: order.user_id,
+      p_order_id: order.id,
+      p_telegram_id: order.telegram_id,
+    });
+    if (claimError || !claim?.ok) {
+      const reasonMap = {
+        credit_consumed: 'Разовый экспорт уже использован. Автоматический возврат недоступен.',
+        credit_in_use: 'Пользователь сейчас подготавливает фото. Повторите возврат после завершения или освобождения экспорта.',
+        refund_pending: 'Возврат уже начат. Не запускайте его повторно — проверьте статус в Telegram и обратитесь к поддержке для сверки.',
+        credit_not_found: 'Оплаченный экспорт не найден.',
+        credit_revoked: 'Этот экспорт уже отозван.',
+      };
+      return NextResponse.json({
+        ok: false,
+        error: claimError ? 'Не удалось зарезервировать безопасный возврат. Попробуйте позже.' : reasonMap[claim?.reason] || 'Разовый экспорт нельзя вернуть в текущем статусе.',
+      }, { status: 409, headers: noStore });
     }
+    photoRefundClaimed = true;
   }
 
   const telegramUserId = Number(order.telegram_id);
@@ -56,6 +68,14 @@ export async function POST(request) {
       telegram_payment_charge_id: order.telegram_payment_charge_id,
     });
   } catch (error) {
+    if (photoRefundClaimed) {
+      const { error: releaseError } = await admin.rpc('cancel_dv_photo_export_refund', {
+        p_user_id: order.user_id,
+        p_order_id: order.id,
+        p_telegram_id: order.telegram_id,
+      });
+      if (releaseError) console.error('Could not release photo refund reservation after Telegram rejected refund:', releaseError.message);
+    }
     return NextResponse.json({ ok: false, error: `Telegram не выполнил возврат: ${String(error?.message || '').slice(0, 300)}` }, { status: 502, headers: noStore });
   }
 
