@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight, Bell, BookOpen, Camera, Check, ChevronRight,
   Circle, FileText, LockKeyhole, ShieldCheck, Sparkles,
   Users, X, ExternalLink, Info, UserRound, CalendarClock,
-} from "lucide-react";
-import { COUNTRIES } from "../../lib/countries.mjs";
+} from 'lucide-react';
+import { COUNTRIES } from '../../lib/countries.mjs';
 
 const STEP_ICONS = {
   eligibility: ShieldCheck,
