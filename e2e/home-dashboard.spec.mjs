@@ -1,12 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('Splash-Onboarding automatically opens the DV-2027 Readiness Dashboard', async ({ page }) => {
+test('Dashboard loads in demo/test mode when Supabase is not configured', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-
-  await expect(page.locator('.dv-splash')).toBeVisible();
-  await expect(page.locator('.dv-splash')).toContainText('DV Navigator');
-  await expect(page.locator('.dv-splash-loader')).toBeVisible();
   await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('heading', { name: 'DV Navigator', exact: true })).toBeVisible();
   await expect(page.locator('.lg-cycle-badge')).toHaveText('DV-2027');

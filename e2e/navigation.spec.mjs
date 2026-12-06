@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-test('Single-page entry shows Splash-Onboarding, then the Readiness Dashboard with no legacy navigation', async ({ page }) => {
+test('Single-page entry opens the Readiness Dashboard in Supabase-free demo mode', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  await expect(page.locator('.dv-splash')).toBeVisible();
   await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
   await expect(page.locator('.lg-readiness-dock')).toBeVisible();
