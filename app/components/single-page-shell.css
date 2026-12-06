@@ -48,12 +48,6 @@
 .single-page-shell .has-fixed-action-bar {
   padding: 16px 15px calc(164px + env(safe-area-inset-bottom)) !important;
 }
-.single-page-shell .sidebar,
-.single-page-shell .mobile-nav,
-.single-page-shell .topbar,
-.single-page-shell .footer {
-  display: none !important;
-}
 .single-page-shell .bottom-action-bar {
   bottom: env(safe-area-inset-bottom) !important;
 }
