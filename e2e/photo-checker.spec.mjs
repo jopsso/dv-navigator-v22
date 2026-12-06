@@ -73,6 +73,40 @@ async function waitForPhotoResultWithDiagnostics(page, scenario) {
   }
 }
 
+test('Photo Check Sheet runs a real local scan and displays the one-time 149 Stars export', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://storage.googleapis.com/**', route => route.abort());
+  await page.goto('/photo');
+
+  const launcher = page.locator('.photo-check-open-trigger');
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Photo Check' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Проверка и подготовка одного фото для анкеты DV');
+  await expect(dialog.getByRole('button', { name: 'Выбрать фотографию' })).toBeVisible();
+
+  const imageBytes = await makeImageFile(page, 'image/png');
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'photo-check-test.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(imageBytes),
+  });
+
+  await expect(dialog.getByText('ПРОВЕРКА В ПРОЦЕССЕ')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Результаты анализа' })).toBeVisible({ timeout: 25_000 });
+  await expect(dialog).toContainText('149 Telegram Stars');
+  await expect(dialog).toContainText('Один готовый JPEG');
+  await expect(dialog).toContainText('Ретушь лица и замена фона не выполняются');
+  await expect(dialog).toContainText('240 000 байт');
+  const checkoutButton = dialog.getByRole('button', { name: process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true' ? 'Разблокировать экспорт · 149 ⭐' : 'Оплата временно отключена' });
+  await expect(checkoutButton).toBeVisible();
+  if (process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED !== 'true') await expect(checkoutButton).toBeDisabled();
+});
+
 async function makeImageFile(page, mimeType) {
   return page.evaluate(async (type) => {
     const canvas = document.createElement('canvas');
@@ -125,7 +159,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-result-checklist > .photo-result-checklist-rows > .photo-result-manual-row')).toHaveCount(4);
   await expect(page.locator('.photo-result-action-count')).toHaveText('0/4');
   await expect(page.locator('.photo-result-more-checks > summary')).toContainText('Все требования к внешнему виду (6)');
-  await expect(page.locator('.photo-result-purchase')).toContainText('Подготовить файл · 129 ★');
+  await expect(page.locator('.photo-result-purchase')).toContainText('Проверить и подготовить · 149 ⭐');
   checkpoint('result assertions passed');
 
   await expect(page.locator('.photo-result-overview .photo-result-settings')).toHaveCount(0);

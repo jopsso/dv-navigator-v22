@@ -794,6 +794,7 @@ assert.equal(faceShadow.checks.find(item => item.id === 'face-light').status, 'w
 // Integration guards ensure single-photo and family-photo mode do not drift
 // into separate file sniffing or analysis pipelines again.
 const photoPageSource = readFileSync(new URL('../app/photo/page.js', import.meta.url), 'utf8');
+const photoCheckSheetSource = readFileSync(new URL('../app/components/PhotoCheckSheet.jsx', import.meta.url), 'utf8');
 // Keep the expensive MediaPipe/accessory validator out of the initial photo-route bundle.
 assert.match(photoPageSource, /import\(['"]\.\.\/\.\.\/lib\/dv-smart-photo-validator\.mjs['"]\)/,
   'advanced photo AI is loaded only when a photo analysis is requested');
@@ -877,7 +878,7 @@ assert.match(photoPageSource, /if \(isMobileDevice\)[\s\S]{0,240}Системн�
   'unsupported mobile WebViews never fall back to opening the blob URL as a page');
 assert.match(photoPageSource, /singlePhotoFileRef/,
   'the single-photo file remains available for an explicit re-analysis');
-assert.match(photoPageSource, /async function inspectPhoto\(file, enableAdvancedModels = photoAdvancedAiEnabled\)/,
+assert.match(photoPageSource, /async function inspectPhoto\(file, enableAdvancedModels = photoAdvancedAiEnabled, progressOverride = null\)/,
   'single-photo inspection accepts the newly selected consent state immediately');
 assert.match(photoPageSource, /async function inspectPhotoBatch\(files, enableAdvancedModels = photoAdvancedAiEnabled, preserveFamilyMetadata = false\)/,
   'family-photo inspection accepts the newly selected consent state immediately');
@@ -1144,8 +1145,8 @@ assert.ok(
 );
 assert.match(photoPageSource, /photo-result-preview-heading/,
   'the preview has a plain-language heading and explains the original versus DV crop');
-assert.match(photoPageSource, /target\?\.scrollIntoView\(\{behavior:reduceMotion \? "auto" : "smooth",block:"center"\}\)/,
-  'the sticky action brings the user to the purchase card while respecting reduced-motion preferences');
+assert.match(photoPageSource, /!photoPurchaseInView && <button className="btn-primary" type="button" onClick=\{\(\) => setPhotoQuickSheetOpen\(true\)\}/,
+  'the sticky action opens the new Photo Check Sheet directly instead of scrolling to the retired purchase card');
 assert.ok(photoPageSource.includes('const reportVisual = finalAuditAvailable')
   && photoPageSource.includes('const reportChecks = Array.isArray(reportVisual.checks)')
   && photoPageSource.includes('const issueChecks = reportChecks'),
@@ -1420,7 +1421,8 @@ assert.ok(photoPageSource.includes('Уровень глаз от нижнего 
 assert.ok(photoPageSource.includes('Проверено автоматически'));
 assert.ok(photoPageSource.includes('Подробный отчёт AI'));
 assert.ok(photoPageSource.includes('JPEG 600 × 600 px'));
-assert.ok(photoPageSource.includes('Подготовить файл · 129 ★'));
+assert.ok(photoPageSource.includes('Photo Check · 149 ⭐'));
+assert.ok(photoCheckSheetSource.includes('Разблокировать экспорт · 149 ⭐'));
 assert.ok(photoPageSource.includes('Все требования к внешнему виду ('));
 assert.ok(photoPageSource.includes('photo-result-disclosure-indicator'));
 assert.ok(photoDesignSystemSource.includes('.photo-result-automated-checks[open] .photo-result-disclosure-indicator::before'));

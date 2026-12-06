@@ -19,7 +19,7 @@ async function setDarkThemeAfterBootstrap(page) {
 }
 
 const publicRoutes = [
-  { path: '/', surface: '.home-cycle-card', heading: '.home-command-brand h1', action: '.home-offer-card > button' },
+  { path: '/', surface: '.lg-hero-pass', surfaceColor: 'rgba(28, 31, 41, 0.72)', canvasColor: 'rgb(0, 0, 0)', heading: '.lg-studio-title', headingColor: 'rgb(255, 255, 255)' },
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
   { path: '/preparation', surface: '.pp-progress-card', heading: '.pp-header h1' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
@@ -103,11 +103,11 @@ test('OLED applies to every public app section and the shared navigation', async
     });
 
     expect(rendered.theme, route.path + ' theme attribute').toBe('dark');
-    expect(rendered.shellBackground, route.path + ' OLED canvas').toBe(OLED.background);
+    expect(rendered.shellBackground, route.path + ' OLED canvas').toBe(route.canvasColor || OLED.background);
     expect(rendered.shellSurfaceToken.toLowerCase(), route.path + ' shell surface token').toBe('#1c1c1e');
     expect(rendered.shellBackgroundToken.toLowerCase(), route.path + ' shell background token').toMatch(/^#(?:000|000000)$/);
     expect(rendered.surface.background, route.path + ' main card surface').toBe(route.surfaceColor || OLED.surface);
-    expect(rendered.heading.color, route.path + ' primary text').toBe(OLED.text);
+    expect(rendered.heading.color, route.path + ' primary text').toBe(route.headingColor || OLED.text);
     await expect(page.locator('.mobile-nav')).toBeVisible();
 
     if (route.action) {

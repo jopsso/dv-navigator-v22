@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { useRouter } from 'next/navigation';
 import QuickPurchasePanel from '../components/QuickPurchasePanel';
+import PhotoCheckSheet from '../components/PhotoCheckSheet';
 import {
   PHOTO_MAX_BYTES,
   PHOTO_DV_REQUIREMENTS,
@@ -16,6 +17,7 @@ import { getDocumentVaultPhotoParticipants } from '../../lib/document-vault.mjs'
 import { clearPreparedPhotos, markPreparedPhoto, removePreparedPhoto } from '../../lib/preparation-plan.mjs';
 import './photo-workbench.css';
 import './family-photo.css';
+import './photo-check-sheet.css';
 
 let photoCheckerModulePromise = null;
 let photoCheckerModule = null;
@@ -608,6 +610,7 @@ export default function PhotoPage() {
   const [photoDownloadMessage, setPhotoDownloadMessage] = useState('');
   const [photoExportMeta, setPhotoExportMeta] = useState(null);
   const [photoExportMessage, setPhotoExportMessage] = useState('');
+  const [photoQuickSheetOpen, setPhotoQuickSheetOpen] = useState(false);
   const [photoExportBusy, setPhotoExportBusy] = useState(false);
   const photoExportRunRef = useRef(false);
   const cropDragRef = useRef(null);
@@ -724,7 +727,7 @@ export default function PhotoPage() {
     return () => URL.revokeObjectURL(photoExportUrl);
   }, [photoExportUrl]);
 
-  async function inspectPhoto(file, enableAdvancedModels = photoAdvancedAiEnabled) {
+  async function inspectPhoto(file, enableAdvancedModels = photoAdvancedAiEnabled, progressOverride = null) {
     if (!file || singleInspectionRef.current) return;
     singleInspectionRef.current = true;
     singlePhotoFileRef.current = file;
@@ -736,7 +739,11 @@ export default function PhotoPage() {
     setPhotoInspectionBusy(true);
     setPhotoAnalysisProgress({ stage: 'start', label: 'Подготавливаем локальный анализ', percent: 2 });
     try {
-      const inspection = await inspectBrowserPhotoFile(file, setPhotoAnalysisProgress, { enableAdvancedModels });
+      const reportProgress = (progress) => {
+        setPhotoAnalysisProgress(progress);
+        progressOverride?.(progress);
+      };
+      const inspection = await inspectBrowserPhotoFile(file, reportProgress, { enableAdvancedModels });
       setPhotoMeta({
         name: file.name || 'Фотография',
         size: file.size,
@@ -755,6 +762,7 @@ export default function PhotoPage() {
       setPhotoResult(inspection.technicalReport);
       setPhotoVisualReport(inspection.visualReport);
       setPhotoVisionMessage(inspection.note);
+      return inspection;
     } catch (error) {
       setPhotoMeta({ name: file.name || 'Фотография', size: file.size, type: file.type || 'не определён', formatLabel: 'Не определён', readable: false });
       setPhotoResult({
@@ -764,6 +772,7 @@ export default function PhotoPage() {
       });
       setPhotoVisualReport(photoCheckerModule ? evaluatePhotoVisual({ faceDetectionAvailable: false }) : null);
       setPhotoVisionMessage(error?.message || 'Не удалось обработать файл.');
+      return null;
     } finally {
       setPhotoInspectionBusy(false);
       setPhotoAnalysisProgress(null);
@@ -1229,9 +1238,9 @@ export default function PhotoPage() {
   }
 
   async function downloadDvPhoto({ share = false, blobOverride = null, purchaseConfirmed = false } = {}) {
-    if (!hasPhotoPassAccess && !purchaseConfirmed) { setPhotoDownloadMessage('Экспорт доступен в тарифе «1 Заявитель» или выше.'); return; }
+    if (!hasPhotoPassAccess && !purchaseConfirmed) { setPhotoDownloadMessage('Экспорт доступен после оплаты одного фото или в действующем тарифе.'); return false; }
     const blob = blobOverride || photoExportBlob;
-    if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return; }
+    if (!blob) { setPhotoDownloadMessage('Сначала сформируйте фотографию.'); return false; }
     const file = new File([blob], 'dv-photo-600x600.jpg', { type: 'image/jpeg', lastModified: Date.now() });
 
     try {
@@ -1262,15 +1271,15 @@ export default function PhotoPage() {
             : 'Выберите «Сохранить изображение» или «Сохранить в Файлы», чтобы сохранить готовый JPEG на устройство.',
         });
         setPhotoDownloadMessage(share
-          ? 'Меню отправки открыто. Выберите Telegram и чат «Избранное».'
+          ? 'Меню отправки открыто. Выберите Telegram и чат «Избранное». '
           : 'Системное меню открыто. Выберите «Сохранить изображение» или «Сохранить в Файлы».');
-        return;
+        return true;
       }
 
       // Do not send mobile users to a raw blob: page when the WebView cannot share files.
       if (isMobileDevice) {
         setPhotoDownloadMessage('Системное меню сохранения недоступно в этом WebView. Откройте DV Navigator в браузере устройства и повторите попытку.');
-        return;
+        return false;
       }
 
       const objectUrl = URL.createObjectURL(blob);
@@ -1283,14 +1292,16 @@ export default function PhotoPage() {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
       setPhotoDownloadMessage('Загрузка JPEG начата.');
+      return true;
     } catch (error) {
       setPhotoDownloadMessage(error?.name === 'AbortError'
         ? (share ? 'Отправка отменена.' : 'Сохранение отменено.')
         : 'Не удалось сохранить JPEG. Попробуйте ещё раз или отправьте файл себе в Telegram.');
+      return false;
     }
   }
 
-  async function exportDvPhoto({ purchaseConfirmed = false } = {}) {
+  async function exportDvPhoto({ purchaseConfirmed = false, skipProfileSlotClaim = false } = {}) {
     if (!hasPhotoPassAccess && !purchaseConfirmed) {
       setPhotoExportMessage('Формирование файла доступно в тарифе «1 Заявитель» или выше.');
       return null;
@@ -1306,9 +1317,11 @@ export default function PhotoPage() {
     setPhotoExportMeta(null);
 
     try {
-      const photoParticipants = getDocumentVaultPhotoParticipants();
-      const selectedParticipantIndex = photoParticipants.findIndex((person) => person.id === requestedPhotoParticipant?.id);
-      await claimPhotoProfileSlot(selectedParticipantIndex >= 0 ? selectedParticipantIndex : 0);
+      if (!skipProfileSlotClaim) {
+        const photoParticipants = getDocumentVaultPhotoParticipants();
+        const selectedParticipantIndex = photoParticipants.findIndex((person) => person.id === requestedPhotoParticipant?.id);
+        await claimPhotoProfileSlot(selectedParticipantIndex >= 0 ? selectedParticipantIndex : 0);
+      }
       if (!photoPreviewUrl || !photoMeta?.readable || !photoVisualReport?.landmarks) {
         throw new Error('Нужно распознать одно лицо.');
       }
@@ -1358,9 +1371,26 @@ export default function PhotoPage() {
       }
       const compressionRatio = outputAnalysis.technicalReport.compressionRatio
         || (outputAnalysis.decodedWidth * outputAnalysis.decodedHeight * 3) / outputBlob.size;
-      const nextPreviewUrl = URL.createObjectURL(outputBlob);
-      setPhotoExportBlob(outputBlob);
-      setPhotoExportUrl(nextPreviewUrl);
+      const oneTimeExport = Boolean(purchaseConfirmed && skipProfileSlotClaim);
+      if (!oneTimeExport) {
+        const nextPreviewUrl = URL.createObjectURL(outputBlob);
+        setPhotoExportBlob(outputBlob);
+        setPhotoExportUrl(nextPreviewUrl);
+        setPhotoExportMeta({
+          size: outputBlob.size,
+          quality: outputQuality,
+          width: 600,
+          height: 600,
+          compressionRatio,
+          technicalReport: outputAnalysis.technicalReport,
+          visualReport: outputAnalysis.visualReport,
+          analysisMode: outputAnalysis.analysisMode,
+          cropMetrics: getPreparedPhotoCropMetrics(outputAnalysis.visualReport),
+          colorSpaceObserved,
+          requirementsVersion: PHOTO_DV_REQUIREMENTS.version,
+          requirementsVerifiedOn: PHOTO_DV_REQUIREMENTS.verifiedOn,
+        });
+      }
       markPreparedPhoto({
         participantId: 'applicant',
         displayName: '',
@@ -1369,20 +1399,6 @@ export default function PhotoPage() {
         height: 600,
         sizeBytes: outputBlob.size,
         preparedAt: Date.now(),
-      });
-      setPhotoExportMeta({
-        size: outputBlob.size,
-        quality: outputQuality,
-        width: 600,
-        height: 600,
-        compressionRatio,
-        technicalReport: outputAnalysis.technicalReport,
-        visualReport: outputAnalysis.visualReport,
-        analysisMode: outputAnalysis.analysisMode,
-        cropMetrics: getPreparedPhotoCropMetrics(outputAnalysis.visualReport),
-        colorSpaceObserved,
-        requirementsVersion: PHOTO_DV_REQUIREMENTS.version,
-        requirementsVerifiedOn: PHOTO_DV_REQUIREMENTS.verifiedOn,
       });
       setPhotoExportMessage('');
       return outputBlob;
@@ -1461,10 +1477,12 @@ export default function PhotoPage() {
             : 'Исходный файл соответствует основным техническим параметрам.';
 
   return (
+<>
 <div className="fullscreen-wizard service-workspace service-workspace--photo photo-workspace">
   <div className="wizard-header-native service-page-heading photo-page-heading">
     <div className="photo-page-title-row">
       <h2>Проверка фото</h2>
+      <button type="button" className="photo-check-open-trigger" onClick={() => setPhotoQuickSheetOpen(true)}>{hasPhotoPassAccess ? 'Photo Check' : 'Photo Check · 149 ⭐'}</button>
       <details className="photo-result-settings photo-page-settings">
         <summary
           className="photo-result-settings-trigger"
@@ -2125,37 +2143,12 @@ export default function PhotoPage() {
                     </section>}
 
                     {!photoExportUrl && <section className="photo-result-purchase" id="photo-purchase-card" aria-labelledby="photo-result-purchase-title">
-                      <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Итоговый файл будет приведён к цифровым требованиям.</p></div></div>
-                      <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · до 240 КБ · сжатие не выше 20:1</span></div>
-                      {(!hasPhotoPassAccess || (!isTelegramMiniApp && !hasPremiumAccess)) && (
-                        isTelegramMiniApp ? (
-                          <>
-                            <button
-                              type="button"
-                              className="photo-result-purchase-export dv-photo-paywall-trigger"
-                              onClick={() => {
-                                const opened = openMainPaywall({
-                                  trigger: 'photo_export',
-                                  onPaid: async () => {
-                                    const preparedBlob = await exportDvPhoto({ purchaseConfirmed: true });
-                                    if (preparedBlob) await downloadDvPhoto({ blobOverride: preparedBlob, purchaseConfirmed: true });
-                                  },
-                                });
-                                if (!opened) setPhotoExportMessage('Откройте Mini App через Telegram, чтобы продолжить.');
-                              }}
-                            >
-                              <Icon name="lock" size={15} /> Скачать готовое фото 600×600 JPEG
-                            </button>
-                            <p className="dv-photo-paywall-caption">Обрезка под стандарт DV, сжатие до 240 КБ и удаление метаданных</p>
-                          </>
-                        ) : (
-                          <QuickPurchasePanel title="Доступ к подготовке фото" description="Разовая оплата через Telegram Stars · без автопродления." products={[
-                            ...(!hasPhotoPassAccess ? [{productKey:'photo_pass_7d',title:'Одно готовое фото',description:'1 фото · 7 дней доступа',price:129,buttonLabel:'Подготовить файл · 129 ★'}] : []),
-                            ...(!hasPremiumAccess ? [{productKey:'premium_30d',title:'Семейный доступ',description:'До 8 фото · все разделы на 30 дней',price:399,buttonLabel:'Открыть семейный доступ · 399 ★',featured:true}] : [])
-                          ]}/>
-                        )
-                      )}
-                      {hasPhotoPassAccess && <button type="button" className="photo-result-purchase-export" onClick={exportDvPhoto} disabled={photoExportBusy || !photoVisualReport?.landmarks || photoMeta.width < 600 || photoMeta.height < 600}>{photoExportBusy ? 'Формируем файл…' : 'Скачать JPEG 600×600'}</button>}
+                      <div className="photo-result-purchase-heading"><div><h3 id="photo-result-purchase-title">Подготовить файл для DV</h3><p>Один готовый JPEG без изменения внешности и фона.</p></div></div>
+                      <div className="photo-result-output-spec"><Icon name="file" size={18}/><span><strong>JPEG 600 × 600 px</strong> · строго до 240 КБ</span></div>
+                      <button type="button" className="photo-result-purchase-export" onClick={() => setPhotoQuickSheetOpen(true)}>
+                        <Icon name="lock" size={15}/> {hasPhotoPassAccess ? 'Подготовить файл' : 'Проверить и подготовить · 149 ⭐'}
+                      </button>
+                      <p className="dv-photo-paywall-caption">Разовая покупка · один экспорт. Кадрирование, JPEG-конвертация и сжатие; без ретуши и замены фона.</p>
                     </section>}
                   </div>
                   {photoExportUrl && photoExportMeta && <>
@@ -2227,13 +2220,8 @@ export default function PhotoPage() {
       <button type="button" className="photo-export-sticky-share" aria-label="Отправить себе в Telegram" onClick={() => downloadDvPhoto({ share: true })}>Telegram</button>
       <button className="btn-primary photo-export-sticky-save" type="button" onClick={() => downloadDvPhoto()}>Сохранить JPEG</button>
     </>
-  ) : !photoPurchaseInView && <button className="btn-primary" type="button" onClick={() => {
-    if (hasPhotoPassAccess) { exportDvPhoto(); return; }
-    const target = document.getElementById("photo-purchase-card");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target?.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"center"});
-  }} disabled={photoExportBusy || (hasPhotoPassAccess && (!photoVisualReport?.landmarks || photoMeta.width<600 || photoMeta.height<600))}>
-    {photoExportBusy ? "Формируем…" : hasPhotoPassAccess ? "Подготовить файл" : "Подготовить файл · 129 ★"}
+  ) : !photoPurchaseInView && <button className="btn-primary" type="button" onClick={() => setPhotoQuickSheetOpen(true)} disabled={photoExportBusy}>
+    {photoExportBusy ? "Формируем…" : hasPhotoPassAccess ? "Подготовить файл" : "Подготовить файл · 149 ⭐"}
   </button>}
 </div>}
 {photoMeta && !(photoMode === "single" && photoVisualReport) && <div className="bottom-action-bar">
@@ -2245,5 +2233,24 @@ export default function PhotoPage() {
   )}
 </div>}
           </div>
+          <PhotoCheckSheet
+            isOpen={photoQuickSheetOpen}
+            onClose={() => setPhotoQuickSheetOpen(false)}
+            initialFile={singlePhotoFileRef.current}
+            initialInspection={photoMeta && photoPreviewUrl ? {
+              objectUrl: photoPreviewUrl,
+              width: photoMeta.width,
+              height: photoMeta.height,
+              assessment: { format: photoMeta.format, formatLabel: photoMeta.formatLabel },
+              technicalReport: photoResult,
+              visualReport: photoVisualReport,
+              note: photoVisionMessage,
+            } : null}
+            onAnalyze={(selectedFile, onProgress) => inspectPhoto(selectedFile, photoAdvancedAiEnabled, onProgress)}
+            onExport={({ purchaseConfirmed, skipProfileSlotClaim }) => exportDvPhoto({ purchaseConfirmed, skipProfileSlotClaim })}
+            onDeliver={(blob, purchaseConfirmed) => downloadDvPhoto({ blobOverride: blob, purchaseConfirmed })}
+            hasExistingAccess={hasPhotoPassAccess}
+          />
+</>
   );
 }
