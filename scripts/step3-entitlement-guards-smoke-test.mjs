@@ -77,7 +77,7 @@ check('Agency photo batching scales to the current purchased profile capacity', 
   assert.match(photo, /maxPhotoBatchSize = isTelegramMiniApp && currentPlanId === 'agency_pack_25'/);
   assert.match(photo, /agencyEntitlement\?\.max_profiles/);
   assert.match(photo, /openAgencyPaywall/);
-  assert.match(photo, /Докупить пакет 25 мест · 2 499 ⭐/);
+  assert.doesNotMatch(photo, /Докупить пакет 25 мест · 2 499 ⭐/, 'the removed Photo Workbench CTA is not rendered inside the new Photo Check engine');
 });
 
 const paywall = read('app/components/PaywallSheetHost.js');
