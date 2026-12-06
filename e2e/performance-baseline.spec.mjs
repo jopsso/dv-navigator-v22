@@ -4,7 +4,7 @@ const routes = [
   { name: 'Home', path: '/' },
   { name: 'Library', path: '/library' },
   { name: 'Documents', path: '/documents' },
-  { name: 'Photo', path: '/photo' },
+  { name: 'Photo Check', path: '/?open=photo-check' },
   { name: 'Profile', path: '/profile' },
 ];
 
