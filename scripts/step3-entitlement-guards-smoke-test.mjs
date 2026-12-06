@@ -62,12 +62,14 @@ check('Library catalogue and detail endpoints use plan-aware access helpers', ()
   assert.match(guideDetail, /getGuideForPlan/);
 });
 
-const photo = read('app/photo/page.js');
+const photo = read('app/components/PhotoCheckEngine.jsx');
+const photoSheet = read('app/components/PhotoCheckSheet.jsx');
 check('Photo Check uses the new one-time export entry while existing plan exports keep profile-slot claims', () => {
   assert.match(photo, /claimPhotoProfileSlot/);
   assert.match(photo, /\/api\/profiles\/claim-slot/);
   assert.match(photo, /Photo Check/);
-  assert.match(photo, /Photo Check · 149 ⭐/);
+  assert.match(photo, /PhotoCheckSheet/);
+  assert.match(photoSheet, /Разблокировать экспорт · 149 ⭐/);
   assert.match(photo, /if \(!skipProfileSlotClaim\)/);
   assert.match(photo, /selectedParticipantIndex/);
 });
