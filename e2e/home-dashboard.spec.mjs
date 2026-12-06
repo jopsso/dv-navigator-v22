@@ -1,23 +1,26 @@
 import { test, expect } from '@playwright/test';
 
-test('DV-2027 command center shows live status, five-step readiness and Telegram alert control', async ({ page }) => {
+test('Splash-Onboarding automatically opens the DV-2027 Readiness Dashboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
+  await expect(page.locator('.dv-splash')).toBeVisible();
+  await expect(page.locator('.dv-splash')).toContainText('DV Navigator');
+  await expect(page.locator('.dv-splash-loader')).toBeVisible();
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('heading', { name: 'DV Navigator', exact: true })).toBeVisible();
-  await expect(page.locator('.lg-plan-pill')).toBeVisible();
   await expect(page.locator('.lg-cycle-badge')).toHaveText('DV-2027');
   await expect(page.locator('.lg-island')).toBeVisible();
   await expect(page.locator('.lg-readiness-dock')).toBeVisible();
   await expect(page.locator('.lg-readiness-trigger')).toContainText('Готовность заявки');
-  await expect(page.locator('.lg-readiness-trigger')).toContainText('Этап');
   await expect(page.locator('.lg-next-pill')).toBeVisible();
-  await expect(page.locator('.lg-island-alert-btn')).toBeVisible();
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
 });
 
-test('Home Liquid Glass tools, one contextual offer, three news cards and safe-area navigation', async ({ page }) => {
+test('FOMO dashboard keeps the two service cards, family offer and news rail without legacy navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
 
   await expect(page.locator('.lg-studio-cta')).toBeVisible();
   await expect(page.locator('.lg-bento-card').filter({ hasText: 'Допуск к лотерее' })).toBeVisible();
@@ -27,23 +30,41 @@ test('Home Liquid Glass tools, one contextual offer, three news cards and safe-a
   await expect(page.locator('.lg-news-card')).toHaveCount(3);
   await expect(page.locator('.lg-disclaimer')).toContainText('не связан с Госдепартаментом США');
   await expect(page.locator('.apple-home-header, .ios-app-grid, .home-command-brand, .home-cycle-card')).toHaveCount(0);
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
 
-  const layout = await page.locator('.native-app-shell .mobile-nav').evaluate(element => ({
-    position: getComputedStyle(element).position,
-    bottom: parseFloat(getComputedStyle(element).bottom),
-    width: element.getBoundingClientRect().width,
+  const layout = await page.evaluate(() => ({
     viewportWidth: window.innerWidth,
     scrollWidth: document.documentElement.scrollWidth,
+    shellWidth: document.querySelector('.single-page-shell').getBoundingClientRect().width,
+    contentWidth: document.querySelector('.single-page-home-content').getBoundingClientRect().width,
   }));
-  expect(layout.position).toBe('fixed');
-  expect(layout.bottom).toBeGreaterThanOrEqual(12);
-  expect(layout.width).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.contentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.shellWidth).toBe(layout.viewportWidth);
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+});
+
+test('Photo Check card opens the live PhotoCheckSheet in-place without changing the route', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+
+  await page.locator('.lg-studio-cta').click();
+  const dialog = page.getByRole('dialog', { name: 'Photo Check' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Проверка и подготовка одного фото для анкеты DV');
+  await expect(dialog.getByRole('button', { name: 'Выбрать фотографию' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
+
+  await dialog.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.lg-home')).toBeVisible();
 });
 
 test('Liquid Glass typography stays readable at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
   await page.evaluate(() => document.fonts.ready.then(() => true));
 
   const display = await page.locator('.lg-title').evaluate(element => {
@@ -93,9 +114,11 @@ test('Liquid Glass typography stays readable at 375px', async ({ page }) => {
   expect(pageWidth.content).toBeLessThanOrEqual(pageWidth.viewport);
 });
 
-test('Home next action opens Eligibility when the checklist is initially empty', async ({ page }) => {
+test('Home next action opens Eligibility without restoring the legacy menu', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
   await page.locator('.lg-next-pill').click();
   await expect(page).toHaveURL(/\/eligibility$/);
   await expect(page.getByRole('heading', { name: 'Допуск к лотерее' })).toBeVisible();
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
 });
