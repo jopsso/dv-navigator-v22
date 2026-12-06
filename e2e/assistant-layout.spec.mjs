@@ -4,7 +4,6 @@ test('AI assistant keeps the first-screen chat layout compact and readable', asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/assistant');
 
-  await expect(page.getByRole('link', { name: 'Сервисы' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'AI-помощник', exact: true })).toBeVisible();
   await expect(page.locator('.dv-assistant-cycle-control')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Почему сейчас DV-2027, а не DV-2028/ })).toBeVisible();
@@ -29,7 +28,9 @@ test('AI assistant keeps the first-screen chat layout compact and readable', asy
       inputHeight: composerInput.getBoundingClientRect().height,
       thirdStarterBottom: thirdStarter.getBoundingClientRect().bottom,
       composerTop: composer.getBoundingClientRect().top,
-      navTop: nav.getBoundingClientRect().top,
+      navPresent: Boolean(nav),
+      viewportHeight: window.innerHeight,
+      composerBottom: composer.getBoundingClientRect().bottom,
       contentHeight: document.querySelector('.content-wrap').getBoundingClientRect().height,
     };
   });
@@ -39,22 +40,22 @@ test('AI assistant keeps the first-screen chat layout compact and readable', asy
   expect(layout.inputHeight).toBeGreaterThanOrEqual(40);
   expect(layout.inputHeight).toBeLessThanOrEqual(41);
   expect(layout.thirdStarterBottom).toBeLessThan(layout.composerTop);
-  expect(layout.composerTop).toBeLessThan(layout.navTop);
+  expect(layout.navPresent).toBe(false);
+  expect(layout.composerBottom).toBeLessThanOrEqual(layout.viewportHeight);
   expect(layout.contentHeight).toBeGreaterThan(600);
 });
 
-test('AI assistant hides the mobile tab bar while the keyboard viewport is active', async ({ page }) => {
+test('AI assistant has no legacy bottom tab bar, including while the keyboard viewport is active', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/assistant');
 
   const shell = page.locator('.assistant-app-shell');
   const mobileNav = page.locator('.mobile-nav');
   const input = page.locator('.dv-assistant-composer textarea');
-  await expect(mobileNav).toBeVisible();
-
+  await expect(mobileNav).toHaveCount(0);
+  await expect(input).toBeVisible();
   await shell.evaluate(element => element.setAttribute('data-keyboard-open', 'true'));
-  await expect(mobileNav).toBeHidden();
-
+  await expect(input).toBeVisible();
   await shell.evaluate(element => element.removeAttribute('data-keyboard-open'));
-  await expect(mobileNav).toBeVisible();
+  await expect(mobileNav).toHaveCount(0);
 });
