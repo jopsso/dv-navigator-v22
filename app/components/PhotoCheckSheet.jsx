@@ -447,7 +447,7 @@ export default function PhotoCheckSheet({
         <div className="photo-check-sheet-grabber" aria-hidden="true" />
         <header className="photo-check-sheet-header">
           <div>
-            <span className="photo-check-sheet-eyebrow">DV NAVIGATOR · PHOTO WORKBENCH</span>
+            <span className="photo-check-sheet-eyebrow">DV NAVIGATOR · PHOTO CHECK</span>
             <h2 id="photo-check-sheet-title">Photo Check</h2>
             <p>Проверка и подготовка одного фото для анкеты DV</p>
           </div>
