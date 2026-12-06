@@ -73,7 +73,17 @@ export default function NativeShell({ children, hideNavigation = false }) {
       <>
         <div className={shellClassName + ' single-page-shell'}>
           <main className="main-area single-page-main">
-            <div className={singlePageContentClassName}>{children}</div>
+            <div className={singlePageContentClassName}>
+              {currentRoute ? (
+                <div className="single-page-backbar">
+                  <button type="button" onClick={() => router.replace('/')} aria-label="Вернуться на Readiness Dashboard">
+                    <span aria-hidden="true">←</span>
+                    <span>На дашборд</span>
+                  </button>
+                </div>
+              ) : null}
+              {children}
+            </div>
           </main>
         </div>
         {paywallRequest ? <PaywallSheetHost /> : null}
