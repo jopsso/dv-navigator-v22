@@ -882,7 +882,7 @@ assert.match(homePageSource, /import ReadinessDashboard/,
   'the root renders the new Tailwind readiness dashboard');
 assert.match(homeDashboardSource, /data-testid="photo-check-open"/,
   'the new dashboard exposes the Photo Check entry point');
-assert.match(homeDashboardSource, /openRoute\("\\/photo"\)/,
+assert.ok(homeDashboardSource.includes('openRoute("/photo")'),
   'the dashboard routes the Photo Check CTA through the live engine');
 assert.match(homePageSource, /searchParams\.get\('open'\) !== 'photo-check'/,
   'legacy deep links can open Photo Check after the splash completes');
