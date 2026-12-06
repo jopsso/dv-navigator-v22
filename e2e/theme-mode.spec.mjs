@@ -19,7 +19,7 @@ async function setDarkThemeAfterBootstrap(page) {
 }
 
 const publicRoutes = [
-  { path: '/', surface: '.lg-hero-pass', surfaceColor: 'rgba(28, 31, 41, 0.72)', canvasColor: 'rgb(9, 11, 16)', heading: '.lg-studio-title', headingColor: 'rgb(248, 250, 252)' },
+  { path: '/', surface: '.lg-hero-pass', surfaceColor: 'rgba(28, 31, 41, 0.72)', canvasColor: 'rgb(0, 0, 0)', heading: '.lg-studio-title', headingColor: 'rgb(248, 250, 252)' },
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
   { path: '/preparation', surface: '.pp-progress-card', heading: '.pp-header h1' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
