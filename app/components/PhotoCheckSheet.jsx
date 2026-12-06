@@ -5,6 +5,7 @@ import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { cancelPendingStarsOrder } from '../../lib/stars-payments-client.mjs';
 
 const MIN_SCAN_MS = 2800;
+const PAYMENTS_UI_ENABLED = process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true';
 const SCAN_MESSAGES = [
   'Проверяем исходный файл и его формат',
   'Анализируем положение лица и композицию',
@@ -284,6 +285,10 @@ export default function PhotoCheckSheet({
 
   async function buySingleExport() {
     if (busy) return;
+    if (!PAYMENTS_UI_ENABLED) {
+      setError('Оплата временно отключена до завершения проверки Telegram Stars.');
+      return;
+    }
     if (!isTelegramMiniApp || !window.Telegram?.WebApp?.openInvoice) {
       setError('Оплата доступна при открытии DV Navigator внутри Telegram.');
       return;
@@ -541,10 +546,11 @@ export default function PhotoCheckSheet({
                     <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} />
                     <span>Я принимаю <a href="/terms" target="_blank" rel="noreferrer">условия цифрового продукта</a>. Это разовая покупка без автопродления.</span>
                   </label>
-                  <button type="button" className="photo-check-primary" disabled={!canExport || !termsAccepted || busy} onClick={() => void buySingleExport()}>
-                    {busy ? 'Открываем оплату…' : 'Разблокировать экспорт · 149 ⭐'}
+                  <button type="button" className="photo-check-primary" disabled={!PAYMENTS_UI_ENABLED || !canExport || !termsAccepted || busy} onClick={() => void buySingleExport()}>
+                    {busy ? 'Открываем оплату…' : PAYMENTS_UI_ENABLED ? 'Разблокировать экспорт · 149 ⭐' : 'Оплата временно отключена'}
                   </button>
                   <span className="photo-check-muted">Один готовый JPEG · один экспорт · 149 Telegram Stars</span>
+                  {!PAYMENTS_UI_ENABLED && <p className="photo-check-validation-note">Покупка станет доступна после проверки полного платёжного сценария Telegram Stars.</p>}
                 </>
               )}
               {availableCreditOrderId && !hasExistingAccess && (
