@@ -1,5 +1,4 @@
-/* Single-page Telegram Mini App shell.
-   Keep the NativeShell scroll container; only remove its old navigation chrome. */
+/* Single-page Telegram Mini App shell for the Tailwind dashboard and internal routes. */
 .single-page-shell {
   display: flex;
   width: 100%;
@@ -80,7 +79,7 @@
   margin: -1px 0 12px;
   padding: 4px 0 7px;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--lg-canvas-bg, #f4f6fa) 70%, transparent);
+  background: linear-gradient(180deg, #f4f6fa 70%, transparent);
 }
 .single-page-shell .single-page-backbar button {
   display: inline-flex;
