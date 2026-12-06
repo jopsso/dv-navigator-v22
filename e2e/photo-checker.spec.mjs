@@ -125,7 +125,7 @@ test('Photo Checker trusts file signatures and keeps diagnostics behind the deta
   await expect(page.locator('.photo-result-checklist > .photo-result-checklist-rows > .photo-result-manual-row')).toHaveCount(4);
   await expect(page.locator('.photo-result-action-count')).toHaveText('0/4');
   await expect(page.locator('.photo-result-more-checks > summary')).toContainText('Все требования к внешнему виду (6)');
-  await expect(page.locator('.photo-result-purchase')).toContainText('Подготовить файл · 129 ★');
+  await expect(page.locator('.photo-result-purchase')).toContainText('Проверить и подготовить · 149 ⭐');
   checkpoint('result assertions passed');
 
   await expect(page.locator('.photo-result-overview .photo-result-settings')).toHaveCount(0);
