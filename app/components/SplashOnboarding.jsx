@@ -1,47 +1,39 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Check, Globe2, GraduationCap, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
 import { COUNTRIES } from '../../lib/countries.mjs';
-import './splash-onboarding.css';
 
-const EDUCATION_LEVELS = ['Secondary school completed','Vocational / technical education','Some college / university','Bachelor’s degree','Master’s degree','Doctoral degree','Other','I may qualify through work experience'];
-
-function Glyph({ type }) {
-  const paths = {
-    globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></>,
-    cap: <><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6"/></>,
-    shield: <><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></>,
-    spark: <><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></>,
-  };
-  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[type]}</svg>;
-}
+const EDUCATION_LEVELS = ['Среднее образование','Профессиональное / техническое образование','Незаконченное высшее образование','Степень бакалавра','Степень магистра','Докторская степень','Другое','Возможно, подхожу по опыту работы'];
+const STEPS = [
+  { title: 'Страна рождения', caption: 'Это отправная точка для проверки правил участия.', icon: Globe2 },
+  { title: 'Образование', caption: 'Укажите наивысший завершённый уровень образования.', icon: GraduationCap },
+  { title: 'Паспорт', caption: 'Подтвердите только наличие действующего паспорта.', icon: ShieldCheck },
+];
 
 export default function SplashOnboarding({ onComplete }) {
   const { session } = useGlobal();
   const completeRef = useRef(onComplete);
-  const [screen, setScreen] = useState('splash');
-  const [step, setStep] = useState(0);
-  const [countryOfBirth, setCountryOfBirth] = useState('');
-  const [educationLevel, setEducationLevel] = useState('');
-  const [hasValidPassport, setHasValidPassport] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [screen,setScreen] = useState('splash');
+  const [step,setStep] = useState(0);
+  const [countryOfBirth,setCountryOfBirth] = useState('');
+  const [educationLevel,setEducationLevel] = useState('');
+  const [hasValidPassport,setHasValidPassport] = useState(false);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState('');
   completeRef.current = onComplete;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setScreen('form'), 1350);
+    const timer = window.setTimeout(() => setScreen('form'), 900);
     return () => window.clearTimeout(timer);
   }, []);
 
   const canContinue = step === 0 ? Boolean(countryOfBirth) : step === 1 ? Boolean(educationLevel) : true;
-  const next = () => {
-    if (!canContinue) return;
-    triggerHaptic();
-    setError('');
-    setStep(value => Math.min(2, value + 1));
-  };
+  const CurrentIcon = STEPS[step].icon;
+  const back = () => { triggerHaptic(); setError(''); setStep(v => Math.max(0,v-1)); };
+  const next = () => { if (!canContinue) return; triggerHaptic(); setError(''); setStep(v => Math.min(2,v+1)); };
 
   const submit = async () => {
     if (!canContinue || saving) return;
@@ -50,101 +42,85 @@ export default function SplashOnboarding({ onComplete }) {
       setError('Не удалось подтвердить вход через Telegram. Закройте Mini App и откройте его заново.');
       return;
     }
-    setSaving(true);
-    setError('');
-    setScreen('analysis');
-    triggerHaptic();
+    setSaving(true); setError(''); setScreen('analysis'); triggerHaptic();
     const profile = { countryOfBirth, educationLevel, hasValidPassport };
     try {
       const now = new Date().toISOString();
       const { error: saveError } = await supabase.from('user_profiles').upsert({
-        id: userId,
-        country_of_birth: countryOfBirth,
-        education_level: educationLevel,
-        has_valid_passport: hasValidPassport,
-        onboarding_completed_at: now,
-        updated_at: now,
-      }, { onConflict: 'id' });
+        id:userId, country_of_birth:countryOfBirth, education_level:educationLevel,
+        has_valid_passport:hasValidPassport, onboarding_completed_at:now, updated_at:now,
+      }, { onConflict:'id' });
       if (saveError) throw saveError;
       completeRef.current?.(profile);
     } catch (reason) {
       setScreen('form');
       setError(reason?.message || 'Не удалось сохранить профиль. Проверьте соединение и повторите попытку.');
-    } finally {
-      setSaving(false);
-    }
+    } finally { setSaving(false); }
   };
 
   return (
-    <main className="dv-onboarding" aria-label="DV Navigator onboarding">
-      <div className="dv-onboarding-glow dv-onboarding-glow-a" />
-      <div className="dv-onboarding-glow dv-onboarding-glow-b" />
-      {screen === 'splash' && <section className="dv-onboarding-splash">
-        <div className="dv-onboarding-logo"><Glyph type="spark" /></div>
-        <p className="dv-onboarding-eyebrow">DV NAVIGATOR</p>
-        <h1>DV-2027: New Rules.<br/><span>Are you ready?</span></h1>
-        <div className="dv-onboarding-loading"><i /></div>
-        <p className="dv-onboarding-caption">A quick profile setup · about 15 seconds</p>
-      </section>}
-      {screen === 'form' && <section className="dv-onboarding-form">
-        <header className="dv-onboarding-top">
-          <div><p className="dv-onboarding-eyebrow">DV NAVIGATOR</p><p className="dv-onboarding-subhead">Let’s prepare your profile</p></div>
-          <span className="dv-onboarding-counter">{String(step + 1).padStart(2,'0')} / 03</span>
-        </header>
-        <div className="dv-onboarding-progress" aria-label={'Step ' + (step + 1) + ' of 3'}>
-          {[0,1,2].map(item => <i key={item} className={item <= step ? 'is-active' : ''} />)}
-        </div>
-        <div className="dv-onboarding-card">
-          {step === 0 && <>
-            <div className="dv-onboarding-icon blue"><Glyph type="globe" /></div>
-            <h2>Country of Birth</h2>
-            <p className="dv-onboarding-description">Choose the country where you were born. This is a starting point, not an eligibility decision.</p>
-            <label htmlFor="dv-onboarding-country">COUNTRY</label>
-            <select id="dv-onboarding-country" value={countryOfBirth} onChange={event => setCountryOfBirth(event.target.value)}>
-              <option value="">Select your country</option>
-              {COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.label}</option>)}
-              <option value="ZZ">Other / not listed</option>
-            </select>
-            <p className="dv-onboarding-note">DV chargeability rules may include special cases involving a spouse or parents.</p>
-          </>}
-          {step === 1 && <>
-            <div className="dv-onboarding-icon violet"><Glyph type="cap" /></div>
-            <h2>Education Level</h2>
-            <p className="dv-onboarding-description">Select your highest completed level. Some applicants may qualify through qualifying work experience instead.</p>
-            <label htmlFor="dv-onboarding-education">HIGHEST COMPLETED LEVEL</label>
-            <select id="dv-onboarding-education" value={educationLevel} onChange={event => setEducationLevel(event.target.value)}>
-              <option value="">Choose education level</option>
-              {EDUCATION_LEVELS.map(level => <option key={level} value={level}>{level}</option>)}
-            </select>
-            <p className="dv-onboarding-note">This answer is saved as profile information. It is not a legal eligibility assessment.</p>
-          </>}
-          {step === 2 && <>
-            <div className="dv-onboarding-icon green"><Glyph type="shield" /></div>
-            <h2>Passport Readiness</h2>
-            <p className="dv-onboarding-description">Do you currently have a valid, unexpired passport?</p>
-            <button type="button" className={'dv-onboarding-passport' + (hasValidPassport ? ' is-selected' : '')} onClick={() => setHasValidPassport(value => !value)} aria-pressed={hasValidPassport}>
-              <span className="dv-onboarding-check">{hasValidPassport ? '✓' : ''}</span>
-              <span><strong>I have a valid, unexpired passport</strong><small>I can provide the required passport details and page scan when needed.</small></span>
-            </button>
-            <p className="dv-onboarding-note">This is a self-reported readiness prompt. Limited exemptions may apply; this step does not assess them.</p>
-          </>}
-          {error && <p className="dv-onboarding-error" role="alert">{error}</p>}
-          <div className="dv-onboarding-actions">
-            {step > 0 && <button type="button" className="dv-onboarding-back" onClick={() => {setError('');setStep(value => Math.max(0,value-1));}}>Back</button>}
-            <button type="button" className="dv-onboarding-next" disabled={!canContinue || saving} onClick={step === 2 ? submit : next}>
-              {step === 2 ? (saving ? 'Saving profile…' : 'Analyze My Profile') : 'Next'} <span>→</span>
-            </button>
+    <main className="relative grid min-h-[100svh] place-items-center overflow-hidden bg-[#081426] px-4 py-[max(24px,env(safe-area-inset-top))] text-slate-950">
+      <div className="pointer-events-none absolute -left-36 -top-28 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-36 -right-32 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl" />
+      <AnimatePresence mode="wait" initial={false}>
+        {screen === 'splash' && <motion.section key="splash" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,scale:.98}} className="relative z-10 flex w-full max-w-sm flex-col items-center text-center text-white">
+          <div className="mb-7 grid h-[82px] w-[82px] place-items-center rounded-[26px] border border-blue-100/25 bg-gradient-to-br from-blue-400/20 to-cyan-300/10 text-cyan-100 shadow-[0_22px_65px_rgba(0,0,0,.32)]"><Sparkles className="h-9 w-9"/></div>
+          <p className="text-[10px] font-bold uppercase tracking-[.25em] text-cyan-200/75">DV NAVIGATOR</p>
+          <h1 className="mt-4 text-[34px] font-semibold leading-[1.12] tracking-[-.055em] sm:text-[38px]">Ваша подготовка<br/><span className="bg-gradient-to-r from-cyan-200 via-blue-200 to-violet-200 bg-clip-text text-transparent">начинается здесь</span></h1>
+          <div className="mt-9 h-1 w-32 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full w-1/3 rounded-full bg-gradient-to-r from-cyan-300 to-blue-400" animate={{x:['-100%','300%']}} transition={{duration:1.2,repeat:Infinity,ease:'easeInOut'}}/></div>
+          <p className="mt-4 text-xs text-slate-400">Настраиваем рабочее пространство</p>
+        </motion.section>}
+
+        {screen === 'form' && <motion.section key="form" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,scale:.985}} className="relative z-10 w-full max-w-[460px]">
+          <header className="mb-5 flex items-center justify-between gap-3 px-1 text-white">
+            <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/75">DV NAVIGATOR</p><p className="mt-1 text-sm text-slate-300">Настройка вашего профиля</p></div>
+            <span className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-[11px] font-semibold text-slate-200">{String(step+1).padStart(2,'0')} / 03</span>
+          </header>
+          <div className="mb-3 flex gap-2" aria-label={`Шаг ${step+1} из 3`}>{[0,1,2].map(n=><span key={n} className={`h-1.5 flex-1 rounded-full ${n<=step?'bg-gradient-to-r from-cyan-300 to-blue-400':'bg-white/15'}`}/>)}</div>
+          <div className="rounded-[28px] border border-white/70 bg-white p-5 shadow-[0_28px_90px_rgba(0,0,0,.28)] sm:p-7">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={step} initial={{opacity:0,x:12}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-8}} transition={{duration:.2}}>
+                <div className={`mb-5 grid h-12 w-12 place-items-center rounded-2xl ${step===0?'bg-blue-50 text-blue-700':step===1?'bg-violet-50 text-violet-700':'bg-emerald-50 text-emerald-700'}`}><CurrentIcon className="h-6 w-6"/></div>
+                <h2 className="text-[25px] font-semibold tracking-[-.045em] text-slate-950">{STEPS[step].title}</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-500">{STEPS[step].caption}</p>
+                {step===0 && <>
+                  <label htmlFor="dv-onboarding-country" className="mt-7 block text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Страна рождения</label>
+                  <select id="dv-onboarding-country" value={countryOfBirth} onChange={e=>setCountryOfBirth(e.target.value)} className="mt-2 h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100">
+                    <option value="">Выберите страну</option>{COUNTRIES.map(c=><option key={c.code} value={c.code}>{c.label}</option>)}<option value="ZZ">Другая / нет в списке</option>
+                  </select>
+                  <p className="mt-3 text-xs leading-5 text-slate-400">В отдельных случаях страна участия определяется через супруга или родителей.</p>
+                </>}
+                {step===1 && <>
+                  <label htmlFor="dv-onboarding-education" className="mt-7 block text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Наивысший завершённый уровень</label>
+                  <select id="dv-onboarding-education" value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} className="mt-2 h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100">
+                    <option value="">Выберите уровень</option>{EDUCATION_LEVELS.map(v=><option key={v} value={v}>{v}</option>)}
+                  </select>
+                  <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">Ответ сохраняется в профиле. Это не юридическое заключение о праве на участие.</p>
+                </>}
+                {step===2 && <>
+                  <button type="button" onClick={()=>setHasValidPassport(v=>!v)} aria-pressed={hasValidPassport} className={`mt-7 flex w-full items-start gap-3 rounded-2xl border p-4 text-left ${hasValidPassport?'border-blue-300 bg-blue-50':'border-slate-200 bg-slate-50'}`}>
+                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border ${hasValidPassport?'border-blue-600 bg-blue-600 text-white':'border-slate-300 bg-white'}`}>{hasValidPassport&&<Check className="h-3.5 w-3.5" strokeWidth={3}/>}</span>
+                    <span><strong className="block text-sm font-semibold text-slate-900">У меня есть действующий паспорт</strong><small className="mt-1 block text-xs leading-5 text-slate-500">Подтверждаю только наличие действующего документа.</small></span>
+                  </button>
+                  <div className="mt-4 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900"><BookOpenCheck className="mt-0.5 h-4 w-4 shrink-0"/><p>Не указывайте номер паспорта и не загружайте сканы на этом этапе. Возможные исключения оцениваются отдельно.</p></div>
+                </>}
+              </motion.div>
+            </AnimatePresence>
+            {error&&<p className="mt-4 rounded-xl bg-rose-50 px-3 py-2.5 text-xs leading-5 text-rose-700" role="alert">{error}</p>}
+            <div className="mt-7 flex items-center gap-3">
+              {step>0&&<button type="button" onClick={back} className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-slate-200 text-slate-600" aria-label="Назад"><ArrowLeft className="h-5 w-5"/></button>}
+              <button type="button" disabled={!canContinue||saving} onClick={step===2?submit:next} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#1769E0] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(23,105,224,.24)] transition hover:bg-[#0D5CCB] active:scale-[.98] disabled:bg-slate-300 disabled:shadow-none">{step===2?'Сохранить профиль':'Продолжить'}<ArrowRight className="h-4 w-4"/></button>
+            </div>
           </div>
-        </div>
-        <p className="dv-onboarding-legal">Your answers are saved to your private DV Navigator profile. Do not enter passport numbers or upload documents here.</p>
-      </section>}
-      {screen === 'analysis' && <section className="dv-onboarding-analysis" role="status" aria-live="polite">
-        <div className="dv-onboarding-analysis-mark"><Glyph type="spark" /></div>
-        <p className="dv-onboarding-eyebrow">PROFILE SETUP</p>
-        <h2>Preparing your dashboard</h2>
-        <p>Saving your answers securely to your DV Navigator profile…</p>
-        <div className="dv-onboarding-loading"><i /></div>
-      </section>}
+          <p className="mx-auto mt-4 max-w-sm text-center text-[10px] leading-5 text-slate-400">Ответы сохраняются в вашем профиле. Данные паспорта и документы не запрашиваются.</p>
+        </motion.section>}
+
+        {screen==='analysis' && <motion.section key="analysis" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className="relative z-10 w-full max-w-md rounded-[28px] border border-white/70 bg-white p-6 shadow-[0_28px_90px_rgba(0,0,0,.25)] sm:p-8">
+          <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-700"><Sparkles className="h-5 w-5"/></div><div><p className="text-sm font-semibold text-slate-900">Сохраняем профиль</p><p className="text-xs text-slate-500">Подготавливаем рабочее пространство</p></div></div>
+          <div className="mt-8 space-y-4">{['Сохраняем данные профиля','Подготавливаем план действий','Открываем панель подготовки'].map((item,i)=><div key={item} className="flex items-center gap-3"><motion.div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100" animate={{opacity:[.45,1,.45]}} transition={{duration:1,repeat:Infinity,delay:i*.15}}><LoaderCircle className="h-4 w-4 animate-spin text-blue-500"/></motion.div><span className="text-xs font-medium text-slate-600">{item}</span></div>)}</div>
+          <p className="mt-8 text-center text-[11px] text-slate-400">Пожалуйста, не закрывайте приложение</p>
+        </motion.section>}
+      </AnimatePresence>
     </main>
   );
 }
