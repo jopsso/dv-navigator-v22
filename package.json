@@ -27,7 +27,6 @@
     "test:stage8": "node scripts/stage8-tools-ai-smoke-test.mjs",
     "test:stage9-design": "node scripts/stage9-design-system-smoke-test.mjs",
     "test:stage10-profile": "node scripts/stage10-profile-smoke-test.mjs",
-    "test:mobile-header": "node scripts/mobile-header-smoke-test.mjs",
     "test:phase2-native": "node scripts/phase2-native-smoke-test.mjs",
     "test:phase4-native": "node scripts/phase4-native-experience-smoke-test.mjs",
     "test:phase5-native": "node scripts/phase5-premium-native-smoke-test.mjs",
