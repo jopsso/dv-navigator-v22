@@ -42,76 +42,25 @@ select:focus-visible, textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.sidebar {
-  width: 258px;
-  padding: 27px 17px 19px;
-  background: rgba(252, 253, 250, .94);
-  border-right-color: rgba(218, 228, 218, .9);
-  box-shadow: 8px 0 28px rgba(28, 54, 39, .018);
-}
-.brand-lockup { padding-bottom: 34px; }
-.brand-mark {
-  border-radius: 14px;
-  background: linear-gradient(145deg, #1d5b44 0%, #113a2e 100%);
-  box-shadow: 0 7px 17px rgba(23, 75, 60, .15);
-}
-.nav-item {
-  min-height: 48px;
-  border-color: transparent;
-  border-radius: 12px;
-  color: #64746a;
-  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
-}
-.nav-item:hover { transform: translateX(2px); background: #f3f7f2; }
-.nav-item.active {
-  border-color: #e1ebe1;
-  background: linear-gradient(100deg, #edf5ed, #f7faf6);
-  color: var(--green);
-}
-.nav-active-indicator { right: -1px; width: 3px; border-radius: 4px 0 0 4px; background: #3d845d; }
-.sidebar-note { border-color: #e5ece4; background: #f6f8f4; }
-
 .main-area { min-width: 0; }
-.topbar {
-  height: 68px;
-  background: rgba(248, 250, 247, .84);
-  border-bottom-color: rgba(224, 232, 223, .88);
-  backdrop-filter: blur(20px);
-}
 .content-wrap { width: min(1280px, calc(100% - 88px)); padding-top: 35px; }
-.topbar-context { color: #526459; }
-.topbar-context-label { color: #89978d; letter-spacing: 1.45px; }
 .profile-chip {
   border-color: #e3eae2;
   box-shadow: 0 2px 9px rgba(20, 48, 34, .025);
 }
-.profile-chip:hover { border-color: #c9d9cc; background: #fff; }
-
-.hero-panel {
-  border: 1px solid rgba(218, 235, 220, .12);
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 78% 16%, rgba(127, 170, 127, .23), transparent 31%),
-    linear-gradient(118deg, #143d32 0%, #194b3a 56%, #285c43 100%);
-  box-shadow: 0 22px 52px rgba(20, 64, 48, .13);
-}
-.hero-copy h1 { letter-spacing: -2px; }
-.hero-copy > p { line-height: 1.85; }
-.hero-panel .button-primary {
-  border-color: #e5d5b2;
-  background: #e5d5b2;
-  box-shadow: 0 6px 16px rgba(4, 25, 16, .13);
-}
-.hero-panel .button-primary:hover { background: #f0dfbd; }
-.journey-card { box-shadow: 0 18px 44px rgba(7, 29, 20, .2); }
-
-.cycle-card, .panel-card, .tool-card, .form-card, .upload-card, .checklist-card, .profile-card, .side-info-card, .eligibility-wizard-card, .eligibility-aside-card, .eligibility-history-card, .news-card{
+.profile-chip:hover { border-color: #c9d9cc; background: #fff; }.panel-card,
+.tool-card,
+.form-card,
+.upload-card,
+.checklist-card,
+.profile-card,
+.side-info-card,
+.eligibility-wizard-card,
+.eligibility-aside-card,
+.eligibility-history-card,
+.news-card{
   border-color: var(--line);
   box-shadow: var(--shadow-sm);
-}
-.cycle-card {
-  border-radius: var(--radius-lg);
-  background: linear-gradient(110deg, #fff 0%, #fcfdfb 100%);
 }
 .tool-card {
   border-radius: 18px;
@@ -167,19 +116,6 @@ select:focus-visible, textarea:focus-visible {
   border-radius: 14px;
   background: #f2f6f0;
 }
-.mobile-nav {
-  border-top: 1px solid rgba(222, 231, 221, .95);
-  background: rgba(252, 253, 250, .94);
-  box-shadow: 0 -8px 28px rgba(27, 55, 39, .035);
-  backdrop-filter: blur(18px);
-}
-.mobile-nav button {
-  min-height: 48px;
-  border-radius: 12px;
-  transition: background .18s ease, color .18s ease, transform .18s ease;
-}
-.mobile-nav button.active { background: #edf4ed; color: var(--green); }
-.mobile-nav button:active { transform: scale(.97); }
 
 @media (max-width: 900px) {
   .content-wrap { width: min(100% - 44px, 760px); }
@@ -190,14 +126,10 @@ select:focus-visible, textarea:focus-visible {
     background: var(--bg);
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
-  .topbar { display: none; }
   .content-wrap { width: calc(100% - 30px); padding-top: 17px; }
-  .hero-panel { border-radius: 22px; box-shadow: 0 15px 34px rgba(20, 64, 48, .11); }
-  .hero-copy > p { font-size: 13px; line-height: 1.7; }
   .page-heading { margin: 4px 0 21px; }
   .page-heading h1 { font-size: clamp(28px, 7.6vw, 36px); letter-spacing: -1.2px; }
   .page-heading p { font-size: 13px; line-height: 1.7; }
-  .cycle-card { border-radius: 16px; }
   .tool-card { border-radius: 16px; }
   .panel-card, .form-card, .upload-card, .checklist-card,
   .profile-card, .side-info-card, .eligibility-wizard-card,
@@ -205,15 +137,12 @@ select:focus-visible, textarea:focus-visible {
     border-radius: 16px;
   }
   .news-card { padding: 17px; }
-  .mobile-nav {
-    padding-bottom: calc(7px + env(safe-area-inset-bottom));
-    min-height: calc(61px + env(safe-area-inset-bottom));
-  }
-  .mobile-nav button { min-height: 48px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nav-item, .tool-card, .mobile-nav button, .button-primary,
-  .button-ghost, .primary-button, .primary-link {
+@media (prefers-reduced-motion: reduce) {.tool-card,
+.button-primary,
+.button-ghost,
+.primary-button,
+.primary-link{
     transition: none !important;
     transform: none !important;
   }
@@ -496,145 +425,18 @@ body {
     #edf2ef;
   color: #172a23;
 }
-
-.sidebar {
-  width: 258px;
-  padding: 27px 16px 18px;
-  background: linear-gradient(180deg, #102e27 0%, #0d2721 56%, #0a211c 100%);
-  border-right: 0;
-  box-shadow: 12px 0 38px rgba(11, 34, 27, .10);
-}
-.brand-lockup { padding: 0 9px 36px; color: #f5f7f2; }
-.brand-mark {
-  border-radius: 14px;
-  background: linear-gradient(145deg, #367d58, #174a38);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
-}
-.brand-copy strong { color: #f4f7f1; }
-.brand-copy small, .sidebar-label { color: #91aa9a; }
-.nav-item {
-  min-height: 48px;
-  padding: 0 13px;
-  color: #b1c2b7;
-  border: 1px solid transparent;
-  border-radius: 13px;
-}
-.nav-item svg { color: #90aa99; }
-.nav-item:hover {
-  background: rgba(255,255,255,.065);
-  color: #fff;
-  transform: translateX(2px);
-}
-.nav-item.active {
-  border-color: rgba(180, 218, 187, .17);
-  background: linear-gradient(100deg, rgba(89, 153, 105, .25), rgba(255,255,255,.065));
-  color: #f7fbf5;
-}
-.nav-item.active svg { color: #c8e3c9; }
-.nav-active-indicator { background: #d7bd85; }
-.sidebar-note {
-  border-color: rgba(209, 229, 211, .13);
-  background: rgba(255,255,255,.055);
-  color: #f1f6ef;
-}
-.sidebar-note p { color: #a6b9ab; }
-.sidebar-note a { color: #d7c18e; }
-.sidebar-note-icon { background: rgba(153, 197, 153, .15); color: #c0dfc2; }
-.sidebar-account { color: #eef4ed; }
-.sidebar-account:hover, .sidebar-account.active { background: rgba(255,255,255,.07); }
 .account-avatar { background: rgba(174, 211, 177, .16); color: #e0f0df; }
-.sidebar-account small { color: #a1b5a7; }
-.admin-link { color: #94aa9a; }
 
 .main-area { margin-left: 258px; }
-.topbar {
-  height: 70px;
-  background: rgba(248, 251, 248, .9);
-  border-bottom: 1px solid rgba(216, 228, 218, .92);
-  backdrop-filter: blur(18px);
-}
 .content-wrap {
   width: min(1320px, calc(100% - 72px));
   padding-top: 34px;
   padding-bottom: 54px;
 }
-
-.home-dashboard .home-hero-focused,
-.hero-panel {
-  min-height: 390px;
-  padding: clamp(32px, 4vw, 52px);
-  border: 1px solid rgba(211, 233, 215, .14);
-  border-radius: 30px;
-  background:
-    radial-gradient(circle at 82% 12%, rgba(130, 186, 128, .28), transparent 27%),
-    radial-gradient(circle at 8% 100%, rgba(65, 123, 87, .28), transparent 38%),
-    linear-gradient(126deg, #0d2923 0%, #164735 55%, #286044 100%);
-  box-shadow: 0 25px 62px rgba(12, 46, 32, .19);
-}
-.hero-panel::before {
-  width: 620px;
-  height: 620px;
-  right: -210px;
-  top: -390px;
-  border-color: rgba(224, 242, 222, .16);
-}
-.hero-panel::after {
-  width: 460px;
-  height: 460px;
-  right: -115px;
-  bottom: -355px;
-  border-color: rgba(224, 242, 222, .13);
-}
-.hero-kicker { color: #c2d7c7; }
-.hero-kicker span { background: #e4c78c; box-shadow: 0 0 0 6px rgba(228,199,140,.15); }
-.hero-copy h1 {
-  margin-top: 22px;
-  font-size: clamp(38px, 4.1vw, 54px);
-  line-height: 1.08;
-  letter-spacing: -2.7px;
-}
-.hero-copy h1 em { color: #e8d2a4; }
-.hero-copy > p { max-width: 590px; color: #d0dfd4; font-size: 14px; line-height: 1.82; }
-.hero-panel .button-primary {
-  min-height: 49px;
-  border-color: #e8d4a9;
-  background: linear-gradient(135deg, #f0dfbb, #dfc58e);
-  color: #16392b;
-  box-shadow: 0 8px 20px rgba(3, 25, 16, .2);
-}
-.hero-panel .button-primary:hover { background: #f6e8ca; color: #102b21; }
-.hero-panel .button-ghost {
-  min-height: 49px;
-  border: 1px solid rgba(228, 240, 228, .25);
-  background: rgba(255,255,255,.075);
-  color: #f3f7f1;
-}
-.hero-trust { color: #b7cdbd; }
-
-.journey-card{
-  transform: none;
-  border: 1px solid rgba(226, 238, 225, .95);
-  border-radius: 23px;
-  background: linear-gradient(155deg, #fff 0%, #f5faf4 100%);
-  box-shadow: 0 23px 54px rgba(5, 28, 17, .24);
-}
-
-
-
-.journey-card { width: min(100%, 340px); }
 .journey-progress-ring {
   background: conic-gradient(#2c7951 0deg, #2c7951 120deg, #dfe9df 120deg, #dfe9df 360deg);
 }
 .journey-progress-ring > div { background: #f8fbf7; }
-
-.cycle-card {
-  margin-top: 22px;
-  padding: 24px 27px;
-  border: 1px solid #dfe8df;
-  border-radius: 21px;
-  background: linear-gradient(110deg, #fff 0%, #f9fcf8 100%);
-  box-shadow: var(--shadow-sm);
-}
 .cycle-icon {
   width: 52px;
   height: 52px;
@@ -733,24 +535,15 @@ body {
   border-radius: 21px;
   box-shadow: var(--shadow-sm);
 }
-.mobile-nav {
-  border-top: 1px solid rgba(215, 227, 216, .95);
-  background: rgba(251, 253, 250, .96);
-  box-shadow: 0 -9px 30px rgba(20, 47, 33, .07);
-}
-.mobile-nav button { color: #728078; }
-.mobile-nav button.active { background: #e8f3e8; color: #174b38; }
 
 @media (max-width: 1180px) {
   .main-area { margin-left: 246px; }
-  .sidebar { width: 246px; }
   .content-wrap { width: calc(100% - 54px); }
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tool-card-featured { grid-column: span 2; }
   .tools-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .home-dashboard .home-hero-focused { grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr); gap: 20px; }
   .page-heading { align-items: flex-start; }
 }
 @media (max-width: 700px) {
@@ -758,40 +551,8 @@ body {
     background: #f0f4f0;
     padding-bottom: calc(78px + env(safe-area-inset-bottom));
   }
-  .sidebar { display: none; }
   .main-area { margin-left: 0; }
-  .topbar {
-    height: 58px;
-    background: rgba(251, 253, 250, .96);
-    border-bottom: 1px solid #e2eae2;
-  }
   .content-wrap { width: calc(100% - 30px); padding: 16px 0 32px; }
-  .home-dashboard .home-hero-focused,
-  .hero-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 17px;
-    min-height: 0;
-    padding: 24px 18px 18px;
-    border-radius: 23px;
-  }
-  .hero-copy h1 { margin: 14px 0 11px; font-size: clamp(31px, 8.3vw, 39px); letter-spacing: -1.65px; }
-  .hero-copy > p { font-size: 12px; line-height: 1.7; }
-  .hero-actions { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 19px; }
-  .hero-actions > a, .hero-actions > button { width: 100%; }
-  .journey-card{
-    width: 100%;
-    max-width: none;
-    padding: 16px;
-    border-radius: 17px;
-  }
-  .cycle-card {
-    grid-template-columns: 42px minmax(0, 1fr);
-    gap: 12px;
-    margin-top: 13px;
-    padding: 16px;
-    border-radius: 18px;
-  }
   .cycle-icon { width: 42px; height: 42px; border-radius: 13px; }
   .cycle-main h2 { font-size: 17px; }
   .cycle-main p { font-size: 10px; }
@@ -802,23 +563,6 @@ body {
   .section-title-row h2 { font-size: 21px; }
   .section-title-row p { font-size: 11px; }
   .tool-grid { grid-template-columns: 1fr; gap: 9px; }
-  .home-dashboard .tool-card {
-    display: grid;
-    grid-template-columns: 46px minmax(0, 1fr);
-    grid-template-areas: "icon title" "icon description" "icon action";
-    align-items: start;
-    column-gap: 13px;
-    min-height: 0;
-    padding: 15px;
-    border-radius: 17px;
-  }
-  .home-dashboard .tool-card-featured { grid-column: auto; }
-  .home-dashboard .tool-card-top { display: contents; }
-  .home-dashboard .tool-icon { grid-area: icon; width: 43px; height: 43px; align-self: center; }
-  .home-dashboard .tool-index { display: none; }
-  .home-dashboard .tool-card > strong { grid-area: title; align-self: end; font-size: 13px; }
-  .home-dashboard .tool-card > p { grid-area: description; min-height: 0; margin: 3px 0 7px; font-size: 10px; line-height: 1.55; }
-  .home-dashboard .tool-card-link { grid-area: action; margin: 0; font-size: 10px; }
   .dashboard-lower { margin-top: 13px; gap: 12px; }
   .panel-card { padding: 17px; border-radius: 18px; }
   .page-heading { display: block; margin: 4px 0 22px; }
@@ -831,15 +575,12 @@ body {
   .tools-hub-card > strong { font-size: 15px; }
   .tools-hub-card > p { font-size: 11px; }
   .dv-assistant-panel { padding: 16px; border-radius: 18px; }
-  .mobile-nav {
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
-    min-height: calc(66px + env(safe-area-inset-bottom));
-  }
-  .mobile-nav button { min-height: 48px; border-radius: 13px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nav-item, .tool-card, .mobile-nav button, .button-primary,
-  .button-ghost, .primary-button, .primary-link {
+@media (prefers-reduced-motion: reduce) {.tool-card,
+.button-primary,
+.button-ghost,
+.primary-button,
+.primary-link{
     transition: none !important;
     transform: none !important;
   }
@@ -918,33 +659,6 @@ html, body {
 
 button, a, input, select, textarea {
   -webkit-tap-highlight-color: transparent;
-}
-
-/* =========================================
-   NATIVE MOBILE NAVIGATION (BOTTOM BAR)
-   ========================================= */
-.mobile-nav {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: none;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.mobile-nav button {
-  color: var(--muted);
-  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.15s ease;
-  background: transparent;
-}
-.mobile-nav button.active {
-  color: var(--accent);
-  background: transparent; /* Clean native look, no pills */
-}
-.mobile-nav button:active {
-  transform: scale(0.92);
-}
-.mobile-nav button svg {
-  stroke-width: 1.8px;
 }
 
 /* =========================================
@@ -1909,10 +1623,6 @@ body.tma-scroll-locked {
   overflow: hidden;
 }
 
-.native-app-shell > .main-area > .topbar {
-  flex: 0 0 auto;
-}
-
 .native-app-shell > .main-area > .content-wrap {
   flex: 1 1 auto;
   min-width: 0;
@@ -2087,18 +1797,6 @@ body.tma-scroll-locked {
   letter-spacing: -0.01em;
 }
 
-.native-app-shell .sidebar {
-  flex: 0 0 258px;
-  width: 258px;
-  height: 100%;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-}
-
 .native-app-shell > .main-area {
   position: relative;
   display: flex;
@@ -2110,13 +1808,6 @@ body.tma-scroll-locked {
   min-height: 0;
   overflow: hidden;
   background: var(--bg);
-}
-
-.native-app-shell > .main-area > .topbar {
-  flex: 0 0 auto;
-  min-height: 54px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
 }
 
 .native-app-shell > .main-area > .content-wrap {
@@ -2160,56 +1851,6 @@ body.tma-scroll-locked {
 }
 .native-app-shell .wizard-header-native h2 { color: var(--ink); }
 .native-app-shell .wizard-header-native p { color: var(--muted); }
-
-/* PHASE 15 — Apple Glass mobile navigation.
-   Preserve the native app-shell layout, safe area and tab-bar stacking. */
-.native-app-shell .mobile-nav {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: space-around;
-  padding: 0 0 env(safe-area-inset-bottom);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  background: rgba(250, 250, 252, 0.72);
-  box-shadow: none;
-  -webkit-backdrop-filter: saturate(180%) blur(32px);
-  backdrop-filter: saturate(180%) blur(32px);
-}
-.native-app-shell .mobile-nav button {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 56px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  color: #999999;
-  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease;
-}
-.native-app-shell .mobile-nav button.active {
-  background: transparent;
-  color: var(--brand-blue);
-}
-.native-app-shell .mobile-nav button:active { transform: scale(0.92); }
-.native-app-shell .mobile-nav button svg {
-  margin-bottom: 2px;
-  stroke-width: 1.6px;
-  transition: stroke-width 0.2s ease, color 0.2s ease;
-}
-.native-app-shell .mobile-nav button.active svg { stroke-width: 2.6px; }
-.native-app-shell .mobile-nav button small {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  transition: font-weight 0.2s ease;
-}
-.native-app-shell .mobile-nav button.active small { font-weight: 700; }
 
 .native-app-shell .bottom-action-bar {
   position: fixed;
@@ -2399,8 +2040,6 @@ body.tma-scroll-locked {
 .native-app-shell input[type="checkbox"] { accent-color: var(--brand-blue); }
 
 @media (min-width: 701px) {
-  .native-app-shell .sidebar { display: block; }
-  .native-app-shell .mobile-nav { display: none; }
   .native-app-shell > .main-area > .content-wrap { padding: 32px 40px 48px; }
   .native-app-shell .bottom-action-bar {
     position: sticky;
@@ -2417,8 +2056,6 @@ body.tma-scroll-locked {
 }
 
 @media (max-width: 700px) {
-  .native-app-shell .sidebar,
-  .native-app-shell .topbar { display: none; }
   .native-app-shell > .main-area > .content-wrap {
     padding: 16px 15px calc(164px + env(safe-area-inset-bottom));
   }
@@ -2435,7 +2072,6 @@ body.tma-scroll-locked {
 }
 
 @media (max-width: 360px) {
-  .native-app-shell .mobile-nav button small { font-size: 9px; }
   .native-app-shell .bottom-action-bar { gap: 8px; padding-right: 9px; padding-left: 9px; }
 }
 
@@ -2452,9 +2088,7 @@ body.tma-scroll-locked {
 @media (prefers-reduced-motion: reduce) {
   .native-app-shell .fade-scale-in,
   .native-app-shell .loading-view { animation: none !important; }
-  .native-app-shell .native-spinner { animation-duration: 1.8s; }
-  .native-app-shell .mobile-nav button,
-.native-app-shell .bottom-action-bar button{ transition: none !important; }
+  .native-app-shell .native-spinner { animation-duration: 1.8s; }.native-app-shell .bottom-action-bar button{ transition: none !important; }
 }
 
 
@@ -3138,47 +2772,6 @@ body.tma-scroll-locked {
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.12);
 }
 
-/* Adaptive labels — the icon occupies the center when a tab is inactive. */
-.native-app-shell .mobile-nav button {
-  position: relative;
-  min-height: 66px;
-  padding: 6px 4px 8px;
-  overflow: hidden;
-}
-.native-app-shell .mobile-nav button svg {
-  flex: 0 0 auto;
-  margin: 0;
-  transform: translateY(5px);
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), stroke-width 0.25s ease, color 0.25s ease;
-}
-.native-app-shell .mobile-nav button.active svg {
-  transform: translateY(-4px);
-}
-.native-app-shell .mobile-nav button small {
-  position: absolute;
-  right: 2px;
-  bottom: 7px;
-  left: 2px;
-  display: block;
-  overflow: hidden;
-  color: inherit;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.15;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(7px) scale(0.92);
-  pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), font-weight 0.2s ease;
-}
-.native-app-shell .mobile-nav button.active small {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  font-weight: 700;
-}
-
 /* Dashboard — clear status strip, two featured tools and a real scroll track. */
 .native-app-shell .bento-layout {
   padding: 0 0 20px;
@@ -3469,10 +3062,7 @@ body.tma-scroll-locked {
   animation: dvWizardPushIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   transform-origin: center;
 }
-@media (prefers-reduced-motion: reduce) {
-  .native-app-shell .mobile-nav button svg,
-.native-app-shell .mobile-nav button small,
-.native-app-shell .bento-featured-tool,
+@media (prefers-reduced-motion: reduce) {.native-app-shell .bento-featured-tool,
 .native-app-shell .winner-tabs.native-segmented-control button,
 .native-app-shell .fullscreen-wizard .wizard-step-container.fade-slide-up{
     animation: none !important;
@@ -3772,25 +3362,6 @@ body.tma-scroll-locked {
   font-size: 14px;
   line-height: 1.5;
 }
-
-
-/* STAGE 10 — Apple-inspired home and floating mobile dock.
-   Appended after legacy layers so the new mobile dock wins the cascade. */
-.apple-home { width: 100%; max-width: 920px; margin: 0 auto; padding: 0 0 28px; }
-.apple-home-header {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 18px; padding: 10px 4px 22px;
-}
-.apple-home-heading { min-width: 0; }
-.apple-home-eyebrow {
-  display: block; margin-bottom: 7px; color: var(--brand-blue);
-  font-size: 10px; font-weight: 800; letter-spacing: .13em;
-}
-.apple-home-title {
-  margin: 0; color: var(--ink); font-size: clamp(27px, 5vw, 36px);
-  font-weight: 800; line-height: 1.08; letter-spacing: -.045em;
-}
-.apple-home-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .apple-avatar-btn {
   display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center;
   border: 0; border-radius: 50%; background: var(--accent-soft);
@@ -3809,11 +3380,6 @@ body.tma-scroll-locked {
   transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
 }
 :is(.apple-home, .native-preparation-page) .hero-card:active { transform: scale(.985); }
-.apple-home .hero-tag {
-  position: relative; z-index: 1; display: inline-flex; margin: 0 0 17px;
-  padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,.18);
-  color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .09em;
-}
 .hero-card-copy, .hero-card-progress, .hero-card-action { position: relative; z-index: 1; display: flex; }
 .hero-card-copy { max-width: min(100%, 520px); flex-direction: column; gap: 7px; }
 .hero-card-copy strong { color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
@@ -3825,94 +3391,17 @@ body.tma-scroll-locked {
 .hero-card-progress-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
 .hero-card-action { align-items: center; gap: 8px; margin-top: 20px; color: #fff; font-size: 12px; font-weight: 750; }
 .hero-card-art { position: absolute; right: 4px; bottom: -28px; color: rgba(255,255,255,.11); transform: rotate(-13deg); pointer-events: none; }
-.apple-app-section { margin: 0 0 25px; }
-.apple-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 17px; }
-.apple-section-heading h2 { margin: 0; color: var(--ink); font-size: 19px; font-weight: 800; letter-spacing: -.025em; }
-.apple-section-heading > span { color: var(--muted); font-size: 11px; }
-.ios-app-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 23px 12px; padding: 2px 5px 12px;
-}
-.ios-app-item {
-  display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px;
-  padding: 0; border: 0; background: transparent; color: inherit;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: transform .2s cubic-bezier(.2,.8,.2,1);
-}
-.ios-app-item:active { transform: scale(.91); }
-.ios-app-icon {
-  display: grid; width: 64px; height: 64px; place-items: center;
-  border-radius: 19px; color: #fff;
-  box-shadow: 0 7px 17px rgba(20, 35, 55, .16), inset 0 1px 0 rgba(255,255,255,.28);
-}
-.ios-app-icon svg { width: 29px; height: 29px; }
 .ios-app-label { max-width: 100%; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
-.apple-home-info {
-  overflow: hidden; border: 1px solid var(--line); border-radius: 19px;
-  background: rgba(255,255,255,.88); box-shadow: var(--shadow-sm);
-}
-.apple-info-row {
-  display: flex; width: 100%; min-width: 0; align-items: center; gap: 12px;
-  padding: 15px 16px; border: 0; background: transparent; color: var(--ink);
-  text-align: left; cursor: pointer;
-}
-.apple-info-row + .apple-info-row { border-top: 1px solid var(--line); }
-.apple-info-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--muted-2); }
-.apple-info-dot.positive { background: #34a853; box-shadow: 0 0 0 4px rgba(52,168,83,.12); }
-.apple-info-dot.warning { background: #e69b25; box-shadow: 0 0 0 4px rgba(230,155,37,.12); }
-.apple-info-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
-.apple-info-copy strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.apple-info-copy small { overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
-.apple-info-row > svg { flex: 0 0 auto; color: var(--muted-2); }
 .apple-news-mark { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 10px; background: #fff0f3; color: #df3157; }
 
 @media (max-width: 700px) {
   body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .native-app-shell > .main-area > .content-wrap { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
-  .native-app-shell .mobile-nav {
-    position: fixed !important; right: 16px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; left: 16px !important;
-    z-index: 1000 !important; display: flex !important; width: auto; min-height: 70px;
-    align-items: center; justify-content: space-around; gap: 3px;
-    padding: 7px 9px !important; border: 1px solid rgba(255,255,255,.78) !important;
-    border-radius: 27px; background: rgba(255,255,255,.78) !important;
-    box-shadow: 0 12px 34px rgba(18,35,54,.16), 0 2px 8px rgba(18,35,54,.06) !important;
-    -webkit-backdrop-filter: saturate(190%) blur(28px); backdrop-filter: saturate(190%) blur(28px);
-  }
-  .native-app-shell .mobile-nav button {
-    position: relative; display: flex; height: 54px; min-height: 54px; min-width: 0;
-    flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center;
-    gap: 0; padding: 0; border: 0; border-radius: 17px; background: transparent !important;
-    color: #9298a2; transition: color .22s ease, transform .22s cubic-bezier(.2,.8,.2,1);
-  }
-  .native-app-shell .mobile-nav button.active { color: var(--brand-blue); }
-  .native-app-shell .mobile-nav button:active { transform: scale(.88); }
-  .native-app-shell .mobile-nav button svg { display: block; width: 24px; height: 24px; margin: 0; stroke-width: 1.8; transition: transform .22s ease, fill .22s ease; }
-  .native-app-shell .mobile-nav button.active svg { transform: translateY(-5px); }
-  .native-app-shell .mobile-nav button small {
-    position: absolute; right: 0; bottom: 3px; left: 0; display: block;
-    overflow: hidden; font-size: 9px; font-weight: 700; line-height: 1;
-    text-align: center; text-overflow: ellipsis; white-space: nowrap;
-    opacity: 0; transform: translateY(5px) scale(.94);
-    transition: opacity .2s ease, transform .2s ease; pointer-events: none;
-  }
-  .native-app-shell .mobile-nav button.active small { opacity: 1; transform: translateY(0) scale(1); }
   .native-app-shell .bottom-action-bar { bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
-  .apple-home { padding-top: 0; }
-  .apple-home-header { padding: 5px 2px 20px; }
   :is(.apple-home, .native-preparation-page) .hero-card { min-height: 225px; padding: 21px; border-radius: 23px; }
-  .ios-app-grid { gap: 21px 8px; padding-inline: 2px; }
-  .ios-app-icon { width: 60px; height: 60px; border-radius: 18px; }
 }
-@media (max-width: 360px) {
-  .native-app-shell .mobile-nav { right: 11px !important; left: 11px !important; }
-  .native-app-shell .mobile-nav button small { font-size: 8px; }
-  .ios-app-icon { width: 56px; height: 56px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .apple-avatar-btn, :is(.apple-home, .native-preparation-page) .hero-card, .ios-app-item,
-  .native-app-shell .mobile-nav button,
-  .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button small { transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {.apple-avatar-btn,
+:is(.apple-home, .native-preparation-page) .hero-card{ transition: none !important; transform: none !important; }
 }
 
 /* The real PersonalJourneyCard is the hero action, keeping its progress and CTA behavior. */
@@ -3923,24 +3412,6 @@ body.tma-scroll-locked {
 
 :is(.apple-home, .native-preparation-page) .hero-card h2 { margin: 0 0 8px; color: #fff; font-size: clamp(21px, 4vw, 27px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; }
 :is(.apple-home, .native-preparation-page) .hero-card > p { margin: 0; color: rgba(255,255,255,.83); font-size: 13px; line-height: 1.5; }
-
-
-
-
-
-
-
-
-
-/* Apple home refinement — remove visual duplication and keep typography readable on mobile. */
-.apple-home-title {
-  font-size: clamp(29px, 7.2vw, 38px);
-  line-height: 1.12;
-}
-.apple-home-subtitle {
-  font-size: 14px;
-  line-height: 1.45;
-}
 
 
 
@@ -5236,34 +4707,6 @@ html[data-dv-theme="dark"] .content-wrap {
   color: var(--ink);
 }
 
-html[data-dv-theme="dark"] .native-app-shell .topbar {
-  background: rgba(18, 18, 20, 0.88);
-  border-bottom-color: var(--line);
-}
-
-html[data-dv-theme="dark"] .native-app-shell .sidebar {
-  background: linear-gradient(180deg, #101012 0%, #09090B 100%);
-  border-right-color: var(--line);
-}
-
-html[data-dv-theme="dark"] .native-app-shell .mobile-nav {
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-top-color: rgba(255, 255, 255, 0.14);
-  background: rgba(28, 28, 30, 0.84);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.34);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-}
-
-html[data-dv-theme="dark"] .native-app-shell .mobile-nav button {
-  color: #8E8E93;
-}
-
-html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
-  color: var(--brand-blue);
-  background: rgba(10, 132, 255, 0.14);
-}
-
 
 
 
@@ -5348,12 +4791,6 @@ html[data-dv-theme="dark"] .native-app-shell :is(a, .text-link, .panel-action, .
   color: var(--brand-blue);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(.disclaimer-strip, .sidebar-note, .native-info-box, .document-security-note, .passport-security-note, .dv-assistant-trust, .dv-assistant-privacy, .tools-hub-note, .updates-official-panel, .native-library-notice, .library-reader-note, .privacy-contact-card, .profile-inline-message){
-  background: #1C1C1E;
-  border-color: var(--line);
-  color: var(--muted);
-}
-
 
 
 
@@ -5424,32 +4861,8 @@ html[data-dv-theme="dark"] .native-app-shell :is(.native-product-action:hover, .
   color: #FFFFFF;
 }
 
-html[data-dv-theme="dark"] .native-app-shell .apple-home .hero-panel {
-  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.65);
-}
-
-html[data-dv-theme="dark"] .native-app-shell .journey-card {
-  background: #1C1C1E;
-  border-color: var(--line);
-  color: var(--ink);
-}
-
 html[data-dv-theme="dark"] .native-app-shell .journey-progress-ring > div {
   background: #1C1C1E;
-}
-
-html[data-dv-theme="dark"] .native-app-shell .journey-card-bottom {
-  border-top-color: var(--line);
-  color: var(--muted);
-}
-
-html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
-  color: var(--brand-blue);
-}
-
-/* Keep the original green hero as the brand accent; all surrounding chrome is OLED black. */
-html[data-dv-theme="dark"] .native-app-shell .hero-panel {
-  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Reader content can be long-form; preserve contrast inside article callouts and tables. */
@@ -5465,10 +4878,6 @@ html[data-dv-theme="dark"] .guide-reader-page .guide-reader-article :is(p, li, t
 
 html[data-dv-theme="dark"] .guide-reader-page .guide-reader-article :is(h1, h2, h3, h4, strong, th) {
   color: var(--ink);
-}
-
-html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
-  background: rgba(10, 132, 255, 0.14);
 }
 
 /* Fallback when the Mini App is opened outside Telegram before React initializes. */
@@ -5550,14 +4959,6 @@ html[data-dv-theme="dark"] .native-app-shell .tools-service-item:active {
   background: #242426 !important;
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(h1, h2, h3, h4, .wizard-header-native h2, .apple-home-title, .native-preparation-checklist-heading, .tools-service-item .list-body strong, .native-check-copy strong, .native-list-item .list-body strong, .native-tools-list-item .list-body strong, .apple-info-copy strong){
-  color: var(--ink);
-}
-
-html[data-dv-theme="dark"] .native-app-shell :is(.wizard-header-native p, .apple-home-subtitle, .tools-service-note, .tools-service-item .list-body span, .native-check-copy small, .native-info-box p, .apple-info-copy small, .native-preparation-reminder .list-body span, .native-task-tag){
-  color: var(--muted);
-}
-
 html[data-dv-theme="dark"] .native-app-shell :is(.native-task-tag, .native-preparation-reminder .list-icon, .native-list-item .list-icon){
   background-color: #2C2C2E;
   border-color: var(--line);
@@ -5587,35 +4988,12 @@ html[data-dv-theme="dark"] .native-app-shell :is(.native-task-tag, .native-prepa
 /* Telegram's floating dock had a light background marked !important.
    Match the dark glass shell and keep the active state in system blue. */
 @media (max-width: 700px) {
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav {
-    background: rgba(28, 28, 30, 0.88) !important;
-    border: 1px solid rgba(84, 84, 88, 0.78) !important;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.68), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-  }
-
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button {
-    background: transparent !important;
-    color: #8E8E93 !important;
-  }
-
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active {
-    background: rgba(10, 132, 255, 0.14) !important;
-    color: #0A84FF !important;
-  }
 
   html[data-dv-theme="dark"] .native-app-shell .bottom-action-bar {
     background: rgba(28, 28, 30, 0.96) !important;
     border-top-color: var(--line) !important;
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.48) !important;
   }
-}
-
-html[data-dv-theme="dark"] .native-app-shell .topbar,
-html[data-dv-theme="dark"] .native-app-shell .sidebar {
-  background: #1C1C1E !important;
-  border-color: var(--line) !important;
 }
 
 html[data-dv-theme="dark"] .native-app-shell .main-area,
@@ -5960,71 +5338,8 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong { color:#FFF
   48% { transform: translateX(3px); }
   72% { transform: translateX(-2px); }
 }
-@media (max-width: 700px) {
-  .native-app-shell .mobile-nav {
-    min-height: 74px !important;
-    padding: 6px 8px !important;
-  }
-  .native-app-shell .mobile-nav button {
-    height: 58px !important;
-    min-height: 58px !important;
-    gap: 3px !important;
-    justify-content: center !important;
-  }
-  .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button.active svg {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    transform: none !important;
-  }
-  .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small {
-    position: static !important;
-    display: block !important;
-    max-width: 100%;
-    overflow: hidden;
-    color: inherit;
-    font-size: 9px !important;
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    opacity: 1 !important;
-    transform: none !important;
-    pointer-events: none;
-  }
-}
-@media (max-width: 360px) {
-  .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small { font-size: 8px !important; }
-}
 @media (prefers-reduced-motion: reduce) {
   .quick-purchase-terms.is-attention { animation: none !important; }
-}
-
-/* Fade page content into the canvas before it reaches the floating glass dock. */
-@media (max-width: 700px) {
-  body::after {
-    content: "";
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 40;
-    height: calc(96px + env(safe-area-inset-bottom));
-    pointer-events: none;
-    background: linear-gradient(
-      to top,
-      var(--bg, #F2F2F7) 75%,
-      rgba(242, 242, 247, 0) 100%
-    );
-  }
-  .native-app-shell .mobile-nav {
-    z-index: 1000 !important;
-    pointer-events: auto;
-  }
 }
 @media (max-width: 700px) {
   html[data-dv-theme="dark"] body::after {
@@ -6035,267 +5350,8 @@ html[data-dv-theme="dark"] .apple-family-person-summary-copy strong { color:#FFF
 
 /* GLOBAL NATIVE MOBILE NAV — one full-width Apple Glass dock on every app tab. */
 @media (max-width: 700px) {
-  body:has(.native-app-shell .mobile-nav) { padding-bottom: 0 !important; }
-  body:has(.native-app-shell .mobile-nav)::after { content: none !important; display: none !important; }
-
-  .native-app-shell .mobile-nav {
-    position: fixed !important;
-    top: auto !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
-    width: 100% !important; max-width: none !important;
-    height: calc(72px + env(safe-area-inset-bottom)) !important;
-    min-height: calc(72px + env(safe-area-inset-bottom)) !important;
-    box-sizing: border-box !important;
-    display: flex !important; align-items: center !important; justify-content: space-around !important;
-    gap: 0 !important; margin: 0 !important;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
-    border: 0 !important; border-top: 0.5px solid rgba(60, 60, 67, 0.12) !important;
-    border-radius: 0 !important;
-    background: rgba(242, 242, 247, 0.92) !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    z-index: 1000 !important;
-    pointer-events: auto;
-  }
-  .native-app-shell .mobile-nav button {
-    position: static !important; display: flex !important;
-    flex: 1 1 20% !important; width: 20% !important; min-width: 0 !important;
-    height: 58px !important; min-height: 58px !important;
-    flex-direction: column !important; align-items: center !important; justify-content: center !important;
-    gap: 4px !important; margin: 0 !important; padding: 0 2px !important;
-    border: 0 !important; border-radius: 0 !important; background: transparent !important;
-    color: #8E8E93 !important; transform: none !important;
-  }
-  .native-app-shell .mobile-nav button.active { color: #007AFF !important; background: transparent !important; }
-  .native-app-shell .mobile-nav button:active { transform: none !important; }
-  .native-app-shell .mobile-nav button svg,
-  .native-app-shell .mobile-nav button.active svg {
-    display: block !important; width: 22px !important; height: 22px !important;
-    margin: 0 !important; transform: none !important; stroke-width: 1.8px;
-  }
-  .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small {
-    position: static !important; display: block !important; width: 100% !important; max-width: 100% !important;
-    height: auto !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important;
-    color: inherit !important; font-size: 9px !important; font-weight: 600 !important; line-height: 1.1 !important;
-    text-align: center !important; text-overflow: ellipsis !important; white-space: nowrap !important;
-    opacity: 1 !important; transform: none !important; pointer-events: none;
-  }
   .native-app-shell .bottom-action-bar { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
 }
-@media (max-width: 360px) {
-  .native-app-shell .mobile-nav button small,
-  .native-app-shell .mobile-nav button.active small { font-size: 8.5px !important; }
-}
-@media (max-width: 700px) {
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav {
-    border-top-color: rgba(84, 84, 88, 0.55) !important;
-    background: rgba(28, 28, 30, 0.94) !important;
-    box-shadow: none !important;
-  }
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button { color: #8E8E93 !important; background: transparent !important; }
-  html[data-dv-theme="dark"] .native-app-shell .mobile-nav button.active { color: #0A84FF !important; background: transparent !important; }
-}
-
-
-/* Home first screen: compact route card, all six tools visible, and aligned status rows. */
-.apple-home .apple-home-header {
-  align-items: center;
-  gap: 12px;
-  padding: 8px 2px 13px;
-}
-.apple-home .apple-home-title {
-  font-size: clamp(25px, 6.7vw, 30px);
-  line-height: 1.12;
-  letter-spacing: -.04em;
-  overflow-wrap: anywhere;
-}
-.apple-home .apple-home-subtitle {
-  margin-top: 5px;
-  font-size: 13px;
-  line-height: 1.35;
-}
-.apple-home-access-pill {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  max-width: 142px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--brand-blue);
-  box-shadow: var(--shadow-sm);
-  font-size: 10px;
-  font-weight: 750;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.apple-home-access-pill:active { transform: scale(.97); }
-.apple-home-access-pill:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-
-
-
-
-
-
-
-
-
-.apple-home .apple-app-section { margin-bottom: 17px; }
-.apple-home .apple-section-heading { margin: 0 4px 10px; }
-.apple-home .apple-section-heading h2 { font-size: 20px; }
-.apple-home .ios-app-grid {
-  gap: 14px 12px;
-  padding: 0 4px 7px;
-}
-.apple-home .ios-app-item { gap: 6px; }
-.apple-home .ios-app-icon {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-}
-.apple-home .ios-app-icon svg {
-  width: 27px;
-  height: 27px;
-  stroke-width: 1.8px;
-}
-.apple-home .ios-app-label {
-  font-size: 12px;
-  font-weight: 620;
-  line-height: 1.25;
-}
-.apple-home .apple-home-info {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.apple-home .apple-info-row {
-  min-height: 64px;
-  gap: 12px;
-  padding: 11px 14px;
-}
-.apple-home .apple-info-row + .apple-info-row {
-  position: relative;
-  border-top: 0;
-}
-.apple-home .apple-info-row + .apple-info-row::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 62px;
-  height: 1px;
-  background: var(--line);
-  content: "";
-}
-.apple-home .apple-info-leading-icon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  border-radius: 10px;
-}
-.apple-home .apple-info-program {
-  color: #D98712;
-  background: rgba(255,159,10,.13);
-}
-.apple-home .apple-info-program.positive {
-  color: #269B54;
-  background: rgba(52,199,89,.14);
-}
-.apple-home .apple-info-program.warning {
-  color: #D98712;
-  background: rgba(255,159,10,.15);
-}
-.apple-home .apple-info-latest {
-  color: #087FA8;
-  background: rgba(50,173,230,.13);
-}
-.apple-home .apple-info-copy { gap: 4px; }
-.apple-home .apple-info-copy strong {
-  font-size: 13px;
-  line-height: 1.25;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.apple-home .apple-info-copy small {
-  display: -webkit-box;
-  overflow: hidden;
-  white-space: normal;
-  text-overflow: clip;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: 12px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.apple-home .apple-info-row > svg {
-  width: 16px;
-  height: 16px;
-  color: var(--muted-2);
-  stroke-width: 1.8px;
-}
-.apple-home-disclaimer {
-  margin: 11px 4px 0;
-  padding: 0 4px 20px;
-  color: var(--muted-2);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home-info {
-  border-color: var(--line);
-  background: #1C1C1E;
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-copy strong {
-  color: #F5F5F7;
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-copy small,
-html[data-dv-theme="dark"] .native-app-shell .apple-home-disclaimer {
-  color: rgba(235,235,245,.62);
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home-access-pill {
-  border-color: rgba(84,84,88,.65);
-  background: #1C1C1E;
-  color: #70B7FF;
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-program {
-  color: #FFB84D;
-  background: rgba(255,159,10,.15);
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-program.positive {
-  color: #56D879;
-  background: rgba(50,215,75,.15);
-}
-html[data-dv-theme="dark"] .native-app-shell .apple-home .apple-info-latest {
-  color: #61C5EE;
-  background: rgba(50,173,230,.15);
-}
-@media (max-width: 380px) {
-  .apple-home .apple-home-header { gap: 8px; padding-bottom: 11px; }
-  .apple-home .apple-home-title { font-size: clamp(23px, 6.4vw, 26px); }
-  .apple-home-access-pill { max-width: 126px; padding-inline: 9px; font-size: 9px; }
-  
-  .apple-home .ios-app-grid { gap: 12px 8px; }
-  .apple-home .ios-app-icon { width: 56px; height: 56px; border-radius: 15px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .apple-home-access-pill { transition: none !important; }
-}
-
-
-/* Active program cycle status */
-.apple-home-cycle-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 7px 0 0; color: var(--ink-soft, #8e8e93); font-size: 12px; line-height: 1.4; }
-.apple-home-cycle-status strong { color: var(--brand-blue, #0a84ff); font-weight: 750; }
-.apple-home-cycle-status span { color: var(--ink, #1c1c1e); font-weight: 600; }
-.apple-home-cycle-status small { flex-basis: 100%; color: var(--muted, #8e8e93); font-size: 10px; line-height: 1.35; }
 
 
 /* ==========================================================================
@@ -6403,65 +5459,6 @@ body:has(.lg-home),
     overflow-y: auto !important;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
-  }
-
-  .native-app-shell:has(.lg-home) .mobile-nav {
-    position: fixed !important;
-    left: 14px !important;
-    right: 14px !important;
-    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
-    width: auto !important;
-    max-width: 440px !important;
-    margin: 0 auto !important;
-    height: 68px !important;
-    min-height: 68px !important;
-    padding: 5px 6px !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(255, 255, 255, 0.92) !important;
-    background: rgba(255, 255, 255, 0.78) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-    backdrop-filter: blur(28px) saturate(200%) !important;
-    box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 1),
-      0 14px 36px rgba(15, 23, 42, 0.11),
-      0 2px 8px rgba(15, 23, 42, 0.05) !important;
-    gap: 2px !important;
-  }
-
-  .native-app-shell:has(.lg-home) .mobile-nav button {
-    height: 56px !important;
-    min-height: 56px !important;
-    border-radius: 999px !important;
-    color: #64748B !important;
-    transition: transform 0.2s var(--lg-spring), background 0.2s ease, color 0.2s ease !important;
-  }
-
-  .native-app-shell:has(.lg-home) .mobile-nav button:active {
-    transform: scale(0.94) !important;
-  }
-
-  .native-app-shell:has(.lg-home) .mobile-nav button.active {
-    color: #007AFF !important;
-    background: linear-gradient(180deg, rgba(10, 132, 255, 0.14) 0%, rgba(10, 132, 255, 0.08) 100%) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 10px rgba(0, 122, 255, 0.1) !important;
-  }
-
-  html[data-dv-theme="dark"] .native-app-shell:has(.lg-home) .mobile-nav {
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    background: rgba(24, 27, 36, 0.82) !important;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 18px 42px rgba(0, 0, 0, 0.52) !important;
-  }
-
-  html[data-dv-theme="dark"] .native-app-shell:has(.lg-home) .mobile-nav button {
-    color: #94A3B8 !important;
-  }
-
-  html[data-dv-theme="dark"] .native-app-shell:has(.lg-home) .mobile-nav button.active {
-    color: #60A5FA !important;
-    background: rgba(10, 132, 255, 0.22) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
   }
 }
 
