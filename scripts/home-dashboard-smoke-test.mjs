@@ -31,7 +31,7 @@ assert.doesNotMatch(page, /setActiveSheet|activeSheet/);
 
 assert.match(dashboard, /from 'framer-motion'/);
 assert.match(dashboard, /from 'lucide-react'/);
-assert.match(dashboard, /progress\.progressPercent/);
+assert.match(dashboard, /progress\?\.progressPercent/);
 assert.match(dashboard, /readinessSteps\.map/);
 assert.match(dashboard, /openRoute\("\/photo"\)/);
 assert.match(dashboard, /DV Navigator — независимый сервис/);
