@@ -890,13 +890,12 @@ assert.match(photoRouteSource, /redirect\('\/\?open=photo-check'\)/,
   'the old Photo Workbench route redirects into the new dashboard sheet');
 
 assert.match(nativeShellSource, /single-page-shell/,
-  'NativeShell renders the navigation-free application shell');
-assert.match(nativeShellSource, /single-page-shell/,
   'the root app uses the new single-page content shell');
 assert.match(nativeShellSource, /Вернуться на Readiness Dashboard/,
   'secondary workflow routes retain one direct return path to the dashboard');
-assert.match(singlePageShellCss, /\.single-page-shell \.mobile-nav/);
-assert.match(singlePageShellCss, /\.single-page-shell \.sidebar/);
+assert.match(singlePageShellCss, /\.single-page-shell \.single-page-backbar/);
+assert.match(singlePageShellCss, /\.single-page-shell \.single-page-content/);
+assert.doesNotMatch(singlePageShellCss, /\.mobile-nav|\.sidebar|\.topbar/);
 assert.match(singlePageShellCss, /overflow-y: auto/);
 assert.match(splashSource, /DV Navigator/);
 assert.match(splashSource, /onComplete/);
