@@ -33,7 +33,7 @@ assert.match(css, /\.lg-title/);
 assert.match(globalCss, /--lg-canvas-bg:\s*#F4F6FA;/);
 assert.match(helper, /'eligibility', 'passport', 'family', 'photo', 'fee'/);
 assert.ok(css.includes('html[data-dv-theme="dark"] .lg-sheet'));
-assert.match(page, /showSplash\s*=\s*useState\(true\)/);
+assert.match(page, /\\[showSplash,\\s*setShowSplash\\]\\s*=\\s*useState\\(true\\)/);
 assert.match(page, /<SplashOnboarding onComplete=/);
 assert.match(page, /PhotoCheckEngine onClose=/);
 assert.match(page, /function openPhotoCheck\(\)/);
