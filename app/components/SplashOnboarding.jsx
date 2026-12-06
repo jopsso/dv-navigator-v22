@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGlobal, triggerHaptic } from '../GlobalProvider';
 import { supabase } from '../../lib/supabase';
+import { COUNTRIES } from '../../lib/countries.mjs';
 import './splash-onboarding.css';
 
-const COUNTRIES = ['Armenia','Azerbaijan','Belarus','Estonia','Georgia','Kazakhstan','Kyrgyzstan','Latvia','Lithuania','Moldova','Russia','Tajikistan','Turkmenistan','Ukraine','Uzbekistan','Türkiye','United States','Other / not listed'];
 const EDUCATION_LEVELS = ['Secondary school completed','Vocational / technical education','Some college / university','Bachelor’s degree','Master’s degree','Doctoral degree','Other','I may qualify through work experience'];
 
 function Glyph({ type }) {
@@ -102,7 +102,8 @@ export default function SplashOnboarding({ onComplete }) {
             <label htmlFor="dv-onboarding-country">COUNTRY</label>
             <select id="dv-onboarding-country" value={countryOfBirth} onChange={event => setCountryOfBirth(event.target.value)}>
               <option value="">Select your country</option>
-              {COUNTRIES.map(country => <option key={country} value={country}>{country}</option>)}
+              {COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.label}</option>)}
+              <option value="ZZ">Other / not listed</option>
             </select>
             <p className="dv-onboarding-note">DV chargeability rules may include special cases involving a spouse or parents.</p>
           </>}
