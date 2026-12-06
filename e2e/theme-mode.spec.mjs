@@ -23,7 +23,7 @@ const publicRoutes = [
   { path: '/tools', surface: '.tools-service-list', heading: '.wizard-header-native h2' },
   { path: '/preparation', surface: '.pp-progress-card', heading: '.pp-header h1' },
   { path: '/eligibility', surface: '.service-step-panel', heading: '.wizard-header-native h2' },
-  { path: '/?open=photo-check', surface: '.photo-check-sheet', surfaceColor: 'rgb(23, 27, 37)', heading: '#photo-check-sheet-title', headingColor: 'rgb(244, 246, 251)' },
+  { path: '/?open=photo-check', surface: '.photo-check-sheet', surfaceColor: 'rgb(23, 27, 37)', heading: '#photo-check-sheet-title', headingColor: 'rgb(255, 255, 255)' },
   { path: '/documents', surface: '.dv-vault__card', heading: '.dv-vault__header h2' },
   { path: '/assistant', surface: '.dv-assistant-composer', surfaceColor: 'rgba(28, 28, 30, 0.92)', heading: '.dv-assistant-page-heading h2' },
   { path: '/library', surface: '.native-library-locked-panel', heading: '.wizard-header-native h2' },
