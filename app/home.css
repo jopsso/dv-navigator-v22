@@ -20,7 +20,7 @@
   margin: 0 auto;
   padding-top: max(12px, env(safe-area-inset-top));
   padding-right: 16px;
-  padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
   padding-left: 16px;
   overflow-x: hidden;
   scrollbar-width: none;

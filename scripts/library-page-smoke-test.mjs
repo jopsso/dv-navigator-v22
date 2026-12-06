@@ -81,10 +81,10 @@ const checks = [
   ['Library no longer reserves fixed-action-bar space in NativeShell',
     !shell.includes("'winner', 'library', 'premium'") &&
     shell.includes("'winner', 'premium'")],
-  ['Journey E2E still covers the large title, no home CTA and native navigation',
+  ['Journey E2E preserves the large title and the single-page dashboard return contract',
     e2e.includes('.native-library-page .wizard-header-native') &&
     e2e.includes('На главную') &&
-    e2e.includes('has-mobile-nav-only')],
+    e2e.includes('single-page-standard-content')],
   ['Library route styles are loaded only with Library pages and checked in CI',
     page.includes("import './library.css'") &&
     !globalCss.includes('DV NAVIGATOR LIBRARY HUB') &&

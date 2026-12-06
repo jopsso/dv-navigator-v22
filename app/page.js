@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useGlobal, useProfile, useQuota, triggerHaptic } from './GlobalProvider';
 import { supabase } from '../lib/supabase';
@@ -15,7 +16,10 @@ import {
   subscribePreparationStorage,
 } from '../lib/preparation-plan.mjs';
 import { Icon } from './components/AppUi';
+import SplashOnboarding from './components/SplashOnboarding';
 import './home.css';
+
+const PhotoCheckEngine = dynamic(() => import('./components/PhotoCheckEngine'), { ssr: false, loading: () => null });
 
 const NEWS_ITEMS = [
   {
@@ -176,6 +180,17 @@ export default function HomePage() {
   const [alertBusy, setAlertBusy] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [activeSheet, setActiveSheet] = useState(null); // null | { type: 'cycle' } | { type: 'steps' } | { type: 'news', item }
+  const [showSplash, setShowSplash] = useState(true);
+  const [photoCheckOpen, setPhotoCheckOpen] = useState(false);
+
+  useEffect(() => {
+    if (showSplash) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('open') !== 'photo-check') return;
+    url.searchParams.delete('open');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    setPhotoCheckOpen(true);
+  }, [showSplash]);
 
   useEffect(() => {
     const syncLocalData = () => {
@@ -356,7 +371,7 @@ export default function HomePage() {
         subtitle:
           progress.preparedPhotoCount > 0
             ? 'Готово ' + progress.preparedPhotoCount + ' из ' + progress.participantCount + ' фото'
-            : 'Автокадрирование, свет и вес ≤ 240 КБ',
+            : 'AI-анализ · 600×600 JPEG · ≤ 240 КБ',
         done: progress.allPhotosReady,
         route: '/photo',
       },
@@ -373,7 +388,17 @@ export default function HomePage() {
     [progress],
   );
 
+  function openPhotoCheck() {
+    impactLight();
+    setActiveSheet(null);
+    setPhotoCheckOpen(true);
+  }
+
   function navigate(path) {
+    if (path === '/photo') {
+      openPhotoCheck();
+      return;
+    }
     impactLight();
     setActiveSheet(null);
     router.push(path);
@@ -444,6 +469,10 @@ export default function HomePage() {
   function closeSheet() {
     impactLight();
     setActiveSheet(null);
+  }
+
+  if (showSplash) {
+    return <SplashOnboarding onComplete={() => setShowSplash(false)} />;
   }
 
   return (
@@ -525,17 +554,17 @@ export default function HomePage() {
       </section>
 
       {/* MODULE 2: Hero Center — AI Photo Studio & Readiness Pass */}
-      <section className="lg-hero-pass lg-glass-material" aria-label="AI Photo Studio и готовность заявки">
+      <section className="lg-hero-pass lg-glass-material" aria-label="Photo Check и готовность заявки">
         <div className="lg-studio-stage">
           <div className="lg-studio-copy">
             <span className="lg-studio-badge">
               <Icon name="spark" size={11} />
               AI STUDIO · ГОСДЕП США
             </span>
-            <h2 className="lg-studio-title">Фото 600×600 px</h2>
+            <h2 className="lg-studio-title">Photo Check</h2>
             <p className="lg-studio-sub">
               {progress.preparedPhotoCount > 0
-                ? 'Готово ' + progress.preparedPhotoCount + ' из ' + progress.participantCount + ' · Автокадрирование и вес ≤ 240 КБ'
+                ? 'Готово ' + progress.preparedPhotoCount + ' из ' + progress.participantCount + ' · 600×600 JPEG · ≤ 240 КБ'
                 : 'Автокадрирование, свет и вес ≤ 240 КБ'}
             </p>
             <button
@@ -543,7 +572,7 @@ export default function HomePage() {
               className="lg-studio-cta lg-tactile"
               onClick={() => navigate('/photo')}
             >
-              <span>Проверить фото</span>
+              <span>Открыть Photo Check</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -959,6 +988,8 @@ export default function HomePage() {
           </div>
         </div>
       )}
+      {photoCheckOpen ? <PhotoCheckEngine onClose={() => setPhotoCheckOpen(false)} /> : null}
+
     </div>
   );
 }

@@ -34,11 +34,11 @@ test('services page uses a large title, accessible rows and no duplicate topbar'
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.topbar')).toHaveCount(0);
-  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Мой план' })).toBeVisible();
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
   await rows.filter({ hasText: 'Проверка фото' }).click();
-  await expect(page).toHaveURL(/\/photo(?:\?.*)?$/);
-  await expect(page.locator('.mobile-nav').getByRole('button', { name: 'Сервисы' }))
-    .toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.lg-home')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('dialog', { name: 'Photo Check' })).toBeVisible();
+  await expect(page.locator('.sidebar, .side-nav, .mobile-nav, .topbar')).toHaveCount(0);
 });
 
 test('mobile preparation pipeline keeps each step label in a flexible column', async ({ page }) => {
@@ -95,7 +95,7 @@ test('preparation family audit updates the five-step readiness tracker', async (
   await familyRow.locator('.pp-step-open').click();
   const sheet = page.getByRole('dialog', { name: 'Аудит состава семьи' });
   await expect(sheet).toBeVisible();
-  await expect(page.locator('.mobile-nav')).toBeHidden();
+  await expect(page.locator('.mobile-nav')).toHaveCount(0);
 
   await sheet.getByRole('button', { name: 'Есть супруг(а) или дети' }).click();
   const familyChecks = sheet.locator('.pp-family-confirmations input');
@@ -256,6 +256,6 @@ test('Premium Library keeps access gating and the native guest lock state', asyn
   await expect(page.locator('.native-library-page .wizard-header-native')).toHaveCount(1);
   await expect(page.locator('.native-library-page .bottom-action-bar')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'На главную', exact: true })).toHaveCount(0);
-  await expect(page.locator('.native-app-shell > .main-area > .content-wrap')).toHaveClass(/has-mobile-nav-only/);
+  await expect(page.locator('.native-app-shell > .main-area > .content-wrap')).toHaveClass(/single-page-standard-content/);
 });
 
