@@ -65,7 +65,7 @@ export default function SplashOnboarding({ onComplete }) {
       <AnimatePresence mode="wait" initial={false}>
         {screen === 'splash' && <motion.section key="splash" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,scale:.98}} className="relative z-10 flex w-full max-w-sm flex-col items-center text-center text-white">
           <div className="mb-7 grid h-[82px] w-[82px] place-items-center rounded-[26px] border border-blue-100/25 bg-gradient-to-br from-blue-400/20 to-cyan-300/10 text-cyan-100 shadow-[0_22px_65px_rgba(0,0,0,.32)]"><Sparkles className="h-9 w-9"/></div>
-          <p className="text-[10px] font-bold uppercase tracking-[.25em] text-cyan-200/75">DV NAVIGATOR</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.25em] text-cyan-200/75">DV Navigator</p>
           <h1 className="mt-4 text-[34px] font-semibold leading-[1.12] tracking-[-.055em] sm:text-[38px]">Ваша подготовка<br/><span className="bg-gradient-to-r from-cyan-200 via-blue-200 to-violet-200 bg-clip-text text-transparent">начинается здесь</span></h1>
           <div className="mt-9 h-1 w-32 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full w-1/3 rounded-full bg-gradient-to-r from-cyan-300 to-blue-400" animate={{x:['-100%','300%']}} transition={{duration:1.2,repeat:Infinity,ease:'easeInOut'}}/></div>
           <p className="mt-4 text-xs text-slate-400">Настраиваем рабочее пространство</p>
@@ -73,7 +73,7 @@ export default function SplashOnboarding({ onComplete }) {
 
         {screen === 'form' && <motion.section key="form" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,scale:.985}} className="relative z-10 w-full max-w-[460px]">
           <header className="mb-5 flex items-center justify-between gap-3 px-1 text-white">
-            <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/75">DV NAVIGATOR</p><p className="mt-1 text-sm text-slate-300">Настройка вашего профиля</p></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/75">DV Navigator</p><p className="mt-1 text-sm text-slate-300">Настройка вашего профиля</p></div>
             <span className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-[11px] font-semibold text-slate-200">{String(step+1).padStart(2,'0')} / 03</span>
           </header>
           <div className="mb-3 flex gap-2" aria-label={`Шаг ${step+1} из 3`}>{[0,1,2].map(n=><span key={n} className={`h-1.5 flex-1 rounded-full ${n<=step?'bg-gradient-to-r from-cyan-300 to-blue-400':'bg-white/15'}`}/>)}</div>
