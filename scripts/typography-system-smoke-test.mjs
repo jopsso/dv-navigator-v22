@@ -43,7 +43,7 @@ assert.ok(tokens.includes('-webkit-text-size-adjust: 100%') && tokens.includes('
 assert.ok(tokens.includes('-webkit-font-smoothing: antialiased') && tokens.includes('-moz-osx-font-smoothing: grayscale'), 'font smoothing must remain enabled');
 assert.ok(tokens.includes('font-variant-numeric: tabular-nums'), 'tabular numerals must be available');
 assert.ok(tokens.includes('font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1, "tnum" 1;'), 'tabular numerals must preserve the existing Manrope alternates');
-assert.ok(tokens.includes('grid-template-rows: 40px auto auto minmax(18px, auto) !important;'), 'Home half-width status row must expand for wrapped quota labels');
+assert.ok(!/--lg-|\.lg-/.test(tokens), 'The former Liquid Glass typography and layout overrides must stay removed');
 assert.ok(!/font:\s*var\(--t-/.test(tokens), 'tokens must use valid longhand CSS, not invalid font shorthand');
 
 assert.ok(home.includes("import ReadinessDashboard from './components/ReadinessDashboard'"));
@@ -68,7 +68,8 @@ assert.ok(reader.includes('storedSize === 20') && reader.includes("setFontSize(1
 assert.ok(reader.includes("'--guide-line-height': fontSize === 15 ? 1.52 : fontSize === 18 ? 1.58 : 1.55"));
 assert.ok(!reader.includes('[16, 18, 20]'), 'obsolete 16/18/20 reader scale must be removed');
 assert.ok(tools.includes('<h2 className="t-display">Сервисы</h2>'));
-assert.ok(shell.includes('<small className="t-tab">'));
+assert.ok(shell.includes('single-page-backbar'));
+assert.ok(!/mobile-nav|sidebar|topbar|PremiumNavIcon/.test(shell), 'the new shell must not reintroduce legacy navigation chrome');
 assert.ok(assistant.includes('<p className="t-body">{message.text}</p>'));
 assert.ok(paywall.includes('dv-paywall-price t-h2 t-num') && paywall.includes('t-sub t-num'), 'Paywall current and former prices must use the numeric scale');
 assert.ok(paywall.includes('className="dv-paywall-heading"') && paywall.includes('className="dv-paywall-primary t-title-lg"'));
