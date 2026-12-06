@@ -73,6 +73,37 @@ async function waitForPhotoResultWithDiagnostics(page, scenario) {
   }
 }
 
+test('Photo Check Sheet runs a real local scan and displays the one-time 149 Stars export', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://storage.googleapis.com/**', route => route.abort());
+  await page.goto('/photo');
+
+  const launcher = page.locator('.photo-check-open-trigger');
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Photo Check' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Проверка и подготовка одного фото для анкеты DV');
+  await expect(dialog.getByRole('button', { name: 'Выбрать фотографию' })).toBeVisible();
+
+  const imageBytes = await makeImageFile(page, 'image/png');
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'photo-check-test.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(imageBytes),
+  });
+
+  await expect(dialog.getByText('ПРОВЕРКА В ПРОЦЕССЕ')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Результаты анализа' })).toBeVisible({ timeout: 25_000 });
+  await expect(dialog).toContainText('Разблокировать экспорт · 149 ⭐');
+  await expect(dialog).toContainText('Один готовый JPEG');
+  await expect(dialog).toContainText('Без ретуши лица и замены фона');
+  await expect(dialog).toContainText('240 000 байт');
+});
+
 async function makeImageFile(page, mimeType) {
   return page.evaluate(async (type) => {
     const canvas = document.createElement('canvas');
