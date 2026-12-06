@@ -180,17 +180,51 @@ export default function HomePage() {
   const [alertBusy, setAlertBusy] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [activeSheet, setActiveSheet] = useState(null); // null | { type: 'cycle' } | { type: 'steps' } | { type: 'news', item }
-  const [showSplash, setShowSplash] = useState(true);
+  const [homeStage, setHomeStage] = useState('loading');
+  const [onboardingProfile, setOnboardingProfile] = useState(null);
   const [photoCheckOpen, setPhotoCheckOpen] = useState(false);
 
   useEffect(() => {
-    if (showSplash) return;
+    if (!supabase) {
+      setHomeStage('onboarding');
+      return undefined;
+    }
+    if (!session?.user?.id) {
+      const timer = window.setTimeout(() => setHomeStage('onboarding'), 1400);
+      return () => window.clearTimeout(timer);
+    }
+    let active = true;
+    supabase
+      .from('user_profiles')
+      .select('country_of_birth,education_level,has_valid_passport,onboarding_completed_at')
+      .eq('id', session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setHomeStage('onboarding');
+          return;
+        }
+        const complete = Boolean(data?.onboarding_completed_at && data?.country_of_birth && data?.education_level);
+        if (complete) {
+          setOnboardingProfile({ countryOfBirth: data.country_of_birth, educationLevel: data.education_level, hasValidPassport: Boolean(data.has_valid_passport) });
+          setHomeStage('dashboard');
+        } else {
+          setHomeStage('onboarding');
+        }
+      })
+      .catch(() => { if (active) setHomeStage('onboarding'); });
+    return () => { active = false; };
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (homeStage !== 'dashboard') return;
     const url = new URL(window.location.href);
     if (url.searchParams.get('open') !== 'photo-check') return;
     url.searchParams.delete('open');
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     setPhotoCheckOpen(true);
-  }, [showSplash]);
+  }, [homeStage]);
 
   useEffect(() => {
     const syncLocalData = () => {
@@ -471,12 +505,16 @@ export default function HomePage() {
     setActiveSheet(null);
   }
 
-  if (showSplash) {
-    return <SplashOnboarding onComplete={() => setShowSplash(false)} />;
+  if (homeStage === 'loading') {
+    return <main className="loading-view" role="status" aria-label="Загружаем профиль"><span className="native-spinner" /></main>;
+  }
+
+  if (homeStage === 'onboarding') {
+    return <SplashOnboarding onComplete={(profile) => { setOnboardingProfile(profile); setHomeStage('dashboard'); }} />;
   }
 
   return (
-    <div className="lg-home" data-cycle={ACTIVE_PROGRAM_CYCLE}>
+    <div className="lg-home" data-cycle={ACTIVE_PROGRAM_CYCLE} data-onboarding-country={onboardingProfile?.countryOfBirth || undefined}>
       {/* MODULE 1: Ultra-Clean Header + Dynamic Island (Live Activity) */}
       <section className="lg-top-stack" aria-label="Статус программы и профиль">
         <header className="lg-header">
