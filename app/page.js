@@ -186,7 +186,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!supabase) {
-      setHomeStage('onboarding');
+      setHomeStage('dashboard');
       return undefined;
     }
     if (!session?.user?.id) {
