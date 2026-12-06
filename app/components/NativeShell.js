@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { triggerHaptic, usePaywall } from '../GlobalProvider';
 import { Icon } from './AppUi';
+import './single-page-shell.css';
 const PaywallSheetHost = dynamic(() => import('./PaywallSheetHost'), {
   ssr: false,
   loading: () => null,
@@ -28,18 +29,18 @@ function PremiumNavIcon({ name, active }) {
   return null;
 }
 
-export default function NativeShell({ children }) {
+export default function NativeShell({ children, hideNavigation = false }) {
   const pathname = usePathname();
   const router = useRouter();
   const { paywallRequest } = usePaywall();
   const currentRoute = pathname.split('/')[1] || '';
 
   useEffect(() => {
-    if (pathname !== '/') return;
+    if (hideNavigation || pathname !== '/') return;
     const requested = new URLSearchParams(window.location.search).get('section');
     const supported = new Set(['tools', 'preparation', 'library', 'profile', 'eligibility', 'photo', 'documents', 'assistant', 'winner', 'premium', 'news']);
     if (requested && supported.has(requested)) router.replace('/' + requested);
-  }, [pathname, router]);
+  }, [hideNavigation, pathname, router]);
 
   const activeNavId = ['eligibility', 'photo', 'news', 'documents', 'assistant'].includes(currentRoute)
     ? 'tools'
@@ -59,6 +60,19 @@ export default function NativeShell({ children }) {
     + (currentRoute === 'photo' ? ' photo-entry-shell' : '')
     + (currentRoute === 'assistant' ? ' assistant-app-shell' : '')
     + (currentRoute === 'documents' ? ' documents-app-shell' : '');
+
+  if (hideNavigation) {
+    return (
+      <>
+        <div className={shellClassName + ' single-page-shell'}>
+          <main className="main-area single-page-main">
+            <div className="content-wrap single-page-content">{children}</div>
+          </main>
+        </div>
+        {paywallRequest ? <PaywallSheetHost /> : null}
+      </>
+    );
+  }
 
   return (
     <>
