@@ -11,7 +11,7 @@ insert into public.dv_products
 values
   ('photo_export_149', 'Один готовый DV JPEG', 'Один экспорт: кадрирование 600×600 px, JPEG и сжатие до 240 КБ. Без ретуши и замены фона.', 'photo_pass', 149, 1,
    '["Один готовый JPEG 600×600 px", "Сжатие до 240 КБ", "Без ретуши лица и замены фона", "Разовая покупка без автопродления"]'::jsonb,
-   true, 5)
+   false, 5)
 on conflict (product_key) do update
   set title = excluded.title,
       description = excluded.description,
@@ -19,7 +19,7 @@ on conflict (product_key) do update
       price_stars = excluded.price_stars,
       duration_days = excluded.duration_days,
       features = excluded.features,
-      active = true,
+      active = false,
       sort_order = excluded.sort_order,
       updated_at = now();
 
