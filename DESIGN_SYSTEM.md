@@ -1,56 +1,48 @@
-# DV Navigator — Stage 9 Design Vision
+# DV Navigator — Tailwind interface system
 
-## Product direction
+## Product interface
 
-A calm, premium, source-first immigration companion. The interface should feel dependable and modern without resembling a government portal or implying government affiliation. The product prioritizes clarity, evidence, and the next useful action over decoration.
+The primary application entry uses the DV Navigator Readiness Dashboard design supplied in the Sprint 2 UI scaffold, adapted to the production application. The original demonstration has been replaced with real profile persistence, real preparation progress, and the production Photo Check engine.
 
-## Design principles
+## Design language
 
-1. **Trust before novelty.** Official-source provenance, verification dates, privacy boundaries, and informational disclaimers remain visible.
-2. **Quiet hierarchy.** Strong page titles, readable body copy, generous spacing, restrained green accents, and subtle borders.
-3. **Mobile-first TMA.** Preserve Telegram safe areas, a five-destination bottom bar, thumb-sized controls, and optional haptic navigation feedback.
-4. **Progressive disclosure.** Keep detailed eligibility logic, source lists, and legal explanations available without overwhelming the first screen.
-5. **Accessible motion.** Use short transitions only for feedback; honor `prefers-reduced-motion` and visible keyboard focus.
-6. **Preserve behavior.** Redesign must not change eligibility rules, checker outcomes, authentication, payment entitlements, published-news controls, AI quotas, or privacy promises.
+The application entry and onboarding use a dark midnight canvas, white content surfaces, cool blue/cyan/violet accents, restrained borders, rounded cards, and high-contrast text. The layout is mobile-first and adapts to a two-column dashboard on wider screens.
 
-## Core tokens
+The experience is organized around:
 
-| Token | Value | Purpose |
-| --- | --- | --- |
-| Ink | `#172820` | Primary text |
-| Ink soft | `#30443a` | Secondary headings |
-| Muted | `#6d7d72` | Supporting text |
-| Forest | `#174b3a` | Primary brand/action |
-| Forest 2 | `#236449` | Interactive accent |
-| Mint | `#eaf3eb` | Selected/soft surfaces |
-| Sand | `#f5f0e5` | Warm highlight |
-| Canvas | `#f6f8f5` | App background |
-| Surface | `#ffffff` | Cards and forms |
-| Border | `#e4eae3` | Quiet separation |
-| Success | `#26734b` | Positive state |
-| Warning | `#946c2f` | Caution state |
-| Danger | `#a64e49` | Error state |
+- A short branded splash and a three-step profile setup.
+- A readiness overview with a progress ring driven by the five actual preparation stages.
+- A five-stage preparation list, where each action opens the existing production section.
+- A Photo Lab entry point connected to the real photo-analysis and JPEG-export pipeline.
+- Program status, official updates, and quick access to the working sections.
 
-Typography uses the existing Manrope family with the system font stack as fallback. Radius scale: 14 / 20 / 26 px. Motion is short and subtle; no information is communicated by animation alone.
+The dashboard is not an eligibility decision. Its percentage represents completion of preparation tasks in the application, not the probability of selection or a government assessment.
 
-## Screen-by-screen direction
+## Front-end stack
 
-- **Home:** personal next step first, supporting status and recent official updates second.
-- **Tools:** six clear entry points, concise descriptions, no unnecessary badges.
-- **Eligibility:** retain the existing three-step wizard and explanatory context; strengthen progress, input clarity, and result hierarchy.
-- **Photo and documents:** make file boundaries and limitations explicit; keep local-only processing and no-upload assurances prominent.
-- **AI assistant:** present source provenance and privacy limits before the composer; visually distinguish questions, answers, and linked sources.
-- **News:** preserve editorial verification dates, cycle filters, and direct source links.
-- **Profile:** keep account state, access entitlement, and settings distinct and easy to scan.
+- Next.js App Router and React.
+- Tailwind CSS 3.4.17 with Preflight disabled so it does not reset existing production forms and route-specific controls.
+- Framer Motion for short state transitions and progress animation.
+- Lucide React for consistent interface icons.
+- Manrope for typography, with system fallbacks.
+- The shared single-page shell keeps a single scroll surface, Telegram safe-area spacing, a compact return-to-dashboard control on internal routes, and the existing paywall host.
 
-## Implementation
+## Source boundaries
 
-The Stage 9 visual layer lives in `app/design-system.css`, imported immediately after the baseline `app/globals.css`. Keep new design tokens and overrides here rather than appending to the legacy stylesheet.
+SplashOnboarding and ReadinessDashboard own the new entry interface.
+
+The onboarding writes only the selected country of birth, education level, passport-readiness boolean, and completion timestamp to the signed-in user's user_profiles row. It does not collect a passport number or document scan.
+
+PhotoCheckEngine and PhotoCheckSheet remain the production Photo Check implementation. They reuse real image inspection reports, the audited JPEG exporter, Telegram-aware delivery, and the existing paid-credit / entitlement checks. A visual redesign must not replace these with the scaffold's illustrative demo data or mock payment flow.
+
+## Existing application modules
+
+Eligibility, documents, preparation, library, news, assistant, winner center, profile, premium, legal/support, and admin routes remain functional modules. Their route-specific behavior, Supabase integration, access control, and payment logic are retained while their presentation can be migrated to the shared Tailwind system in subsequent UI work.
 
 ## Technical constraints
 
-- Keep the current Next.js App Router, React, plain CSS architecture, and existing class-based components.
-- Do not introduce Tailwind or Framer Motion merely for visual parity.
-- Keep Telegram WebApp APIs optional so the standard browser fallback continues to work.
-- No immigration news is auto-published by this redesign.
-- Do not surface payment purchase flows as active unless their provider configuration is explicitly enabled and verified.
+- Keep Supabase authentication, RLS, migrations, audit logic, entitlements, Telegram Stars verification, and official-source checks unchanged during visual cleanup.
+- Keep payment flags disabled until the Telegram test checkout and webhook have been verified.
+- Keep Tailwind Preflight disabled.
+- Preserve reduced-motion and focus-visible accessibility behavior.
+- Do not use prototype-only values, hardcoded progress, sample country lists, or simulated analysis in production.
