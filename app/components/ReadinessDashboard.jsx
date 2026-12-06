@@ -255,7 +255,7 @@ export default function ReadinessDashboard({
                     <motion.button key={item.route} type="button" onClick={() => openRoute(item.route)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .035 }} whileTap={{ scale: .98 }} className="min-h-[116px] rounded-[20px] bg-white p-3.5 text-left shadow-[0_10px_25px_rgba(0,0,0,.12)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(0,0,0,.16)]">
                       <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tones[item.tone]}`}><QuickIcon className="h-[18px] w-[18px]" /></span>
                       <strong className="mt-3 block text-xs font-semibold text-slate-950">{item.title}</strong>
-                      <span className="mt-1 block text-[10px] leading-4 text-slate-500">{item.detail}</span>
+                      <span className="mt-1 block text-[10px] leading-4 text-slate-500">{item.detail}</span>{item.route === "/assistant" && <span className="mt-2 inline-flex rounded-full bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">{aiBadge || "AI"}</span>}
                     </motion.button>
                   );
                 })}
