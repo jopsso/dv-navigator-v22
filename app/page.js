@@ -115,8 +115,6 @@ export default function HomePage() {
     session,
     currentPlanId,
     isAdmin,
-    isTelegramMiniApp,
-    openMainPaywall,
   } = useGlobal();
   const { aiQuotaSnapshot } = useQuota();
   const { dvAlertsEnabled, setDvAlertsEnabled, hasLinkedTelegramAccount } = useProfile();
