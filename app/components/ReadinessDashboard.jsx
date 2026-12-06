@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight, Bell, BookOpen, Camera, Check, CheckCircle2, ChevronRight,
-  Circle, FileText, GraduationCap, LockKeyhole, ShieldCheck, Sparkles,
+  ArrowRight, Bell, BookOpen, Camera, Check, ChevronRight,
+  Circle, FileText, LockKeyhole, ShieldCheck, Sparkles,
   Users, X, ExternalLink, Info, UserRound, CalendarClock,
 } from "lucide-react";
 import { COUNTRIES } from "../../lib/countries.mjs";
