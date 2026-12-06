@@ -4811,11 +4811,11 @@ html[data-dv-theme="dark"] .guide-reader-page .guide-reader-article :is(h1, h2, 
 }
 
 
-html[data-dv-theme="dark"] .native-app-shell :is(.news-row strong, .home-next-step-card strong, .home-next-step-button, .service-workspace .field-label, .service-workspace .native-label){
+html[data-dv-theme="dark"] .native-app-shell :is(.news-row strong, .service-workspace .field-label, .service-workspace .native-label){
   color: var(--ink);
 }
 
-html[data-dv-theme="dark"] .native-app-shell :is(.news-row-meta, .news-row small, .news-empty p, .home-next-step-card p, .native-library-page .native-guide-card p, .service-workspace .field-hint){
+html[data-dv-theme="dark"] .native-app-shell :is(.news-row-meta, .news-row small, .news-empty p, .native-library-page .native-guide-card p, .service-workspace .field-hint){
   color: var(--muted);
 }
 
