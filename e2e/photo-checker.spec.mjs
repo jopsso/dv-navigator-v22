@@ -98,10 +98,13 @@ test('Photo Check Sheet runs a real local scan and displays the one-time 149 Sta
 
   await expect(dialog.getByText('ПРОВЕРКА В ПРОЦЕССЕ')).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Результаты анализа' })).toBeVisible({ timeout: 25_000 });
-  await expect(dialog).toContainText('Разблокировать экспорт · 149 ⭐');
+  await expect(dialog).toContainText('149 Telegram Stars');
   await expect(dialog).toContainText('Один готовый JPEG');
   await expect(dialog).toContainText('Ретушь лица и замена фона не выполняются');
   await expect(dialog).toContainText('240 000 байт');
+  const checkoutButton = dialog.getByRole('button', { name: process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED === 'true' ? 'Разблокировать экспорт · 149 ⭐' : 'Оплата временно отключена' });
+  await expect(checkoutButton).toBeVisible();
+  if (process.env.NEXT_PUBLIC_TELEGRAM_STARS_ENABLED !== 'true') await expect(checkoutButton).toBeDisabled();
 });
 
 async function makeImageFile(page, mimeType) {
