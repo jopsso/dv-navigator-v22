@@ -1,11 +1,9 @@
-node_modules/
-.next/
-out/
-.vercel/
+node_modules
+.next
+out
 .env*
 !.env.example
+.vercel
+*.tsbuildinfo
 .DS_Store
-npm-debug.log*
-public/models/face_attrib_net_float32.onnx
-public/models/face-attribnet-manifest.json
-public/models/onnxruntime/
+coverage
