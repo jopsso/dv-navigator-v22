@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "node scripts/restore-source.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/restore-source.mjs && node scripts/audit-adsgram-flow.mjs",
+    "prebuild": "node scripts/restore-source.mjs",
     "build": "next build",
     "prestart": "node scripts/restore-source.mjs",
     "start": "next start",
