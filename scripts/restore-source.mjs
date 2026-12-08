@@ -6,6 +6,7 @@ const root = process.cwd();
 const payloadDir = resolve(root, ".source-payload");
 const compressedArchive = resolve(root, ".source-payload.tar.xz");
 const legacyBundle = resolve(root, "source-bundle.tar.gz");
+const overridesPatch = resolve(payloadDir, "overrides.patch.xz");
 
 if (existsSync(payloadDir)) {
   const chunks = readdirSync(payloadDir)
@@ -19,7 +20,6 @@ if (existsSync(payloadDir)) {
     for (const name of ["app", "src", "supabase"]) rmSync(resolve(root, name), { recursive: true, force: true });
     execFileSync("tar", ["-xJf", compressedArchive, "-C", root], { stdio: "inherit" });
     rmSync(compressedArchive, { force: true });
-    rmSync(payloadDir, { recursive: true, force: true });
   }
 }
 
@@ -27,6 +27,20 @@ if (existsSync(legacyBundle)) {
   for (const name of ["app", "src", "supabase"]) rmSync(resolve(root, name), { recursive: true, force: true });
   execFileSync("tar", ["-xzf", legacyBundle, "-C", root], { stdio: "inherit" });
 }
+
+// Apply a compact, versioned patch on top of the immutable base payload.
+// This keeps unchanged payload chunks identical across feature commits.
+if (existsSync(overridesPatch)) {
+  const patch = execFileSync("xz", ["-dc", overridesPatch], { encoding: "utf8" });
+  execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+    cwd: root,
+    input: patch,
+    encoding: "utf8",
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+}
+
+if (existsSync(payloadDir)) rmSync(payloadDir, { recursive: true, force: true });
 
 if (!existsSync(resolve(root, "app/page.tsx")) || !existsSync(resolve(root, "src/App.tsx"))) {
   throw new Error("DV Navigator source restore finished but required App Router files are missing.");
