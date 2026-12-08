@@ -127,6 +127,38 @@ if (existsSync(payloadDir)) {
   }
 }
 
+// Apply current payment partner referrals and remove the retired Card.club offer.
+// This runs after all source payload patches so older bundled sources cannot reintroduce it.
+const feeRoutingPath = resolve(root, "src/lib/fee-routing.ts");
+if (existsSync(feeRoutingPath)) {
+  let feeRouting = readFileSync(feeRoutingPath, "utf8");
+  const affiliateLinks = [
+    ["https://wanttopay.net/en/cards/prepaid", "https://telegram.me/WantToPayBot?start=w17851188--MQYFH"],
+    ["https://wanttopay.net/en/cards/pricing", "https://telegram.me/WantToPayBot?start=w17851188--MQYFH"],
+    ["https://oplatym-card.ru/cards", "https://web.oplatym-card.ru/?ref=76L0691S"],
+  ];
+  for (const [oldUrl, newUrl] of affiliateLinks) {
+    const count = feeRouting.split(oldUrl).length - 1;
+    if (count > 1) throw new Error(`Duplicate affiliate URL found: ${oldUrl}`);
+    if (count === 1) feeRouting = feeRouting.replace(oldUrl, newUrl);
+    else if (!feeRouting.includes(newUrl)) throw new Error(`Expected affiliate URL was not found: ${oldUrl}`);
+  }
+  const cardClubRows = feeRouting.match(/^\s*offer\('cardclub',[^\r\n]*\r?\n/gm) ?? [];
+  if (cardClubRows.length > 1) throw new Error("Duplicate retired Card.club offers found.");
+  if (cardClubRows.length === 1) feeRouting = feeRouting.replace(cardClubRows[0], "");
+  writeFileSync(feeRoutingPath, feeRouting);
+}
+
+const envExamplePath = resolve(root, ".env.example");
+if (existsSync(envExamplePath)) {
+  const envExample = readFileSync(envExamplePath, "utf8");
+  const cleanedEnvExample = envExample
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(?:NEXT_PUBLIC_)?AFF_CARDCLUB=/.test(line))
+    .join("\n");
+  writeFileSync(envExamplePath, cleanedEnvExample.endsWith("\n") ? cleanedEnvExample : cleanedEnvExample + "\n");
+}
+
 if (existsSync(payloadDir)) rmSync(payloadDir, { recursive: true, force: true });
 
 if (!existsSync(resolve(root, "app/page.tsx")) || !existsSync(resolve(root, "src/App.tsx"))) {
