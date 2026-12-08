@@ -91,6 +91,25 @@ if (existsSync(payloadDir)) {
   }
 }
 
+
+
+// Apply follow-up fixes to existing security functionality after the base security patch.
+if (existsSync(payloadDir)) {
+  const followupChunks = readdirSync(payloadDir)
+    .filter((name) => /^security-followup-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (followupChunks.length) {
+    const encoded = followupChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
 if (existsSync(payloadDir)) rmSync(payloadDir, { recursive: true, force: true });
 
 if (!existsSync(resolve(root, "app/page.tsx")) || !existsSync(resolve(root, "src/App.tsx"))) {
