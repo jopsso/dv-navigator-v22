@@ -110,6 +110,23 @@ if (existsSync(payloadDir)) {
   }
 }
 
+// Apply the P0 product and data-integrity audit patch after all earlier features.
+if (existsSync(payloadDir)) {
+  const auditChunks = readdirSync(payloadDir)
+    .filter((name) => /^dvn-audit-override-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (auditChunks.length) {
+    const encoded = auditChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
 if (existsSync(payloadDir)) rmSync(payloadDir, { recursive: true, force: true });
 
 if (!existsSync(resolve(root, "app/page.tsx")) || !existsSync(resolve(root, "src/App.tsx"))) {
