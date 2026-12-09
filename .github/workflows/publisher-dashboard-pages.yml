@@ -29,8 +29,7 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        # Pages must be enabled once in Repository Settings > Pages.
 
       - name: Upload dashboard only
         uses: actions/upload-pages-artifact@v3
