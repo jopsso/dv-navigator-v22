@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>DV Navigator Publisher</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark">DV</div>
+        <div>
+          <div class="brand-name">DV Navigator</div>
+          <div class="brand-subtitle">PUBLISHER STUDIO</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="automationBadge" class="automation-badge"><span class="status-dot"></span><span>Проверка…</span></div>
+        <button id="refreshBtn" class="icon-button" title="Обновить" aria-label="Обновить">↻</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">КОНТЕНТ И РАСПИСАНИЕ</div>
+          <h1>Публикации</h1>
+          <p>Единый центр управления RU- и EN-каналами</p>
+        </div>
+        <button id="newPostBtn" class="primary-button"><span class="plus">＋</span> Новая публикация</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Сводка">
+        <article class="stat-card"><div class="stat-label">Всего задач</div><div id="statTotal" class="stat-value">—</div><div class="stat-foot">в расписании</div></article>
+        <article class="stat-card"><div class="stat-label">Ожидают</div><div id="statPending" class="stat-value">—</div><div class="stat-foot">запланированы</div></article>
+        <article class="stat-card"><div class="stat-label">Опубликовано</div><div id="statSent" class="stat-value">—</div><div class="stat-foot">подтверждено журналом</div></article>
+        <article class="stat-card"><div class="stat-label">На проверке</div><div id="statHold" class="stat-value">—</div><div class="stat-foot">требуют ручного выпуска</div></article>
+        <article class="stat-card"><div class="stat-label">Ошибки / пропуски</div><div id="statFailed" class="stat-value">—</div><div class="stat-foot">нужна проверка</div></article>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel calendar-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">КАЛЕНДАРЬ</div><h2 id="monthTitle">—</h2></div>
+            <div class="calendar-nav">
+              <button id="prevMonth" class="icon-button" aria-label="Предыдущий месяц">‹</button>
+              <button id="todayBtn" class="small-button">Сегодня</button>
+              <button id="nextMonth" class="icon-button" aria-label="Следующий месяц">›</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays"><span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span></div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <div class="calendar-legend"><span><i class="legend-dot ru-dot"></i> RU</span><span><i class="legend-dot en-dot"></i> EN</span><span><i class="legend-dot hold-dot"></i> HOLD</span></div>
+        </section>
+
+        <section class="panel agenda-panel">
+          <div class="panel-heading agenda-heading">
+            <div><div class="eyebrow">ОЧЕРЕДЬ</div><h2 id="agendaTitle">Задачи</h2></div>
+            <button id="showAllBtn" class="text-button">Все даты <span>→</span></button>
+          </div>
+          <div class="filter-row">
+            <div class="segmented" id="languageFilter">
+              <button class="active" data-filter="all">Все</button>
+              <button data-filter="ru">RU</button>
+              <button data-filter="en">EN</button>
+            </div>
+            <input id="searchInput" class="search-input" type="search" placeholder="Поиск публикации" />
+          </div>
+          <div id="agendaList" class="agenda-list"></div>
+          <div id="emptyAgenda" class="empty-state hidden"><div class="empty-icon">⌁</div><strong>Здесь пока пусто</strong><span>Выбери другую дату или добавь публикацию</span></div>
+        </section>
+      </div>
+
+      <section class="panel stories-panel">
+        <div class="panel-heading">
+          <div><div class="eyebrow">TELEGRAM STORIES</div><h2>Ручные публикации Stories</h2></div>
+          <span id="storyCount" class="subtle-count">—</span>
+        </div>
+        <div id="storiesList" class="stories-list"></div>
+        <p class="panel-note">Stories не отправляются планировщиком. Загрузи PNG в Telegram и вручную добавь нативный Link Sticker.</p>
+      </section>
+
+      <section class="panel activity-panel">
+        <div class="panel-heading"><div><div class="eyebrow">ЖУРНАЛ</div><h2>Последняя активность</h2></div><span class="live-label"><i></i> локальные логи</span></div>
+        <div id="logList" class="log-list"></div>
+      </section>
+
+      <footer class="footer-note"><span>DV Navigator Publisher</span><span>Облачная панель Supabase · доступна с любого устройства</span></footer>
+    </main>
+  </div>
+
+  <div id="editorBackdrop" class="modal-backdrop hidden">
+    <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <div class="editor-header">
+        <div><div class="eyebrow">РЕДАКТОР КОНТЕНТА</div><h2 id="editorTitle">Новая публикация</h2></div>
+        <button id="closeEditor" class="icon-button close-button" aria-label="Закрыть">×</button>
+      </div>
+      <form id="postForm">
+        <div class="form-scroll">
+          <div class="form-section-title">Планирование</div>
+          <div class="form-grid two-col">
+            <label class="field"><span>Канал</span><select id="language"><option value="ru">RU · Грин Карта DV-2027</option><option value="en">EN · Green Card DV-2027</option></select></label>
+            <label class="field"><span>Тип публикации</span><select id="kind"><option value="photo">Фото</option><option value="animation">Видео-анимация (MP4)</option><option value="album">Альбом</option><option value="message">Текст</option><option value="poll">Опрос / квиз</option><option value="message_then_poll">Текст + квиз</option></select></label>
+            <label class="field"><span>Дата</span><input id="postDate" type="date" required /></label>
+            <label class="field"><span>Время канала</span><input id="postTime" type="time" required /></label>
+          </div>
+          <div id="timezoneHint" class="timezone-hint">RU отображается по Москве (UTC+3).</div>
+          <label class="field"><span>Название в календаре</span><input id="description" type="text" maxlength="90" placeholder="Например: D11 · Важное обновление" /></label>
+
+          <div id="textSection">
+            <div class="form-section-title row-title"><span>Текст публикации</span><span id="captionCounter" class="counter">0 / 1024</span></div>
+            <label class="field"><span>Текст / подпись · поддерживается HTML Telegram</span><textarea id="caption" rows="7" placeholder="Введи текст публикации…"></textarea></label>
+          </div>
+
+          <div id="mediaSection">
+            <div class="form-section-title row-title"><span>Медиафайлы</span><span id="mediaCounter" class="counter">0 файлов</span></div>
+            <div id="mediaList" class="media-list"></div>
+            <label class="upload-zone" for="mediaInput"><span class="upload-icon">＋</span><span><strong>Добавить файлы</strong><small>PNG для фото/альбома · MP4 для анимации · до 18 МБ на файл</small></span><input id="mediaInput" type="file" accept="image/png,video/mp4" multiple /></label>
+            <label id="captionAboveWrap" class="check-field"><input id="captionAbove" type="checkbox" /><span>Показывать подпись над изображением</span></label>
+            <label id="pinWrap" class="check-field"><input id="pin" type="checkbox" /><span>Закрепить сообщение после публикации</span></label>
+          </div>
+
+          <div id="buttonSection">
+            <div class="form-section-title">Кнопка публикации</div>
+            <div class="form-grid two-col">
+              <label class="field"><span>Текст кнопки</span><input id="buttonText" type="text" maxlength="64" placeholder="Открыть DV Navigator" /></label>
+              <label class="field"><span>HTTPS-ссылка</span><input id="buttonUrl" type="url" placeholder="https://t.me/..." /></label>
+            </div>
+          </div>
+
+          <div id="commentSection" class="conditional-section hidden">
+            <div class="form-section-title">Ручной комментарий к альбому</div>
+            <label class="field"><span>Текст, который можно скопировать в обсуждение</span><textarea id="commentText" rows="3" placeholder="Текст комментария…"></textarea></label>
+            <div class="form-grid two-col">
+              <label class="field"><span>Текст кнопки комментария</span><input id="commentButtonText" type="text" placeholder="Открыть приложение" /></label>
+              <label class="field"><span>HTTPS-ссылка кнопки</span><input id="commentButtonUrl" type="url" placeholder="https://t.me/..." /></label>
+            </div>
+          </div>
+
+          <div id="pollSection" class="conditional-section hidden">
+            <div class="form-section-title">Опрос / квиз</div>
+            <label class="field"><span>Вопрос</span><textarea id="pollQuestion" rows="2"></textarea></label>
+            <label class="field"><span>Варианты ответа · каждый с новой строки</span><textarea id="pollOptions" rows="4" placeholder="Вариант 1&#10;Вариант 2"></textarea></label>
+            <div class="form-grid two-col">
+              <label class="field"><span>Номер правильного ответа</span><input id="pollCorrect" type="number" min="1" max="10" value="1" /></label>
+              <label class="field"><span>Объяснение ответа</span><input id="pollExplanation" type="text" maxlength="200" /></label>
+            </div>
+          </div>
+
+          <div class="form-section-title">Контроль выпуска</div>
+          <label class="hold-toggle"><input id="hold" type="checkbox" /><span><strong>HOLD · требуется ручное подтверждение</strong><small>Планировщик не отправит публикацию, пока HOLD не снят.</small></span></label>
+          <label id="holdReasonWrap" class="field hidden"><span>Причина HOLD</span><textarea id="holdReason" rows="2"></textarea></label>
+          <div id="formError" class="form-error hidden"></div>
+        </div>
+        <div class="editor-footer">
+          <button type="button" id="deletePostBtn" class="danger-button hidden">Удалить задачу</button>
+          <div class="footer-actions"><button type="button" id="cancelEditor" class="secondary-button">Отмена</button><button type="submit" id="savePostBtn" class="primary-button">Сохранить публикацию</button></div>
+        </div>
+      </form>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
