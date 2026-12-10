@@ -166,6 +166,38 @@ if (existsSync(payloadDir)) {
   }
 }
 
+// Apply the Admin Control Center after every existing source feature patch.
+if (existsSync(payloadDir)) {
+  const adminChunks = readdirSync(payloadDir)
+    .filter((name) => /^admin-console-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (adminChunks.length) {
+    const encoded = adminChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
+// Replace the old bot-setup redirect with the actual admin control center.
+const adminPagePath = resolve(root, "app/admin/page.tsx");
+const adminPageSource = [
+  "import AdminConsole from '@/components/admin/AdminConsole';",
+  "",
+  "export const dynamic = 'force-dynamic';",
+  "export const metadata = { title: 'DV Navigator · Admin Control Center' };",
+  "",
+  "export default function AdminPage() {",
+  "  return <AdminConsole />;",
+  "}",
+  "",
+].join("\n");
+writeFileSync(adminPagePath, adminPageSource, "utf8");
+
 // Apply current payment partner referrals and remove the retired Card.club offer.
 // This runs after all source payload patches so older bundled sources cannot reintroduce it.
 const feeRoutingPath = resolve(root, "src/lib/fee-routing.ts");
