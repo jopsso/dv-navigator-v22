@@ -166,6 +166,62 @@ if (existsSync(payloadDir)) {
   }
 }
 
+// Apply the Admin Control Center after every existing source feature patch.
+if (existsSync(payloadDir)) {
+  const adminChunks = readdirSync(payloadDir)
+    .filter((name) => /^admin-console-override-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (adminChunks.length) {
+    const encoded = adminChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
+// Apply small recovery-page additions after the main admin source payload.
+const adminResetPayload = resolve(payloadDir, "admin-reset-page-001.b64");
+if (existsSync(adminResetPayload)) {
+  const encoded = readFileSync(adminResetPayload, "utf8").trim();
+  const patch = execFileSync("xz", ["-dc"], { input: Buffer.from(encoded, "base64") });
+  execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+    cwd: root,
+    input: patch,
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+}
+
+// Replace the old bot-setup redirect with the actual admin control center.
+// Apply a focused TypeScript compatibility fix after the admin source patch.
+const adminTypeFix = resolve(payloadDir, "admin-console-type-fix-001.b64");
+if (existsSync(adminTypeFix)) {
+  const encoded = readFileSync(adminTypeFix, "utf8").trim();
+  const patch = execFileSync("xz", ["-dc"], { input: Buffer.from(encoded, "base64") });
+  execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+    cwd: root,
+    input: patch,
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+}
+
+const adminPagePath = resolve(root, "app/admin/page.tsx");
+const adminPageSource = [
+  "import AdminConsole from './admin-console';",
+  "",
+  "export const dynamic = 'force-dynamic';",
+  "export const metadata = { title: 'DV Navigator · Admin Control Center' };",
+  "",
+  "export default function AdminPage() {",
+  "  return <AdminConsole />;",
+  "}",
+  "",
+].join("\n");
+writeFileSync(adminPagePath, adminPageSource, "utf8");
+
 // Apply current payment partner referrals and remove the retired Card.club offer.
 // This runs after all source payload patches so older bundled sources cannot reintroduce it.
 const feeRoutingPath = resolve(root, "src/lib/fee-routing.ts");
