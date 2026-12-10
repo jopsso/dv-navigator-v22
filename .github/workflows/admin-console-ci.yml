@@ -31,7 +31,7 @@ jobs:
       - name: Tests
         run: npm test
       - name: Package restored source for TypeScript review
-        run: tar -czf admin-source-review.tar.gz app/api/admin/console src/server src/lib
+        run: tar -czf admin-source-review.tar.gz app/admin app/api/admin src/server src/lib supabase/migrations
       - name: Upload source review artifact
         uses: actions/upload-artifact@v4
         with:
