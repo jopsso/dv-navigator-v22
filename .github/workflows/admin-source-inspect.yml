@@ -1,6 +1,9 @@
 name: Admin source inspection
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - feat/admin-console-2026-12-10
