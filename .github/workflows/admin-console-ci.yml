@@ -30,6 +30,14 @@ jobs:
         run: npm install
       - name: Tests
         run: npm test
+      - name: Package restored source for TypeScript review
+        run: tar -czf admin-source-review.tar.gz app/api/admin/console src/server src/lib
+      - name: Upload source review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-source-review
+          path: admin-source-review.tar.gz
+          retention-days: 1
       - name: Typecheck
         run: npm run typecheck
       - name: Production build
