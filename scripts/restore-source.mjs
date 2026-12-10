@@ -217,7 +217,7 @@ writeFileSync(adminPagePath, adminPageSource, "utf8");
 // Apply the secure admin control center after the prelaunch source patch.
 if (existsSync(payloadDir)) {
   const adminChunks = readdirSync(payloadDir)
-    .filter((name) => /^admin-console-override-\\d{2,3}\\.b64$/.test(name))
+    .filter((name) => /^admin-console-override-\d{2,3}\.b64$/.test(name))
     .sort();
   if (adminChunks.length) {
     const encoded = adminChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
