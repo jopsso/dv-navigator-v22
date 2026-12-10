@@ -29,10 +29,12 @@ test('Telegram and theme state are deterministic for the first server/client ren
   assert.doesNotMatch(hook, /const waObj = typeof window !== 'undefined'/);
 });
 
-test('/admin has a stable landing route to the protected setup screen', () => {
+test('/admin serves the protected Admin Control Center', () => {
   const route = read('../app/admin/page.tsx');
-  assert.match(route, /redirect\('\/admin\/setup'\)/);
+  assert.match(route, /import AdminConsole/);
+  assert.match(route, /return <AdminConsole \/>/);
   assert.ok(existsSync(new URL('../app/admin/setup/page.tsx', import.meta.url)));
+  assert.ok(existsSync(new URL('../app/admin/reset-password/page.tsx', import.meta.url)));
 });
 
 test('fresh clones run source restoration before tests and CI gates test, typecheck, and build', () => {
