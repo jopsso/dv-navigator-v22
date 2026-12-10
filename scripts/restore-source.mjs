@@ -205,9 +205,21 @@ if (existsSync(adminResetPayload)) {
 }
 
 // Replace the old bot-setup redirect with the actual admin control center.
+// Apply a focused TypeScript compatibility fix after the admin source patch.
+const adminTypeFix = resolve(payloadDir, "admin-console-type-fix-001.b64");
+if (existsSync(adminTypeFix)) {
+  const encoded = readFileSync(adminTypeFix, "utf8").trim();
+  const patch = execFileSync("xz", ["-dc"], { input: Buffer.from(encoded, "base64") });
+  execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+    cwd: root,
+    input: patch,
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+}
+
 const adminPagePath = resolve(root, "app/admin/page.tsx");
 const adminPageSource = [
-  "import AdminConsole from '@/components/admin/AdminConsole';",
+  "import AdminConsole from './admin-console';",
   "",
   "export const dynamic = 'force-dynamic';",
   "export const metadata = { title: 'DV Navigator · Admin Control Center' };",
