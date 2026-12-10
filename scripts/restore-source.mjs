@@ -192,6 +192,18 @@ if (existsSync(payloadDir)) {
   }
 }
 
+// Apply small recovery-page additions after the main admin source payload.
+const adminResetPayload = resolve(payloadDir, "admin-reset-page-001.b64");
+if (existsSync(adminResetPayload)) {
+  const encoded = readFileSync(adminResetPayload, "utf8").trim();
+  const patch = execFileSync("xz", ["-dc"], { input: Buffer.from(encoded, "base64") });
+  execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+    cwd: root,
+    input: patch,
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+}
+
 // Replace the old bot-setup redirect with the actual admin control center.
 const adminPagePath = resolve(root, "app/admin/page.tsx");
 const adminPageSource = [
