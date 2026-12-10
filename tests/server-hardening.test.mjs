@@ -42,8 +42,8 @@ test("initData validator enforces HMAC, timing-safe comparison, freshness and un
 
 test("Stars checkout is XTR with an explicit empty provider token", () => {
   const invoice = read("app/api/stars/invoice/route.ts");
-  assert.match(invoice, /provider_token:""/);
-  assert.match(invoice, /currency:"XTR"/);
+  assert.match(invoice, /provider_token:\s*""/);
+  assert.match(invoice, /currency:\s*"XTR"/);
   assert.match(invoice, /verified\.user\.id/);
 
   const webhook = read("app/api/telegram/webhook/route.ts");
@@ -61,8 +61,10 @@ test("Stars checkout is XTR with an explicit empty provider token", () => {
 
 test("refund endpoint is admin-only and never retries ambiguous Telegram outcomes", () => {
   const route = read("app/api/admin/refund-stars/route.ts");
-  assert.match(route, /ADMIN_SETUP_SECRET/);
-  assert.match(route, /safeEqual/);
+  assert.match(route, /requireAdminMutation/);
+  assert.doesNotMatch(route, /x-admin-setup-secret|ADMIN_SETUP_SECRET/);
+  const adminAuth = read("src/server/admin-auth.ts");
+  assert.match(adminAuth, /timingSafeEqual/);
   assert.match(route, /dvn_prepare_stars_refund/);
   assert.match(route, /refundStarPayment/);
   assert.match(route, /manual_reconciliation_required/);
