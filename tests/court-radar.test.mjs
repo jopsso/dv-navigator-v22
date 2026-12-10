@@ -36,11 +36,28 @@ test("court radar renders correct badges, docket source links and current date i
   assert.match(sheet, /Слушание · 11 дек/);
   assert.match(sheet, /ev\.sourceUrl/);
   assert.match(sheet, /noopener noreferrer/);
-  assert.match(i18n, /Судебный радар DV-2027 \(8 дек 2026\)/);
-  assert.match(i18n, /DV-2027 US Court Radar \(Dec 8, 2026\)/);
+  assert.match(i18n, /Судебный радар DV-2027 \(10 дек 2026\)/);
+  assert.match(i18n, /DV-2027 US Court Radar \(Dec 10, 2026\)/);
 });
 
 test("restore script applies the legal radar patch after the existing viral patch", () => {
   assert.match(restore, /court-radar-override-\\d\{2,3\}\\\.b64/);
   assert.match(restore, /Apply the court radar and legal knowledge patch/);
+  assert.match(restore, /court-radar-followup-/);
+});
+
+
+test("court radar cards expand to show descriptions and source links", () => {
+  assert.match(sheet, /aria-expanded={isExpanded}/);
+  assert.match(sheet, /aria-controls={panelId}/);
+  assert.match(sheet, /setExpandedCourtEvent\(isExpanded \? null : eventId\)/);
+  assert.match(sheet, /id={panelId}/);
+});
+
+test("December 10 update includes the latest Red Eagle, Kuznetsova, and CLINIC filings", () => {
+  assert.match(rules, /December 10, 2026/);
+  assert.match(rules, /February 4, 2027 at 9:30 a\.m\. Pacific/);
+  assert.match(rules, /March 19, 2027/);
+  assert.match(rules, /December 21, 2026/);
+  assert.match(rules, /December 10 at 12:00 p\.m\. PT/);
 });

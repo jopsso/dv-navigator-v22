@@ -127,6 +127,40 @@ if (existsSync(payloadDir)) {
   }
 }
 
+// Apply the December 2026 court-radar content and expandable-card follow-up.
+if (existsSync(payloadDir)) {
+  const followupChunks = readdirSync(payloadDir)
+    .filter((name) => /^court-radar-followup-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (followupChunks.length) {
+    const encoded = followupChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
+// Apply the final CLINIC wording correction after the December 10 radar patch.
+if (existsSync(payloadDir)) {
+  const fixChunks = readdirSync(payloadDir)
+    .filter((name) => /^court-radar-final-fix-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (fixChunks.length) {
+    const encoded = fixChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
 // Apply current payment partner referrals and remove the retired Card.club offer.
 // This runs after all source payload patches so older bundled sources cannot reintroduce it.
 const feeRoutingPath = resolve(root, "src/lib/fee-routing.ts");
