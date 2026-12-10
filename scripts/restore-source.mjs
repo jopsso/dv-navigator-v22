@@ -32,7 +32,6 @@ if (existsSync(legacyBundle)) {
 // This keeps unchanged payload chunks identical across feature commits.
 if (existsSync(overridesPatch)) {
   const patch = execFileSync("xz", ["-dc", overridesPatch], { encoding: "utf8" });
-  console.log("[restore] applying source patch step 1");
   execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
     cwd: root,
     input: patch,
@@ -50,7 +49,6 @@ if (existsSync(payloadDir)) {
     const encoded = viralChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 2");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -68,7 +66,6 @@ if (existsSync(payloadDir)) {
     const encoded = courtChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 3");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -86,7 +83,6 @@ if (existsSync(payloadDir)) {
     const encoded = securityChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 4");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -111,7 +107,6 @@ if (existsSync(payloadDir)) {
     const encoded = auditChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 5");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -129,7 +124,6 @@ if (existsSync(payloadDir)) {
     const encoded = followupChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 6");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -147,7 +141,6 @@ if (existsSync(payloadDir)) {
     const encoded = fixChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 7");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -165,7 +158,6 @@ if (existsSync(payloadDir)) {
     const encoded = prelaunchChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 8");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
@@ -183,7 +175,6 @@ if (existsSync(payloadDir)) {
     const encoded = adminChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    console.log("[restore] applying source patch step 9");
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
       cwd: root,
       input: patch,
