@@ -93,24 +93,12 @@ if (existsSync(payloadDir)) {
 
 
 
-// Apply follow-up fixes to existing security functionality after the base security patch.
-if (existsSync(payloadDir)) {
-  const followupChunks = readdirSync(payloadDir)
-    .filter((name) => /^security-followup-\d{2,3}\.b64$/.test(name))
-    .sort();
-  if (followupChunks.length) {
-    const encoded = followupChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
-    const compressed = Buffer.from(encoded, "base64");
-    const patch = execFileSync("xz", ["-dc"], { input: compressed });
-    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
-      cwd: root,
-      input: patch,
-      stdio: ["pipe", "inherit", "inherit"],
-    });
-  }
-}
+// The legacy security-followup payload duplicates changes already folded into security-override.
 
 // Apply the P0 product and data-integrity audit patch after all earlier features.
+// This generated test is recreated by the audit patch on every clean restore.
+rmSync(resolve(root, "tests/p0-audit-fixes.test.mjs"), { force: true });
+
 if (existsSync(payloadDir)) {
   const auditChunks = readdirSync(payloadDir)
     .filter((name) => /^dvn-audit-override-\d{2,3}\.b64$/.test(name))
@@ -151,6 +139,23 @@ if (existsSync(payloadDir)) {
     .sort();
   if (fixChunks.length) {
     const encoded = fixChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
+    const compressed = Buffer.from(encoded, "base64");
+    const patch = execFileSync("xz", ["-dc"], { input: compressed });
+    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
+      cwd: root,
+      input: patch,
+      stdio: ["pipe", "inherit", "inherit"],
+    });
+  }
+}
+
+// Apply prelaunch hardening after all current source feature patches.
+if (existsSync(payloadDir)) {
+  const prelaunchChunks = readdirSync(payloadDir)
+    .filter((name) => /^prelaunch-fixes-\d{2,3}\.b64$/.test(name))
+    .sort();
+  if (prelaunchChunks.length) {
+    const encoded = prelaunchChunks.map((name) => readFileSync(resolve(payloadDir, name), "utf8").trim()).join("");
     const compressed = Buffer.from(encoded, "base64");
     const patch = execFileSync("xz", ["-dc"], { input: compressed });
     execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
