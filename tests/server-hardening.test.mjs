@@ -104,7 +104,7 @@ test("VIP alert delivery is a separate paid-first queue with bounded rate and re
   assert.match(migration, /dvn_acquire_dv_alert_worker_lock/);
   assert.match(migration, /dvn_claim_dv_cycle_alert_batch/);
   const worker = read("app/api/cron/dv-alerts/route.ts");
-  assert.match(worker, /CRON_SECRET/);
+  assert.match(worker, /DV_ALERT_CRON_SECRET/);
   assert.match(worker, /timingSafeEqual/);
   assert.match(worker, /dvn_acquire_dv_alert_worker_lock/);
   assert.match(worker, /p_limit: 300/);
@@ -127,8 +127,8 @@ test("AI responses expose final text only and provider logs omit raw error paylo
 
 test("worker operations require a secret and the deployed schedule remains an explicit operator action", () => {
   const ops = read("supabase/operations/schedule-dv-alert-worker.sql");
-  assert.match(ops, /vault\.create_secret/);
+  assert.match(ops, /dv_registration_alert_secret/);
   assert.match(ops, /cron\.schedule/);
   assert.match(ops, /\* \* \* \* \*/);
-  assert.match(ops, /REPLACE_WITH_THE_SAME_CRON_SECRET_FROM_VERCEL/);
+  assert.match(ops, /dvn-alert-worker-every-minute/);
 });
