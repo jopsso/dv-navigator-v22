@@ -186,7 +186,7 @@ if (existsSync(payloadDir)) {
 // Apply ordered follow-up patches after the main Admin Control Center payload.
 if (existsSync(payloadDir)) {
   const hotfixFiles = readdirSync(payloadDir)
-    .filter((name) => /^admin-console-hotfix-\\d{3}\\.b64$/.test(name))
+    .filter((name) => /^admin-console-hotfix-\d{3}\.b64$/.test(name))
     .sort();
   for (const name of hotfixFiles) {
     const encoded = readFileSync(resolve(payloadDir, name), "utf8").trim();
