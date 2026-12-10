@@ -192,23 +192,6 @@ if (existsSync(payloadDir)) {
   }
 }
 
-// Apply ordered follow-up patches after the main Admin Control Center payload.
-if (existsSync(payloadDir)) {
-  const hotfixFiles = readdirSync(payloadDir)
-    .filter((name) => /^admin-console-hotfix-\d{3}\.b64$/.test(name))
-    .sort();
-  for (const name of hotfixFiles) {
-    const encoded = readFileSync(resolve(payloadDir, name), "utf8").trim();
-    const patch = execFileSync("xz", ["-dc"], { input: Buffer.from(encoded, "base64") });
-    console.log("[restore] applying source patch step 10");
-    execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
-      cwd: root,
-      input: patch,
-      stdio: ["pipe", "inherit", "inherit"],
-    });
-  }
-}
-
 // Replace the old bot-setup redirect with the actual admin control center.
 const adminPagePath = resolve(root, "app/admin/page.tsx");
 const adminPageSource = [
