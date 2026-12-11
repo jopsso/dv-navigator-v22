@@ -83,7 +83,7 @@ const event = candidates[0];
 let updatedEvent = event.text.replace(/(\bstatus\s*:\s*['"])hearing(['"])/, '$1hearing-completed$2');
 if (!/\bhearing-completed\b/.test(updatedEvent)) throw new Error('Ivannikov hearing status update did not apply.');
 const enrichedEvent = appendToTextField(updatedEvent);
-if (!enrichedEvent) throw new Error('Could not find a localized description/summary field on the Ivannikov event.');
+if (!enrichedEvent) { console.error('IVANNIKOV_EVENT_DEBUG_BEGIN\\n' + updatedEvent + '\\nIVANNIKOV_EVENT_DEBUG_END'); throw new Error('Could not find a localized description/summary field on the Ivannikov event.'); }
 rules = rules.slice(0, event.start) + enrichedEvent + rules.slice(event.end);
 writeFileSync(rulesPath, rules, 'utf8');
 
