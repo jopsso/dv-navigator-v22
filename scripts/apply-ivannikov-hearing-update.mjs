@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 const root = process.cwd();
 const rulesPath = resolve(root, 'src/lib/dv-rules.ts');
 const i18nPath = resolve(root, 'src/lib/i18n.ts');
+const sheetPath = resolve(root, 'src/components/BottomSheets.tsx');
 const caseNumber = '2:26-cv-12783-AB-E';
 const updateRu = '11 декабря 2026 года слушание по ходатайству о предварительном запрете состоялось. По сообщению адвоката Curtis Morrison после заседания, судья отнёсся к делу серьёзно; у истцов есть основания для осторожного оптимизма. Однако решения в зале суда не последовало: судья отметил, что на подготовку письменного приказа могут потребоваться несколько недель. Пока приказ не опубликован, регистрация DV-2027 остаётся закрытой.';
 const updateEn = 'The December 11, 2026 preliminary-injunction hearing has concluded. According to attorney Curtis Morrison’s post-hearing update, the judge took the case seriously and the plaintiffs have reason for cautious optimism. No ruling was issued from the bench; the judge indicated that a written order may take several weeks. Until an order is issued or the State Department announces otherwise, DV-2027 registration remains closed.';
@@ -86,14 +87,22 @@ if (!enrichedEvent) throw new Error('Could not find a localized description/summ
 rules = rules.slice(0, event.start) + enrichedEvent + rules.slice(event.end);
 writeFileSync(rulesPath, rules, 'utf8');
 
+let sheet = readFileSync(sheetPath, 'utf8');
+for (const [before, after] of [
+  ['Слушание · 11 дек', 'Слушание завершено'],
+  ['Hearing · Dec 11', 'Hearing completed'],
+]) {
+  if (!sheet.includes(before)) throw new Error('Expected court-radar badge was not found: ' + before);
+  sheet = sheet.replace(before, after);
+}
+writeFileSync(sheetPath, sheet, 'utf8');
+
 let i18n = readFileSync(i18nPath, 'utf8');
 for (const [before, after] of [
   ['Судебный радар DV-2027 (10 дек 2026)', 'Судебный радар DV-2027 (11 дек 2026)'],
   ['DV-2027 US Court Radar (Dec 10, 2026)', 'DV-2027 US Court Radar (Dec 11, 2026)'],
-  ['Слушание · 11 дек', 'Слушание завершено'],
-  ['Hearing · Dec 11', 'Hearing completed'],
 ]) {
-  if (!i18n.includes(before)) throw new Error('Expected court-radar localization was not found: ' + before);
+  if (!i18n.includes(before)) throw new Error('Expected court-radar heading was not found: ' + before);
   i18n = i18n.replace(before, after);
 }
 writeFileSync(i18nPath, i18n, 'utf8');
