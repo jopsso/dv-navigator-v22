@@ -66,7 +66,7 @@ test("Ivannikov Dec 11 hearing is marked completed with Curtis Morrison's post-h
   const caseIndex = rules.indexOf("2:26-cv-12783-AB-E");
   assert.notEqual(caseIndex, -1);
   const eventContext = rules.slice(Math.max(0, caseIndex - 1800), caseIndex + 1800);
-  assert.match(eventContext, /status:\\s*['"]hearing-completed['"]/);
+  assert.match(eventContext, /status:\s*['"]hearing-completed['"]/);
   assert.match(eventContext, /Curtis Morrison/);
   assert.match(eventContext, /несколько недель/);
   assert.match(eventContext, /registration remains closed|регистрация DV-2027 остаётся закрытой/);
