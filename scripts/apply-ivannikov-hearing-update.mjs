@@ -69,8 +69,8 @@ for (const [before, after] of [
   ['Слушание · 11 дек', 'Слушание завершено'],
   ['Hearing · Dec 11', 'Hearing completed'],
 ]) {
-  if (!sheet.includes(before)) throw new Error('Expected court-radar badge was not found: ' + before);
-  sheet = sheet.replace(before, after);
+  if (sheet.includes(before)) sheet = sheet.replace(before, after);
+  else if (!sheet.includes(after)) throw new Error('Expected court-radar badge was not found: ' + before);
 }
 writeFileSync(sheetPath, sheet, 'utf8');
 
@@ -79,8 +79,8 @@ for (const [before, after] of [
   ['Судебный радар DV-2027 (10 дек 2026)', 'Судебный радар DV-2027 (11 дек 2026)'],
   ['DV-2027 US Court Radar (Dec 10, 2026)', 'DV-2027 US Court Radar (Dec 11, 2026)'],
 ]) {
-  if (!i18n.includes(before)) throw new Error('Expected court-radar heading was not found: ' + before);
-  i18n = i18n.replace(before, after);
+  if (i18n.includes(before)) i18n = i18n.replace(before, after);
+  else if (!i18n.includes(after)) throw new Error('Expected court-radar heading was not found: ' + before);
 }
 writeFileSync(i18nPath, i18n, 'utf8');
 console.log('Updated the embedded Ivannikov court-radar detail, status and RU/EN labels.');
