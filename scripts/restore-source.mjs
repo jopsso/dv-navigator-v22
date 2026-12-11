@@ -256,6 +256,11 @@ if (existsSync(envExamplePath)) {
 
 if (existsSync(payloadDir)) rmSync(payloadDir, { recursive: true, force: true });
 
+// Apply the December 11, 2026 Ivannikov hearing update after restoring the embedded source tree.
+const ivannikovUpdateScript = resolve(root, "scripts/apply-ivannikov-hearing-update.mjs");
+if (!existsSync(ivannikovUpdateScript)) throw new Error("Ivannikov hearing update script is missing.");
+execFileSync(process.execPath, [ivannikovUpdateScript], { cwd: root, stdio: "inherit" });
+
 if (!existsSync(resolve(root, "app/page.tsx")) || !existsSync(resolve(root, "src/App.tsx"))) {
   throw new Error("DV Navigator source restore finished but required App Router files are missing.");
 }

@@ -32,12 +32,12 @@ test("the knowledge base separates filings, court orders, public-charge pause an
 
 test("court radar renders correct badges, docket source links and current date in both languages", () => {
   assert.match(sheet, /isHearingComplete = ev\.status === 'hearing-completed'/);
-  assert.match(sheet, /Hearing · Dec 11/);
-  assert.match(sheet, /Слушание · 11 дек/);
+  assert.match(sheet, /Hearing completed/);
+  assert.match(sheet, /Слушание завершено/);
   assert.match(sheet, /ev\.sourceUrl/);
   assert.match(sheet, /noopener noreferrer/);
-  assert.match(i18n, /Судебный радар DV-2027 \(10 дек 2026\)/);
-  assert.match(i18n, /DV-2027 US Court Radar \(Dec 10, 2026\)/);
+  assert.match(i18n, /Судебный радар DV-2027 \(11 дек 2026\)/);
+  assert.match(i18n, /DV-2027 US Court Radar \(Dec 11, 2026\)/);
 });
 
 test("restore script applies the legal radar patch after the existing viral patch", () => {
@@ -60,4 +60,14 @@ test("December 10 update includes the latest Red Eagle, Kuznetsova, and CLINIC f
   assert.match(rules, /March 19, 2027/);
   assert.match(rules, /December 21, 2026/);
   assert.match(rules, /December 10 at 12:00 p\.m\. PT/);
+});
+
+test("Ivannikov Dec 11 hearing is marked completed with Curtis Morrison's post-hearing update", () => {
+  const caseIndex = rules.indexOf("2:26-cv-12783-AB-E");
+  assert.notEqual(caseIndex, -1);
+  const eventContext = rules.slice(Math.max(0, caseIndex - 1800), caseIndex + 1800);
+  assert.match(eventContext, /status:\s*['"]hearing-completed['"]/);
+  assert.match(eventContext, /Curtis Morrison/);
+  assert.match(eventContext, /несколько недель/);
+  assert.match(eventContext, /registration remains closed|регистрация DV-2027 остаётся закрытой/);
 });
